@@ -6,7 +6,7 @@ import { logger } from '../logger';
 import { unlockDependentsOf } from './actionConditionsRepo';
 import {
   isKaryvahiDone, parseSubSteps, applyEntryParts, removeEntryParts, removeEntryPicks, allDoneLegacy, prefillChecklistValues,
-  checklistOf, checklistForFormat, partNotesFromValues, partsForFormat, mergeSeedItems, PM_DEF, SCENE_DEF, SCENE_MERGED_STEP_CODES, type ChecklistDef,
+  checklistOf, checklistForFormat, partNotesFromValues, partsForFormat, mergeSeedItems, PM_DEF, SCENE_DEF, SCENE_MERGED_STEP_CODES, MED_DEF, MED_SINGLE_CODES, requiredDoneLegacy, type ChecklistDef,
 } from '../karyvahiSubSteps';
 
 // ── Instance counter for mount/unmount tracing (shared across screen renders) ──
@@ -946,6 +946,22 @@ export function migratePmSubStepsLegacy(): Promise<number> {
 /** One-time (app_migrations): घटनास्थल निरीक्षण already written → all 5 "पहले से" (owner). */
 export function migrateSceneSubStepsLegacy(): Promise<number> {
   return migrateChecklistLegacy(SCENE_DEF);
+}
+
+/** One-time (app_migrations): the single "पीड़ित की एमएलसी/चिकित्सा जाँच" cards already written got the 7-part मेडिकल checklist
+ *  (owner) → MLC + डॉक्टर बयान "पहले से", so they stay complete; optional parts left open. Merged CK_MED cards are untouched. */
+export async function migrateMedSubStepsLegacy(): Promise<number> {
+  const db = await getDatabase();
+  const rows = await db.getAllAsync<ChecklistRow>(
+    "SELECT id, fir_id, name, step_code, sub_steps_json FROM fir_karyvahi WHERE deleted_at IS NULL AND COALESCE(execution_count, 0) > 0",
+  );
+  let n = 0;
+  for (const r of rows) {
+    if (!r.step_code || !MED_SINGLE_CODES.includes(r.step_code) || Object.keys(parseSubSteps(r.sub_steps_json, MED_DEF)).length > 0) continue;
+    await setKaryvahiSubSteps(r.id, r.fir_id, JSON.stringify(requiredDoneLegacy(Date.now(), MED_DEF)));
+    n++;
+  }
+  return n;
 }
 
 export async function updateKaryvahi(id: string, firId: string, name: string, precautions?: string): Promise<void> {

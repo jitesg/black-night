@@ -130,20 +130,40 @@ function mergedDef(
   };
 }
 
-export const MED_DEF = mergedDef('med', 'CK_MED', 'मेडिकल (घायल / पीड़ित)', 'MLC, एक्स-रे, डॉक्टर की राय व अंतिम राय एक ही जगह', [
+/** मेडिकल (owner's 7 parts): MLC + डॉक्टर बयान (इलाज करने वाले) required, the rest optional. Ids mlc / dr / xray / final (= BHT)
+ *  kept from the old 5-part card so its ticks stay; "चोटों की फोटोग्राफी" dropped (owner). Also the single playbook card "पीड़ित की
+ *  एमएलसी/चिकित्सा जाँच" (COM_MLC / ATM_MLC — old FIRs, and new FIRs with no second medical card). */
+export const MED_SUP_KIND = 'सप्लीमेंट्री बनाने वाले';
+const MED_PERSONS = ['p1', 'p2', 'p3'] as const;
+/** A medical-avlokan person counts only while shown (p2On / p3On with p2On). */
+const medPersonOn = (v: Record<string, string | undefined>, p: string) =>
+  p === 'p1' || (p === 'p2' && on(v.p2On)) || (p === 'p3' && on(v.p2On) && on(v.p3On));
+const medAny = (v: Record<string, string | undefined>, part: string) => MED_PERSONS.some((p) => medPersonOn(v, p) && on(v[`${p}${part}`]));
+
+export const MED_DEF = mergedDef('med', 'CK_MED', 'मेडिकल (घायल / पीड़ित)', 'MLC, BHT, एक्स-रे, सीटी, सप्लीमेंट्री व डॉक्टर के बयान एक ही जगह', [
   { id: 'mlc', label: 'MLC (मेडिको-लीगल परीक्षण)', entryName: 'अवलोकन MLC', codes: ['COM_MLC', 'ATM_MLC'] },
-  { id: 'dr', label: 'डॉक्टर की राय / बयान', entryName: 'बयान चिकित्सक', codes: ['HRT_INJURY_OPINION', 'ATM_DR_OPINION'] },
-  { id: 'xray', label: 'एक्स-रे / सीटी', optional: true, entryName: 'अवलोकन एक्स-रे रिपोर्ट', codes: ['ATM_XRAY'] },
-  { id: 'injphoto', label: 'चोटों की फोटोग्राफी', optional: true, codes: ['ATM_INJ_PHOTO'] },
-  { id: 'final', label: 'अंतिम राय / BHT', optional: true, entryName: 'अवलोकन BHT / अंतिम चिकित्सीय राय', codes: ['HRT_FINAL_MED', 'ATM_FINAL_MED'] },
+  { id: 'final', label: 'BHT (भर्ती / इलाज का रिकॉर्ड)', optional: true, entryName: 'अवलोकन BHT' },
+  { id: 'xray', label: 'एक्स-रे', optional: true, entryName: 'अवलोकन एक्स-रे रिपोर्ट', codes: ['ATM_XRAY'] },
+  { id: 'ct', label: 'सीटी स्कैन', optional: true, entryName: 'अवलोकन सीटी स्कैन रिपोर्ट' },
+  { id: 'sup', label: 'सप्लीमेंट्री रिपोर्ट', optional: true, entryName: 'अवलोकन सप्लीमेंट्री रिपोर्ट', codes: ['HRT_FINAL_MED', 'ATM_FINAL_MED'] },
+  { id: 'dr', label: 'डॉक्टर का बयान — इलाज करने वाले', entryName: 'बयान चिकित्सक (इलाजकर्ता)', codes: ['HRT_INJURY_OPINION', 'ATM_DR_OPINION'] },
+  { id: 'drsup', label: 'डॉक्टर का बयान — सप्लीमेंट्री बनाने वाले', optional: true, entryName: 'बयान चिकित्सक (सप्लीमेंट्री)' },
 ], {
+  match: (k) => k.step_code === 'CK_MED' || k.step_code === 'COM_MLC' || k.step_code === 'ATM_MLC'
+    || String(k.name ?? '').trim() === 'मेडिकल (घायल / पीड़ित)',
   moreFormats: {
     'sys-fmt-cd-medical-avlokan': (v) => [
-      ...(['p1', 'p2', 'p3'].some((p) => on(v[`${p}Mlc`]) || on(v[`${p}Er`])) ? ['mlc'] : []),
-      ...(['p1', 'p2', 'p3'].some((p) => on(v[`${p}Xray`])) ? ['xray'] : []),
-      ...(['p1', 'p2', 'p3'].some((p) => on(v[`${p}Bht`])) ? ['final'] : []),
+      ...(medAny(v, 'Mlc') || medAny(v, 'Er') ? ['mlc'] : []),
+      ...(medAny(v, 'Bht') ? ['final'] : []),
+      ...(medAny(v, 'Xray') ? ['xray'] : []),
+      ...(medAny(v, 'Ct') ? ['ct'] : []),
+      ...(medAny(v, 'Sup') ? ['sup'] : []),
     ],
-    'sys-fmt-cd-doctor-bayan': () => ['dr'],
+    // d1Kind / d2Kind: इलाज करने वाले (default, also old entries) → dr, सप्लीमेंट्री बनाने वाले → drsup
+    'sys-fmt-cd-doctor-bayan': (v) => {
+      const kinds = [v.d1Kind, ...(on(v.d2On) ? [v.d2Kind] : [])].map((x) => String(x ?? '').trim());
+      return [...(kinds.some((x) => x !== MED_SUP_KIND) ? ['dr'] : []), ...(kinds.includes(MED_SUP_KIND) ? ['drsup'] : [])];
+    },
   },
 });
 
@@ -406,6 +426,17 @@ export function allDoneLegacy(now: number = Date.now(), def: ChecklistDef = PM_D
   for (const s of def.steps) m[s.id] = { done: true, by: 'old', at: now };
   return m;
 }
+
+/** Old written card that got a checklist later with optional parts (मेडिकल): only the REQUIRED parts done (by 'old') —
+ *  the card stays complete, the optional parts (BHT, एक्स-रे …) are left for the officer. */
+export function requiredDoneLegacy(now: number = Date.now(), def: ChecklistDef): SubStepsMap {
+  const m: SubStepsMap = {};
+  for (const s of def.steps) if (!s.optional) m[s.id] = { done: true, by: 'old', at: now };
+  return m;
+}
+
+/** The single playbook medical cards that got the मेडिकल checklist (migration: old written ones stay complete). */
+export const MED_SINGLE_CODES: readonly string[] = ['COM_MLC', 'ATM_MLC'];
 
 type KRow = KLike & { sub_steps_json?: string | null; execution_count?: number | null };
 

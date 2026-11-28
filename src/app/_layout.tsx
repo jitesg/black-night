@@ -27,7 +27,7 @@ import * as knowledgeRepo from '@/lib/db/knowledgeRepo';
 import { lookupCirculars, isCircularLookupQuery } from '@/ai/circularLookup';
 import { lookupSop, isSopLookupQuery } from '@/ai/sopLookup';
 import { getAll as getAllSops, getById as getSopById, search as searchSops, getSopStepCount } from '@/ai/sopIndex';
-import { migrateCompletedToExecutions, migrateDefaultKaryvahiHindiNames, migratePmSubStepsLegacy, migrateSceneSubStepsLegacy } from '@/lib/db/firKaryvahiRepo';
+import { migrateCompletedToExecutions, migrateDefaultKaryvahiHindiNames, migratePmSubStepsLegacy, migrateSceneSubStepsLegacy, migrateMedSubStepsLegacy } from '@/lib/db/firKaryvahiRepo';
 import { seedDefaultPhrasesIfEmpty } from '@/lib/db/phraseLibraryRepo';
 import { AppLogger } from '@/lib/appLogger';
 import { clearDevSession } from '@/lib/devOptionsAuth';
@@ -119,6 +119,11 @@ const MIGRATIONS: Array<{ name: string; run: () => Promise<unknown> }> = [
     // घटनास्थल निरीक्षण checklist: old written cards stay complete (5/5 "पहले से")
     name: 'v370_scene_substeps_legacy',
     run:  migrateSceneSubStepsLegacy,
+  },
+  {
+    // पीड़ित की एमएलसी/चिकित्सा जाँच got the 7-part मेडिकल checklist: old written cards stay complete (MLC + डॉक्टर बयान "पहले से")
+    name: 'v380_med_substeps_legacy',
+    run:  migrateMedSubStepsLegacy,
   },
 ];
 

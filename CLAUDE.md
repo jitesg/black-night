@@ -531,6 +531,16 @@ detailed working log. Keep the guide up to date when the architecture changes.
   tick with `pick: true` — changing only the pick keeps the entry's format ticks (`removeEntryPicks`). "जानकारी": `src/lib/mergedKnowledge.ts`
   (overview + ①… per part with the folded cards' texts from all playbooks; folded extras on the PM card as "＋ …"), via resolveKnowledgeSections(…, card).
   No new bells for these (owner to decide).
+- मेडिकल card = 7 parts (owner, sample approved): MED_DEF (karyvahiSubSteps.ts) mlc MLC · final BHT · xray एक्स-रे · ct सीटी स्कैन · sup सप्लीमेंट्री
+  रिपोर्ट · dr डॉक्टर बयान (इलाज करने वाले) · drsup डॉक्टर बयान (सप्लीमेंट्री बनाने वाले); required = mlc + dr, rest optional; "चोटों की फोटोग्राफी"
+  dropped (ATM_INJ_PHOTO stays its own card); ids mlc / dr / xray / final kept so old ticks stay. Matches CK_MED AND the single playbook card
+  "पीड़ित की एमएलसी/चिकित्सा जाँच" (COM_MLC / ATM_MLC — `MED_SINGLE_CODES`); migration `v380_med_substeps_legacy` (`migrateMedSubStepsLegacy`,
+  `requiredDoneLegacy`): written single MLC cards → mlc + dr "पहले से" (optional parts left open). Ticks: medical-avlokan (v6; backup
+  cd_medical_avlokan_v5_before_ct_sup.json) per shown person (p2 needs p2On, p3 needs p2On + p3On) Mlc/Er → mlc, Bht → final, Xray → xray, new pNCt
+  (CtDate / CtHosp / CtNo / CtDoc / CtResult, after the एक्स-रे block) → ct, new pNSup (SupDate / SupHosp / SupDoc / SupMlc / SupOpinion, at the end) → sup;
+  doctor-bayan (v5; backup cd_doctor_bayan_v4_before_sup_kind.json) new dropdown d1Kind / d2Kind इलाज करने वाले (default) / सप्लीमेंट्री बनाने वाले
+  (`MED_SUP_KIND`; opening "…का मेडिकल परीक्षण के बाद सप्लीमेंट्री (पूरक) रिपोर्ट बनाने वाले चिकित्सक", rows "…की सप्लीमेंट्री (पूरक) रिपोर्ट मेरे
+  द्वारा तैयार की गयी थी।") → dr / drsup. Tests in scripts/test_karyvahi_sub_steps.ts + test_person_cards.ts.
 - `sys-fmt-cd-abhiyukt-bayan-35-3` "अभियुक्त का बयान — 07 वर्ष या उससे कम सजा (धारा 35(3) BNSS नोटिस तामील सहित)" (Case Diary, plain text, owner's
   sample): item_group Accused (name, rel, father, addr, mobile, age, mahila, own) — one / woman / many wording like the 60(1) फर्द; Bailable
   tick; per-row "बयान अभियुक्त(ा) — …" para, own text or default "जुर्म से इंकार… सफाई जरिये अधिवक्ता… बता रहे / रही हैं" (nested {?own|…{?mahila|…}…}).

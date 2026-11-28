@@ -8943,14 +8943,14 @@
     },
     {
       "id": "sys-fmt-cd-medical-avlokan",
-      "title": "मेडिकल अवलोकन — MLC / इमरजेंसी रजिस्टर / एक्स-रे / BHT (1 से 3 व्यक्ति)",
+      "title": "मेडिकल अवलोकन — MLC / इमरजेंसी रजिस्टर / एक्स-रे / सीटी स्कैन / BHT / सप्लीमेंट्री (1 से 3 व्यक्ति)",
       "format_type": "Case Diary",
       "is_favorite": 0,
       "created_by": "system",
       "source": "system",
       "editable": 1,
       "content_type": "format",
-      "seed_version": 5,
+      "seed_version": 6,
       "app_version": "1.0.0",
       "tags": [
         "मेडिकल",
@@ -8960,10 +8960,12 @@
         "एक्स-रे",
         "इमरजेंसी रजिस्टर",
         "मजरूब",
-        "केस डायरी"
+        "केस डायरी",
+        "सीटी स्कैन",
+        "सप्लीमेंट्री"
       ],
-      "last_updated": "2026-11-04",
-      "vivran": "{{if:p1Mlc|थाना कार्यालय से {{p1Role}} {{p1Name}} का मेडिकल प्रपत्र प्राप्त हुआ है, जिसका अवलोकन किया जा रहा है।\n\nअवलोकन मेडिकल प्रपत्र — {{p1Name}}{{if:p1Father| {{p1Rel}} {{p1Father}}}}{{if:p1Addr| निवासी {{p1Addr}}}}{{if:p1Age| उम्र {{p1Age}} वर्ष}} का मेडिकल परीक्षण दिनांक {{p1MlcDate}} को{{if:p1MlcTime| समय {{p1MlcTime}} पर}} {{p1MlcHosp}} में डॉ0 {{p1MlcDoc}} द्वारा किया गया है। चोटों के विवरण में {{p1MlcInj}} अंकित है।{{if:p1MlcOpinion| डॉक्टर की राय में {{p1MlcOpinion}}।}}{{if:p1MlcWeapon=कठोर व कुन्द वस्तु| चोटें किसी कठोर व कुन्द वस्तु से कारित की गयी हैं।}}{{if:p1MlcWeapon=धारदार वस्तु| चोटें किसी धारदार वस्तु से कारित की गयी हैं।}} बाद अवलोकन संलग्न सी0डी0 है।\n\n}}{{if:p2On|{{if:p2Mlc|थाना कार्यालय से {{p2Role}} {{p2Name}} का मेडिकल प्रपत्र प्राप्त हुआ है, जिसका अवलोकन किया जा रहा है।\n\nअवलोकन मेडिकल प्रपत्र — {{p2Name}}{{if:p2Father| {{p2Rel}} {{p2Father}}}}{{if:p2Addr| निवासी {{p2Addr}}}}{{if:p2Age| उम्र {{p2Age}} वर्ष}} का मेडिकल परीक्षण दिनांक {{p2MlcDate}} को{{if:p2MlcTime| समय {{p2MlcTime}} पर}} {{p2MlcHosp}} में डॉ0 {{p2MlcDoc}} द्वारा किया गया है। चोटों के विवरण में {{p2MlcInj}} अंकित है।{{if:p2MlcOpinion| डॉक्टर की राय में {{p2MlcOpinion}}।}}{{if:p2MlcWeapon=कठोर व कुन्द वस्तु| चोटें किसी कठोर व कुन्द वस्तु से कारित की गयी हैं।}}{{if:p2MlcWeapon=धारदार वस्तु| चोटें किसी धारदार वस्तु से कारित की गयी हैं।}} बाद अवलोकन संलग्न सी0डी0 है।\n\n}}}}{{if:p3On|{{if:p3Mlc|थाना कार्यालय से {{p3Role}} {{p3Name}} का मेडिकल प्रपत्र प्राप्त हुआ है, जिसका अवलोकन किया जा रहा है।\n\nअवलोकन मेडिकल प्रपत्र — {{p3Name}}{{if:p3Father| {{p3Rel}} {{p3Father}}}}{{if:p3Addr| निवासी {{p3Addr}}}}{{if:p3Age| उम्र {{p3Age}} वर्ष}} का मेडिकल परीक्षण दिनांक {{p3MlcDate}} को{{if:p3MlcTime| समय {{p3MlcTime}} पर}} {{p3MlcHosp}} में डॉ0 {{p3MlcDoc}} द्वारा किया गया है। चोटों के विवरण में {{p3MlcInj}} अंकित है।{{if:p3MlcOpinion| डॉक्टर की राय में {{p3MlcOpinion}}।}}{{if:p3MlcWeapon=कठोर व कुन्द वस्तु| चोटें किसी कठोर व कुन्द वस्तु से कारित की गयी हैं।}}{{if:p3MlcWeapon=धारदार वस्तु| चोटें किसी धारदार वस्तु से कारित की गयी हैं।}} बाद अवलोकन संलग्न सी0डी0 है।\n\n}}}}{{if:p1Er|अवलोकन इमरजेंसी रजिस्टर प्रमाणित प्रति — {{p1Name}}{{if:p1Father| {{p1Rel}} {{p1Father}}}}{{if:p1Addr| निवासी {{p1Addr}}}}{{if:p1Age| उम्र {{p1Age}} वर्ष}} का मेडिकल परीक्षण दिनांक {{p1ErDate}} को{{if:p1ErTime| समय {{p1ErTime}}}} {{p1ErHosp}} में डॉ0 {{p1ErDoc}} द्वारा किया गया है। चोटों के विवरण में {{p1ErInj}} अंकित है। बाद अवलोकन संलग्न सी0डी0 है।\n\n}}{{if:p2On|{{if:p2Er|अवलोकन इमरजेंसी रजिस्टर प्रमाणित प्रति — {{p2Name}}{{if:p2Father| {{p2Rel}} {{p2Father}}}}{{if:p2Addr| निवासी {{p2Addr}}}}{{if:p2Age| उम्र {{p2Age}} वर्ष}} का मेडिकल परीक्षण दिनांक {{p2ErDate}} को{{if:p2ErTime| समय {{p2ErTime}}}} {{p2ErHosp}} में डॉ0 {{p2ErDoc}} द्वारा किया गया है। चोटों के विवरण में {{p2ErInj}} अंकित है। बाद अवलोकन संलग्न सी0डी0 है।\n\n}}}}{{if:p3On|{{if:p3Er|अवलोकन इमरजेंसी रजिस्टर प्रमाणित प्रति — {{p3Name}}{{if:p3Father| {{p3Rel}} {{p3Father}}}}{{if:p3Addr| निवासी {{p3Addr}}}}{{if:p3Age| उम्र {{p3Age}} वर्ष}} का मेडिकल परीक्षण दिनांक {{p3ErDate}} को{{if:p3ErTime| समय {{p3ErTime}}}} {{p3ErHosp}} में डॉ0 {{p3ErDoc}} द्वारा किया गया है। चोटों के विवरण में {{p3ErInj}} अंकित है। बाद अवलोकन संलग्न सी0डी0 है।\n\n}}}}{{if:p1Xray|अवलोकन एक्स-रे रिपोर्ट — {{p1Role}} {{p1Name}}{{if:p1Father| {{p1Rel}} {{p1Father}}}}{{if:p1Addr| निवासी {{p1Addr}}}}{{if:p1Age| उम्र {{p1Age}} वर्ष}} का एक्स-रे दिनांक {{p1XrayDate}} को {{if:p1XraySent|{{p1XraySent}} के साथ भिजवाकर }}{{p1XrayHosp}} में कराया गया है। एक्स-रे नं0 {{p1XrayNo}} है।{{if:p1XrayDoc| एक्स-रे डॉ0 {{p1XrayDoc}} द्वारा किया गया है।}} रिपोर्ट में {{p1XrayResult}} अंकित है। बाद अवलोकन संलग्न सी0डी0 है।\n\n}}{{if:p2On|{{if:p2Xray|अवलोकन एक्स-रे रिपोर्ट — {{p2Role}} {{p2Name}}{{if:p2Father| {{p2Rel}} {{p2Father}}}}{{if:p2Addr| निवासी {{p2Addr}}}}{{if:p2Age| उम्र {{p2Age}} वर्ष}} का एक्स-रे दिनांक {{p2XrayDate}} को {{if:p2XraySent|{{p2XraySent}} के साथ भिजवाकर }}{{p2XrayHosp}} में कराया गया है। एक्स-रे नं0 {{p2XrayNo}} है।{{if:p2XrayDoc| एक्स-रे डॉ0 {{p2XrayDoc}} द्वारा किया गया है।}} रिपोर्ट में {{p2XrayResult}} अंकित है। बाद अवलोकन संलग्न सी0डी0 है।\n\n}}}}{{if:p3On|{{if:p3Xray|अवलोकन एक्स-रे रिपोर्ट — {{p3Role}} {{p3Name}}{{if:p3Father| {{p3Rel}} {{p3Father}}}}{{if:p3Addr| निवासी {{p3Addr}}}}{{if:p3Age| उम्र {{p3Age}} वर्ष}} का एक्स-रे दिनांक {{p3XrayDate}} को {{if:p3XraySent|{{p3XraySent}} के साथ भिजवाकर }}{{p3XrayHosp}} में कराया गया है। एक्स-रे नं0 {{p3XrayNo}} है।{{if:p3XrayDoc| एक्स-रे डॉ0 {{p3XrayDoc}} द्वारा किया गया है।}} रिपोर्ट में {{p3XrayResult}} अंकित है। बाद अवलोकन संलग्न सी0डी0 है।\n\n}}}}{{if:p1Bht|{{if:p2On|{{if:p2Bht|श्रीमान जी, थाना कार्यालय से मुकदमा उपरोक्त से सम्बन्धित मजरूबगणों की बी0एच0टी0 रिपोर्ट प्राप्त हुई है, जिसका अवलोकन कर संलग्न सी0डी0 किया जाता है।\n\n}}{{ifnot:p2Bht|{{if:p3On|{{if:p3Bht|श्रीमान जी, थाना कार्यालय से मुकदमा उपरोक्त से सम्बन्धित मजरूबगणों की बी0एच0टी0 रिपोर्ट प्राप्त हुई है, जिसका अवलोकन कर संलग्न सी0डी0 किया जाता है।\n\n}}{{ifnot:p3Bht|श्रीमान जी, थाना कार्यालय से मुकदमा उपरोक्त से सम्बन्धित मजरूब की बी0एच0टी0 रिपोर्ट प्राप्त हुई है, जिसका अवलोकन कर संलग्न सी0डी0 किया जाता है।\n\n}}}}{{ifnot:p3On|श्रीमान जी, थाना कार्यालय से मुकदमा उपरोक्त से सम्बन्धित मजरूब की बी0एच0टी0 रिपोर्ट प्राप्त हुई है, जिसका अवलोकन कर संलग्न सी0डी0 किया जाता है।\n\n}}}}}}{{ifnot:p2On|{{if:p3On|{{if:p3Bht|श्रीमान जी, थाना कार्यालय से मुकदमा उपरोक्त से सम्बन्धित मजरूबगणों की बी0एच0टी0 रिपोर्ट प्राप्त हुई है, जिसका अवलोकन कर संलग्न सी0डी0 किया जाता है।\n\n}}{{ifnot:p3Bht|श्रीमान जी, थाना कार्यालय से मुकदमा उपरोक्त से सम्बन्धित मजरूब की बी0एच0टी0 रिपोर्ट प्राप्त हुई है, जिसका अवलोकन कर संलग्न सी0डी0 किया जाता है।\n\n}}}}{{ifnot:p3On|श्रीमान जी, थाना कार्यालय से मुकदमा उपरोक्त से सम्बन्धित मजरूब की बी0एच0टी0 रिपोर्ट प्राप्त हुई है, जिसका अवलोकन कर संलग्न सी0डी0 किया जाता है।\n\n}}}}}}{{ifnot:p1Bht|{{if:p2On|{{if:p2Bht|{{if:p3On|{{if:p3Bht|श्रीमान जी, थाना कार्यालय से मुकदमा उपरोक्त से सम्बन्धित मजरूबगणों की बी0एच0टी0 रिपोर्ट प्राप्त हुई है, जिसका अवलोकन कर संलग्न सी0डी0 किया जाता है।\n\n}}{{ifnot:p3Bht|श्रीमान जी, थाना कार्यालय से मुकदमा उपरोक्त से सम्बन्धित मजरूब की बी0एच0टी0 रिपोर्ट प्राप्त हुई है, जिसका अवलोकन कर संलग्न सी0डी0 किया जाता है।\n\n}}}}{{ifnot:p3On|श्रीमान जी, थाना कार्यालय से मुकदमा उपरोक्त से सम्बन्धित मजरूब की बी0एच0टी0 रिपोर्ट प्राप्त हुई है, जिसका अवलोकन कर संलग्न सी0डी0 किया जाता है।\n\n}}}}{{ifnot:p2Bht|{{if:p3On|{{if:p3Bht|श्रीमान जी, थाना कार्यालय से मुकदमा उपरोक्त से सम्बन्धित मजरूब की बी0एच0टी0 रिपोर्ट प्राप्त हुई है, जिसका अवलोकन कर संलग्न सी0डी0 किया जाता है।\n\n}}{{ifnot:p3Bht|}}}}{{ifnot:p3On|}}}}}}{{ifnot:p2On|{{if:p3On|{{if:p3Bht|श्रीमान जी, थाना कार्यालय से मुकदमा उपरोक्त से सम्बन्धित मजरूब की बी0एच0टी0 रिपोर्ट प्राप्त हुई है, जिसका अवलोकन कर संलग्न सी0डी0 किया जाता है।\n\n}}{{ifnot:p3Bht|}}}}{{ifnot:p3On|}}}}}}{{if:p1Bht|अवलोकन बी0एच0टी0 रिपोर्ट — {{p1BhtHosp}} में {{p1Role}} {{p1Name}}{{if:p1Father| {{p1Rel}} {{p1Father}}}}{{if:p1Addr| निवासी {{p1Addr}}}}{{if:p1Age| उम्र {{p1Age}} वर्ष}} का दवा-इलाज आई0पी0डी0 नं0 {{p1BhtIpd}} दिनांक {{p1BhtFrom}} से {{p1BhtTo}} तक{{if:p1BhtWard| {{p1BhtWard}} पर}} होना अंकित है। {{p1Role}} के {{p1BhtDiag}} अंकित है{{if:p1BhtRef|, जिसको {{p1BhtRef}} से रेफर किया गया है}}। बाद अवलोकन बी0एच0टी0 रिपोर्ट संलग्न सी0डी0 है।\n\n}}{{if:p2On|{{if:p2Bht|अवलोकन बी0एच0टी0 रिपोर्ट — {{p2BhtHosp}} में {{p2Role}} {{p2Name}}{{if:p2Father| {{p2Rel}} {{p2Father}}}}{{if:p2Addr| निवासी {{p2Addr}}}}{{if:p2Age| उम्र {{p2Age}} वर्ष}} का दवा-इलाज आई0पी0डी0 नं0 {{p2BhtIpd}} दिनांक {{p2BhtFrom}} से {{p2BhtTo}} तक{{if:p2BhtWard| {{p2BhtWard}} पर}} होना अंकित है। {{p2Role}} के {{p2BhtDiag}} अंकित है{{if:p2BhtRef|, जिसको {{p2BhtRef}} से रेफर किया गया है}}। बाद अवलोकन बी0एच0टी0 रिपोर्ट संलग्न सी0डी0 है।\n\n}}}}{{if:p3On|{{if:p3Bht|अवलोकन बी0एच0टी0 रिपोर्ट — {{p3BhtHosp}} में {{p3Role}} {{p3Name}}{{if:p3Father| {{p3Rel}} {{p3Father}}}}{{if:p3Addr| निवासी {{p3Addr}}}}{{if:p3Age| उम्र {{p3Age}} वर्ष}} का दवा-इलाज आई0पी0डी0 नं0 {{p3BhtIpd}} दिनांक {{p3BhtFrom}} से {{p3BhtTo}} तक{{if:p3BhtWard| {{p3BhtWard}} पर}} होना अंकित है। {{p3Role}} के {{p3BhtDiag}} अंकित है{{if:p3BhtRef|, जिसको {{p3BhtRef}} से रेफर किया गया है}}। बाद अवलोकन बी0एच0टी0 रिपोर्ट संलग्न सी0डी0 है।\n\n}}}}",
+      "last_updated": "2026-11-28",
+      "vivran": "{{if:p1Mlc|थाना कार्यालय से {{p1Role}} {{p1Name}} का मेडिकल प्रपत्र प्राप्त हुआ है, जिसका अवलोकन किया जा रहा है।\n\nअवलोकन मेडिकल प्रपत्र — {{p1Name}}{{if:p1Father| {{p1Rel}} {{p1Father}}}}{{if:p1Addr| निवासी {{p1Addr}}}}{{if:p1Age| उम्र {{p1Age}} वर्ष}} का मेडिकल परीक्षण दिनांक {{p1MlcDate}} को{{if:p1MlcTime| समय {{p1MlcTime}} पर}} {{p1MlcHosp}} में डॉ0 {{p1MlcDoc}} द्वारा किया गया है। चोटों के विवरण में {{p1MlcInj}} अंकित है।{{if:p1MlcOpinion| डॉक्टर की राय में {{p1MlcOpinion}}।}}{{if:p1MlcWeapon=कठोर व कुन्द वस्तु| चोटें किसी कठोर व कुन्द वस्तु से कारित की गयी हैं।}}{{if:p1MlcWeapon=धारदार वस्तु| चोटें किसी धारदार वस्तु से कारित की गयी हैं।}} बाद अवलोकन संलग्न सी0डी0 है।\n\n}}{{if:p2On|{{if:p2Mlc|थाना कार्यालय से {{p2Role}} {{p2Name}} का मेडिकल प्रपत्र प्राप्त हुआ है, जिसका अवलोकन किया जा रहा है।\n\nअवलोकन मेडिकल प्रपत्र — {{p2Name}}{{if:p2Father| {{p2Rel}} {{p2Father}}}}{{if:p2Addr| निवासी {{p2Addr}}}}{{if:p2Age| उम्र {{p2Age}} वर्ष}} का मेडिकल परीक्षण दिनांक {{p2MlcDate}} को{{if:p2MlcTime| समय {{p2MlcTime}} पर}} {{p2MlcHosp}} में डॉ0 {{p2MlcDoc}} द्वारा किया गया है। चोटों के विवरण में {{p2MlcInj}} अंकित है।{{if:p2MlcOpinion| डॉक्टर की राय में {{p2MlcOpinion}}।}}{{if:p2MlcWeapon=कठोर व कुन्द वस्तु| चोटें किसी कठोर व कुन्द वस्तु से कारित की गयी हैं।}}{{if:p2MlcWeapon=धारदार वस्तु| चोटें किसी धारदार वस्तु से कारित की गयी हैं।}} बाद अवलोकन संलग्न सी0डी0 है।\n\n}}}}{{if:p3On|{{if:p3Mlc|थाना कार्यालय से {{p3Role}} {{p3Name}} का मेडिकल प्रपत्र प्राप्त हुआ है, जिसका अवलोकन किया जा रहा है।\n\nअवलोकन मेडिकल प्रपत्र — {{p3Name}}{{if:p3Father| {{p3Rel}} {{p3Father}}}}{{if:p3Addr| निवासी {{p3Addr}}}}{{if:p3Age| उम्र {{p3Age}} वर्ष}} का मेडिकल परीक्षण दिनांक {{p3MlcDate}} को{{if:p3MlcTime| समय {{p3MlcTime}} पर}} {{p3MlcHosp}} में डॉ0 {{p3MlcDoc}} द्वारा किया गया है। चोटों के विवरण में {{p3MlcInj}} अंकित है।{{if:p3MlcOpinion| डॉक्टर की राय में {{p3MlcOpinion}}।}}{{if:p3MlcWeapon=कठोर व कुन्द वस्तु| चोटें किसी कठोर व कुन्द वस्तु से कारित की गयी हैं।}}{{if:p3MlcWeapon=धारदार वस्तु| चोटें किसी धारदार वस्तु से कारित की गयी हैं।}} बाद अवलोकन संलग्न सी0डी0 है।\n\n}}}}{{if:p1Er|अवलोकन इमरजेंसी रजिस्टर प्रमाणित प्रति — {{p1Name}}{{if:p1Father| {{p1Rel}} {{p1Father}}}}{{if:p1Addr| निवासी {{p1Addr}}}}{{if:p1Age| उम्र {{p1Age}} वर्ष}} का मेडिकल परीक्षण दिनांक {{p1ErDate}} को{{if:p1ErTime| समय {{p1ErTime}}}} {{p1ErHosp}} में डॉ0 {{p1ErDoc}} द्वारा किया गया है। चोटों के विवरण में {{p1ErInj}} अंकित है। बाद अवलोकन संलग्न सी0डी0 है।\n\n}}{{if:p2On|{{if:p2Er|अवलोकन इमरजेंसी रजिस्टर प्रमाणित प्रति — {{p2Name}}{{if:p2Father| {{p2Rel}} {{p2Father}}}}{{if:p2Addr| निवासी {{p2Addr}}}}{{if:p2Age| उम्र {{p2Age}} वर्ष}} का मेडिकल परीक्षण दिनांक {{p2ErDate}} को{{if:p2ErTime| समय {{p2ErTime}}}} {{p2ErHosp}} में डॉ0 {{p2ErDoc}} द्वारा किया गया है। चोटों के विवरण में {{p2ErInj}} अंकित है। बाद अवलोकन संलग्न सी0डी0 है।\n\n}}}}{{if:p3On|{{if:p3Er|अवलोकन इमरजेंसी रजिस्टर प्रमाणित प्रति — {{p3Name}}{{if:p3Father| {{p3Rel}} {{p3Father}}}}{{if:p3Addr| निवासी {{p3Addr}}}}{{if:p3Age| उम्र {{p3Age}} वर्ष}} का मेडिकल परीक्षण दिनांक {{p3ErDate}} को{{if:p3ErTime| समय {{p3ErTime}}}} {{p3ErHosp}} में डॉ0 {{p3ErDoc}} द्वारा किया गया है। चोटों के विवरण में {{p3ErInj}} अंकित है। बाद अवलोकन संलग्न सी0डी0 है।\n\n}}}}{{if:p1Xray|अवलोकन एक्स-रे रिपोर्ट — {{p1Role}} {{p1Name}}{{if:p1Father| {{p1Rel}} {{p1Father}}}}{{if:p1Addr| निवासी {{p1Addr}}}}{{if:p1Age| उम्र {{p1Age}} वर्ष}} का एक्स-रे दिनांक {{p1XrayDate}} को {{if:p1XraySent|{{p1XraySent}} के साथ भिजवाकर }}{{p1XrayHosp}} में कराया गया है। एक्स-रे नं0 {{p1XrayNo}} है।{{if:p1XrayDoc| एक्स-रे डॉ0 {{p1XrayDoc}} द्वारा किया गया है।}} रिपोर्ट में {{p1XrayResult}} अंकित है। बाद अवलोकन संलग्न सी0डी0 है।\n\n}}{{if:p2On|{{if:p2Xray|अवलोकन एक्स-रे रिपोर्ट — {{p2Role}} {{p2Name}}{{if:p2Father| {{p2Rel}} {{p2Father}}}}{{if:p2Addr| निवासी {{p2Addr}}}}{{if:p2Age| उम्र {{p2Age}} वर्ष}} का एक्स-रे दिनांक {{p2XrayDate}} को {{if:p2XraySent|{{p2XraySent}} के साथ भिजवाकर }}{{p2XrayHosp}} में कराया गया है। एक्स-रे नं0 {{p2XrayNo}} है।{{if:p2XrayDoc| एक्स-रे डॉ0 {{p2XrayDoc}} द्वारा किया गया है।}} रिपोर्ट में {{p2XrayResult}} अंकित है। बाद अवलोकन संलग्न सी0डी0 है।\n\n}}}}{{if:p3On|{{if:p3Xray|अवलोकन एक्स-रे रिपोर्ट — {{p3Role}} {{p3Name}}{{if:p3Father| {{p3Rel}} {{p3Father}}}}{{if:p3Addr| निवासी {{p3Addr}}}}{{if:p3Age| उम्र {{p3Age}} वर्ष}} का एक्स-रे दिनांक {{p3XrayDate}} को {{if:p3XraySent|{{p3XraySent}} के साथ भिजवाकर }}{{p3XrayHosp}} में कराया गया है। एक्स-रे नं0 {{p3XrayNo}} है।{{if:p3XrayDoc| एक्स-रे डॉ0 {{p3XrayDoc}} द्वारा किया गया है।}} रिपोर्ट में {{p3XrayResult}} अंकित है। बाद अवलोकन संलग्न सी0डी0 है।\n\n}}}}{{if:p1Ct|अवलोकन सी0टी0 स्कैन रिपोर्ट — {{p1Role}} {{p1Name}}{{if:p1Father| {{p1Rel}} {{p1Father}}}}{{if:p1Addr| निवासी {{p1Addr}}}}{{if:p1Age| उम्र {{p1Age}} वर्ष}} का सी0टी0 स्कैन दिनांक {{p1CtDate}} को {{p1CtHosp}} में कराया गया है।{{if:p1CtNo| सी0टी0 स्कैन नं0 {{p1CtNo}} है।}}{{if:p1CtDoc| रिपोर्ट डॉ0 {{p1CtDoc}} द्वारा दी गयी है।}} रिपोर्ट में {{p1CtResult}} अंकित है। बाद अवलोकन संलग्न सी0डी0 है।\n\n}}{{if:p2On|{{if:p2Ct|अवलोकन सी0टी0 स्कैन रिपोर्ट — {{p2Role}} {{p2Name}}{{if:p2Father| {{p2Rel}} {{p2Father}}}}{{if:p2Addr| निवासी {{p2Addr}}}}{{if:p2Age| उम्र {{p2Age}} वर्ष}} का सी0टी0 स्कैन दिनांक {{p2CtDate}} को {{p2CtHosp}} में कराया गया है।{{if:p2CtNo| सी0टी0 स्कैन नं0 {{p2CtNo}} है।}}{{if:p2CtDoc| रिपोर्ट डॉ0 {{p2CtDoc}} द्वारा दी गयी है।}} रिपोर्ट में {{p2CtResult}} अंकित है। बाद अवलोकन संलग्न सी0डी0 है।\n\n}}}}{{if:p3On|{{if:p3Ct|अवलोकन सी0टी0 स्कैन रिपोर्ट — {{p3Role}} {{p3Name}}{{if:p3Father| {{p3Rel}} {{p3Father}}}}{{if:p3Addr| निवासी {{p3Addr}}}}{{if:p3Age| उम्र {{p3Age}} वर्ष}} का सी0टी0 स्कैन दिनांक {{p3CtDate}} को {{p3CtHosp}} में कराया गया है।{{if:p3CtNo| सी0टी0 स्कैन नं0 {{p3CtNo}} है।}}{{if:p3CtDoc| रिपोर्ट डॉ0 {{p3CtDoc}} द्वारा दी गयी है।}} रिपोर्ट में {{p3CtResult}} अंकित है। बाद अवलोकन संलग्न सी0डी0 है।\n\n}}}}{{if:p1Bht|{{if:p2On|{{if:p2Bht|श्रीमान जी, थाना कार्यालय से मुकदमा उपरोक्त से सम्बन्धित मजरूबगणों की बी0एच0टी0 रिपोर्ट प्राप्त हुई है, जिसका अवलोकन कर संलग्न सी0डी0 किया जाता है।\n\n}}{{ifnot:p2Bht|{{if:p3On|{{if:p3Bht|श्रीमान जी, थाना कार्यालय से मुकदमा उपरोक्त से सम्बन्धित मजरूबगणों की बी0एच0टी0 रिपोर्ट प्राप्त हुई है, जिसका अवलोकन कर संलग्न सी0डी0 किया जाता है।\n\n}}{{ifnot:p3Bht|श्रीमान जी, थाना कार्यालय से मुकदमा उपरोक्त से सम्बन्धित मजरूब की बी0एच0टी0 रिपोर्ट प्राप्त हुई है, जिसका अवलोकन कर संलग्न सी0डी0 किया जाता है।\n\n}}}}{{ifnot:p3On|श्रीमान जी, थाना कार्यालय से मुकदमा उपरोक्त से सम्बन्धित मजरूब की बी0एच0टी0 रिपोर्ट प्राप्त हुई है, जिसका अवलोकन कर संलग्न सी0डी0 किया जाता है।\n\n}}}}}}{{ifnot:p2On|{{if:p3On|{{if:p3Bht|श्रीमान जी, थाना कार्यालय से मुकदमा उपरोक्त से सम्बन्धित मजरूबगणों की बी0एच0टी0 रिपोर्ट प्राप्त हुई है, जिसका अवलोकन कर संलग्न सी0डी0 किया जाता है।\n\n}}{{ifnot:p3Bht|श्रीमान जी, थाना कार्यालय से मुकदमा उपरोक्त से सम्बन्धित मजरूब की बी0एच0टी0 रिपोर्ट प्राप्त हुई है, जिसका अवलोकन कर संलग्न सी0डी0 किया जाता है।\n\n}}}}{{ifnot:p3On|श्रीमान जी, थाना कार्यालय से मुकदमा उपरोक्त से सम्बन्धित मजरूब की बी0एच0टी0 रिपोर्ट प्राप्त हुई है, जिसका अवलोकन कर संलग्न सी0डी0 किया जाता है।\n\n}}}}}}{{ifnot:p1Bht|{{if:p2On|{{if:p2Bht|{{if:p3On|{{if:p3Bht|श्रीमान जी, थाना कार्यालय से मुकदमा उपरोक्त से सम्बन्धित मजरूबगणों की बी0एच0टी0 रिपोर्ट प्राप्त हुई है, जिसका अवलोकन कर संलग्न सी0डी0 किया जाता है।\n\n}}{{ifnot:p3Bht|श्रीमान जी, थाना कार्यालय से मुकदमा उपरोक्त से सम्बन्धित मजरूब की बी0एच0टी0 रिपोर्ट प्राप्त हुई है, जिसका अवलोकन कर संलग्न सी0डी0 किया जाता है।\n\n}}}}{{ifnot:p3On|श्रीमान जी, थाना कार्यालय से मुकदमा उपरोक्त से सम्बन्धित मजरूब की बी0एच0टी0 रिपोर्ट प्राप्त हुई है, जिसका अवलोकन कर संलग्न सी0डी0 किया जाता है।\n\n}}}}{{ifnot:p2Bht|{{if:p3On|{{if:p3Bht|श्रीमान जी, थाना कार्यालय से मुकदमा उपरोक्त से सम्बन्धित मजरूब की बी0एच0टी0 रिपोर्ट प्राप्त हुई है, जिसका अवलोकन कर संलग्न सी0डी0 किया जाता है।\n\n}}{{ifnot:p3Bht|}}}}{{ifnot:p3On|}}}}}}{{ifnot:p2On|{{if:p3On|{{if:p3Bht|श्रीमान जी, थाना कार्यालय से मुकदमा उपरोक्त से सम्बन्धित मजरूब की बी0एच0टी0 रिपोर्ट प्राप्त हुई है, जिसका अवलोकन कर संलग्न सी0डी0 किया जाता है।\n\n}}{{ifnot:p3Bht|}}}}{{ifnot:p3On|}}}}}}{{if:p1Bht|अवलोकन बी0एच0टी0 रिपोर्ट — {{p1BhtHosp}} में {{p1Role}} {{p1Name}}{{if:p1Father| {{p1Rel}} {{p1Father}}}}{{if:p1Addr| निवासी {{p1Addr}}}}{{if:p1Age| उम्र {{p1Age}} वर्ष}} का दवा-इलाज आई0पी0डी0 नं0 {{p1BhtIpd}} दिनांक {{p1BhtFrom}} से {{p1BhtTo}} तक{{if:p1BhtWard| {{p1BhtWard}} पर}} होना अंकित है। {{p1Role}} के {{p1BhtDiag}} अंकित है{{if:p1BhtRef|, जिसको {{p1BhtRef}} से रेफर किया गया है}}। बाद अवलोकन बी0एच0टी0 रिपोर्ट संलग्न सी0डी0 है।\n\n}}{{if:p2On|{{if:p2Bht|अवलोकन बी0एच0टी0 रिपोर्ट — {{p2BhtHosp}} में {{p2Role}} {{p2Name}}{{if:p2Father| {{p2Rel}} {{p2Father}}}}{{if:p2Addr| निवासी {{p2Addr}}}}{{if:p2Age| उम्र {{p2Age}} वर्ष}} का दवा-इलाज आई0पी0डी0 नं0 {{p2BhtIpd}} दिनांक {{p2BhtFrom}} से {{p2BhtTo}} तक{{if:p2BhtWard| {{p2BhtWard}} पर}} होना अंकित है। {{p2Role}} के {{p2BhtDiag}} अंकित है{{if:p2BhtRef|, जिसको {{p2BhtRef}} से रेफर किया गया है}}। बाद अवलोकन बी0एच0टी0 रिपोर्ट संलग्न सी0डी0 है।\n\n}}}}{{if:p3On|{{if:p3Bht|अवलोकन बी0एच0टी0 रिपोर्ट — {{p3BhtHosp}} में {{p3Role}} {{p3Name}}{{if:p3Father| {{p3Rel}} {{p3Father}}}}{{if:p3Addr| निवासी {{p3Addr}}}}{{if:p3Age| उम्र {{p3Age}} वर्ष}} का दवा-इलाज आई0पी0डी0 नं0 {{p3BhtIpd}} दिनांक {{p3BhtFrom}} से {{p3BhtTo}} तक{{if:p3BhtWard| {{p3BhtWard}} पर}} होना अंकित है। {{p3Role}} के {{p3BhtDiag}} अंकित है{{if:p3BhtRef|, जिसको {{p3BhtRef}} से रेफर किया गया है}}। बाद अवलोकन बी0एच0टी0 रिपोर्ट संलग्न सी0डी0 है।\n\n}}}}{{if:p1Sup|अवलोकन सप्लीमेंट्री (पूरक) चिकित्सीय रिपोर्ट — {{p1Role}} {{p1Name}}{{if:p1Father| {{p1Rel}} {{p1Father}}}}{{if:p1Addr| निवासी {{p1Addr}}}}{{if:p1Age| उम्र {{p1Age}} वर्ष}} की सप्लीमेंट्री रिपोर्ट दिनांक {{p1SupDate}} को {{p1SupHosp}} में डॉ0 {{p1SupDoc}} द्वारा तैयार की गयी है।{{if:p1SupMlc| यह रिपोर्ट मेडिकल परीक्षण (एम0एल0सी0) नं0 {{p1SupMlc}} से सम्बन्धित है।}} रिपोर्ट में अंतिम राय {{p1SupOpinion}} अंकित है। बाद अवलोकन संलग्न सी0डी0 है।\n\n}}{{if:p2On|{{if:p2Sup|अवलोकन सप्लीमेंट्री (पूरक) चिकित्सीय रिपोर्ट — {{p2Role}} {{p2Name}}{{if:p2Father| {{p2Rel}} {{p2Father}}}}{{if:p2Addr| निवासी {{p2Addr}}}}{{if:p2Age| उम्र {{p2Age}} वर्ष}} की सप्लीमेंट्री रिपोर्ट दिनांक {{p2SupDate}} को {{p2SupHosp}} में डॉ0 {{p2SupDoc}} द्वारा तैयार की गयी है।{{if:p2SupMlc| यह रिपोर्ट मेडिकल परीक्षण (एम0एल0सी0) नं0 {{p2SupMlc}} से सम्बन्धित है।}} रिपोर्ट में अंतिम राय {{p2SupOpinion}} अंकित है। बाद अवलोकन संलग्न सी0डी0 है।\n\n}}}}{{if:p3On|{{if:p3Sup|अवलोकन सप्लीमेंट्री (पूरक) चिकित्सीय रिपोर्ट — {{p3Role}} {{p3Name}}{{if:p3Father| {{p3Rel}} {{p3Father}}}}{{if:p3Addr| निवासी {{p3Addr}}}}{{if:p3Age| उम्र {{p3Age}} वर्ष}} की सप्लीमेंट्री रिपोर्ट दिनांक {{p3SupDate}} को {{p3SupHosp}} में डॉ0 {{p3SupDoc}} द्वारा तैयार की गयी है।{{if:p3SupMlc| यह रिपोर्ट मेडिकल परीक्षण (एम0एल0सी0) नं0 {{p3SupMlc}} से सम्बन्धित है।}} रिपोर्ट में अंतिम राय {{p3SupOpinion}} अंकित है। बाद अवलोकन संलग्न सी0डी0 है।\n\n}}}}",
       "keys": [
         {
           "key_name": "p1Role",
@@ -8989,7 +8991,7 @@
           "field_type": "checkbox",
           "is_required": 0,
           "default_value": "हाँ",
-          "sort_order": 6,
+          "sort_order": 2,
           "dropdown_options": "{\"hint\": \"इस व्यक्ति के मेडिकल प्रपत्र (MLC) का अवलोकन लिखना है तो टिक करें — अस्पताल, तारीख, डॉक्टर, चोटें भरने के बॉक्स खुलेंगे\"}"
         },
         {
@@ -8999,7 +9001,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: सीएचसी बछरावां\", \"showIf\": \"p1Mlc\", \"hint\": \"जिस अस्पताल में मेडिकल हुआ, जैसे: सीएचसी बछरावां\"}",
-          "sort_order": 7
+          "sort_order": 3
         },
         {
           "key_name": "p1MlcDate",
@@ -9008,7 +9010,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: 20.03.2025\", \"showIf\": \"p1Mlc\", \"hint\": \"मेडिकल की तारीख बिंदु लगाकर, जैसे: 20.03.2025\"}",
-          "sort_order": 8
+          "sort_order": 4
         },
         {
           "key_name": "p1MlcTime",
@@ -9017,7 +9019,7 @@
           "is_required": 0,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: 12.55 एएम\", \"showIf\": \"p1Mlc\", \"hint\": \"मेडिकल का समय जैसा MLC पर लिखा है, जैसे: 12.55 एएम\"}",
-          "sort_order": 9
+          "sort_order": 5
         },
         {
           "key_name": "p1MlcDoc",
@@ -9026,7 +9028,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: इन्द्रभूषण जायसवाल\", \"showIf\": \"p1Mlc\", \"hint\": \"मेडिकल करने वाले डॉक्टर का सिर्फ़ नाम, जैसे: इन्द्रभूषण जायसवाल (\\\"डॉ0\\\" अपने आप लगता है)\"}",
-          "sort_order": 10
+          "sort_order": 6
         },
         {
           "key_name": "p1MlcInj",
@@ -9035,7 +9037,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: 1. L/W (SUPERFICIAL) SKIN DEEP OF SIZE 2.5X0.3 CM ON LEFT FRONTAL REGION … 2. ABRASION OF SIZE 5X0.5 CM …\", \"showIf\": \"p1Mlc\", \"hint\": \"चोटों का विवरण कागज़ पर जैसा लिखा है वैसा ही (अंग्रेज़ी हो तो अंग्रेज़ी में) — हर चोट नई लाइन में 1. 2. …\"}",
-          "sort_order": 11
+          "sort_order": 7
         },
         {
           "key_name": "p1MlcOpinion",
@@ -9044,7 +9046,7 @@
           "is_required": 0,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: चोट नं0 01 व 03 को छोड़कर शेष साधारण प्रकृति की तथा एक्स-रे स्कल, सीटी हेड, कलाई के ज्वाइण्ट के एक्स-रे के लिये जिला अस्पताल रेफर किया गया है\", \"showIf\": \"p1Mlc\", \"hint\": \"डॉक्टर की राय / रेफर जैसा लिखा हो, जैसे: चोट नं0 01 व 03 को छोड़कर शेष साधारण… — न हो तो खाली\"}",
-          "sort_order": 12
+          "sort_order": 8
         },
         {
           "key_name": "p1MlcWeapon",
@@ -9053,7 +9055,7 @@
           "is_required": 1,
           "default_value": "कठोर व कुन्द वस्तु",
           "dropdown_options": "{\"options\": [\"कठोर व कुन्द वस्तु\", \"धारदार वस्तु\", \"नहीं लिखना\"], \"showIf\": \"p1Mlc\"}",
-          "sort_order": 13
+          "sort_order": 9
         },
         {
           "key_name": "p1Er",
@@ -9061,7 +9063,7 @@
           "field_type": "checkbox",
           "is_required": 0,
           "default_value": "",
-          "sort_order": 14,
+          "sort_order": 10,
           "dropdown_options": "{\"hint\": \"इमरजेंसी रजिस्टर की प्रमाणित प्रति का अवलोकन लिखना है तो टिक करें\"}"
         },
         {
@@ -9071,7 +9073,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: सीएचसी बछरावां\", \"showIf\": \"p1Er\", \"hint\": \"अस्पताल का नाम, जैसे: सीएचसी बछरावां\"}",
-          "sort_order": 15
+          "sort_order": 11
         },
         {
           "key_name": "p1ErDate",
@@ -9080,7 +9082,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: 03.02.2026\", \"showIf\": \"p1Er\", \"hint\": \"इमरजेंसी में दर्ज होने की तारीख बिंदु लगाकर, जैसे: 20.03.2025\"}",
-          "sort_order": 16
+          "sort_order": 12
         },
         {
           "key_name": "p1ErTime",
@@ -9089,7 +9091,7 @@
           "is_required": 0,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: 9.20 बजे\", \"showIf\": \"p1Er\", \"hint\": \"इमरजेंसी में दर्ज समय, जैसे: 9.20 बजे\"}",
-          "sort_order": 17
+          "sort_order": 13
         },
         {
           "key_name": "p1ErDoc",
@@ -9098,7 +9100,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: अभय चतुर्वेदी\", \"showIf\": \"p1Er\", \"hint\": \"डॉक्टर का सिर्फ़ नाम, जैसे: अभय चतुर्वेदी\"}",
-          "sort_order": 18
+          "sort_order": 14
         },
         {
           "key_name": "p1ErInj",
@@ -9107,7 +9109,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: 1. Swelling laceration injury of size 5*.5*.2 cm present on Rt. Parietal region … Advise- Refer dist. Hospital Rbl. X-ray Lt. forearm, X-ray skull\", \"showIf\": \"p1Er\", \"hint\": \"चोटें / Advise कागज़ पर जैसा लिखा है वैसा ही (अंग्रेज़ी हो तो अंग्रेज़ी में) — हर चोट नई लाइन में 1. 2. …\"}",
-          "sort_order": 19
+          "sort_order": 15
         },
         {
           "key_name": "p1Xray",
@@ -9115,7 +9117,7 @@
           "field_type": "checkbox",
           "is_required": 0,
           "default_value": "",
-          "sort_order": 20,
+          "sort_order": 16,
           "dropdown_options": "{\"hint\": \"एक्स-रे रिपोर्ट का अवलोकन लिखना है तो टिक करें\"}"
         },
         {
@@ -9125,7 +9127,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: 14.07.2025\", \"showIf\": \"p1Xray\", \"hint\": \"एक्स-रे की तारीख बिंदु लगाकर, जैसे: 20.03.2025\"}",
-          "sort_order": 21
+          "sort_order": 17
         },
         {
           "key_name": "p1XrayHosp",
@@ -9134,7 +9136,7 @@
           "is_required": 1,
           "default_value": "जिला अस्पताल रायबरेली",
           "dropdown_options": "{\"placeholder\": \"जैसे: जिला अस्पताल रायबरेली\", \"showIf\": \"p1Xray\", \"hint\": \"जहाँ एक्स-रे हुआ, जैसे: जिला अस्पताल रायबरेली\"}",
-          "sort_order": 22
+          "sort_order": 18
         },
         {
           "key_name": "p1XraySent",
@@ -9143,7 +9145,7 @@
           "is_required": 0,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: हो0गा0 0232 अवधेश कुमार थाना बछरावां\", \"showIf\": \"p1Xray\", \"hint\": \"मजरूब को किसके साथ भिजवाकर एक्स-रे कराया, जैसे: हो0गा0 0232 अवधेश कुमार — न हो तो खाली\"}",
-          "sort_order": 23
+          "sort_order": 19
         },
         {
           "key_name": "p1XrayNo",
@@ -9152,7 +9154,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: ML-3455/3456\", \"showIf\": \"p1Xray\", \"hint\": \"एक्स-रे नम्बर जैसा रिपोर्ट पर है, जैसे: ML-3455/3456\"}",
-          "sort_order": 24
+          "sort_order": 20
         },
         {
           "key_name": "p1XrayDoc",
@@ -9161,7 +9163,7 @@
           "is_required": 0,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: अल्ताफ हुसैन\", \"showIf\": \"p1Xray\", \"hint\": \"रेडियोलॉजिस्ट का नाम — न हो तो खाली\"}",
-          "sort_order": 25
+          "sort_order": 21
         },
         {
           "key_name": "p1XrayResult",
@@ -9170,7 +9172,61 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: चेस्ट व दाहिने घुटने का एक्स-रे होना तथा एक्स-रे चेस्ट – NAD और एक्स-रे राईट नी – NAD होना\", \"showIf\": \"p1Xray\", \"hint\": \"रिपोर्ट में क्या लिखा है, जैसे: एक्स-रे चेस्ट – NAD और एक्स-रे राईट नी – NAD होना\"}",
+          "sort_order": 22
+        },
+        {
+          "key_name": "p1Ct",
+          "label": "सीटी स्कैन रिपोर्ट का अवलोकन",
+          "field_type": "checkbox",
+          "is_required": 0,
+          "default_value": "",
+          "dropdown_options": "{\"hint\": \"सीटी स्कैन (CT) रिपोर्ट का अवलोकन लिखना है तो टिक करें — तारीख, अस्पताल, रिपोर्ट भरने के बॉक्स खुलेंगे\"}",
+          "sort_order": 23
+        },
+        {
+          "key_name": "p1CtDate",
+          "label": "सीटी स्कैन — दिनांक",
+          "field_type": "text",
+          "is_required": 1,
+          "default_value": null,
+          "dropdown_options": "{\"placeholder\": \"जैसे: 15.07.2025\", \"showIf\": \"p1Ct\", \"hint\": \"सीटी स्कैन की तारीख बिंदु लगाकर, जैसे: 15.07.2025\"}",
+          "sort_order": 24
+        },
+        {
+          "key_name": "p1CtHosp",
+          "label": "सीटी स्कैन — अस्पताल",
+          "field_type": "text",
+          "is_required": 1,
+          "default_value": "जिला अस्पताल रायबरेली",
+          "dropdown_options": "{\"placeholder\": \"जैसे: जिला अस्पताल रायबरेली\", \"showIf\": \"p1Ct\", \"hint\": \"जहाँ सीटी स्कैन हुआ, जैसे: जिला अस्पताल रायबरेली\"}",
+          "sort_order": 25
+        },
+        {
+          "key_name": "p1CtNo",
+          "label": "सीटी स्कैन नं0 (वैकल्पिक)",
+          "field_type": "text",
+          "is_required": 0,
+          "default_value": null,
+          "dropdown_options": "{\"placeholder\": \"जैसे: CT-1245\", \"showIf\": \"p1Ct\", \"hint\": \"सीटी स्कैन नम्बर जैसा रिपोर्ट पर है — न हो तो खाली\"}",
           "sort_order": 26
+        },
+        {
+          "key_name": "p1CtDoc",
+          "label": "सीटी स्कैन — डॉक्टर का नाम (वैकल्पिक)",
+          "field_type": "text",
+          "is_required": 0,
+          "default_value": null,
+          "dropdown_options": "{\"placeholder\": \"जैसे: अल्ताफ हुसैन\", \"showIf\": \"p1Ct\", \"hint\": \"रिपोर्ट देने वाले डॉक्टर (रेडियोलॉजिस्ट) का सिर्फ़ नाम — न हो तो खाली\"}",
+          "sort_order": 27
+        },
+        {
+          "key_name": "p1CtResult",
+          "label": "सीटी स्कैन — रिपोर्ट में क्या अंकित है",
+          "field_type": "multiline",
+          "is_required": 1,
+          "default_value": null,
+          "dropdown_options": "{\"placeholder\": \"जैसे: सीटी हेड – NAD होना\", \"showIf\": \"p1Ct\", \"hint\": \"रिपोर्ट में क्या लिखा है, जैसे: सीटी हेड – NAD होना\"}",
+          "sort_order": 28
         },
         {
           "key_name": "p1Bht",
@@ -9178,7 +9234,7 @@
           "field_type": "checkbox",
           "is_required": 0,
           "default_value": "",
-          "sort_order": 27,
+          "sort_order": 29,
           "dropdown_options": "{\"hint\": \"अस्पताल में भर्ती रहा हो तो BHT (भर्ती रिपोर्ट) का अवलोकन लिखने के लिए टिक करें\"}"
         },
         {
@@ -9188,7 +9244,7 @@
           "is_required": 1,
           "default_value": "राणा बेनी माधव सिंह जिला अस्पताल रायबरेली",
           "dropdown_options": "{\"placeholder\": \"जैसे: राणा बेनी माधव सिंह जिला अस्पताल रायबरेली\", \"showIf\": \"p1Bht\", \"hint\": \"जहाँ भर्ती रहा, जैसे: राणा बेनी माधव सिंह जिला अस्पताल रायबरेली\"}",
-          "sort_order": 28
+          "sort_order": 30
         },
         {
           "key_name": "p1BhtIpd",
@@ -9197,7 +9253,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: 20260002763\", \"showIf\": \"p1Bht\", \"hint\": \"IPD नम्बर जैसा BHT पर है, जैसे: 20260002763\"}",
-          "sort_order": 29
+          "sort_order": 31
         },
         {
           "key_name": "p1BhtFrom",
@@ -9206,7 +9262,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: 03.02.2026\", \"showIf\": \"p1Bht\", \"hint\": \"भर्ती होने की तारीख बिंदु लगाकर, जैसे: 20.03.2025\"}",
-          "sort_order": 30
+          "sort_order": 32
         },
         {
           "key_name": "p1BhtTo",
@@ -9215,7 +9271,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: 13.02.2026\", \"showIf\": \"p1Bht\", \"hint\": \"छुट्टी (डिस्चार्ज) की तारीख बिंदु लगाकर, जैसे: 20.03.2025\"}",
-          "sort_order": 31
+          "sort_order": 33
         },
         {
           "key_name": "p1BhtWard",
@@ -9224,7 +9280,7 @@
           "is_required": 0,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: वार्ड नं0 2 में बेड नं0 11\", \"showIf\": \"p1Bht\", \"hint\": \"वार्ड व बेड नम्बर, जैसे: वार्ड नं0 2 में बेड नं0 11 — न हो तो खाली\"}",
-          "sort_order": 32
+          "sort_order": 34
         },
         {
           "key_name": "p1BhtDiag",
@@ -9233,7 +9289,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: हेड इन्जरी, इन्जरी आन लेफ्ट फोरआर्म\", \"showIf\": \"p1Bht\", \"hint\": \"BHT पर लिखी चोट / बीमारी, जैसे: हेड इन्जरी, इन्जरी आन लेफ्ट फोरआर्म\"}",
-          "sort_order": 33
+          "sort_order": 35
         },
         {
           "key_name": "p1BhtRef",
@@ -9242,7 +9298,61 @@
           "is_required": 0,
           "default_value": "सीएचसी बछरावां रायबरेली",
           "dropdown_options": "{\"placeholder\": \"जैसे: सीएचसी बछरावां रायबरेली\", \"showIf\": \"p1Bht\", \"hint\": \"कहाँ से रेफर होकर आया, जैसे: सीएचसी बछरावां — न हो तो खाली\"}",
-          "sort_order": 34
+          "sort_order": 36
+        },
+        {
+          "key_name": "p1Sup",
+          "label": "सप्लीमेंट्री (पूरक) रिपोर्ट का अवलोकन",
+          "field_type": "checkbox",
+          "is_required": 0,
+          "default_value": "",
+          "dropdown_options": "{\"hint\": \"एक्स-रे / सीटी के बाद डॉक्टर ने सप्लीमेंट्री (पूरक / अंतिम) रिपोर्ट दी हो तो टिक करें\"}",
+          "sort_order": 37
+        },
+        {
+          "key_name": "p1SupDate",
+          "label": "सप्लीमेंट्री — दिनांक",
+          "field_type": "text",
+          "is_required": 1,
+          "default_value": null,
+          "dropdown_options": "{\"placeholder\": \"जैसे: 18.07.2025\", \"showIf\": \"p1Sup\", \"hint\": \"सप्लीमेंट्री रिपोर्ट की तारीख बिंदु लगाकर, जैसे: 18.07.2025\"}",
+          "sort_order": 38
+        },
+        {
+          "key_name": "p1SupHosp",
+          "label": "सप्लीमेंट्री — अस्पताल",
+          "field_type": "text",
+          "is_required": 1,
+          "default_value": null,
+          "dropdown_options": "{\"placeholder\": \"जैसे: सीएचसी बछरावां\", \"showIf\": \"p1Sup\", \"hint\": \"जिस अस्पताल से सप्लीमेंट्री रिपोर्ट बनी, जैसे: सीएचसी बछरावां\"}",
+          "sort_order": 39
+        },
+        {
+          "key_name": "p1SupDoc",
+          "label": "सप्लीमेंट्री — बनाने वाले डॉक्टर का नाम",
+          "field_type": "text",
+          "is_required": 1,
+          "default_value": null,
+          "dropdown_options": "{\"placeholder\": \"जैसे: इन्द्रभूषण जायसवाल\", \"showIf\": \"p1Sup\", \"hint\": \"सप्लीमेंट्री रिपोर्ट बनाने वाले डॉक्टर का सिर्फ़ नाम (\\\"डॉ0\\\" अपने आप लगता है)\"}",
+          "sort_order": 40
+        },
+        {
+          "key_name": "p1SupMlc",
+          "label": "किस MLC से सम्बन्धित (वैकल्पिक)",
+          "field_type": "text",
+          "is_required": 0,
+          "default_value": null,
+          "dropdown_options": "{\"placeholder\": \"जैसे: 125/2025\", \"showIf\": \"p1Sup\", \"hint\": \"जिस मेडिकल (MLC) की यह पूरक रिपोर्ट है उसका नम्बर — न हो तो खाली\"}",
+          "sort_order": 41
+        },
+        {
+          "key_name": "p1SupOpinion",
+          "label": "सप्लीमेंट्री — अंतिम राय",
+          "field_type": "multiline",
+          "is_required": 1,
+          "default_value": null,
+          "dropdown_options": "{\"placeholder\": \"जैसे: चोट नं0 01 गंभीर प्रकृति की (फ्रैक्चर) तथा शेष चोटें साधारण प्रकृति की\", \"showIf\": \"p1Sup\", \"hint\": \"डॉक्टर की अंतिम राय जैसी लिखी है, जैसे: चोट नं0 01 गंभीर प्रकृति की (फ्रैक्चर)…\"}",
+          "sort_order": 42
         },
         {
           "key_name": "p2On",
@@ -9250,7 +9360,7 @@
           "field_type": "checkbox",
           "is_required": 0,
           "default_value": "",
-          "sort_order": 35,
+          "sort_order": 43,
           "dropdown_options": "{\"hint\": \"दूसरे / तीसरे व्यक्ति का भी अवलोकन लिखना है तो टिक करें — उसके बॉक्स खुल जायेंगे\"}"
         },
         {
@@ -9260,7 +9370,7 @@
           "is_required": 1,
           "default_value": "मजरूब",
           "dropdown_options": "{\"options\": [\"मजरूब\", \"मजरूब/वादी\", \"मजरूबा\", \"मजरूबा/वादिनी\", \"वादी\", \"वादिनी\", \"पीड़ित\", \"पीड़िता\", \"अभियुक्त\", \"अभियुक्ता\"], \"showIf\": \"p2On\", \"hint\": \"यह व्यक्ति मुकदमे में कौन है — मजरूब / वादी / अभियुक्त…; बहुवचन शब्द अपने आप बनते हैं\"}",
-          "sort_order": 36
+          "sort_order": 44
         },
         {
           "key_name": "p2Card",
@@ -9269,7 +9379,7 @@
           "default_value": null,
           "is_required": 1,
           "dropdown_options": "{\"showIf\": \"p2On\", \"hint\": \"व्यक्ति का कार्ड — नाम, सम्बन्ध, पिता / पति, पता, उम्र (उम्र न पता हो तो खाली)। ऊपर \\\"📁 मुकदमे से भरें\\\" से वादी / अभियुक्त चुन सकते हैं।\", \"expand\": {\"p2Name\": \"name\", \"p2Rel\": \"relationType\", \"p2Father\": \"fatherOrHusbandName\", \"p2Addr\": \"fullAddress\", \"p2Age\": \"age\"}}",
-          "sort_order": 37
+          "sort_order": 45
         },
         {
           "key_name": "p2Mlc",
@@ -9278,7 +9388,7 @@
           "is_required": 0,
           "default_value": "",
           "dropdown_options": "{\"showIf\": \"p2On\", \"hint\": \"इस व्यक्ति के मेडिकल प्रपत्र (MLC) का अवलोकन लिखना है तो टिक करें — अस्पताल, तारीख, डॉक्टर, चोटें भरने के बॉक्स खुलेंगे\"}",
-          "sort_order": 42
+          "sort_order": 46
         },
         {
           "key_name": "p2MlcHosp",
@@ -9287,7 +9397,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: सीएचसी बछरावां\", \"showIf\": \"p2On & p2Mlc\", \"hint\": \"जिस अस्पताल में मेडिकल हुआ, जैसे: सीएचसी बछरावां\"}",
-          "sort_order": 43
+          "sort_order": 47
         },
         {
           "key_name": "p2MlcDate",
@@ -9296,7 +9406,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: 20.03.2025\", \"showIf\": \"p2On & p2Mlc\", \"hint\": \"मेडिकल की तारीख बिंदु लगाकर, जैसे: 20.03.2025\"}",
-          "sort_order": 44
+          "sort_order": 48
         },
         {
           "key_name": "p2MlcTime",
@@ -9305,7 +9415,7 @@
           "is_required": 0,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: 12.55 एएम\", \"showIf\": \"p2On & p2Mlc\", \"hint\": \"मेडिकल का समय जैसा MLC पर लिखा है, जैसे: 12.55 एएम\"}",
-          "sort_order": 45
+          "sort_order": 49
         },
         {
           "key_name": "p2MlcDoc",
@@ -9314,7 +9424,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: इन्द्रभूषण जायसवाल\", \"showIf\": \"p2On & p2Mlc\", \"hint\": \"मेडिकल करने वाले डॉक्टर का सिर्फ़ नाम, जैसे: इन्द्रभूषण जायसवाल (\\\"डॉ0\\\" अपने आप लगता है)\"}",
-          "sort_order": 46
+          "sort_order": 50
         },
         {
           "key_name": "p2MlcInj",
@@ -9323,7 +9433,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: 1. L/W (SUPERFICIAL) SKIN DEEP OF SIZE 2.5X0.3 CM ON LEFT FRONTAL REGION … 2. ABRASION OF SIZE 5X0.5 CM …\", \"showIf\": \"p2On & p2Mlc\", \"hint\": \"चोटों का विवरण कागज़ पर जैसा लिखा है वैसा ही (अंग्रेज़ी हो तो अंग्रेज़ी में) — हर चोट नई लाइन में 1. 2. …\"}",
-          "sort_order": 47
+          "sort_order": 51
         },
         {
           "key_name": "p2MlcOpinion",
@@ -9332,7 +9442,7 @@
           "is_required": 0,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: चोट नं0 01 व 03 को छोड़कर शेष साधारण प्रकृति की तथा एक्स-रे स्कल, सीटी हेड, कलाई के ज्वाइण्ट के एक्स-रे के लिये जिला अस्पताल रेफर किया गया है\", \"showIf\": \"p2On & p2Mlc\", \"hint\": \"डॉक्टर की राय / रेफर जैसा लिखा हो, जैसे: चोट नं0 01 व 03 को छोड़कर शेष साधारण… — न हो तो खाली\"}",
-          "sort_order": 48
+          "sort_order": 52
         },
         {
           "key_name": "p2MlcWeapon",
@@ -9341,7 +9451,7 @@
           "is_required": 1,
           "default_value": "कठोर व कुन्द वस्तु",
           "dropdown_options": "{\"options\": [\"कठोर व कुन्द वस्तु\", \"धारदार वस्तु\", \"नहीं लिखना\"], \"showIf\": \"p2On & p2Mlc\"}",
-          "sort_order": 49
+          "sort_order": 53
         },
         {
           "key_name": "p2Er",
@@ -9350,7 +9460,7 @@
           "is_required": 0,
           "default_value": "",
           "dropdown_options": "{\"showIf\": \"p2On\", \"hint\": \"इमरजेंसी रजिस्टर की प्रमाणित प्रति का अवलोकन लिखना है तो टिक करें\"}",
-          "sort_order": 50
+          "sort_order": 54
         },
         {
           "key_name": "p2ErHosp",
@@ -9359,7 +9469,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: सीएचसी बछरावां\", \"showIf\": \"p2On & p2Er\", \"hint\": \"अस्पताल का नाम, जैसे: सीएचसी बछरावां\"}",
-          "sort_order": 51
+          "sort_order": 55
         },
         {
           "key_name": "p2ErDate",
@@ -9368,7 +9478,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: 03.02.2026\", \"showIf\": \"p2On & p2Er\", \"hint\": \"इमरजेंसी में दर्ज होने की तारीख बिंदु लगाकर, जैसे: 20.03.2025\"}",
-          "sort_order": 52
+          "sort_order": 56
         },
         {
           "key_name": "p2ErTime",
@@ -9377,7 +9487,7 @@
           "is_required": 0,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: 9.20 बजे\", \"showIf\": \"p2On & p2Er\", \"hint\": \"इमरजेंसी में दर्ज समय, जैसे: 9.20 बजे\"}",
-          "sort_order": 53
+          "sort_order": 57
         },
         {
           "key_name": "p2ErDoc",
@@ -9386,7 +9496,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: अभय चतुर्वेदी\", \"showIf\": \"p2On & p2Er\", \"hint\": \"डॉक्टर का सिर्फ़ नाम, जैसे: अभय चतुर्वेदी\"}",
-          "sort_order": 54
+          "sort_order": 58
         },
         {
           "key_name": "p2ErInj",
@@ -9395,7 +9505,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: 1. Swelling laceration injury of size 5*.5*.2 cm present on Rt. Parietal region … Advise- Refer dist. Hospital Rbl. X-ray Lt. forearm, X-ray skull\", \"showIf\": \"p2On & p2Er\", \"hint\": \"चोटें / Advise कागज़ पर जैसा लिखा है वैसा ही (अंग्रेज़ी हो तो अंग्रेज़ी में) — हर चोट नई लाइन में 1. 2. …\"}",
-          "sort_order": 55
+          "sort_order": 59
         },
         {
           "key_name": "p2Xray",
@@ -9404,7 +9514,7 @@
           "is_required": 0,
           "default_value": "",
           "dropdown_options": "{\"showIf\": \"p2On\", \"hint\": \"एक्स-रे रिपोर्ट का अवलोकन लिखना है तो टिक करें\"}",
-          "sort_order": 56
+          "sort_order": 60
         },
         {
           "key_name": "p2XrayDate",
@@ -9413,7 +9523,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: 14.07.2025\", \"showIf\": \"p2On & p2Xray\", \"hint\": \"एक्स-रे की तारीख बिंदु लगाकर, जैसे: 20.03.2025\"}",
-          "sort_order": 57
+          "sort_order": 61
         },
         {
           "key_name": "p2XrayHosp",
@@ -9422,7 +9532,7 @@
           "is_required": 1,
           "default_value": "जिला अस्पताल रायबरेली",
           "dropdown_options": "{\"placeholder\": \"जैसे: जिला अस्पताल रायबरेली\", \"showIf\": \"p2On & p2Xray\", \"hint\": \"जहाँ एक्स-रे हुआ, जैसे: जिला अस्पताल रायबरेली\"}",
-          "sort_order": 58
+          "sort_order": 62
         },
         {
           "key_name": "p2XraySent",
@@ -9431,7 +9541,7 @@
           "is_required": 0,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: हो0गा0 0232 अवधेश कुमार थाना बछरावां\", \"showIf\": \"p2On & p2Xray\", \"hint\": \"मजरूब को किसके साथ भिजवाकर एक्स-रे कराया, जैसे: हो0गा0 0232 अवधेश कुमार — न हो तो खाली\"}",
-          "sort_order": 59
+          "sort_order": 63
         },
         {
           "key_name": "p2XrayNo",
@@ -9440,7 +9550,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: ML-3455/3456\", \"showIf\": \"p2On & p2Xray\", \"hint\": \"एक्स-रे नम्बर जैसा रिपोर्ट पर है, जैसे: ML-3455/3456\"}",
-          "sort_order": 60
+          "sort_order": 64
         },
         {
           "key_name": "p2XrayDoc",
@@ -9449,7 +9559,7 @@
           "is_required": 0,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: अल्ताफ हुसैन\", \"showIf\": \"p2On & p2Xray\", \"hint\": \"रेडियोलॉजिस्ट का नाम — न हो तो खाली\"}",
-          "sort_order": 61
+          "sort_order": 65
         },
         {
           "key_name": "p2XrayResult",
@@ -9458,7 +9568,61 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: चेस्ट व दाहिने घुटने का एक्स-रे होना तथा एक्स-रे चेस्ट – NAD और एक्स-रे राईट नी – NAD होना\", \"showIf\": \"p2On & p2Xray\", \"hint\": \"रिपोर्ट में क्या लिखा है, जैसे: एक्स-रे चेस्ट – NAD और एक्स-रे राईट नी – NAD होना\"}",
-          "sort_order": 62
+          "sort_order": 66
+        },
+        {
+          "key_name": "p2Ct",
+          "label": "सीटी स्कैन रिपोर्ट का अवलोकन",
+          "field_type": "checkbox",
+          "is_required": 0,
+          "default_value": "",
+          "dropdown_options": "{\"showIf\": \"p2On\", \"hint\": \"सीटी स्कैन (CT) रिपोर्ट का अवलोकन लिखना है तो टिक करें — तारीख, अस्पताल, रिपोर्ट भरने के बॉक्स खुलेंगे\"}",
+          "sort_order": 67
+        },
+        {
+          "key_name": "p2CtDate",
+          "label": "सीटी स्कैन — दिनांक",
+          "field_type": "text",
+          "is_required": 1,
+          "default_value": null,
+          "dropdown_options": "{\"placeholder\": \"जैसे: 15.07.2025\", \"showIf\": \"p2On & p2Ct\", \"hint\": \"सीटी स्कैन की तारीख बिंदु लगाकर, जैसे: 15.07.2025\"}",
+          "sort_order": 68
+        },
+        {
+          "key_name": "p2CtHosp",
+          "label": "सीटी स्कैन — अस्पताल",
+          "field_type": "text",
+          "is_required": 1,
+          "default_value": "जिला अस्पताल रायबरेली",
+          "dropdown_options": "{\"placeholder\": \"जैसे: जिला अस्पताल रायबरेली\", \"showIf\": \"p2On & p2Ct\", \"hint\": \"जहाँ सीटी स्कैन हुआ, जैसे: जिला अस्पताल रायबरेली\"}",
+          "sort_order": 69
+        },
+        {
+          "key_name": "p2CtNo",
+          "label": "सीटी स्कैन नं0 (वैकल्पिक)",
+          "field_type": "text",
+          "is_required": 0,
+          "default_value": null,
+          "dropdown_options": "{\"placeholder\": \"जैसे: CT-1245\", \"showIf\": \"p2On & p2Ct\", \"hint\": \"सीटी स्कैन नम्बर जैसा रिपोर्ट पर है — न हो तो खाली\"}",
+          "sort_order": 70
+        },
+        {
+          "key_name": "p2CtDoc",
+          "label": "सीटी स्कैन — डॉक्टर का नाम (वैकल्पिक)",
+          "field_type": "text",
+          "is_required": 0,
+          "default_value": null,
+          "dropdown_options": "{\"placeholder\": \"जैसे: अल्ताफ हुसैन\", \"showIf\": \"p2On & p2Ct\", \"hint\": \"रिपोर्ट देने वाले डॉक्टर (रेडियोलॉजिस्ट) का सिर्फ़ नाम — न हो तो खाली\"}",
+          "sort_order": 71
+        },
+        {
+          "key_name": "p2CtResult",
+          "label": "सीटी स्कैन — रिपोर्ट में क्या अंकित है",
+          "field_type": "multiline",
+          "is_required": 1,
+          "default_value": null,
+          "dropdown_options": "{\"placeholder\": \"जैसे: सीटी हेड – NAD होना\", \"showIf\": \"p2On & p2Ct\", \"hint\": \"रिपोर्ट में क्या लिखा है, जैसे: सीटी हेड – NAD होना\"}",
+          "sort_order": 72
         },
         {
           "key_name": "p2Bht",
@@ -9467,7 +9631,7 @@
           "is_required": 0,
           "default_value": "",
           "dropdown_options": "{\"showIf\": \"p2On\", \"hint\": \"अस्पताल में भर्ती रहा हो तो BHT (भर्ती रिपोर्ट) का अवलोकन लिखने के लिए टिक करें\"}",
-          "sort_order": 63
+          "sort_order": 73
         },
         {
           "key_name": "p2BhtHosp",
@@ -9476,7 +9640,7 @@
           "is_required": 1,
           "default_value": "राणा बेनी माधव सिंह जिला अस्पताल रायबरेली",
           "dropdown_options": "{\"placeholder\": \"जैसे: राणा बेनी माधव सिंह जिला अस्पताल रायबरेली\", \"showIf\": \"p2On & p2Bht\", \"hint\": \"जहाँ भर्ती रहा, जैसे: राणा बेनी माधव सिंह जिला अस्पताल रायबरेली\"}",
-          "sort_order": 64
+          "sort_order": 74
         },
         {
           "key_name": "p2BhtIpd",
@@ -9485,7 +9649,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: 20260002763\", \"showIf\": \"p2On & p2Bht\", \"hint\": \"IPD नम्बर जैसा BHT पर है, जैसे: 20260002763\"}",
-          "sort_order": 65
+          "sort_order": 75
         },
         {
           "key_name": "p2BhtFrom",
@@ -9494,7 +9658,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: 03.02.2026\", \"showIf\": \"p2On & p2Bht\", \"hint\": \"भर्ती होने की तारीख बिंदु लगाकर, जैसे: 20.03.2025\"}",
-          "sort_order": 66
+          "sort_order": 76
         },
         {
           "key_name": "p2BhtTo",
@@ -9503,7 +9667,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: 13.02.2026\", \"showIf\": \"p2On & p2Bht\", \"hint\": \"छुट्टी (डिस्चार्ज) की तारीख बिंदु लगाकर, जैसे: 20.03.2025\"}",
-          "sort_order": 67
+          "sort_order": 77
         },
         {
           "key_name": "p2BhtWard",
@@ -9512,7 +9676,7 @@
           "is_required": 0,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: वार्ड नं0 2 में बेड नं0 11\", \"showIf\": \"p2On & p2Bht\", \"hint\": \"वार्ड व बेड नम्बर, जैसे: वार्ड नं0 2 में बेड नं0 11 — न हो तो खाली\"}",
-          "sort_order": 68
+          "sort_order": 78
         },
         {
           "key_name": "p2BhtDiag",
@@ -9521,7 +9685,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: हेड इन्जरी, इन्जरी आन लेफ्ट फोरआर्म\", \"showIf\": \"p2On & p2Bht\", \"hint\": \"BHT पर लिखी चोट / बीमारी, जैसे: हेड इन्जरी, इन्जरी आन लेफ्ट फोरआर्म\"}",
-          "sort_order": 69
+          "sort_order": 79
         },
         {
           "key_name": "p2BhtRef",
@@ -9530,7 +9694,61 @@
           "is_required": 0,
           "default_value": "सीएचसी बछरावां रायबरेली",
           "dropdown_options": "{\"placeholder\": \"जैसे: सीएचसी बछरावां रायबरेली\", \"showIf\": \"p2On & p2Bht\", \"hint\": \"कहाँ से रेफर होकर आया, जैसे: सीएचसी बछरावां — न हो तो खाली\"}",
-          "sort_order": 70
+          "sort_order": 80
+        },
+        {
+          "key_name": "p2Sup",
+          "label": "सप्लीमेंट्री (पूरक) रिपोर्ट का अवलोकन",
+          "field_type": "checkbox",
+          "is_required": 0,
+          "default_value": "",
+          "dropdown_options": "{\"showIf\": \"p2On\", \"hint\": \"एक्स-रे / सीटी के बाद डॉक्टर ने सप्लीमेंट्री (पूरक / अंतिम) रिपोर्ट दी हो तो टिक करें\"}",
+          "sort_order": 81
+        },
+        {
+          "key_name": "p2SupDate",
+          "label": "सप्लीमेंट्री — दिनांक",
+          "field_type": "text",
+          "is_required": 1,
+          "default_value": null,
+          "dropdown_options": "{\"placeholder\": \"जैसे: 18.07.2025\", \"showIf\": \"p2On & p2Sup\", \"hint\": \"सप्लीमेंट्री रिपोर्ट की तारीख बिंदु लगाकर, जैसे: 18.07.2025\"}",
+          "sort_order": 82
+        },
+        {
+          "key_name": "p2SupHosp",
+          "label": "सप्लीमेंट्री — अस्पताल",
+          "field_type": "text",
+          "is_required": 1,
+          "default_value": null,
+          "dropdown_options": "{\"placeholder\": \"जैसे: सीएचसी बछरावां\", \"showIf\": \"p2On & p2Sup\", \"hint\": \"जिस अस्पताल से सप्लीमेंट्री रिपोर्ट बनी, जैसे: सीएचसी बछरावां\"}",
+          "sort_order": 83
+        },
+        {
+          "key_name": "p2SupDoc",
+          "label": "सप्लीमेंट्री — बनाने वाले डॉक्टर का नाम",
+          "field_type": "text",
+          "is_required": 1,
+          "default_value": null,
+          "dropdown_options": "{\"placeholder\": \"जैसे: इन्द्रभूषण जायसवाल\", \"showIf\": \"p2On & p2Sup\", \"hint\": \"सप्लीमेंट्री रिपोर्ट बनाने वाले डॉक्टर का सिर्फ़ नाम (\\\"डॉ0\\\" अपने आप लगता है)\"}",
+          "sort_order": 84
+        },
+        {
+          "key_name": "p2SupMlc",
+          "label": "किस MLC से सम्बन्धित (वैकल्पिक)",
+          "field_type": "text",
+          "is_required": 0,
+          "default_value": null,
+          "dropdown_options": "{\"placeholder\": \"जैसे: 125/2025\", \"showIf\": \"p2On & p2Sup\", \"hint\": \"जिस मेडिकल (MLC) की यह पूरक रिपोर्ट है उसका नम्बर — न हो तो खाली\"}",
+          "sort_order": 85
+        },
+        {
+          "key_name": "p2SupOpinion",
+          "label": "सप्लीमेंट्री — अंतिम राय",
+          "field_type": "multiline",
+          "is_required": 1,
+          "default_value": null,
+          "dropdown_options": "{\"placeholder\": \"जैसे: चोट नं0 01 गंभीर प्रकृति की (फ्रैक्चर) तथा शेष चोटें साधारण प्रकृति की\", \"showIf\": \"p2On & p2Sup\", \"hint\": \"डॉक्टर की अंतिम राय जैसी लिखी है, जैसे: चोट नं0 01 गंभीर प्रकृति की (फ्रैक्चर)…\"}",
+          "sort_order": 86
         },
         {
           "key_name": "p3On",
@@ -9539,7 +9757,7 @@
           "is_required": 0,
           "default_value": "",
           "dropdown_options": "{\"showIf\": \"p2On\", \"hint\": \"दूसरे / तीसरे व्यक्ति का भी अवलोकन लिखना है तो टिक करें — उसके बॉक्स खुल जायेंगे\"}",
-          "sort_order": 71
+          "sort_order": 87
         },
         {
           "key_name": "p3Role",
@@ -9548,7 +9766,7 @@
           "is_required": 1,
           "default_value": "मजरूब",
           "dropdown_options": "{\"options\": [\"मजरूब\", \"मजरूब/वादी\", \"मजरूबा\", \"मजरूबा/वादिनी\", \"वादी\", \"वादिनी\", \"पीड़ित\", \"पीड़िता\", \"अभियुक्त\", \"अभियुक्ता\"], \"showIf\": \"p3On\", \"hint\": \"यह व्यक्ति मुकदमे में कौन है — मजरूब / वादी / अभियुक्त…; बहुवचन शब्द अपने आप बनते हैं\"}",
-          "sort_order": 72
+          "sort_order": 88
         },
         {
           "key_name": "p3Card",
@@ -9557,7 +9775,7 @@
           "default_value": null,
           "is_required": 1,
           "dropdown_options": "{\"showIf\": \"p3On\", \"hint\": \"व्यक्ति का कार्ड — नाम, सम्बन्ध, पिता / पति, पता, उम्र (उम्र न पता हो तो खाली)। ऊपर \\\"📁 मुकदमे से भरें\\\" से वादी / अभियुक्त चुन सकते हैं।\", \"expand\": {\"p3Name\": \"name\", \"p3Rel\": \"relationType\", \"p3Father\": \"fatherOrHusbandName\", \"p3Addr\": \"fullAddress\", \"p3Age\": \"age\"}}",
-          "sort_order": 73
+          "sort_order": 89
         },
         {
           "key_name": "p3Mlc",
@@ -9566,7 +9784,7 @@
           "is_required": 0,
           "default_value": "",
           "dropdown_options": "{\"showIf\": \"p3On\", \"hint\": \"इस व्यक्ति के मेडिकल प्रपत्र (MLC) का अवलोकन लिखना है तो टिक करें — अस्पताल, तारीख, डॉक्टर, चोटें भरने के बॉक्स खुलेंगे\"}",
-          "sort_order": 78
+          "sort_order": 90
         },
         {
           "key_name": "p3MlcHosp",
@@ -9575,7 +9793,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: सीएचसी बछरावां\", \"showIf\": \"p3On & p3Mlc\", \"hint\": \"जिस अस्पताल में मेडिकल हुआ, जैसे: सीएचसी बछरावां\"}",
-          "sort_order": 79
+          "sort_order": 91
         },
         {
           "key_name": "p3MlcDate",
@@ -9584,7 +9802,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: 20.03.2025\", \"showIf\": \"p3On & p3Mlc\", \"hint\": \"मेडिकल की तारीख बिंदु लगाकर, जैसे: 20.03.2025\"}",
-          "sort_order": 80
+          "sort_order": 92
         },
         {
           "key_name": "p3MlcTime",
@@ -9593,7 +9811,7 @@
           "is_required": 0,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: 12.55 एएम\", \"showIf\": \"p3On & p3Mlc\", \"hint\": \"मेडिकल का समय जैसा MLC पर लिखा है, जैसे: 12.55 एएम\"}",
-          "sort_order": 81
+          "sort_order": 93
         },
         {
           "key_name": "p3MlcDoc",
@@ -9602,7 +9820,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: इन्द्रभूषण जायसवाल\", \"showIf\": \"p3On & p3Mlc\", \"hint\": \"मेडिकल करने वाले डॉक्टर का सिर्फ़ नाम, जैसे: इन्द्रभूषण जायसवाल (\\\"डॉ0\\\" अपने आप लगता है)\"}",
-          "sort_order": 82
+          "sort_order": 94
         },
         {
           "key_name": "p3MlcInj",
@@ -9611,7 +9829,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: 1. L/W (SUPERFICIAL) SKIN DEEP OF SIZE 2.5X0.3 CM ON LEFT FRONTAL REGION … 2. ABRASION OF SIZE 5X0.5 CM …\", \"showIf\": \"p3On & p3Mlc\", \"hint\": \"चोटों का विवरण कागज़ पर जैसा लिखा है वैसा ही (अंग्रेज़ी हो तो अंग्रेज़ी में) — हर चोट नई लाइन में 1. 2. …\"}",
-          "sort_order": 83
+          "sort_order": 95
         },
         {
           "key_name": "p3MlcOpinion",
@@ -9620,7 +9838,7 @@
           "is_required": 0,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: चोट नं0 01 व 03 को छोड़कर शेष साधारण प्रकृति की तथा एक्स-रे स्कल, सीटी हेड, कलाई के ज्वाइण्ट के एक्स-रे के लिये जिला अस्पताल रेफर किया गया है\", \"showIf\": \"p3On & p3Mlc\", \"hint\": \"डॉक्टर की राय / रेफर जैसा लिखा हो, जैसे: चोट नं0 01 व 03 को छोड़कर शेष साधारण… — न हो तो खाली\"}",
-          "sort_order": 84
+          "sort_order": 96
         },
         {
           "key_name": "p3MlcWeapon",
@@ -9629,7 +9847,7 @@
           "is_required": 1,
           "default_value": "कठोर व कुन्द वस्तु",
           "dropdown_options": "{\"options\": [\"कठोर व कुन्द वस्तु\", \"धारदार वस्तु\", \"नहीं लिखना\"], \"showIf\": \"p3On & p3Mlc\"}",
-          "sort_order": 85
+          "sort_order": 97
         },
         {
           "key_name": "p3Er",
@@ -9638,7 +9856,7 @@
           "is_required": 0,
           "default_value": "",
           "dropdown_options": "{\"showIf\": \"p3On\", \"hint\": \"इमरजेंसी रजिस्टर की प्रमाणित प्रति का अवलोकन लिखना है तो टिक करें\"}",
-          "sort_order": 86
+          "sort_order": 98
         },
         {
           "key_name": "p3ErHosp",
@@ -9647,7 +9865,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: सीएचसी बछरावां\", \"showIf\": \"p3On & p3Er\", \"hint\": \"अस्पताल का नाम, जैसे: सीएचसी बछरावां\"}",
-          "sort_order": 87
+          "sort_order": 99
         },
         {
           "key_name": "p3ErDate",
@@ -9656,7 +9874,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: 03.02.2026\", \"showIf\": \"p3On & p3Er\", \"hint\": \"इमरजेंसी में दर्ज होने की तारीख बिंदु लगाकर, जैसे: 20.03.2025\"}",
-          "sort_order": 88
+          "sort_order": 100
         },
         {
           "key_name": "p3ErTime",
@@ -9665,7 +9883,7 @@
           "is_required": 0,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: 9.20 बजे\", \"showIf\": \"p3On & p3Er\", \"hint\": \"इमरजेंसी में दर्ज समय, जैसे: 9.20 बजे\"}",
-          "sort_order": 89
+          "sort_order": 101
         },
         {
           "key_name": "p3ErDoc",
@@ -9674,7 +9892,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: अभय चतुर्वेदी\", \"showIf\": \"p3On & p3Er\", \"hint\": \"डॉक्टर का सिर्फ़ नाम, जैसे: अभय चतुर्वेदी\"}",
-          "sort_order": 90
+          "sort_order": 102
         },
         {
           "key_name": "p3ErInj",
@@ -9683,7 +9901,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: 1. Swelling laceration injury of size 5*.5*.2 cm present on Rt. Parietal region … Advise- Refer dist. Hospital Rbl. X-ray Lt. forearm, X-ray skull\", \"showIf\": \"p3On & p3Er\", \"hint\": \"चोटें / Advise कागज़ पर जैसा लिखा है वैसा ही (अंग्रेज़ी हो तो अंग्रेज़ी में) — हर चोट नई लाइन में 1. 2. …\"}",
-          "sort_order": 91
+          "sort_order": 103
         },
         {
           "key_name": "p3Xray",
@@ -9692,7 +9910,7 @@
           "is_required": 0,
           "default_value": "",
           "dropdown_options": "{\"showIf\": \"p3On\", \"hint\": \"एक्स-रे रिपोर्ट का अवलोकन लिखना है तो टिक करें\"}",
-          "sort_order": 92
+          "sort_order": 104
         },
         {
           "key_name": "p3XrayDate",
@@ -9701,7 +9919,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: 14.07.2025\", \"showIf\": \"p3On & p3Xray\", \"hint\": \"एक्स-रे की तारीख बिंदु लगाकर, जैसे: 20.03.2025\"}",
-          "sort_order": 93
+          "sort_order": 105
         },
         {
           "key_name": "p3XrayHosp",
@@ -9710,7 +9928,7 @@
           "is_required": 1,
           "default_value": "जिला अस्पताल रायबरेली",
           "dropdown_options": "{\"placeholder\": \"जैसे: जिला अस्पताल रायबरेली\", \"showIf\": \"p3On & p3Xray\", \"hint\": \"जहाँ एक्स-रे हुआ, जैसे: जिला अस्पताल रायबरेली\"}",
-          "sort_order": 94
+          "sort_order": 106
         },
         {
           "key_name": "p3XraySent",
@@ -9719,7 +9937,7 @@
           "is_required": 0,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: हो0गा0 0232 अवधेश कुमार थाना बछरावां\", \"showIf\": \"p3On & p3Xray\", \"hint\": \"मजरूब को किसके साथ भिजवाकर एक्स-रे कराया, जैसे: हो0गा0 0232 अवधेश कुमार — न हो तो खाली\"}",
-          "sort_order": 95
+          "sort_order": 107
         },
         {
           "key_name": "p3XrayNo",
@@ -9728,7 +9946,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: ML-3455/3456\", \"showIf\": \"p3On & p3Xray\", \"hint\": \"एक्स-रे नम्बर जैसा रिपोर्ट पर है, जैसे: ML-3455/3456\"}",
-          "sort_order": 96
+          "sort_order": 108
         },
         {
           "key_name": "p3XrayDoc",
@@ -9737,7 +9955,7 @@
           "is_required": 0,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: अल्ताफ हुसैन\", \"showIf\": \"p3On & p3Xray\", \"hint\": \"रेडियोलॉजिस्ट का नाम — न हो तो खाली\"}",
-          "sort_order": 97
+          "sort_order": 109
         },
         {
           "key_name": "p3XrayResult",
@@ -9746,7 +9964,61 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: चेस्ट व दाहिने घुटने का एक्स-रे होना तथा एक्स-रे चेस्ट – NAD और एक्स-रे राईट नी – NAD होना\", \"showIf\": \"p3On & p3Xray\", \"hint\": \"रिपोर्ट में क्या लिखा है, जैसे: एक्स-रे चेस्ट – NAD और एक्स-रे राईट नी – NAD होना\"}",
-          "sort_order": 98
+          "sort_order": 110
+        },
+        {
+          "key_name": "p3Ct",
+          "label": "सीटी स्कैन रिपोर्ट का अवलोकन",
+          "field_type": "checkbox",
+          "is_required": 0,
+          "default_value": "",
+          "dropdown_options": "{\"showIf\": \"p3On\", \"hint\": \"सीटी स्कैन (CT) रिपोर्ट का अवलोकन लिखना है तो टिक करें — तारीख, अस्पताल, रिपोर्ट भरने के बॉक्स खुलेंगे\"}",
+          "sort_order": 111
+        },
+        {
+          "key_name": "p3CtDate",
+          "label": "सीटी स्कैन — दिनांक",
+          "field_type": "text",
+          "is_required": 1,
+          "default_value": null,
+          "dropdown_options": "{\"placeholder\": \"जैसे: 15.07.2025\", \"showIf\": \"p3On & p3Ct\", \"hint\": \"सीटी स्कैन की तारीख बिंदु लगाकर, जैसे: 15.07.2025\"}",
+          "sort_order": 112
+        },
+        {
+          "key_name": "p3CtHosp",
+          "label": "सीटी स्कैन — अस्पताल",
+          "field_type": "text",
+          "is_required": 1,
+          "default_value": "जिला अस्पताल रायबरेली",
+          "dropdown_options": "{\"placeholder\": \"जैसे: जिला अस्पताल रायबरेली\", \"showIf\": \"p3On & p3Ct\", \"hint\": \"जहाँ सीटी स्कैन हुआ, जैसे: जिला अस्पताल रायबरेली\"}",
+          "sort_order": 113
+        },
+        {
+          "key_name": "p3CtNo",
+          "label": "सीटी स्कैन नं0 (वैकल्पिक)",
+          "field_type": "text",
+          "is_required": 0,
+          "default_value": null,
+          "dropdown_options": "{\"placeholder\": \"जैसे: CT-1245\", \"showIf\": \"p3On & p3Ct\", \"hint\": \"सीटी स्कैन नम्बर जैसा रिपोर्ट पर है — न हो तो खाली\"}",
+          "sort_order": 114
+        },
+        {
+          "key_name": "p3CtDoc",
+          "label": "सीटी स्कैन — डॉक्टर का नाम (वैकल्पिक)",
+          "field_type": "text",
+          "is_required": 0,
+          "default_value": null,
+          "dropdown_options": "{\"placeholder\": \"जैसे: अल्ताफ हुसैन\", \"showIf\": \"p3On & p3Ct\", \"hint\": \"रिपोर्ट देने वाले डॉक्टर (रेडियोलॉजिस्ट) का सिर्फ़ नाम — न हो तो खाली\"}",
+          "sort_order": 115
+        },
+        {
+          "key_name": "p3CtResult",
+          "label": "सीटी स्कैन — रिपोर्ट में क्या अंकित है",
+          "field_type": "multiline",
+          "is_required": 1,
+          "default_value": null,
+          "dropdown_options": "{\"placeholder\": \"जैसे: सीटी हेड – NAD होना\", \"showIf\": \"p3On & p3Ct\", \"hint\": \"रिपोर्ट में क्या लिखा है, जैसे: सीटी हेड – NAD होना\"}",
+          "sort_order": 116
         },
         {
           "key_name": "p3Bht",
@@ -9755,7 +10027,7 @@
           "is_required": 0,
           "default_value": "",
           "dropdown_options": "{\"showIf\": \"p3On\", \"hint\": \"अस्पताल में भर्ती रहा हो तो BHT (भर्ती रिपोर्ट) का अवलोकन लिखने के लिए टिक करें\"}",
-          "sort_order": 99
+          "sort_order": 117
         },
         {
           "key_name": "p3BhtHosp",
@@ -9764,7 +10036,7 @@
           "is_required": 1,
           "default_value": "राणा बेनी माधव सिंह जिला अस्पताल रायबरेली",
           "dropdown_options": "{\"placeholder\": \"जैसे: राणा बेनी माधव सिंह जिला अस्पताल रायबरेली\", \"showIf\": \"p3On & p3Bht\", \"hint\": \"जहाँ भर्ती रहा, जैसे: राणा बेनी माधव सिंह जिला अस्पताल रायबरेली\"}",
-          "sort_order": 100
+          "sort_order": 118
         },
         {
           "key_name": "p3BhtIpd",
@@ -9773,7 +10045,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: 20260002763\", \"showIf\": \"p3On & p3Bht\", \"hint\": \"IPD नम्बर जैसा BHT पर है, जैसे: 20260002763\"}",
-          "sort_order": 101
+          "sort_order": 119
         },
         {
           "key_name": "p3BhtFrom",
@@ -9782,7 +10054,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: 03.02.2026\", \"showIf\": \"p3On & p3Bht\", \"hint\": \"भर्ती होने की तारीख बिंदु लगाकर, जैसे: 20.03.2025\"}",
-          "sort_order": 102
+          "sort_order": 120
         },
         {
           "key_name": "p3BhtTo",
@@ -9791,7 +10063,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: 13.02.2026\", \"showIf\": \"p3On & p3Bht\", \"hint\": \"छुट्टी (डिस्चार्ज) की तारीख बिंदु लगाकर, जैसे: 20.03.2025\"}",
-          "sort_order": 103
+          "sort_order": 121
         },
         {
           "key_name": "p3BhtWard",
@@ -9800,7 +10072,7 @@
           "is_required": 0,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: वार्ड नं0 2 में बेड नं0 11\", \"showIf\": \"p3On & p3Bht\", \"hint\": \"वार्ड व बेड नम्बर, जैसे: वार्ड नं0 2 में बेड नं0 11 — न हो तो खाली\"}",
-          "sort_order": 104
+          "sort_order": 122
         },
         {
           "key_name": "p3BhtDiag",
@@ -9809,7 +10081,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: हेड इन्जरी, इन्जरी आन लेफ्ट फोरआर्म\", \"showIf\": \"p3On & p3Bht\", \"hint\": \"BHT पर लिखी चोट / बीमारी, जैसे: हेड इन्जरी, इन्जरी आन लेफ्ट फोरआर्म\"}",
-          "sort_order": 105
+          "sort_order": 123
         },
         {
           "key_name": "p3BhtRef",
@@ -9818,20 +10090,74 @@
           "is_required": 0,
           "default_value": "सीएचसी बछरावां रायबरेली",
           "dropdown_options": "{\"placeholder\": \"जैसे: सीएचसी बछरावां रायबरेली\", \"showIf\": \"p3On & p3Bht\", \"hint\": \"कहाँ से रेफर होकर आया, जैसे: सीएचसी बछरावां — न हो तो खाली\"}",
-          "sort_order": 106
+          "sort_order": 124
+        },
+        {
+          "key_name": "p3Sup",
+          "label": "सप्लीमेंट्री (पूरक) रिपोर्ट का अवलोकन",
+          "field_type": "checkbox",
+          "is_required": 0,
+          "default_value": "",
+          "dropdown_options": "{\"showIf\": \"p3On\", \"hint\": \"एक्स-रे / सीटी के बाद डॉक्टर ने सप्लीमेंट्री (पूरक / अंतिम) रिपोर्ट दी हो तो टिक करें\"}",
+          "sort_order": 125
+        },
+        {
+          "key_name": "p3SupDate",
+          "label": "सप्लीमेंट्री — दिनांक",
+          "field_type": "text",
+          "is_required": 1,
+          "default_value": null,
+          "dropdown_options": "{\"placeholder\": \"जैसे: 18.07.2025\", \"showIf\": \"p3On & p3Sup\", \"hint\": \"सप्लीमेंट्री रिपोर्ट की तारीख बिंदु लगाकर, जैसे: 18.07.2025\"}",
+          "sort_order": 126
+        },
+        {
+          "key_name": "p3SupHosp",
+          "label": "सप्लीमेंट्री — अस्पताल",
+          "field_type": "text",
+          "is_required": 1,
+          "default_value": null,
+          "dropdown_options": "{\"placeholder\": \"जैसे: सीएचसी बछरावां\", \"showIf\": \"p3On & p3Sup\", \"hint\": \"जिस अस्पताल से सप्लीमेंट्री रिपोर्ट बनी, जैसे: सीएचसी बछरावां\"}",
+          "sort_order": 127
+        },
+        {
+          "key_name": "p3SupDoc",
+          "label": "सप्लीमेंट्री — बनाने वाले डॉक्टर का नाम",
+          "field_type": "text",
+          "is_required": 1,
+          "default_value": null,
+          "dropdown_options": "{\"placeholder\": \"जैसे: इन्द्रभूषण जायसवाल\", \"showIf\": \"p3On & p3Sup\", \"hint\": \"सप्लीमेंट्री रिपोर्ट बनाने वाले डॉक्टर का सिर्फ़ नाम (\\\"डॉ0\\\" अपने आप लगता है)\"}",
+          "sort_order": 128
+        },
+        {
+          "key_name": "p3SupMlc",
+          "label": "किस MLC से सम्बन्धित (वैकल्पिक)",
+          "field_type": "text",
+          "is_required": 0,
+          "default_value": null,
+          "dropdown_options": "{\"placeholder\": \"जैसे: 125/2025\", \"showIf\": \"p3On & p3Sup\", \"hint\": \"जिस मेडिकल (MLC) की यह पूरक रिपोर्ट है उसका नम्बर — न हो तो खाली\"}",
+          "sort_order": 129
+        },
+        {
+          "key_name": "p3SupOpinion",
+          "label": "सप्लीमेंट्री — अंतिम राय",
+          "field_type": "multiline",
+          "is_required": 1,
+          "default_value": null,
+          "dropdown_options": "{\"placeholder\": \"जैसे: चोट नं0 01 गंभीर प्रकृति की (फ्रैक्चर) तथा शेष चोटें साधारण प्रकृति की\", \"showIf\": \"p3On & p3Sup\", \"hint\": \"डॉक्टर की अंतिम राय जैसी लिखी है, जैसे: चोट नं0 01 गंभीर प्रकृति की (फ्रैक्चर)…\"}",
+          "sort_order": 130
         }
       ]
     },
     {
       "id": "sys-fmt-cd-doctor-bayan",
-      "title": "चिकित्सक (डॉक्टर) का बयान — मजरूब / पीड़ित के मेडिकल / इलाज के सम्बन्ध में",
+      "title": "चिकित्सक (डॉक्टर) का बयान — मजरूब / पीड़ित के मेडिकल / इलाज / सप्लीमेंट्री रिपोर्ट के सम्बन्ध में",
       "format_type": "Case Diary",
       "is_favorite": 0,
       "created_by": "system",
       "source": "system",
       "editable": 1,
       "content_type": "format",
-      "seed_version": 4,
+      "seed_version": 5,
       "app_version": "1.0.0",
       "tags": [
         "डॉक्टर",
@@ -9839,10 +10165,11 @@
         "बयान",
         "मेडिकल",
         "मजरूब",
-        "केस डायरी"
+        "केस डायरी",
+        "सप्लीमेंट्री"
       ],
-      "last_updated": "2026-11-04",
-      "vivran": "मैं {{if:pad=उपनिरीक्षक|उ0नि0}}{{if:pad=निरीक्षक|निरीक्षक}} थाना हाजा से रवाना होकर {{d1Hosp}} आया, जहाँ पर {{d1Who}} का मेडिकल करने वाले चिकित्सक डॉ0 {{d1Name}}{{if:d1Search| की तलाश की गयी, मौजूद मिले, जिनको {{if:d1Shown|{{d1Shown}} दिखाकर }}पूछताछ कर बयान अंकित किये जा रहे हैं।}}{{ifnot:d1Search| से मुलाकात कर {{if:d1Shown|उनको {{d1Shown}} दिखाकर पूछताछ कर }}बयान अंकित किये जा रहे हैं।}}\n\nबयान चिकित्सक — डॉ0 {{d1Name}}{{if:d1Post| {{d1Post}}}} {{d1Hosp}} ने मेडिकल प्रपत्रों का अवलोकन करते हुए बताया कि {{each:d1Pat|{?bharti|{role} {name} का दिनांक {from} से{ ~to~ तक} अस्पताल में भर्ती कर मेरे द्वारा दवा-इलाज किया गया था।|दिनांक {from} को {role} {name} का मेडिकल परीक्षण मेरे द्वारा किया गया था।}{ ~inj~।}| }}{{if:d1Extra| {{d1Extra}}।}} {{d1Close}}। यही मेरा बयान है।\n\n{{if:d2On|तत्पश्चात मैं {{if:pad=उपनिरीक्षक|उ0नि0}}{{if:pad=निरीक्षक|निरीक्षक}} {{d2Hosp}} आया, जहाँ पर {{d2Who}} का मेडिकल करने वाले चिकित्सक डॉ0 {{d2Name}}{{if:d2Search| की तलाश की गयी, मौजूद मिले, जिनको {{if:d2Shown|{{d2Shown}} दिखाकर }}पूछताछ कर बयान अंकित किये जा रहे हैं।}}{{ifnot:d2Search| से मुलाकात कर {{if:d2Shown|उनको {{d2Shown}} दिखाकर पूछताछ कर }}बयान अंकित किये जा रहे हैं।}}\n\nबयान चिकित्सक — डॉ0 {{d2Name}}{{if:d2Post| {{d2Post}}}} {{d2Hosp}} ने मेडिकल प्रपत्रों का अवलोकन करते हुए बताया कि {{each:d2Pat|{?bharti|{role} {name} का दिनांक {from} से{ ~to~ तक} अस्पताल में भर्ती कर मेरे द्वारा दवा-इलाज किया गया था।|दिनांक {from} को {role} {name} का मेडिकल परीक्षण मेरे द्वारा किया गया था।}{ ~inj~।}| }}{{if:d2Extra| {{d2Extra}}।}} {{d2Close}}। यही मेरा बयान है।\n}}",
+      "last_updated": "2026-11-28",
+      "vivran": "मैं {{if:pad=उपनिरीक्षक|उ0नि0}}{{if:pad=निरीक्षक|निरीक्षक}} थाना हाजा से रवाना होकर {{d1Hosp}} आया, जहाँ पर {{d1Who}} का {{if:d1Kind=सप्लीमेंट्री बनाने वाले|मेडिकल परीक्षण के बाद सप्लीमेंट्री (पूरक) रिपोर्ट बनाने}}{{ifnot:d1Kind=सप्लीमेंट्री बनाने वाले|मेडिकल करने}} वाले चिकित्सक डॉ0 {{d1Name}}{{if:d1Search| की तलाश की गयी, मौजूद मिले, जिनको {{if:d1Shown|{{d1Shown}} दिखाकर }}पूछताछ कर बयान अंकित किये जा रहे हैं।}}{{ifnot:d1Search| से मुलाकात कर {{if:d1Shown|उनको {{d1Shown}} दिखाकर पूछताछ कर }}बयान अंकित किये जा रहे हैं।}}\n\nबयान चिकित्सक — डॉ0 {{d1Name}}{{if:d1Post| {{d1Post}}}} {{d1Hosp}} ने {{if:d1Kind=सप्लीमेंट्री बनाने वाले|सप्लीमेंट्री रिपोर्ट व }}मेडिकल प्रपत्रों का अवलोकन करते हुए बताया कि {{if:d1Kind=सप्लीमेंट्री बनाने वाले|{{each:d1Pat|दिनांक {from} को {role} {name} की सप्लीमेंट्री (पूरक) रिपोर्ट मेरे द्वारा तैयार की गयी थी।{ ~inj~।}| }}}}{{ifnot:d1Kind=सप्लीमेंट्री बनाने वाले|{{each:d1Pat|{?bharti|{role} {name} का दिनांक {from} से{ ~to~ तक} अस्पताल में भर्ती कर मेरे द्वारा दवा-इलाज किया गया था।|दिनांक {from} को {role} {name} का मेडिकल परीक्षण मेरे द्वारा किया गया था।}{ ~inj~।}| }}}}{{if:d1Extra| {{d1Extra}}।}} {{d1Close}}। यही मेरा बयान है।\n\n{{if:d2On|तत्पश्चात मैं {{if:pad=उपनिरीक्षक|उ0नि0}}{{if:pad=निरीक्षक|निरीक्षक}} {{d2Hosp}} आया, जहाँ पर {{d2Who}} का {{if:d2Kind=सप्लीमेंट्री बनाने वाले|मेडिकल परीक्षण के बाद सप्लीमेंट्री (पूरक) रिपोर्ट बनाने}}{{ifnot:d2Kind=सप्लीमेंट्री बनाने वाले|मेडिकल करने}} वाले चिकित्सक डॉ0 {{d2Name}}{{if:d2Search| की तलाश की गयी, मौजूद मिले, जिनको {{if:d2Shown|{{d2Shown}} दिखाकर }}पूछताछ कर बयान अंकित किये जा रहे हैं।}}{{ifnot:d2Search| से मुलाकात कर {{if:d2Shown|उनको {{d2Shown}} दिखाकर पूछताछ कर }}बयान अंकित किये जा रहे हैं।}}\n\nबयान चिकित्सक — डॉ0 {{d2Name}}{{if:d2Post| {{d2Post}}}} {{d2Hosp}} ने {{if:d2Kind=सप्लीमेंट्री बनाने वाले|सप्लीमेंट्री रिपोर्ट व }}मेडिकल प्रपत्रों का अवलोकन करते हुए बताया कि {{if:d2Kind=सप्लीमेंट्री बनाने वाले|{{each:d2Pat|दिनांक {from} को {role} {name} की सप्लीमेंट्री (पूरक) रिपोर्ट मेरे द्वारा तैयार की गयी थी।{ ~inj~।}| }}}}{{ifnot:d2Kind=सप्लीमेंट्री बनाने वाले|{{each:d2Pat|{?bharti|{role} {name} का दिनांक {from} से{ ~to~ तक} अस्पताल में भर्ती कर मेरे द्वारा दवा-इलाज किया गया था।|दिनांक {from} को {role} {name} का मेडिकल परीक्षण मेरे द्वारा किया गया था।}{ ~inj~।}| }}}}{{if:d2Extra| {{d2Extra}}।}} {{d2Close}}। यही मेरा बयान है।\n}}",
       "keys": [
         {
           "key_name": "d1Hosp",
@@ -9872,13 +10199,22 @@
           "sort_order": 2
         },
         {
+          "key_name": "d1Kind",
+          "label": "चिकित्सक 1 — बयान किस बारे में",
+          "field_type": "dropdown",
+          "is_required": 1,
+          "default_value": "इलाज करने वाले",
+          "dropdown_options": "{\"options\": [\"इलाज करने वाले\", \"सप्लीमेंट्री बनाने वाले\"], \"hint\": \"डॉक्टर किस हैसियत से बयान दे रहे हैं — मेडिकल / इलाज करने वाले या बाद में सप्लीमेंट्री (पूरक) रिपोर्ट बनाने वाले; सप्लीमेंट्री चुनें तो नीचे पंक्ति के \\\"चोटें\\\" वाले खाने में अंतिम राय लिखें। केस डायरी कार्ड पर इसी से हिस्सा 6 या 7 ✓ होता है\"}",
+          "sort_order": 3
+        },
+        {
           "key_name": "d1Who",
           "label": "किनका मेडिकल किया था",
           "field_type": "dropdown",
           "is_required": 1,
           "default_value": "मजरूबगणों",
           "dropdown_options": "{\"options\": [\"मजरूबगणों\", \"मजरूब\", \"मजरूबा\", \"वादी\", \"वादिनी\", \"पीड़ित\", \"पीड़िता\"], \"hint\": \"डॉक्टर ने किनका मेडिकल किया था — एक व्यक्ति / कई व्यक्ति के हिसाब से शब्द चुनें\"}",
-          "sort_order": 3
+          "sort_order": 4
         },
         {
           "key_name": "d1Search",
@@ -9886,7 +10222,7 @@
           "field_type": "checkbox",
           "is_required": 0,
           "default_value": "",
-          "sort_order": 4,
+          "sort_order": 5,
           "dropdown_options": "{\"hint\": \"डॉक्टर की तलाश करने पर वे मौजूद मिले — यह वाक्य लिखना हो तो टिक करें\"}"
         },
         {
@@ -9896,7 +10232,7 @@
           "is_required": 0,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: मेडिकल रिपोर्ट\", \"hint\": \"डॉक्टर को क्या दिखाकर पूछताछ की, जैसे: मेडिकल रिपोर्ट — न हो तो खाली\"}",
-          "sort_order": 5
+          "sort_order": 6
         },
         {
           "key_name": "d1Pat",
@@ -9905,7 +10241,7 @@
           "is_required": 1,
           "default_value": "@FIR.complainant_doctor_row",
           "dropdown_options": "{\"columns\": [{\"key\": \"role\", \"label\": \"भूमिका\", \"type\": \"choice\", \"options\": [\"मजरूब\", \"मजरूबा\", \"वादी\", \"वादिनी\", \"पीड़ित\", \"पीड़िता\"], \"default\": \"मजरूब\"}, {\"key\": \"name\", \"label\": \"नाम, पिता / पति, पता, उम्र (जैसे: अयूब खान पुत्र फादिल खान निवासी रैन थाना बछरावाँ जनपद रायबरेली उम्र 55 वर्ष)\"}, {\"key\": \"bharti\", \"label\": \"अस्पताल में भर्ती कर इलाज हुआ (टिक न हो = सिर्फ़ मेडिकल परीक्षण)\", \"type\": \"check\"}, {\"key\": \"from\", \"label\": \"दिनांक (भर्ती / परीक्षण का)\"}, {\"key\": \"to\", \"label\": \"छुट्टी (डिस्चार्ज) दिनांक — भर्ती हो तो\"}, {\"key\": \"inj\", \"label\": \"क्या चोटें थीं / रेफर आदि (जैसे: मजरूब को हेड इन्जरी व बायें हाथ में चोट आयी थी)\"}], \"addLabel\": \"+ और व्यक्ति जोड़ें\", \"itemLabel\": \"व्यक्ति\", \"hint\": \"हर मरीज़ की एक पंक्ति: भूमिका, पूरा नाम-पता-उम्र एक साथ, भर्ती हुआ तो टिक करें (तब भर्ती व छुट्टी की तारीख भरें), और चोटें। \\\"+\\\" से अगला मरीज़\"}",
-          "sort_order": 6
+          "sort_order": 7
         },
         {
           "key_name": "d1Extra",
@@ -9914,7 +10250,7 @@
           "is_required": 0,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: अयूब, रफीका बानो व खुशबू को ज्यादा चोटें होने के कारण जिला अस्पताल रायबरेली रेफर कर दिया गया था\", \"hint\": \"डॉक्टर ने और कुछ बताया हो तो पूरा वाक्य, जैसे: … को ज्यादा चोटें होने के कारण जिला अस्पताल रेफर कर दिया गया था — न हो तो खाली\"}",
-          "sort_order": 7
+          "sort_order": 8
         },
         {
           "key_name": "d1Close",
@@ -9923,7 +10259,7 @@
           "is_required": 1,
           "default_value": "मैं मेरे द्वारा तैयार की गयी मेडिकल रिपोर्ट का समर्थन करता हूँ",
           "dropdown_options": "{\"placeholder\": \"जैसे: मेरे द्वारा मेडिकल रिपोर्ट तैयार की गयी थी\", \"hint\": \"बयान की आखिरी लाइन — पहले से भरी ठीक हो तो रहने दें (\\\"यही मेरा बयान है।\\\" अपने आप जुड़ता है)\"}",
-          "sort_order": 8
+          "sort_order": 9
         },
         {
           "key_name": "d2On",
@@ -9931,7 +10267,7 @@
           "field_type": "checkbox",
           "is_required": 0,
           "default_value": "",
-          "sort_order": 9,
+          "sort_order": 10,
           "dropdown_options": "{\"hint\": \"दूसरे अस्पताल के दूसरे डॉक्टर का भी बयान लिखना है तो टिक करें\"}"
         },
         {
@@ -9941,7 +10277,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: सीएचसी बछरावां\", \"showIf\": \"d2On\", \"hint\": \"डॉक्टर किस अस्पताल में मिले, जैसे: जिला अस्पताल रायबरेली\"}",
-          "sort_order": 10
+          "sort_order": 11
         },
         {
           "key_name": "d2Name",
@@ -9950,7 +10286,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: अभय चतुर्वेदी\", \"showIf\": \"d2On\", \"hint\": \"डॉक्टर का सिर्फ़ नाम, जैसे: एमपी सिंह (\\\"डॉ0\\\" अपने आप लगता है)\"}",
-          "sort_order": 11
+          "sort_order": 12
         },
         {
           "key_name": "d2Post",
@@ -9959,7 +10295,16 @@
           "is_required": 0,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: मेडिकल ऑफिसर\", \"showIf\": \"d2On\", \"hint\": \"डॉक्टर का पद, जैसे: मेडिकल ऑफिसर — न पता हो तो खाली\"}",
-          "sort_order": 12
+          "sort_order": 13
+        },
+        {
+          "key_name": "d2Kind",
+          "label": "चिकित्सक 2 — बयान किस बारे में",
+          "field_type": "dropdown",
+          "is_required": 1,
+          "default_value": "इलाज करने वाले",
+          "dropdown_options": "{\"options\": [\"इलाज करने वाले\", \"सप्लीमेंट्री बनाने वाले\"], \"showIf\": \"d2On\", \"hint\": \"डॉक्टर किस हैसियत से बयान दे रहे हैं — मेडिकल / इलाज करने वाले या बाद में सप्लीमेंट्री (पूरक) रिपोर्ट बनाने वाले; सप्लीमेंट्री चुनें तो नीचे पंक्ति के \\\"चोटें\\\" वाले खाने में अंतिम राय लिखें। केस डायरी कार्ड पर इसी से हिस्सा 6 या 7 ✓ होता है\"}",
+          "sort_order": 14
         },
         {
           "key_name": "d2Who",
@@ -9968,7 +10313,7 @@
           "is_required": 1,
           "default_value": "मजरूबगणों",
           "dropdown_options": "{\"options\": [\"मजरूबगणों\", \"मजरूब\", \"मजरूबा\", \"वादी\", \"वादिनी\", \"पीड़ित\", \"पीड़िता\"], \"showIf\": \"d2On\", \"hint\": \"डॉक्टर ने किनका मेडिकल किया था — एक व्यक्ति / कई व्यक्ति के हिसाब से शब्द चुनें\"}",
-          "sort_order": 13
+          "sort_order": 15
         },
         {
           "key_name": "d2Search",
@@ -9977,7 +10322,7 @@
           "is_required": 0,
           "default_value": "",
           "dropdown_options": "{\"showIf\": \"d2On\", \"hint\": \"डॉक्टर की तलाश करने पर वे मौजूद मिले — यह वाक्य लिखना हो तो टिक करें\"}",
-          "sort_order": 14
+          "sort_order": 16
         },
         {
           "key_name": "d2Shown",
@@ -9986,7 +10331,7 @@
           "is_required": 0,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: वादी का मेडिकल व इमरजेंसी रजिस्टर की प्रमाणित प्रति\", \"showIf\": \"d2On\", \"hint\": \"डॉक्टर को क्या दिखाकर पूछताछ की, जैसे: मेडिकल रिपोर्ट — न हो तो खाली\"}",
-          "sort_order": 15
+          "sort_order": 17
         },
         {
           "key_name": "d2Pat",
@@ -9995,7 +10340,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"columns\": [{\"key\": \"role\", \"label\": \"भूमिका\", \"type\": \"choice\", \"options\": [\"मजरूब\", \"मजरूबा\", \"वादी\", \"वादिनी\", \"पीड़ित\", \"पीड़िता\"], \"default\": \"मजरूब\"}, {\"key\": \"name\", \"label\": \"नाम, पिता / पति, पता, उम्र (जैसे: अयूब खान पुत्र फादिल खान निवासी रैन थाना बछरावाँ जनपद रायबरेली उम्र 55 वर्ष)\"}, {\"key\": \"bharti\", \"label\": \"अस्पताल में भर्ती कर इलाज हुआ (टिक न हो = सिर्फ़ मेडिकल परीक्षण)\", \"type\": \"check\"}, {\"key\": \"from\", \"label\": \"दिनांक (भर्ती / परीक्षण का)\"}, {\"key\": \"to\", \"label\": \"छुट्टी (डिस्चार्ज) दिनांक — भर्ती हो तो\"}, {\"key\": \"inj\", \"label\": \"क्या चोटें थीं / रेफर आदि (जैसे: मजरूब को हेड इन्जरी व बायें हाथ में चोट आयी थी)\"}], \"addLabel\": \"+ और व्यक्ति जोड़ें\", \"itemLabel\": \"व्यक्ति\", \"showIf\": \"d2On\", \"hint\": \"हर मरीज़ की एक पंक्ति: भूमिका, पूरा नाम-पता-उम्र एक साथ, भर्ती हुआ तो टिक करें (तब भर्ती व छुट्टी की तारीख भरें), और चोटें। \\\"+\\\" से अगला मरीज़\"}",
-          "sort_order": 16
+          "sort_order": 18
         },
         {
           "key_name": "d2Extra",
@@ -10004,7 +10349,7 @@
           "is_required": 0,
           "default_value": null,
           "dropdown_options": "{\"placeholder\": \"जैसे: अयूब, रफीका बानो व खुशबू को ज्यादा चोटें होने के कारण जिला अस्पताल रायबरेली रेफर कर दिया गया था\", \"showIf\": \"d2On\", \"hint\": \"डॉक्टर ने और कुछ बताया हो तो पूरा वाक्य, जैसे: … को ज्यादा चोटें होने के कारण जिला अस्पताल रेफर कर दिया गया था — न हो तो खाली\"}",
-          "sort_order": 17
+          "sort_order": 19
         },
         {
           "key_name": "d2Close",
@@ -10013,7 +10358,7 @@
           "is_required": 1,
           "default_value": "मैं मेरे द्वारा तैयार की गयी मेडिकल रिपोर्ट का समर्थन करता हूँ",
           "dropdown_options": "{\"placeholder\": \"जैसे: मेरे द्वारा मेडिकल रिपोर्ट तैयार की गयी थी\", \"showIf\": \"d2On\", \"hint\": \"बयान की आखिरी लाइन — पहले से भरी ठीक हो तो रहने दें (\\\"यही मेरा बयान है।\\\" अपने आप जुड़ता है)\"}",
-          "sort_order": 18
+          "sort_order": 20
         },
         {
           "key_name": "pad",
@@ -10022,7 +10367,7 @@
           "is_required": 1,
           "default_value": "उपनिरीक्षक",
           "dropdown_options": "{\"options\": [\"उपनिरीक्षक\", \"निरीक्षक\"]}",
-          "sort_order": 19
+          "sort_order": 21
         }
       ]
     },

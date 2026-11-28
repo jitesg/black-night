@@ -149,7 +149,7 @@ test('formats tick merged cards; "हिस्सा चुनें" names + pi
   const m = await import('../src/lib/karyvahiSubSteps.ts');
   const { checklistForFormat, partsForFormat, partEntryName, partByEntryName, applyEntryParts, removeEntryPicks, MED_DEF, ACC_DEF, FSL_DEF, PM_DEF } = m;
   assert.equal(checklistForFormat('sys-fmt-cd-medical-avlokan'), MED_DEF);
-  assert.deepEqual(partsForFormat(MED_DEF, 'sys-fmt-cd-medical-avlokan', { p1Mlc: 'हाँ', p2Xray: 'हाँ' }), ['mlc', 'xray']);
+  assert.deepEqual(partsForFormat(MED_DEF, 'sys-fmt-cd-medical-avlokan', { p1Mlc: 'हाँ', p2On: 'हाँ', p2Xray: 'हाँ' }), ['mlc', 'xray']);
   assert.deepEqual(partsForFormat(MED_DEF, 'sys-fmt-cd-doctor-bayan', {}), ['dr']);
   assert.equal(checklistForFormat('sys-fmt-cd-abhiyukt-bayan-35-3'), ACC_DEF);
   assert.deepEqual(partsForFormat(ACC_DEF, 'sys-fmt-cd-abhiyukt-bayan-35-3', {}), ['arrest', 'interrog']);
@@ -168,4 +168,35 @@ test('formats tick merged cards; "हिस्सा चुनें" names + pi
   // PM got an optional "शव भेजा" part — not needed for 6/6, never set by the format
   assert.equal(subStepProgress({}, PM_DEF).total, 6);
   assert.ok(!PM_DEF.partsFromValues({ doPan: 'हाँ' }).includes('send'));
+});
+
+test('मेडिकल card: 7 parts (owner), single MLC card too, formats tick each part', async () => {
+  const m = await import('../src/lib/karyvahiSubSteps.ts');
+  const { MED_DEF, checklistOf, partsForFormat, subStepProgress, parseSubSteps, requiredDoneLegacy, isKaryvahiDone, partEntryName } = m;
+  assert.deepEqual(MED_DEF.steps.map((s) => s.id), ['mlc', 'final', 'xray', 'ct', 'sup', 'dr', 'drsup']);
+  assert.deepEqual(MED_DEF.steps.filter((s) => !s.optional).map((s) => s.id), ['mlc', 'dr']);
+  assert.equal(partEntryName(MED_DEF.steps.find((s) => s.id === 'sup')!), 'अवलोकन सप्लीमेंट्री रिपोर्ट');
+  // the single playbook card "पीड़ित की एमएलसी/चिकित्सा जाँच" and the merged card
+  assert.equal(checklistOf({ step_code: 'COM_MLC', name: 'पीड़ित की एमएलसी/चिकित्सा जाँच' }), MED_DEF);
+  assert.equal(checklistOf({ step_code: 'ATM_MLC', name: 'x' }), MED_DEF);
+  assert.equal(checklistOf({ step_code: 'CK_MED', name: 'मेडिकल (घायल / पीड़ित)' }), MED_DEF);
+  assert.equal(checklistOf({ step_code: 'HRT_INJURY_OPINION', name: 'राय' }), null);
+  // medical-avlokan: each document → its part; hidden persons (p2On off) don't count
+  const av = (v: Record<string, string>) => partsForFormat(MED_DEF, 'sys-fmt-cd-medical-avlokan', v);
+  assert.deepEqual(av({ p1Er: 'हाँ', p1Bht: 'हाँ', p1Ct: 'हाँ', p1Sup: 'हाँ' }), ['mlc', 'final', 'ct', 'sup']);
+  assert.deepEqual(av({ p2Ct: 'हाँ', p3Sup: 'हाँ' }), []);
+  assert.deepEqual(av({ p2On: 'हाँ', p3On: 'हाँ', p3Sup: 'हाँ' }), ['sup']);
+  assert.deepEqual(av({ p3On: 'हाँ', p3Sup: 'हाँ' }), []); // p3 shows only with p2
+  // doctor बयान: इलाज करने वाले (default / old entries) → dr, सप्लीमेंट्री बनाने वाले → drsup
+  const dr = (v: Record<string, string>) => partsForFormat(MED_DEF, 'sys-fmt-cd-doctor-bayan', v);
+  assert.deepEqual(dr({}), ['dr']);
+  assert.deepEqual(dr({ d1Kind: 'सप्लीमेंट्री बनाने वाले' }), ['drsup']);
+  assert.deepEqual(dr({ d1Kind: 'सप्लीमेंट्री बनाने वाले', d2On: 'हाँ', d2Kind: 'इलाज करने वाले' }), ['dr', 'drsup']);
+  assert.deepEqual(dr({ d1Kind: 'इलाज करने वाले', d2Kind: 'सप्लीमेंट्री बनाने वाले' }), ['dr']); // 2nd doctor off
+  // complete = MLC + डॉक्टर बयान (इलाज); old written single cards: required parts "पहले से"
+  const legacy = requiredDoneLegacy(1, MED_DEF);
+  assert.deepEqual(Object.keys(legacy), ['mlc', 'dr']);
+  assert.equal(subStepProgress(parseSubSteps(JSON.stringify(legacy), MED_DEF), MED_DEF).complete, true);
+  assert.equal(isKaryvahiDone({ step_code: 'COM_MLC', name: 'x', execution_count: 3, sub_steps_json: null }), false);
+  assert.equal(isKaryvahiDone({ step_code: 'COM_MLC', name: 'x', execution_count: 3, sub_steps_json: JSON.stringify(legacy) }), true);
 });
