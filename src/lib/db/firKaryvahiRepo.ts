@@ -6,7 +6,7 @@ import { logger } from '../logger';
 import { unlockDependentsOf } from './actionConditionsRepo';
 import {
   isKaryvahiDone, parseSubSteps, applyEntryParts, removeEntryParts, removeEntryPicks, allDoneLegacy, prefillChecklistValues,
-  checklistOf, checklistForFormat, partNotesFromValues, partsForFormat, mergeSeedItems, PM_DEF, SCENE_DEF, SCENE_MERGED_STEP_CODES, MED_DEF, MED_SINGLE_CODES, requiredDoneLegacy, type ChecklistDef,
+  checklistOf, checklistForFormat, partNotesFromValues, partsForFormat, mergeSeedItems, PM_DEF, SCENE_DEF, SCENE_MERGED_STEP_CODES, MED_DEF, MED_SINGLE_CODES, VADI_DEF, requiredDoneLegacy, type ChecklistDef,
 } from '../karyvahiSubSteps';
 
 // ── Instance counter for mount/unmount tracing (shared across screen renders) ──
@@ -854,6 +854,10 @@ export async function syncEntryChecklist(
     const t = rows.find((r) => r.id === karyvahiId && fdef.match(r)) ?? rows.find((r) => fdef.match(r));
     if (t) plans.set(t.id, { def: fdef, row: t, parts: new Set(partsForFormat(fdef, formatId, v)), notes: partNotesFromValues(fdef, v) });
   }
+  // a plain entry on a card with a default part (वादी: बयान) ticks it like a pick — unless a format already ticked that card
+  const ownRow = rows.find((r) => r.id === karyvahiId);
+  const ownDef = ownRow ? checklistOf(ownRow) : null;
+  if (!pickedPart && ownRow && ownDef?.defaultPart && !plans.has(ownRow.id)) pickedPart = ownDef.defaultPart;
   // "हिस्सा चुनें": the part picked for the entry's own card
   if (pickedPart) {
     const own = rows.find((r) => r.id === karyvahiId);
@@ -959,6 +963,22 @@ export async function migrateMedSubStepsLegacy(): Promise<number> {
   for (const r of rows) {
     if (!r.step_code || !MED_SINGLE_CODES.includes(r.step_code) || Object.keys(parseSubSteps(r.sub_steps_json, MED_DEF)).length > 0) continue;
     await setKaryvahiSubSteps(r.id, r.fir_id, JSON.stringify(requiredDoneLegacy(Date.now(), MED_DEF)));
+    n++;
+  }
+  return n;
+}
+
+/** One-time (app_migrations): वादी के बयान वाले cards already written got the 4-part checklist (owner) → बयान "पहले से"
+ *  (179 नोटिस / पहचान पत्र / 190 बंध पत्र are optional and left open). */
+export async function migrateVadiSubStepsLegacy(): Promise<number> {
+  const db = await getDatabase();
+  const rows = await db.getAllAsync<ChecklistRow>(
+    "SELECT id, fir_id, name, step_code, sub_steps_json FROM fir_karyvahi WHERE deleted_at IS NULL AND COALESCE(execution_count, 0) > 0",
+  );
+  let n = 0;
+  for (const r of rows) {
+    if (checklistOf(r) !== VADI_DEF || Object.keys(parseSubSteps(r.sub_steps_json, VADI_DEF)).length > 0) continue;
+    await setKaryvahiSubSteps(r.id, r.fir_id, JSON.stringify(requiredDoneLegacy(Date.now(), VADI_DEF)));
     n++;
   }
   return n;

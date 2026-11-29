@@ -541,6 +541,12 @@ detailed working log. Keep the guide up to date when the architecture changes.
   doctor-bayan (v5; backup cd_doctor_bayan_v4_before_sup_kind.json) new dropdown d1Kind / d2Kind इलाज करने वाले (default) / सप्लीमेंट्री बनाने वाले
   (`MED_SUP_KIND`; opening "…का मेडिकल परीक्षण के बाद सप्लीमेंट्री (पूरक) रिपोर्ट बनाने वाले चिकित्सक", rows "…की सप्लीमेंट्री (पूरक) रिपोर्ट मेरे
   द्वारा तैयार की गयी थी।") → dr / drsup. Tests in scripts/test_karyvahi_sub_steps.ts + test_person_cards.ts.
+- गवाह + वादी cards (owner; only the checklist items for now — formats later): WIT_DEF = n179 धारा 179 BNSS नोटिस तामील · idproof पहचान पत्र ·
+  eye बयान (required) · b190 धारा 190 BNSS बंध पत्र · family · lastseen · other (all but eye optional = "preferable"). New `VADI_DEF` (kind 'vadi', NOT
+  in MERGED_DEFS so the card keeps its own जानकारी) on "वादी/वादिनी का बयान" (default card) + "वादी/पीड़ित का विस्तृत बयान" (COM_VICTIM_STMT): n179 ·
+  idproof · stmt बयान (required) · b190. ChecklistDef `defaultPart` (a plain diary entry on the card ticks stmt — syncEntryChecklist) + `doneByWriting`
+  (written card stays done like before — isKaryvahiDone / pmPendingInfo); migration `v390_vadi_substeps_legacy` (written → stmt "पहले से").
+  No format ticks n179 / b190 yet (179 notice format exists; 190 बंध पत्र format still to be made — owner to send a sample).
 - `sys-fmt-cd-abhiyukt-bayan-35-3` "अभियुक्त का बयान — 07 वर्ष या उससे कम सजा (धारा 35(3) BNSS नोटिस तामील सहित)" (Case Diary, plain text, owner's
   sample): item_group Accused (name, rel, father, addr, mobile, age, mahila, own) — one / woman / many wording like the 60(1) फर्द; Bailable
   tick; per-row "बयान अभियुक्त(ा) — …" para, own text or default "जुर्म से इंकार… सफाई जरिये अधिवक्ता… बता रहे / रही हैं" (nested {?own|…{?mahila|…}…}).

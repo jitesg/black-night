@@ -67,7 +67,7 @@ test('format save → parts with पर्चा; regenerate / delete entry', as
 
 test('pending chip info', async () => {
   const { pmPendingInfo } = await import('../src/lib/karyvahiSubSteps.ts');
-  assert.equal(pmPendingInfo({ name: 'वादी/वादिनी का बयान' }), null);
+  assert.equal(pmPendingInfo({ name: 'नकल चिक का अवलोकन' }), null);
   const i = pmPendingInfo({ step_code: 'RTA_PM_DEATH', sub_steps_json: JSON.stringify({ pan: { done: true }, pm: { done: true }, si: { done: true } }) });
   assert.deepEqual(i, { done: 3, total: 6, remaining: 'बाकी: बयान आरक्षी, बयान पंच गवाहान, बयान चिकित्सक' });
   const all = Object.fromEntries(PM_SUB_STEPS.map((s) => [s.id, { done: true }]));
@@ -99,7 +99,7 @@ test('घटनास्थल निरीक्षण: 5 parts, only ई-स�
   assert.ok(!isSceneKaryvahi({ name: 'घटनास्थल की सुरक्षा' }));
   assert.equal(checklistOf({ name: 'घटनास्थल निरीक्षण' }), SCENE_DEF);
   assert.equal(checklistOf({ name: 'मृतक का पंचनामा व पोस्टमार्टम' })?.kind, 'pm');
-  assert.equal(checklistOf({ name: 'वादी/वादिनी का बयान' }), null);
+  assert.equal(checklistOf({ name: 'नकल चिक का अवलोकन' }), null); // वादी card has its own checklist now (VADI_DEF)
   assert.equal(checklistForFormat('sys-fmt-cd-nirikshan-ghatnasthal'), SCENE_DEF);
   assert.deepEqual(SCENE_DEF.partsFromValues({ ESakshya: 'की गयी' }), ['nir', 'esakshya', 'naksha']);
   assert.deepEqual(SCENE_DEF.partsFromValues({ ESakshya: 'नहीं लिखना' }), ['nir', 'naksha']);
@@ -199,4 +199,27 @@ test('मेडिकल card: 7 parts (owner), single MLC card too, formats tic
   assert.equal(subStepProgress(parseSubSteps(JSON.stringify(legacy), MED_DEF), MED_DEF).complete, true);
   assert.equal(isKaryvahiDone({ step_code: 'COM_MLC', name: 'x', execution_count: 3, sub_steps_json: null }), false);
   assert.equal(isKaryvahiDone({ step_code: 'COM_MLC', name: 'x', execution_count: 3, sub_steps_json: JSON.stringify(legacy) }), true);
+});
+
+test('गवाह + वादी cards: 179 नोटिस, पहचान पत्र, बयान, 190 बंध पत्र (owner) — only बयान required', async () => {
+  const m = await import('../src/lib/karyvahiSubSteps.ts');
+  const { WIT_DEF, VADI_DEF, checklistOf, subStepProgress, parseSubSteps, isKaryvahiDone, pmPendingInfo, requiredDoneLegacy, partEntryName, MERGED_DEFS } = m;
+  assert.deepEqual(WIT_DEF.steps.map((s) => s.id), ['n179', 'idproof', 'eye', 'b190', 'family', 'lastseen', 'other']);
+  assert.deepEqual(WIT_DEF.steps.filter((s) => !s.optional).map((s) => s.id), ['eye']);
+  assert.deepEqual(VADI_DEF.steps.map((s) => s.id), ['n179', 'idproof', 'stmt', 'b190']);
+  assert.deepEqual(VADI_DEF.steps.filter((s) => !s.optional).map((s) => s.id), ['stmt']);
+  assert.equal(partEntryName(VADI_DEF.steps[3]), 'बंध पत्र 190 BNSS');
+  assert.equal(checklistOf({ name: 'गवाहों के बयान', step_code: 'COM_EYEWITNESS' }), WIT_DEF);
+  assert.equal(checklistOf({ name: 'वादी/वादिनी का बयान', step_code: null }), VADI_DEF);
+  assert.equal(checklistOf({ name: 'वादी/पीड़ित का विस्तृत बयान', step_code: 'COM_VICTIM_STMT' }), VADI_DEF);
+  assert.ok(!MERGED_DEFS.includes(VADI_DEF)); // keeps its own जानकारी, never folded
+  // वादी: written = done as before; empty = pending; बयान ticked = done
+  const v = { name: 'वादी/वादिनी का बयान', step_code: null };
+  assert.equal(isKaryvahiDone({ ...v, execution_count: 0, sub_steps_json: null }), false);
+  assert.equal(isKaryvahiDone({ ...v, execution_count: 2, sub_steps_json: null }), true);
+  assert.equal(pmPendingInfo({ ...v, execution_count: 2, sub_steps_json: null }), null);
+  const legacy = requiredDoneLegacy(1, VADI_DEF);
+  assert.deepEqual(Object.keys(legacy), ['stmt']);
+  assert.equal(subStepProgress(parseSubSteps(JSON.stringify(legacy), VADI_DEF), VADI_DEF).complete, true);
+  assert.equal(isKaryvahiDone({ ...v, execution_count: 0, sub_steps_json: JSON.stringify(legacy) }), true);
 });

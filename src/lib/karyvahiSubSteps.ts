@@ -25,7 +25,7 @@ export interface SubStepDef {
   codes?: readonly string[];
 }
 
-export type ChecklistKind = 'pm' | 'scene' | 'med' | 'fsl' | 'acc' | 'wpn' | 'cctv' | 'wit' | 'mot' | 'dig' | 'end';
+export type ChecklistKind = 'pm' | 'scene' | 'med' | 'fsl' | 'acc' | 'wpn' | 'cctv' | 'wit' | 'mot' | 'dig' | 'end' | 'vadi';
 
 type KLike = { step_code?: string | null; name?: string | null };
 
@@ -40,6 +40,10 @@ export interface ChecklistDef {
   moreFormats?: Record<string, (values: Record<string, string | undefined>) => string[]>;
   /** the format's values are kept and come back next time (instant filling) */
   prefill?: boolean;
+  /** part ticked when a diary entry is written on this card without a format / picked part (वादी: बयान) */
+  defaultPart?: string;
+  /** the card also counts as done once written (execution_count > 0), as before it had a checklist (वादी) */
+  doneByWriting?: boolean;
   /** merged card (new FIRs): its title and synthetic step code */
   title?: string;
   hostCode?: string;
@@ -199,8 +203,17 @@ export const CCTV_DEF = mergedDef('cctv', 'CK_CCTV', 'CCTV', 'CCTV की तल
   { id: 'dvr', label: 'DVR जब्ती व 63 BSA प्रमाणपत्र', optional: true, entryName: 'फर्द जब्ती DVR', codes: ['MUR_DVR_SEIZE'] },
 ]);
 
+/** Before / after a statement (owner): 179 BNSS नोटिस, पहचान पत्र, 190 BNSS बंध पत्र — "preferable" = optional, the बयान stays the only
+ *  required part. Same 4 parts on the वादी cards (VADI_DEF). Formats don't tick them yet (owner: later) — "हिस्सा चुनें" / by hand. */
+const NOTICE_179: SubStepDef = { id: 'n179', label: 'धारा 179 BNSS नोटिस तामील', optional: true, entryName: 'नोटिस 179 BNSS तामील' };
+const ID_PROOF: SubStepDef = { id: 'idproof', label: 'पहचान पत्र (आधार / वोटर कार्ड आदि)', optional: true, entryName: 'पहचान पत्र अवलोकन' };
+const BOND_190: SubStepDef = { id: 'b190', label: 'धारा 190 BNSS बंध पत्र (न्यायालय में उपस्थिति हेतु)', optional: true, entryName: 'बंध पत्र 190 BNSS' };
+
 export const WIT_DEF = mergedDef('wit', 'CK_WIT', 'गवाहों के बयान', 'प्रत्यक्षदर्शी, परिवार, अंतिम बार साथ देखने वाले व अन्य गवाह', [
+  NOTICE_179,
+  ID_PROOF,
   { id: 'eye', label: 'प्रत्यक्षदर्शी / गवाह', entryName: 'बयान गवाह', codes: ['COM_EYEWITNESS', 'MUR_EYEWITNESS', 'ATM_EYEWITNESS'] },
+  BOND_190,
   { id: 'family', label: 'परिवार / संबंधी', optional: true, entryName: 'बयान परिजन', codes: ['MUR_FAMILY_STMT', 'DWD_FAMILY_STMT'] },
   { id: 'lastseen', label: 'अंतिम बार साथ देखने वाले', optional: true, entryName: 'बयान गवाह (अंतिम बार साथ देखने वाले)', codes: ['MUR_LAST_SEEN'] },
   { id: 'other', label: 'पड़ोसी / अन्य', optional: true, entryName: 'बयान गवाह (पड़ोसी)', codes: ['TRS_NEIGHBOR_STMT'] },
@@ -226,7 +239,20 @@ export const END_DEF = mergedDef('end', 'CK_END', 'समापन (केस �
 /** The merged cards (2+ of their codes in a new FIR → one card). */
 export const MERGED_DEFS: readonly ChecklistDef[] = [MED_DEF, FSL_DEF, ACC_DEF, WPN_DEF, CCTV_DEF, WIT_DEF, MOT_DEF, DIG_DEF, END_DEF];
 
-export const CHECKLISTS: readonly ChecklistDef[] = [PM_DEF, SCENE_DEF, ...MERGED_DEFS];
+/** वादी के बयान वाले cards (owner): the default "वादी/वादिनी का बयान" (every FIR) and the playbook "वादी/पीड़ित का विस्तृत बयान"
+ *  (COM_VICTIM_STMT). Not a merged card (keeps its own जानकारी); written cards stay done (doneByWriting) and a plain entry ticks बयान. */
+export const VADI_NAMES: readonly string[] = ['वादी/वादिनी का बयान', 'वादी/पीड़ित का विस्तृत बयान'];
+export const VADI_DEF: ChecklistDef = {
+  kind: 'vadi',
+  formatId: '',
+  steps: [NOTICE_179, ID_PROOF, { id: 'stmt', label: 'वादी / पीड़ित का बयान', entryName: 'बयान वादी' }, BOND_190],
+  match: (k) => k.step_code === 'COM_VICTIM_STMT' || VADI_NAMES.includes(String(k.name ?? '').trim()),
+  partsFromValues: NONE,
+  defaultPart: 'stmt',
+  doneByWriting: true,
+};
+
+export const CHECKLISTS: readonly ChecklistDef[] = [PM_DEF, SCENE_DEF, ...MERGED_DEFS, VADI_DEF];
 
 /** The checklist of a karyvahi (null = an ordinary card). */
 export function checklistOf(k: KLike): ChecklistDef | null {
@@ -443,7 +469,10 @@ type KRow = KLike & { sub_steps_json?: string | null; execution_count?: number |
 /** Done rule: a card with a checklist = all its required parts; every other karyvahi = written at least once. */
 export function isKaryvahiDone(k: KRow): boolean {
   const def = checklistOf(k);
-  if (def) return subStepProgress(parseSubSteps(k.sub_steps_json, def), def).complete;
+  if (def) {
+    if (def.doneByWriting && (k.execution_count ?? 0) > 0) return true;
+    return subStepProgress(parseSubSteps(k.sub_steps_json, def), def).complete;
+  }
   return (k.execution_count ?? 0) > 0;
 }
 
@@ -453,7 +482,7 @@ export function pmPendingInfo(k: KRow): { done: number; total: number; remaining
   if (!def) return null;
   const map = parseSubSteps(k.sub_steps_json, def);
   const p = subStepProgress(map, def);
-  if (p.complete) return null;
+  if (p.complete || (def.doneByWriting && (k.execution_count ?? 0) > 0)) return null;
   return { done: p.done, total: p.total, remaining: remainingText(map, def) };
 }
 
