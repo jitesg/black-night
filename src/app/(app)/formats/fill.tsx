@@ -5,6 +5,7 @@ import { FirPeopleContext } from '@/components/formats/FirPeopleButton';
 import { isKeyVisible } from '@/lib/formatShowIf';
 import { formatPreviewBridge } from '@/lib/formatPreviewBridge';
 import { deleteReportRecord, getReportRecord, saveDraftRecord, saveReportRecord } from '@/lib/db/reportRecordRepo';
+import { tickChecklistPart } from '@/lib/db/firKaryvahiRepo';
 import { clearFillDraft, loadFillDraft, saveFillDraft } from '@/lib/fillDraft';
 import { DraftResumeBanner } from '@/components/common/DraftResumeBanner';
 import type { FIR } from '@/lib/db/firRepo';
@@ -73,8 +74,10 @@ function getFormatTypeLabel(type: string, t: (k: string) => string): string {
 
 
 export default function FillScreen() {
-  const { formatId, callingModule, firId, draftId } = useLocalSearchParams<{
+  const { formatId, callingModule, firId, draftId, ckK, ckP } = useLocalSearchParams<{
     formatId: string; callingModule?: string; firId?: string; draftId?: string;
+    /** opened from "📄 प्रारूप" on a मुकदमा कार्यवाही checklist row: card id + part — generating ticks that part */
+    ckK?: string; ckP?: string;
   }>();
   // Owner's rules: opened from a module (GD / निरोधात्मक / कार्यवाही) → empty form, a saved draft is offered by
   // a button (src/lib/fillDraft.ts). Opened from the Formats list (no callingModule) → drafts and reports go to
@@ -306,6 +309,10 @@ export default function FillScreen() {
       isDirty.current = false;
       // "हाल के कार्य" — keep every generated report (with its layout marks)
       const recordId = await saveReportRecord({ formatId: format.id, formatTitle: format.title, module: callingModule || format.format_type, markedText, values: mergedValues });
+      // "📄 प्रारूप" from a कार्यवाही checklist row (वाहन card) → that part ✓ (never blocks the report)
+      if (firId && ckK && ckP) {
+        try { await tickChecklistPart(firId, ckK, ckP); } catch (e) { console.warn('[Fill] checklist tick failed:', e); }
+      }
 
       // ── Record field values for autocomplete history ────────────────────
       // Fire-and-forget — never block or throw on the generate CTA.

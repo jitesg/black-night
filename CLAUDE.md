@@ -547,6 +547,13 @@ detailed working log. Keep the guide up to date when the architecture changes.
   idproof · stmt बयान (required) · b190. ChecklistDef `defaultPart` (a plain diary entry on the card ticks stmt — syncEntryChecklist) + `doneByWriting`
   (written card stays done like before — isKaryvahiDone / pmPendingInfo); migration `v390_vadi_substeps_legacy` (written → stmt "पहले से").
   No format ticks n179 / b190 yet (179 notice format exists; 190 बंध पत्र format still to be made — owner to send a sample).
+- वाहन card (owner, sample approved; सड़क दुर्घटना): `VEH_DEF` (MERGED_DEFS, host CK_VEH "वाहन (जब्ती, प्रपत्र, निरीक्षण, अवमुक्त)") — a NEW FIR folds
+  RTA_VEHICLE_SEIZE + RTA_MECH_INSPECT into it; an old FIR's single RTA_VEHICLE_SEIZE card matches too (migration `v400_veh_substeps_legacy`: written →
+  required parts "पहले से"). Parts: jabti (फर्द जब्ती; fard_jabti — syncEntryChecklist now prefers the entry's OWN card when its def knows the format,
+  else checklistForFormat → FSL) · gd · prapatra (sys-fmt-cd-vahan-prapatra-avlokan) · dlrc (optional) · tech · release (optional). SubStepDef `openFormat`
+  (gd sys-gd-fmt-vahan-dakhila, dlrc sys-fmt-rto-dl-rc, tech sys-fmt-vehicle-technical-inspection, release sys-fmt-vehicle-release — not केस डायरी
+  formats): card row "📄 प्रारूप" (PmSubStepsPanel) → formats/fill?…&callingModule=KARYVAHI&firId&ckK=<card>&ckP=<part>; generating calls
+  `tickChecklistPart` (firKaryvahiRepo) → `tickFromFormat` (by 'auto', note "प्रारूप · dd/mm/yyyy"; subStepNote shows an auto note without पर्चा).
 - `sys-fmt-cd-abhiyukt-bayan-35-3` "अभियुक्त का बयान — 07 वर्ष या उससे कम सजा (धारा 35(3) BNSS नोटिस तामील सहित)" (Case Diary, plain text, owner's
   sample): item_group Accused (name, rel, father, addr, mobile, age, mahila, own) — one / woman / many wording like the 60(1) फर्द; Bailable
   tick; per-row "बयान अभियुक्त(ा) — …" para, own text or default "जुर्म से इंकार… सफाई जरिये अधिवक्ता… बता रहे / रही हैं" (nested {?own|…{?mahila|…}…}).

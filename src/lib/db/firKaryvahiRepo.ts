@@ -6,7 +6,7 @@ import { logger } from '../logger';
 import { unlockDependentsOf } from './actionConditionsRepo';
 import {
   isKaryvahiDone, parseSubSteps, applyEntryParts, removeEntryParts, removeEntryPicks, allDoneLegacy, prefillChecklistValues,
-  checklistOf, checklistForFormat, partNotesFromValues, partsForFormat, mergeSeedItems, PM_DEF, SCENE_DEF, SCENE_MERGED_STEP_CODES, MED_DEF, MED_SINGLE_CODES, VADI_DEF, requiredDoneLegacy, type ChecklistDef,
+  checklistOf, checklistForFormat, partNotesFromValues, partsForFormat, mergeSeedItems, PM_DEF, SCENE_DEF, SCENE_MERGED_STEP_CODES, MED_DEF, MED_SINGLE_CODES, VADI_DEF, VEH_DEF, requiredDoneLegacy, tickFromFormat, type ChecklistDef,
 } from '../karyvahiSubSteps';
 
 // ── Instance counter for mount/unmount tracing (shared across screen renders) ──
@@ -849,14 +849,16 @@ export async function syncEntryChecklist(
   const v = values ?? {};
   // card id → what to tick
   const plans = new Map<string, { def: ChecklistDef; row: ChecklistRow; parts: Set<string>; notes: Record<string, string> }>();
-  const fdef = checklistForFormat(formatId);
+  // the entry's own card wins when its checklist knows this format (फर्द जब्ती: वाहन card → वाहन, else साक्ष्य व FSL)
+  const ownRow = rows.find((r) => r.id === karyvahiId);
+  const ownDef = ownRow ? checklistOf(ownRow) : null;
+  const ownKnows = !!(formatId && ownDef && (ownDef.formatId === formatId || ownDef.moreFormats?.[formatId]));
+  const fdef = ownKnows ? ownDef : checklistForFormat(formatId);
   if (fdef && formatId) {
     const t = rows.find((r) => r.id === karyvahiId && fdef.match(r)) ?? rows.find((r) => fdef.match(r));
     if (t) plans.set(t.id, { def: fdef, row: t, parts: new Set(partsForFormat(fdef, formatId, v)), notes: partNotesFromValues(fdef, v) });
   }
   // a plain entry on a card with a default part (वादी: बयान) ticks it like a pick — unless a format already ticked that card
-  const ownRow = rows.find((r) => r.id === karyvahiId);
-  const ownDef = ownRow ? checklistOf(ownRow) : null;
   if (!pickedPart && ownRow && ownDef?.defaultPart && !plans.has(ownRow.id)) pickedPart = ownDef.defaultPart;
   // "हिस्सा चुनें": the part picked for the entry's own card
   if (pickedPart) {
@@ -979,6 +981,36 @@ export async function migrateVadiSubStepsLegacy(): Promise<number> {
   for (const r of rows) {
     if (checklistOf(r) !== VADI_DEF || Object.keys(parseSubSteps(r.sub_steps_json, VADI_DEF)).length > 0) continue;
     await setKaryvahiSubSteps(r.id, r.fir_id, JSON.stringify(requiredDoneLegacy(Date.now(), VADI_DEF)));
+    n++;
+  }
+  return n;
+}
+
+/** "📄 प्रारूप" on a checklist card row (वाहन: GD दाखिला, DL/RC पत्र, तकनीकी निरीक्षण, अवमुक्त): the report was generated from
+ *  formats/fill → tick that part (note "प्रारूप · dd/mm/yyyy"). Nothing happens when the card / part is gone. */
+export async function tickChecklistPart(firId: string, karyvahiId: string, partId: string): Promise<boolean> {
+  const db = await getDatabase();
+  const row = await db.getFirstAsync<ChecklistRow>(
+    'SELECT id, fir_id, name, step_code, sub_steps_json FROM fir_karyvahi WHERE id = ? AND fir_id = ? AND deleted_at IS NULL',
+    [karyvahiId, firId],
+  );
+  const def = row ? checklistOf(row) : null;
+  if (!row || !def || !def.steps.some((s) => s.id === partId)) return false;
+  await setKaryvahiSubSteps(row.id, firId, JSON.stringify(tickFromFormat(parseSubSteps(row.sub_steps_json, def), partId, def)));
+  return true;
+}
+
+/** One-time (app_migrations): "वाहन की जब्ती व वाहन दस्तावेज़" cards already written got the 6-part वाहन checklist (owner) → required parts
+ *  "पहले से" (DL / RC पत्र, अवमुक्त left open). */
+export async function migrateVehSubStepsLegacy(): Promise<number> {
+  const db = await getDatabase();
+  const rows = await db.getAllAsync<ChecklistRow>(
+    "SELECT id, fir_id, name, step_code, sub_steps_json FROM fir_karyvahi WHERE deleted_at IS NULL AND COALESCE(execution_count, 0) > 0",
+  );
+  let n = 0;
+  for (const r of rows) {
+    if (checklistOf(r) !== VEH_DEF || Object.keys(parseSubSteps(r.sub_steps_json, VEH_DEF)).length > 0) continue;
+    await setKaryvahiSubSteps(r.id, r.fir_id, JSON.stringify(requiredDoneLegacy(Date.now(), VEH_DEF)));
     n++;
   }
   return n;

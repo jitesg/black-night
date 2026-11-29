@@ -27,7 +27,7 @@ import * as knowledgeRepo from '@/lib/db/knowledgeRepo';
 import { lookupCirculars, isCircularLookupQuery } from '@/ai/circularLookup';
 import { lookupSop, isSopLookupQuery } from '@/ai/sopLookup';
 import { getAll as getAllSops, getById as getSopById, search as searchSops, getSopStepCount } from '@/ai/sopIndex';
-import { migrateCompletedToExecutions, migrateDefaultKaryvahiHindiNames, migratePmSubStepsLegacy, migrateSceneSubStepsLegacy, migrateMedSubStepsLegacy, migrateVadiSubStepsLegacy } from '@/lib/db/firKaryvahiRepo';
+import { migrateCompletedToExecutions, migrateDefaultKaryvahiHindiNames, migratePmSubStepsLegacy, migrateSceneSubStepsLegacy, migrateMedSubStepsLegacy, migrateVadiSubStepsLegacy, migrateVehSubStepsLegacy } from '@/lib/db/firKaryvahiRepo';
 import { seedDefaultPhrasesIfEmpty } from '@/lib/db/phraseLibraryRepo';
 import { AppLogger } from '@/lib/appLogger';
 import { clearDevSession } from '@/lib/devOptionsAuth';
@@ -129,6 +129,11 @@ const MIGRATIONS: Array<{ name: string; run: () => Promise<unknown> }> = [
     // वादी के बयान cards got a 4-part checklist (179 नोटिस, पहचान पत्र, बयान, 190 बंध पत्र): written ones → बयान "पहले से"
     name: 'v390_vadi_substeps_legacy',
     run:  migrateVadiSubStepsLegacy,
+  },
+  {
+    // सड़क दुर्घटना "वाहन की जब्ती व वाहन दस्तावेज़" got the 6-part वाहन checklist: written cards stay complete (required parts "पहले से")
+    name: 'v400_veh_substeps_legacy',
+    run:  migrateVehSubStepsLegacy,
   },
 ];
 

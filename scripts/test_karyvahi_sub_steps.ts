@@ -223,3 +223,27 @@ test('गवाह + वादी cards: 179 नोटिस, पहचान �
   assert.equal(subStepProgress(parseSubSteps(JSON.stringify(legacy), VADI_DEF), VADI_DEF).complete, true);
   assert.equal(isKaryvahiDone({ ...v, execution_count: 0, sub_steps_json: JSON.stringify(legacy) }), true);
 });
+
+test('वाहन card (owner): 6 parts, new FIR folds जब्ती + तकनीकी निरीक्षण, old जब्ती card matches, "📄 प्रारूप" tick', async () => {
+  const m = await import('../src/lib/karyvahiSubSteps.ts');
+  const { VEH_DEF, FSL_DEF, mergeSeedItems, checklistOf, checklistForFormat, partsForFormat, tickFromFormat, subStepNote, subStepProgress, requiredDoneLegacy, parseSubSteps } = m;
+  assert.deepEqual(VEH_DEF.steps.map((s) => [s.id, !!s.optional, s.openFormat ?? '']), [
+    ['jabti', false, ''], ['gd', false, 'sys-gd-fmt-vahan-dakhila'], ['prapatra', false, ''],
+    ['dlrc', true, 'sys-fmt-rto-dl-rc'], ['tech', false, 'sys-fmt-vehicle-technical-inspection'], ['release', true, 'sys-fmt-vehicle-release'],
+  ]);
+  const it = (step_code: string, task_name: string) => ({ step_code, task_name, priority: 'MANDATORY', brief_description: '' });
+  const out = mergeSeedItems([it('RTA_VEHICLE_SEIZE', 'वाहन की जब्ती व वाहन दस्तावेज़'), it('RTA_MECH_INSPECT', 'वाहन का तकनीकी निरीक्षण'), it('RTA_SKID_POINT', 'टक्कर बिंदु')]);
+  assert.deepEqual(out.map((o) => o.task_name), ['वाहन (जब्ती, प्रपत्र, निरीक्षण, अवमुक्त)', 'टक्कर बिंदु']);
+  assert.equal(out[0].step_code, 'CK_VEH');
+  assert.equal(checklistOf(out[0]), VEH_DEF);
+  assert.equal(checklistOf({ step_code: 'RTA_VEHICLE_SEIZE', name: 'वाहन की जब्ती व वाहन दस्तावेज़' }), VEH_DEF); // old FIR card
+  assert.equal(checklistOf({ step_code: 'RTA_MECH_INSPECT', name: 'वाहन का तकनीकी निरीक्षण' }), null);
+  assert.equal(checklistForFormat('fard_jabti'), FSL_DEF); // FSL by default; the repo prefers the entry's own वाहन card
+  assert.deepEqual(partsForFormat(VEH_DEF, 'fard_jabti', {}), ['jabti']);
+  assert.equal(checklistForFormat('sys-fmt-cd-vahan-prapatra-avlokan'), VEH_DEF);
+  const t = tickFromFormat({}, 'gd', VEH_DEF, new Date(2026, 10, 29).getTime());
+  assert.equal(subStepNote(t.gd), 'प्रारूप · 29/11/2026');
+  assert.deepEqual(tickFromFormat({}, 'nope', VEH_DEF), {});
+  assert.deepEqual(Object.keys(requiredDoneLegacy(1, VEH_DEF)), ['jabti', 'gd', 'prapatra', 'tech']);
+  assert.equal(subStepProgress(parseSubSteps(JSON.stringify(requiredDoneLegacy(1, VEH_DEF)), VEH_DEF), VEH_DEF).complete, true);
+});

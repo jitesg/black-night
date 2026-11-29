@@ -419,6 +419,21 @@ function PmSubStepsPanel({ item, def, onWrite, onChange }: {
                 {note ? (
                   <Text className="text-xs font-medium" style={{ color: sem.COMPLETED_STATUS.fg }}>{note}</Text>
                 ) : null}
+                {/* वाहन card: GD / RTO / प्रार्थना पत्र / न्यायालय format for this part — generating it ticks the part */}
+                {!isDone && s.openFormat ? (
+                  <Pressable
+                    onPress={(e) => {
+                      e.stopPropagation();
+                      router.push(`/(app)/formats/fill?formatId=${encodeURIComponent(s.openFormat!)}&callingModule=KARYVAHI&firId=${encodeURIComponent(item.fir_id)}&ckK=${encodeURIComponent(item.id)}&ckP=${encodeURIComponent(s.id)}` as never);
+                    }}
+                    hitSlop={6}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${s.label} — प्रारूप भरें`}
+                    style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, borderWidth: 1, borderColor: `${c.primary}66`, backgroundColor: `${c.primary}14` }}
+                  >
+                    <Text className="text-xs font-semibold" style={{ color: c.primary }}>📄 प्रारूप</Text>
+                  </Pressable>
+                ) : null}
               </Pressable>
             );
           })}

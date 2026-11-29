@@ -23,9 +23,12 @@ export interface SubStepDef {
   entryName?: string;
   /** playbook cards (step codes) that became this part — their reading text is shown under it */
   codes?: readonly string[];
+  /** a format that is NOT a केस डायरी format (GD / RTO / प्रार्थना पत्र / न्यायालय): the card row shows "📄 प्रारूप", which opens it for this
+   *  मुकदमा; generating the report ticks the part (vehicle card, owner) */
+  openFormat?: string;
 }
 
-export type ChecklistKind = 'pm' | 'scene' | 'med' | 'fsl' | 'acc' | 'wpn' | 'cctv' | 'wit' | 'mot' | 'dig' | 'end' | 'vadi';
+export type ChecklistKind = 'pm' | 'scene' | 'med' | 'fsl' | 'acc' | 'wpn' | 'cctv' | 'wit' | 'mot' | 'dig' | 'end' | 'vadi' | 'veh';
 
 type KLike = { step_code?: string | null; name?: string | null };
 
@@ -237,7 +240,25 @@ export const END_DEF = mergedDef('end', 'CK_END', 'समापन (केस �
 ]);
 
 /** The merged cards (2+ of their codes in a new FIR → one card). */
-export const MERGED_DEFS: readonly ChecklistDef[] = [MED_DEF, FSL_DEF, ACC_DEF, WPN_DEF, CCTV_DEF, WIT_DEF, MOT_DEF, DIG_DEF, END_DEF];
+/** "वाहन" (owner, sample approved; सड़क दुर्घटना): in a NEW FIR "वाहन की जब्ती व वाहन दस्तावेज़" + "वाहन का तकनीकी निरीक्षण" become this one
+ *  card; an old FIR's single जब्ती card gets the same 6 parts. जब्ती / प्रपत्र are ticked by their केस डायरी formats (पर्चा no.); GD दाखिला,
+ *  DL/RC पत्र, तकनीकी निरीक्षण, अवमुक्त by "📄 प्रारूप" on the card (formats/fill ckK / ckP → tickChecklistPart). */
+export const VEH_DEF = mergedDef('veh', 'CK_VEH', 'वाहन (जब्ती, प्रपत्र, निरीक्षण, अवमुक्त)', 'दुर्घटना वाले वाहन का पूरा काम एक जगह', [
+  { id: 'jabti', label: 'वाहन की जब्ती (फर्द जब्ती)', entryName: 'फर्द जब्ती वाहन', codes: ['RTA_VEHICLE_SEIZE'] },
+  { id: 'gd', label: 'वाहन का दाखिला GD में', entryName: 'वाहन दाखिला जीडी', openFormat: 'sys-gd-fmt-vahan-dakhila' },
+  { id: 'prapatra', label: 'वाहन प्रपत्र का अवलोकन (RC / बीमा / फिटनेस / परमिट / प्रदूषण)', entryName: 'अवलोकन वाहन प्रपत्र' },
+  { id: 'dlrc', label: 'DL / RC की प्रमाणित प्रति हेतु पत्र (RTO)', optional: true, entryName: 'DL / RC हेतु पत्र प्रेषित', openFormat: 'sys-fmt-rto-dl-rc' },
+  { id: 'tech', label: 'वाहन का तकनीकी निरीक्षण', entryName: 'वाहन का तकनीकी निरीक्षण', codes: ['RTA_MECH_INSPECT'], openFormat: 'sys-fmt-vehicle-technical-inspection' },
+  { id: 'release', label: 'वाहन अवमुक्त कराये जाने हेतु आख्या', optional: true, entryName: 'वाहन अवमुक्त आख्या', openFormat: 'sys-fmt-vehicle-release' },
+], {
+  match: (k) => k.step_code === 'CK_VEH' || k.step_code === 'RTA_VEHICLE_SEIZE' || String(k.name ?? '').trim() === 'वाहन (जब्ती, प्रपत्र, निरीक्षण, अवमुक्त)',
+  moreFormats: {
+    fard_jabti: () => ['jabti'],
+    'sys-fmt-cd-vahan-prapatra-avlokan': () => ['prapatra'],
+  },
+});
+
+export const MERGED_DEFS: readonly ChecklistDef[] = [MED_DEF, FSL_DEF, ACC_DEF, WPN_DEF, CCTV_DEF, WIT_DEF, MOT_DEF, DIG_DEF, END_DEF, VEH_DEF];
 
 /** वादी के बयान वाले cards (owner): the default "वादी/वादिनी का बयान" (every FIR) and the playbook "वादी/पीड़ित का विस्तृत बयान"
  *  (COM_VICTIM_STMT). Not a merged card (keeps its own जानकारी); written cards stay done (doneByWriting) and a plain entry ticks बयान. */
@@ -393,7 +414,8 @@ export function subStepNote(s: SubStepState | undefined): string {
   if (!s?.done) return '';
   if (s.parcha) return s.note ? `पर्चा ${s.parcha} · ${s.note}` : `पर्चा ${s.parcha}`;
   if (s.by === 'old') return 'पहले से';
-  return s.by === 'manual' ? 'स्वयं ✓' : '';
+  if (s.by === 'manual') return 'स्वयं ✓';
+  return s.note ?? '';
 }
 
 /** "बाकी: बयान आरक्षी, बयान पंच गवाहान" — short labels (text before " ("), required parts only. */
@@ -444,6 +466,14 @@ export function applyEntryParts(
 export function partNotesFromValues(def: ChecklistDef, values: Record<string, string | undefined>): Record<string, string> {
   if (def.kind === 'scene' && String(values.ESakshya ?? '').trim() === 'तकनीकी समस्या') return { esakshya: 'तकनीकी समस्या' };
   return {};
+}
+
+/** "📄 प्रारूप" on a card row: the report was generated → that part done (by 'auto', note "प्रारूप · dd/mm/yyyy"); unknown part → unchanged. */
+export function tickFromFormat(map: SubStepsMap, partId: string, def: ChecklistDef, now: number = Date.now()): SubStepsMap {
+  if (!def.steps.some((s) => s.id === partId)) return map;
+  const d = new Date(now);
+  const dmy = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+  return { ...map, [partId]: { done: true, by: 'auto', at: now, note: `प्रारूप · ${dmy}` } };
 }
 
 /** Old karyvahis already written before this checklist existed → every part done (by 'old'). */
