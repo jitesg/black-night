@@ -72,3 +72,12 @@ test('वारंट: अ0सं0 / धारा optional (owner) — empty par
   assert.equal(k('WFir').is_required, 0); assert.equal(k('WSec').is_required, 0);
   assert.equal(k('WCaseNo').is_required, 1); assert.equal(k('WCourt').is_required, 1);
 });
+
+test('तस्करा ⓘ note = owner\'s 9 GD samples (पूछताछ / सुपुर्दगी / सुलह), registered', () => {
+  const n = JSON.parse(readFileSync('assets/format-info/sys-gd-fmt-taskara.json', 'utf8'));
+  assert.equal(n.blocks[0].t, 'head');
+  assert.deepEqual(n.blocks.filter((b: { t: string }) => b.t === 'h').map((b: { x: string }) => b.x), ['1. पूछताछ', '2. सुपुर्दगी', '3. सुलह समझौता']);
+  assert.equal(n.blocks.filter((b: { t: string }) => b.t === 'h2').length, 9);
+  assert.equal(n.blocks.filter((b: { t: string }) => b.t === 'p').length, 9);
+  assert.match(readFileSync('src/lib/formatInfo.ts', 'utf8'), /'sys-gd-fmt-taskara': \(\) => require\('..\/..\/assets\/format-info\/sys-gd-fmt-taskara.json'\)/);
+});
