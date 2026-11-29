@@ -81,3 +81,19 @@ test('तस्करा ⓘ note = owner\'s 9 GD samples (पूछताछ / 
   assert.equal(n.blocks.filter((b: { t: string }) => b.t === 'p').length, 9);
   assert.match(readFileSync('src/lib/formatInfo.ts', 'utf8'), /'sys-gd-fmt-taskara': \(\) => require\('..\/..\/assets\/format-info\/sys-gd-fmt-taskara.json'\)/);
 });
+
+test('अभियुक्त दाखिला ⓘ note = owner\'s 4 GD samples; every note numbers its samples (1)… again in each section', () => {
+  const d = JSON.parse(readFileSync('assets/format-info/sys-gd-fmt-abhiyukt-dakhila.json', 'utf8'));
+  assert.equal(d.blocks.filter((b: { t: string }) => b.t === 'h2').length, 4);
+  const text = JSON.stringify(d);
+  for (const hidden of ['बछरावां', 'रायबरेली', 'शिहोरी', 'बनासकाठा', 'धर्मेन्द्र सिंह यादव', 'जीतेश सिंह', '6359625465']) assert.ok(!text.includes(hidden), hidden);
+  assert.match(readFileSync('src/lib/formatInfo.ts', 'utf8'), /'sys-gd-fmt-abhiyukt-dakhila': \(\) => require/);
+  for (const f of ['sys-gd-fmt-taskara', 'sys-gd-fmt-abhiyukt-dakhila', 'sys-gd-fmt-rawangi-samanya']) {
+    const n = JSON.parse(readFileSync(`assets/format-info/${f}.json`, 'utf8'));
+    let k = 0;
+    for (const b of n.blocks) {
+      if (b.t === 'h') k = 0;
+      else if (b.t === 'h2') { k += 1; assert.ok(b.x.startsWith(`(${k})`), `${f}: ${b.x.slice(0, 20)}`); }
+    }
+  }
+});

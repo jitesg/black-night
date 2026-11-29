@@ -262,6 +262,9 @@ detailed working log. Keep the guide up to date when the architecture changes.
   sections, each "(n) …" title → h2, body p as is; masked names [AO] etc. → "………", owner) + one NOTES line in formatInfo.ts.
   तस्करा ⓘ note (owner: "Info button में डालो", NOT new buttons in the format): assets/format-info/sys-gd-fmt-taskara.json = owner's 9 GD chat
   samples as sent (GD times dropped; थाना / जनपद names → "………", owner; 3 h sections पूछताछ / सुपुर्दगी / सुलह समझौता, each sample h2 + p) + one NOTES line. Test in scripts/test_rawangi.ts.
+  अभियुक्त दाखिला ⓘ note: assets/format-info/sys-gd-fmt-abhiyukt-dakhila.json = owner's 4 GD samples (3 h sections चालानी / वापसी उ0नि0 व दाखिला /
+  थाने पर ही गिरफ्तार; थाना / जनपद names, mobile numbers and the उ0नि0 / प्रभारी निरीक्षक names → "………", owner). Sample numbers (1)… restart in each h
+  section in every GD note (like रवानगी; test checks it).
 - Format dropdown chips (`FormatKeyDropdownInput`, every format): compact pills (paddingHorizontal 14, paddingVertical 7, radius 999, no minWidth) —
   owner: the old 96px boxes were too big.
 - GD `sys-gd-fmt-taskara` "तस्करा — पूछताछ / सुपुर्दगी" (replaced 5 old taskara formats; backup docs/format-backups/taskara_old_removed.json):
