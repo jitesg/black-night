@@ -7,8 +7,9 @@
  *
  * Android rules it takes care of (lessons in CLAUDE.md):
  *  - a Modal is its own edge-to-edge window → bottom padding = the LIVE `NAV_BAR_INSET` (read in render, never cached);
- *  - the keyboard does not resize a translucent Modal → `useSheetKeyboard` (grow-only height while open, 0 on hide) lifts the
- *    sheet above it and the height shrinks so the title stays on screen; the box being typed in is scrolled into view;
+ *  - the keyboard does not resize a translucent Modal → `useSheetKeyboard` (grow-only height while open, 0 on hide); the sheet is lifted
+ *    by keyboard + nav bar (RN's height leaves the nav bar out) and its height shrinks so the title stays on screen; the box being typed
+ *    in is scrolled into view;
  *  - `footer` (main button) stays pinned at the bottom, above the keyboard.
  * Tap outside / ✕ / back = `onClose`.
  */
@@ -93,16 +94,21 @@ export const AppSheet = memo(function AppSheet({
     return () => clearTimeout(t);
   }, [kb, scroll]);
 
-  // LIVE nav-bar inset (read here, in render)
-  const bottomPad = Math.max(NAV_BAR_INSET, kb);
-  const room = winH - kb - insets.top - 24;
+  // LIVE nav-bar inset (read here, in render).
+  // Keyboard (owner's bug, APK 52 — न्यायालय काग़ज़ / ⓘ जानकारी sheets shrank to the search box, the list vanished): RN reports the keyboard
+  // height WITHOUT the nav bar (ReactRootView: ime.bottom − systemBars.bottom), so the keyboard's top is kb + nav bar above the screen
+  // bottom. The whole sheet is LIFTED by that much (outer padding); the sheet itself only gets a small bottom pad. Before, kb was a padding
+  // INSIDE a sheet whose height had already been cut by kb — the keyboard was taken off twice and the content got almost no room.
+  const lift = kb > 0 ? kb + NAV_BAR_INSET : 0;
+  const bottomPad = kb > 0 ? 8 : NAV_BAR_INSET;
+  const room = winH - lift - insets.top - 24;
   const wanted = height == null ? winH * maxHeightRatio : height <= 1 ? winH * height : height;
   const sheetH = Math.max(220, Math.min(wanted, room));
   const pad: ViewStyle = { paddingHorizontal: 16, paddingTop: 12, paddingBottom: footer ? 12 : 16, ...contentStyle };
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
-      <View style={{ flex: 1, justifyContent: 'flex-end' }}>
+      <View style={{ flex: 1, justifyContent: 'flex-end', paddingBottom: lift }}>
         <Pressable
           onPress={onClose}
           style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.45)' }}

@@ -959,6 +959,11 @@ detailed working log. Keep the guide up to date when the architecture changes.
   "केस चुनें", settings सुरक्षा timeout + रिमाइंडर option sheets. Step 7 complete — not moved on purpose: AI full-screen panels, DocumentEditor /
   A4 previews / LiveSentence full view (full screen), DatePickerModal, CardActionMenu / ⋮ popups, SopChecklistTab centre case picker, office ui2 sheet
   (already right), developer screens. New sheets: use AppSheet.
+  AppSheet keyboard fix (owner's bug, APK 52: न्यायालय के लंबित काग़ज़ + ⓘ जानकारी 🔍 — with the keyboard open only the search box was left, the
+  list vanished): RN's keyboardDidShow height = ime.bottom − systemBars.bottom (ReactRootView), i.e. WITHOUT the nav bar. The sheet used kb as
+  padding INSIDE a height already cut by kb (keyboard taken off twice). Now the outer view is padded by `lift = kb + NAV_BAR_INSET` (sheet sits
+  on the keyboard), the sheet's own bottom pad is 8 while the keyboard is up, room = window − lift − top inset − 24. Any other Modal that pads by
+  the keyboard height: remember RN's kb leaves the nav bar out (office ui2 BottomSheet / DocumentEditor still use the old way — no reported bug).
   Step 8 (owner; 8क + 8ख done, 8ग left for later): 8क dark-mode colours — App Lock pin-entry / pin-setup drew the title and keys in fixed
   '#111827' / '#F9FAFB' (title nearly invisible, glaring white keys in dark) → `src/lib/pinColors.ts` `usePinColors()` (light = the old colours
   exactly, dark = THEME tokens + lighter navy / blue; StatusBar follows); केस डायरी card "देखें" + divider use THEME in dark. 8ख: every
