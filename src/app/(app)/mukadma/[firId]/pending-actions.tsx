@@ -21,6 +21,7 @@ import { AppHeader } from '@/components/ui/ds/AppHeader';
 import { useFIRContext } from '@/context/FIRContext';
 import { logger } from '@/lib/logger';
 import { isKaryvahiDone, pmPendingInfo } from '@/lib/karyvahiSubSteps';
+import { isoToDmy } from '@/lib/dateDisplay';
 
 const NAVY = '#6366F1';
 
@@ -76,7 +77,7 @@ function PendingRow({ item, firId }: { item: FIRKaryvahi; firId: string }) {
           {/* Due date */}
           {item.due_date && (
             <Text className={`text-xs ${overdue ? 'text-red-600 font-semibold' : 'text-muted-foreground'}`}>
-              {overdue ? '⚠ ' : ''}{item.due_date}
+              {overdue ? '⚠ ' : ''}{isoToDmy(item.due_date)}
             </Text>
           )}
         </View>

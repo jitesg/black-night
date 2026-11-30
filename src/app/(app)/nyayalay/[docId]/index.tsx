@@ -32,6 +32,7 @@ import { AppHeader, HeaderIconBtn } from '@/components/ui/ds/AppHeader';
 import { AttachmentsSection } from '@/components/common/AttachmentsSection';
 import { OfficeOriginBanner, isFromOffice } from '@/office/OfficeOrigin';
 import { AddFromFormatCard } from '@/components/ui/ds/AddFromFormatCard';
+import { isoToDmy } from '@/lib/dateDisplay';
 
 const MODULE_COLOR = '#1D4ED8';
 
@@ -138,7 +139,7 @@ function ReportCard({ report }: { report: NyayalayReport }) {
       {report.format_title ? (
         <Text className="text-xs text-muted-foreground mb-1">{t('nyayalay.report.templatePrefix')}: {report.format_title}</Text>
       ) : null}
-      <Text className="text-xs text-muted-foreground mb-2">{t('nyayalay.report.datePrefix')}: {report.report_date}</Text>
+      <Text className="text-xs text-muted-foreground mb-2">{t('nyayalay.report.datePrefix')}: {isoToDmy(report.report_date)}</Text>
       <Text className="text-sm text-foreground leading-6" numberOfLines={6}>
         {stripHtmlTags(report.report_content)}
       </Text>
@@ -373,7 +374,7 @@ export default function NyayalayDocDetailScreen() {
             </Text>
           </View>
           <Calendar size={14} color="#9CA3AF" />
-          <Text className="text-sm text-muted-foreground">{doc.deadline_date}</Text>
+          <Text className="text-sm text-muted-foreground">{isoToDmy(doc.deadline_date)}</Text>
           <Text className="text-sm font-medium ml-auto"
             style={{ color: isFinished ? '#065F46' : days > 0 ? MODULE_COLOR : '#DC2626' }}>
             {dayLabel}

@@ -51,6 +51,7 @@ import { validateRequiredFields, clearFieldError } from '@/lib/templateValidatio
 import { isKeyVisible } from '@/lib/formatShowIf';
 import { useWorkspace } from '@/context/WorkspaceContext';
 import { AppHeader } from '@/components/ui/ds/AppHeader';
+import { isoToDmy } from '@/lib/dateDisplay';
 
 // ─── Design tokens ───────────────────────────────────────────────────────────
 const INDIGO = '#6366F1';
@@ -1099,7 +1100,7 @@ export default function AddCaseDiaryKaryvahiScreen() {
               <CalendarDays size={14} color="#6B7280" />
               <View className="flex-1 gap-0.5">
                 <Text className="text-xs font-bold text-foreground">
-                  {t('fir.addCaseDiaryEntry.metaDate')}: {diary.preparation_date ?? 'N/A'}
+                  {t('fir.addCaseDiaryEntry.metaDate')}: {diary.preparation_date ? isoToDmy(diary.preparation_date) : 'N/A'}
                 </Text>
                 <Text className="text-xs text-muted-foreground">
                   {t('fir.addCaseDiaryEntry.metaTime')}: {diary.start_time ?? '--'}{diary.end_time ? ` → ${diary.end_time}` : ''}

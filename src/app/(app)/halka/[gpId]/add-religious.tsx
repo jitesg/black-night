@@ -53,6 +53,7 @@ function Dropdown({
 }
 
 import { Input } from '@/components/ui/input';
+import { isoToDmy } from '@/lib/dateDisplay';
 
 // Field — label + Input wrapper used by add-religious
 function Field({
@@ -277,7 +278,7 @@ export default function AddReligiousScreen() {
                 <View key={ev.id} className="bg-card border border-border rounded-xl px-4 py-3 flex-row items-start gap-3" style={{ borderCurve: 'continuous' }}>
                   <View className="flex-1">
                     <Text className="text-sm font-semibold text-foreground">{ev.event_name}</Text>
-                    <Text className="text-xs text-muted-foreground mt-0.5">{ev.event_type}{ev.event_date ? ` · ${ev.event_date}` : ''}</Text>
+                    <Text className="text-xs text-muted-foreground mt-0.5">{ev.event_type}{ev.event_date ? ` · ${isoToDmy(ev.event_date)}` : ''}</Text>
                     {ev.description ? <Text className="text-xs text-muted-foreground">{ev.description}</Text> : null}
                   </View>
                   <Pressable onPress={async () => { await deleteReligiousEvent(ev.id); setEvents((p) => p.filter((e) => e.id !== ev.id)); }} className="p-1.5 active:opacity-60">

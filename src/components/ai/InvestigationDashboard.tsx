@@ -17,6 +17,7 @@ import { useColorScheme } from 'nativewind';
 import { THEME } from '@/lib/theme';
 import type { InvestigationContext } from '@/ai/InvestigationContext';
 import type { NextActionReport } from '@/ai/NextActionEngine';
+import { isoToDmy } from '@/lib/dateDisplay';
 
 interface Props {
   ctx: InvestigationContext;
@@ -336,7 +337,7 @@ export const InvestigationDashboard = memo(function InvestigationDashboard({ ctx
         defaultExpanded={false}
       >
         <InfoRow label={t('ai.complainant')} value={fir.complainant_name ?? '—'} />
-        <InfoRow label={t('ai.offenceDate')} value={fir.date_of_occurrence ?? '—'} />
+        <InfoRow label={t('ai.offenceDate')} value={fir.date_of_occurrence ? isoToDmy(fir.date_of_occurrence) : '—'} />
         <InfoRow label={t('ai.status')} value={fir.status ?? '—'} />
         <InfoRow label={t('ai.confidence')} value={`${Math.round(ctx.confidence.overallScore * 100)}%`} />
       </SectionCard>
@@ -360,7 +361,7 @@ export const InvestigationDashboard = memo(function InvestigationDashboard({ ctx
               </Text>
               {cd.preparation_date ? (
                 <Text style={{ fontSize: 11, color: C.mutedForeground, marginTop: 2 }}>
-                  {cd.preparation_date}
+                  {isoToDmy(cd.preparation_date)}
                 </Text>
               ) : null}
               {cd.places_visited ? (

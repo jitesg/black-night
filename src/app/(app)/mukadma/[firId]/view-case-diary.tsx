@@ -23,7 +23,7 @@ import { CaseDiaryA4Preview } from '@/components/caseDiary/CaseDiaryA4Preview';
 import { parchaHtml } from '@/lib/caseDiaryParcha';
 
 import { useColorScheme } from 'nativewind';
-import { tsToDmy } from '@/lib/dateDisplay';
+import { tsToDmy, isoToDmy } from '@/lib/dateDisplay';
 
 const NAVY = '#6366F1';
 
@@ -208,7 +208,7 @@ export default function ViewCaseDiaryScreen() {
   return (
     <View className="flex-1 bg-background">
       <AppHeader
-        title={diary.preparation_date}
+        title={isoToDmy(diary.preparation_date)}
         subtitle={t('fir.viewCaseDiary.subtitle')}
         showBack
       />
@@ -277,7 +277,7 @@ export default function ViewCaseDiaryScreen() {
         ) : null}
         {/* Diary summary */}
         <View className="bg-card border border-border rounded-2xl p-5 gap-3" style={{ borderCurve: 'continuous' }}>
-          <Text className="text-base font-bold text-foreground">{diary.preparation_date}</Text>
+          <Text className="text-base font-bold text-foreground">{isoToDmy(diary.preparation_date)}</Text>
           {(diary.start_time || diary.end_time) ? (
             <MetaRow icon={Clock} value={`${diary.start_time ?? '—'}  →  ${diary.end_time ?? '—'}`} />
           ) : null}

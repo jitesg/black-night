@@ -17,7 +17,7 @@ import {
 import { exportCaseDiaryToDocx, exportAllCaseDiariesToDocx } from '@/lib/caseDiaryExport';
 import { AppHeader } from '@/components/ui/ds/AppHeader';
 import { useFIRContext } from '@/context/FIRContext';
-import { tsToDmy } from '@/lib/dateDisplay';
+import { tsToDmy, isoToDmy } from '@/lib/dateDisplay';
 import { useColorScheme } from 'nativewind';
 import { THEME } from '@/lib/theme';
 import { appAlert } from '@/lib/appAlert';
@@ -67,7 +67,7 @@ function DiaryCard({
             <Text className="text-base font-bold text-foreground">
               {t('fir.caseDiary.diaryNo')} {String(diaryNumber).padStart(2, '0')}
             </Text>
-            <Text className="text-xs text-muted-foreground">{diary.preparation_date}</Text>          </View>
+            <Text className="text-xs text-muted-foreground">{isoToDmy(diary.preparation_date)}</Text>          </View>
           <View className="items-end gap-0.5">
             <View className="flex-row items-center gap-1">
               {karyvahiCount > 0 || narrativeCount > 0

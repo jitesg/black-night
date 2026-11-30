@@ -939,6 +939,10 @@ detailed working log. Keep the guide up to date when the architecture changes.
   managers and the DocumentEditor print footer. Printed "30.11.2026" (@FIR dates, केस डायरी alert) unchanged. Home's English hero date untouched.
   test_fir_fill / test_case_diary_gap / test_office_tasks now register the ".ts" resolve hook (their src files import dateDisplay).
   New screens: show dates with dateDisplay, never toLocaleDateString.
+  Missed in step 5 (owner's screenshot, APK 52: केस डायरी card "2026-11-12"): stored dates printed RAW (no helper, so the helper hunt never saw
+  them) — now `isoToDmy`: केस डायरी card + view-case-diary title / heading + karyvahi tab latest diary + Add Entry meta line, add-case-diary
+  date errors, pending-actions due date, न्यायालय detail report / अंतिम तिथि, प्रार्थना पत्र detail subtitle + प्राप्ति / अंतिम / निस्तारण rows,
+  हल्का religious event date, AI dashboard (diary, offence date) + timeline. Never print a *_date column straight into a Text.
   Step 6 done (owner, no visible change): no screen / component runs SQL itself any more — SOP photos + समझें "याद" counter →
   `src/lib/db/sopMediaRepo.ts` (getStoredSopImageIds / getSopImage / getSopQaKnown / setSopQaKnown; same SQL, callers keep their try / fallback),
   जाँच गाइड counts → knowledgeRepo `getInvestigationGuideCounts`, RealPerfCard → devDiagnosticsRepo `getDbSizeAndKnowledgeTypes`; add-fir's old

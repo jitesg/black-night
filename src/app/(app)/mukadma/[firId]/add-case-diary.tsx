@@ -37,6 +37,7 @@ import { useFIRContext } from '@/context/FIRContext';
 import { recordFieldValues, FIELD_KEYS } from '@/lib/db/fieldValueHistoryRepo';
 import { getFIRById, type FIR } from '@/lib/db/firRepo';
 import { FirBasisCard } from '@/components/caseDiary/FirBasisCard';
+import { isoToDmy } from '@/lib/dateDisplay';
 
 // ─── UI helpers ───────────────────────────────────────────────────────────────
 
@@ -210,7 +211,7 @@ export default function AddCaseDiaryScreen() {
       // Check 1: CD date must be >= FIR date_of_information
       if (fir?.date_of_information) {
         if (newPrepDate < new Date(fir.date_of_information)) {
-          setError(`केस डायरी की तारीख एफआईआर दर्ज तारीख (${fir.date_of_information}) से पहले नहीं हो सकती।`);
+          setError(`केस डायरी की तारीख एफआईआर दर्ज तारीख (${isoToDmy(fir.date_of_information)}) से पहले नहीं हो सकती।`);
           setSaving(false);
           return;
         }
@@ -228,7 +229,7 @@ export default function AddCaseDiaryScreen() {
       if (!isEdit && sorted.length > 0) {
         const lastDiary = sorted[sorted.length - 1];
         if (lastDiary.preparation_date && newPrepDate < new Date(lastDiary.preparation_date)) {
-          setError(`तारीख पिछली केस डायरी (${lastDiary.preparation_date}) की तारीख से पहले नहीं हो सकती।`);
+          setError(`तारीख पिछली केस डायरी (${isoToDmy(lastDiary.preparation_date)}) की तारीख से पहले नहीं हो सकती।`);
           setSaving(false);
           return;
         }
@@ -238,7 +239,7 @@ export default function AddCaseDiaryScreen() {
         if (currentIndex > 0) {
           const prevDiary = sorted[currentIndex - 1];
           if (prevDiary.preparation_date && newPrepDate < new Date(prevDiary.preparation_date)) {
-            setError(`तारीख CD-${currentIndex} (${prevDiary.preparation_date}) से पहले नहीं हो सकती।`);
+            setError(`तारीख CD-${currentIndex} (${isoToDmy(prevDiary.preparation_date)}) से पहले नहीं हो सकती।`);
             setSaving(false);
             return;
           }

@@ -127,7 +127,7 @@ export default function PPDetailScreen() {
     <View className="flex-1 bg-background">
       <AppHeader
         title={PETITION_TYPE_LABELS[pp.petition_type]}
-        subtitle={pp.date_of_receipt ? `प्राप्ति ${pp.date_of_receipt}` : undefined}
+        subtitle={pp.date_of_receipt ? `प्राप्ति ${dmyDate(pp.date_of_receipt)}` : undefined}
         onBack={() => router.back()}
         variant="navy"
         rightActions={
@@ -168,10 +168,10 @@ export default function PPDetailScreen() {
           style={{ borderCurve: 'continuous' }}
         >
           <InfoRow label={t('prarthnaPatra.detail.petitionType')} value={PETITION_TYPE_LABELS[pp.petition_type]} />
-          <InfoRow label={t('prarthnaPatra.detail.dateOfReceipt')} value={pp.date_of_receipt} />
-          <InfoRow label={t('prarthnaPatra.detail.deadlineDate')} value={pp.deadline_date} />
+          <InfoRow label={t('prarthnaPatra.detail.dateOfReceipt')} value={dmyDate(pp.date_of_receipt)} />
+          <InfoRow label={t('prarthnaPatra.detail.deadlineDate')} value={dmyDate(pp.deadline_date)} />
           <InfoRow label={t('prarthnaPatra.detail.investigator')} value={pp.investigator_name} />
-          {pp.disposal_date && <InfoRow label={t('prarthnaPatra.detail.disposalDate')} value={pp.disposal_date} />}
+          {pp.disposal_date && <InfoRow label={t('prarthnaPatra.detail.disposalDate')} value={dmyDate(pp.disposal_date)} />}
         </View>
 
         {/* ── संलग्न कागज़ (owner) ── */}

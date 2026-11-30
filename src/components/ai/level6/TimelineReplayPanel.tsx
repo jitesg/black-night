@@ -7,6 +7,7 @@
 import React, { useState } from 'react';
 import { View, Text, ScrollView, Pressable } from 'react-native';
 import type { TimelineReplayReport, TimelineReplayEntry, TimelineGap } from '../../../ai/level6/L6Types';
+import { isoToDmy } from '@/lib/dateDisplay';
 
 interface Props {
   report: TimelineReplayReport;
@@ -74,7 +75,7 @@ function EntryCard({ entry }: { entry: TimelineReplayEntry }) {
                 {entry.title}
               </Text>
             </View>
-            <Text className="text-xs text-muted-foreground ml-2">{entry.date}</Text>
+            <Text className="text-xs text-muted-foreground ml-2">{isoToDmy(entry.date)}</Text>
           </View>
           {entry.isGap && entry.gapDays !== undefined && (
             <Text className="text-xs text-yellow-700 mt-0.5">

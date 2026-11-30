@@ -39,6 +39,7 @@ import { NAV_BAR_INSET } from '@/lib/navBarInset';
 import {
   checklistOf, isKaryvahiDone, pmPendingInfo, parseSubSteps, subStepProgress, toggleSubStep, subStepNote, type ChecklistDef,
 } from '@/lib/karyvahiSubSteps';
+import { isoToDmy } from '@/lib/dateDisplay';
 
 type FilterMode = 'all' | 'pending' | 'completed';
 type ActiveView = 'general' | 'diary';
@@ -877,7 +878,7 @@ function DiaryActionSheet({
               {latestDiary ? 'वर्तमान केस डायरी में जोड़ें' : 'अभी कोई केस डायरी नहीं है'}
             </Text>
             {latestDiary && (
-              <Text className="text-xs text-muted-foreground">{latestDiary.preparation_date}</Text>
+              <Text className="text-xs text-muted-foreground">{isoToDmy(latestDiary.preparation_date)}</Text>
             )}
           </View>
           {latestDiary && <ChevronRight size={16} color={c.mutedForeground} />}
