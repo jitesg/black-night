@@ -4,10 +4,10 @@
  * bns_ref knowledge rows (opened in the 4-tab RegulationViewer).
  */
 import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
-import { FlatList, Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useColorScheme } from 'nativewind';
-import { BookOpen, Bot, ChevronDown, ChevronRight, FileText, Search, X } from 'lucide-react-native';
+import { BookOpen, Bot, ChevronDown, ChevronRight, FileText, Search } from 'lucide-react-native';
 import { AppHeader } from '@/components/ui/ds/AppHeader';
 import { SearchBar } from '@/components/SearchBar';
 import { AICopilotModal } from '@/components/ai/AICopilotModal';
@@ -18,7 +18,7 @@ import {
   BNS_SOURCE_NOTE, DEPENDS_LABEL, FLAG_LABEL, annexLabel, clean, flagsDepend, isRemoved, parseFlags, rowTitle,
   baseSec, secTokens, type BnsMode, type BnsRow,
 } from '@/lib/bnsRef/bnsCore';
-import { NAV_BAR_INSET } from '@/lib/navBarInset';
+import { AppSheet } from '@/components/common/AppSheet';
 
 type Theme = (typeof THEME)['light'];
 const ACCENT = '#0E7490';
@@ -109,16 +109,8 @@ function DetailSheet({ row, c, isDark, onClose, onAsk }: {
   ) : null);
   const btn = { flex: 1, minHeight: 46, borderRadius: 14, flexDirection: 'row' as const, alignItems: 'center' as const, justifyContent: 'center' as const, gap: 6, paddingHorizontal: 10 };
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
-      <Pressable style={{ paddingBottom: NAV_BAR_INSET, flex: 1, backgroundColor: 'rgba(0,0,0,0.45)' }} onPress={onClose} />
-      <View style={{ maxHeight: '86%', backgroundColor: c.background, borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: 'hidden' }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', padding: 16, paddingBottom: 8, gap: 10 }}>
-          <Text textBreakStrategy="simple" style={{ flex: 1, fontSize: 17, fontWeight: '800', color: removed ? c.mutedForeground : ACCENT }}>{rowTitle(row)}</Text>
-          <Pressable onPress={onClose} style={{ padding: 8, borderRadius: 10, backgroundColor: c.muted }} accessibilityLabel="बंद करें">
-            <X size={16} color={c.mutedForeground} />
-          </Pressable>
-        </View>
-        <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 4, gap: 12, paddingBottom: 40 }}>
+    <AppSheet visible onClose={onClose} title={rowTitle(row)} maxHeightRatio={0.86} contentStyle={{ paddingTop: 12, paddingBottom: 24 }}>
+        <View style={{ gap: 12 }}>
           {field('शीर्षक', clean(row.h))}
           <FlagChips row={row} c={c} />
           {field('संज्ञेय/जमानती (हैंडबुक)', clean(row.st))}
@@ -163,9 +155,8 @@ function DetailSheet({ row, c, isDark, onClose, onAsk }: {
             </Pressable>
           </View>
           <SourceNote isDark={isDark} />
-        </ScrollView>
-      </View>
-    </Modal>
+        </View>
+    </AppSheet>
   );
 }
 

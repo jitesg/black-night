@@ -943,6 +943,15 @@ detailed working log. Keep the guide up to date when the architecture changes.
   "Q1+Q3 PROBE" debug query after seeding karyvahi removed (ran on every FIR save, only logged). ppPeople's own `genderOfRelation` (knew only
   पुत्र / पुत्री / पत्नी) is now personCard's one rule (re-exported) — an old PP row with empty लिंग and सम्बन्ध दत्तक / संतान / गुरु gets the right
   word. Only `_layout.tsx` (migrations) still calls getDatabase outside src/lib/db. New screens: SQL only in a repo.
+  Step 7 (owner, design A — title left + round ✕ right; batch 1 of 3 done): ONE bottom sheet `components/common/AppSheet.tsx` (look = "कैसे भरें":
+  card, corners 22, 45 % backdrop, grip, title / subtitle / icon / headerRight + ✕, divider; LIVE NAV_BAR_INSET; `useSheetKeyboard` lifts it above the
+  keyboard, shrinks it so the title stays, scrolls the focused box into view; `footer` pinned above the keyboard; `height` fixed (dp or share) /
+  `maxHeightRatio`; `scroll={false}` when the child is a FlatList with flex 1). Batch 1 (the buggy ones): ds/BottomSheet is now a thin wrapper on it
+  (प्रारूप सूची 👁 + FormatPreviewSheet — used insets.bottom, slid under the 3 buttons), धारा पेज "पुरानी धारा" sheet (no nav inset), FirPickerModal +
+  CourtPaperPick (keyboard covered the list), bns-ref row sheet (NAV_BAR_INSET was on the backdrop, not the sheet), FIRSectionAssistant (2 sheets),
+  SopChecklistTab note editor (centre popup → sheet, buttons in footer). Next: batch 2 = FilterSheet, AttachmentsSection, PeopleSuggest "+n जगह",
+  फर्द प्रकार / जाँचें, वाक्यांश लाइब्रेरी, मुकदमा विवरण sheet; batch 3 = कैसे भरें, sentence field, ⓘ जानकारी, समय चुनें, SOP समझें, settings sheets.
+  New sheets: use AppSheet.
 - Optimisation pass (owner, no behaviour change): 30 unreferenced files removed (unused rn-reusables `components/ui/*` like card/dialog/
   select/tabs…, ModuleHeader, ScreenHeader, ctx.tsx, formatColors, assertUniqueKeys, withRepoLogger, ConversationMemoryEngine) +
   186 unused import bindings (bundle module list checked identical via source map). Kept on purpose: `*Types.ts` (type-only), the

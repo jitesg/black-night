@@ -4,14 +4,14 @@
  * Dashed court-blue strip with the count → bottom sheet (search + cards: type badge, person, court, वाद सं0 · मु0अ0सं0 · अंतिम)
  * → tap = the courtFill keys are filled through the form's own onChange; strip "✓ न्यायालय काग़ज़ से भरा · हटाएँ" (undo = boxes as
  * before). Nothing is written to the न्यायालय paper (it stays लंबित). No pending paper → no strip. Any read error → no strip.
- * THEME colours (light + dark); the sheet pads by NAV_BAR_INSET (it is a separate window).
+ * THEME colours (light + dark); the sheet = the shared AppSheet (nav bar + keyboard aware).
  */
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
-import { FlatList, Modal, Pressable, Text, TextInput, View } from 'react-native';
+import { FlatList, Pressable, Text, TextInput, View } from 'react-native';
 import { ChevronRight, ClipboardList } from 'lucide-react-native';
 import { useColorScheme } from 'nativewind';
 import { THEME } from '@/lib/theme';
-import { NAV_BAR_INSET } from '@/lib/navBarInset';
+import { AppSheet } from '@/components/common/AppSheet';
 import {
   fillValuesFrom, matchPaper, orderPapers, paperFir, paperPersonLine, typesFor, type CourtPickSpec, type PickPaper,
 } from '@/lib/courtPick';
@@ -103,18 +103,8 @@ export const CourtPaperPick = memo(function CourtPaperPick({ spec, choice, allVa
         </Text>
       ) : null}
 
-      <Modal visible={open} animationType="slide" transparent onRequestClose={() => setOpen(false)}>
-        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }}>
-          <Pressable style={{ flex: 1 }} onPress={() => setOpen(false)} android_ripple={null} accessibilityLabel="बंद करें" />
-          <View style={{ maxHeight: '85%', backgroundColor: C.background, borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingTop: 10, paddingBottom: NAV_BAR_INSET + 8 }}>
-            <View style={{ width: 40, height: 4, borderRadius: 4, backgroundColor: C.border, alignSelf: 'center', marginBottom: 10 }} />
-            <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, marginBottom: 2 }}>
-              <Text style={{ flex: 1, fontSize: 17, fontWeight: '700', color: C.foreground }}>न्यायालय के लंबित काग़ज़</Text>
-              <Pressable onPress={() => setOpen(false)} style={{ padding: 6 }}>
-                <Text style={{ fontSize: 15, color: C.mutedForeground }}>बंद करें</Text>
-              </Pressable>
-            </View>
-            <Text style={{ paddingHorizontal: 16, marginBottom: 8, fontSize: 12.5, color: C.mutedForeground }}>{`${sub} · टैप करें = form भर जाएगा`}</Text>
+      <AppSheet visible={open} onClose={() => setOpen(false)} title="न्यायालय के लंबित काग़ज़" subtitle={`${sub} · टैप करें = form भर जाएगा`}
+        height={0.85} scroll={false} contentStyle={{ paddingHorizontal: 0, paddingTop: 12, paddingBottom: 0 }}>
             <View style={{ paddingHorizontal: 16, marginBottom: 8 }}>
               <TextInput
                 value={q}
@@ -151,10 +141,9 @@ export const CourtPaperPick = memo(function CourtPaperPick({ spec, choice, allVa
                   </Pressable>
                 );
               }}
+              style={{ flex: 1 }}
             />
-          </View>
-        </View>
-      </Modal>
+      </AppSheet>
     </View>
   );
 });

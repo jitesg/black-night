@@ -22,6 +22,7 @@ import {
   AlertDialogAction,
 } from '../ui/alert-dialog';
 import { NAV_BAR_INSET } from '@/lib/navBarInset';
+import { AppSheet } from '@/components/common/AppSheet';
 
 interface SopChecklistTabProps {
   sopId: string;
@@ -483,23 +484,28 @@ export function SopChecklistTab({
       </Modal>
 
       {/* ── Edit Note Modal ── */}
-      <Modal
+      <AppSheet
         visible={activeStepForNote !== null}
-        transparent={true}
-        animationType="fade"
-        onRequestClose={() => setActiveStepForNote(null)}
+        onClose={() => setActiveStepForNote(null)}
+        title="चरण नोट जोड़ें / संपादित करें"
+        footer={
+            <View className="flex-row gap-2 justify-end">
+              <Pressable
+                onPress={() => setActiveStepForNote(null)}
+                className="px-4 py-2 rounded-xl bg-muted active:opacity-70"
+              >
+                <Text className="text-sm font-semibold text-muted-foreground">रद्द करें</Text>
+              </Pressable>
+              <Pressable
+                onPress={handleSaveNote}
+                className="px-4 py-2 rounded-xl bg-primary active:opacity-70"
+              >
+                <Text className="text-sm font-semibold text-primary-foreground">सहेजें</Text>
+              </Pressable>
+            </View>
+        }
       >
-        <Pressable style={{ paddingBottom: NAV_BAR_INSET }}
-          onPress={() => setActiveStepForNote(null)}
-          className="flex-1 bg-black/50 justify-center px-4"
-        >
-          <Pressable
-            onPress={(e) => e.stopPropagation()}
-            className="bg-card border border-border rounded-2xl p-4 gap-3 shadow-xl"
-          >
-            <Text className="text-base font-bold text-foreground">
-              चरण नोट जोड़ें / संपादित करें
-            </Text>
+          <View className="gap-3">
             {activeStepForNote ? (
               <Text className="text-xs text-muted-foreground leading-4" numberOfLines={2}>
                 {activeStepForNote.t}
@@ -516,23 +522,8 @@ export function SopChecklistTab({
               className="p-3 rounded-xl border border-border bg-background text-sm text-foreground min-h-[80px]"
             />
 
-            <View className="flex-row gap-2 justify-end pt-2">
-              <Pressable
-                onPress={() => setActiveStepForNote(null)}
-                className="px-4 py-2 rounded-xl bg-muted active:opacity-70"
-              >
-                <Text className="text-sm font-semibold text-muted-foreground">रद्द करें</Text>
-              </Pressable>
-              <Pressable
-                onPress={handleSaveNote}
-                className="px-4 py-2 rounded-xl bg-primary active:opacity-70"
-              >
-                <Text className="text-sm font-semibold text-primary-foreground">सहेजें</Text>
-              </Pressable>
-            </View>
-          </Pressable>
-        </Pressable>
-      </Modal>
+          </View>
+      </AppSheet>
 
       {/* ── Reset Confirmation Dialog ── */}
       <AlertDialog open={showResetConfirm} onOpenChange={setShowResetConfirm}>

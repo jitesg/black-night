@@ -2,13 +2,13 @@
  * FirPickerModal — pick a case (FIR) to link with a reminder.
  */
 import React, { useEffect, useState } from 'react';
-import { FlatList, Modal, Pressable, Text, TextInput, View } from 'react-native';
-import { FolderOpen, Search, X } from 'lucide-react-native';
+import { FlatList, Pressable, Text, TextInput, View } from 'react-native';
+import { FolderOpen, Search } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useColorScheme } from 'nativewind';
 import { THEME } from '@/lib/theme';
 import { searchFIRs, type FIR } from '@/lib/db/firRepo';
-import { NAV_BAR_INSET } from '@/lib/navBarInset';
+import { AppSheet } from '@/components/common/AppSheet';
 
 interface Props {
   visible: boolean;
@@ -39,13 +39,8 @@ export function FirPickerModal({ visible, onClose, onPick }: Props) {
   }, [q, visible]);
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={{ paddingBottom: NAV_BAR_INSET, flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' }}>
-        <View style={{ backgroundColor: c.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 16, maxHeight: '80%', minHeight: '55%' }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, marginBottom: 12 }}>
-            <Text style={{ flex: 1, color: c.foreground, fontSize: 17, fontWeight: '700' }}>{t('reminders.pickCase')}</Text>
-            <Pressable onPress={onClose} hitSlop={10}><X size={22} color={c.mutedForeground} /></Pressable>
-          </View>
+    <AppSheet visible={visible} onClose={onClose} title={t('reminders.pickCase')} height={0.8} scroll={false}
+      contentStyle={{ paddingHorizontal: 0, paddingTop: 12, paddingBottom: 0 }}>
           <View style={{ marginHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 8, height: 44, borderRadius: 12, paddingHorizontal: 12, backgroundColor: c.secondary }}>
             <Search size={16} color={c.mutedForeground} />
             <TextInput
@@ -79,9 +74,8 @@ export function FirPickerModal({ visible, onClose, onPick }: Props) {
                 </View>
               </Pressable>
             )}
+            style={{ flex: 1 }}
           />
-        </View>
-      </View>
-    </Modal>
+    </AppSheet>
   );
 }

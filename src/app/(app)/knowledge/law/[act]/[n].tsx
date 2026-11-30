@@ -1,17 +1,16 @@
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import {
-  View, Text, Pressable, ScrollView, Share, Modal,
+  View, Text, Pressable, ScrollView, Share,
 } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { useRecordKnowledgeVisit, useSavedToggle } from '@/lib/knowledge/knowledgeVisits';
 import { useTranslation } from 'react-i18next';
 import { useColorScheme } from 'nativewind';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
 import {
   Copy, Share2, ChevronLeft, ChevronRight, Check,
   Layers,
-  ChevronDown, ChevronUp, Link2, ArrowLeftRight, X,
+  ChevronDown, ChevronUp, Link2, ArrowLeftRight,
 } from 'lucide-react-native';
 import { AppHeader } from '@/components/ui/ds/AppHeader';
 import { THEME } from '@/lib/theme';
@@ -34,6 +33,7 @@ import {
   MIN_READER_FONT_SIZE,
   MAX_READER_FONT_SIZE,
 } from '@/lib/law/readerFontPreference';
+import { AppSheet } from '@/components/common/AppSheet';
 
 export default function LawSectionDetailScreen() {
   const params = useLocalSearchParams<{ act: string; n: string }>();
@@ -44,7 +44,6 @@ export default function LawSectionDetailScreen() {
 
   const { t, i18n } = useTranslation();
   const { colorScheme } = useColorScheme();
-  const insets = useSafeAreaInsets();
   const C = colorScheme === 'dark' ? THEME.dark : THEME.light;
   const isHi = i18n.language === 'hi';
   const isDark = colorScheme === 'dark';
@@ -978,50 +977,23 @@ export default function LawSectionDetailScreen() {
       </View>
 
       {/* ── Old Law <-> New Law Bottom Sheet Modal ── */}
-      <Modal
+      <AppSheet
         visible={oldLawModalOpen}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setOldLawModalOpen(false)}
+        onClose={() => setOldLawModalOpen(false)}
+        maxHeightRatio={0.82}
+        title={oldLawRef.isNewProvision
+          ? `यह धारा (${actId} ${section.n}) नया प्रावधान है`
+          : `यह धारा पुरानी ${oldLawRef.oldAct} ${activeOldSec || oldLawRef.oldSections[0]} से संबंधित है`}
+        subtitle={oldLawRef.isNewProvision
+          ? 'पुराने कानूनों में इसका कोई सीधा पूर्ववर्ती प्रावधान नहीं था।'
+          : 'तुलना तालिका (आधिकारिक तुलना-तालिका) के अनुसार:'}
+        footer={
+          <Text className="text-[11px] text-muted-foreground text-center leading-4">
+            सहायक सूचना — मिलान आधिकारिक तुलना-तालिकाओं से; वास्तविक पाठ अवश्य देखें।
+          </Text>
+        }
       >
-        <View className="flex-1 bg-black/60 justify-end">
-          <Pressable
-            className="flex-1"
-            onPress={() => setOldLawModalOpen(false)}
-            accessibilityLabel="Close modal overlay"
-          />
-          <View
-            className="bg-card border-t border-border rounded-t-3xl p-5 gap-4 max-h-[82%]"
-            style={{ borderCurve: 'continuous', paddingBottom: Math.max(insets.bottom, 16) }}
-          >
-            {/* Sheet Handle */}
-            <View className="items-center">
-              <View className="w-10 h-1.5 rounded-full bg-muted-foreground/30" />
-            </View>
-
-            {/* Header */}
-            <View className="flex-row items-start justify-between gap-3">
-              <View className="flex-1 gap-1">
-                <Text className="text-[15px] font-bold text-foreground leading-[21px]">
-                  {oldLawRef.isNewProvision
-                    ? `यह धारा (${actId} ${section.n}) नया प्रावधान है`
-                    : `यह धारा पुरानी ${oldLawRef.oldAct} ${activeOldSec || oldLawRef.oldSections[0]} से संबंधित है`}
-                </Text>
-                <Text className="text-xs text-muted-foreground">
-                  {oldLawRef.isNewProvision
-                    ? 'पुराने कानूनों में इसका कोई सीधा पूर्ववर्ती प्रावधान नहीं था।'
-                    : 'तुलना तालिका (आधिकारिक तुलना-तालिका) के अनुसार:'}
-                </Text>
-              </View>
-              <Pressable
-                onPress={() => setOldLawModalOpen(false)}
-                className="w-8 h-8 rounded-full bg-muted items-center justify-center active:opacity-70"
-                accessibilityLabel="Close"
-              >
-                <X size={16} color={C.mutedForeground} />
-              </Pressable>
-            </View>
-
+          <View className="gap-4">
             {/* Multi old sections selector tabs (e.g. IPC 415, 417, 418, 420) */}
             {!oldLawRef.isNewProvision && oldLawRef.oldSections.length > 1 && (
               <View className="gap-1.5">
@@ -1060,11 +1032,11 @@ export default function LawSectionDetailScreen() {
 
             {/* Related New Sections list */}
             {!oldLawRef.isNewProvision && (
-              <View className="gap-2 flex-1">
+              <View className="gap-2">
                 <Text className="text-xs font-bold text-foreground">
                   {`पुरानी ${oldLawRef.oldAct} ${activeOldSec || oldLawRef.oldSections[0]} से जुड़ी नई धारा(एँ):`}
                 </Text>
-                <ScrollView className="max-h-64" showsVerticalScrollIndicator={false}>
+                <View>
                   <View className="gap-2.5 pb-2">
                     {(() => {
                       const curOld = activeOldSec || oldLawRef.oldSections[0];
@@ -1128,19 +1100,11 @@ export default function LawSectionDetailScreen() {
                       });
                     })()}
                   </View>
-                </ScrollView>
+                </View>
               </View>
             )}
-
-            {/* Required Footer Note */}
-            <View className="pt-3 border-t border-border/50">
-              <Text className="text-[11px] text-muted-foreground text-center leading-4">
-                सहायक सूचना — मिलान आधिकारिक तुलना-तालिकाओं से; वास्तविक पाठ अवश्य देखें।
-              </Text>
-            </View>
           </View>
-        </View>
-      </Modal>
+      </AppSheet>
     </View>
   );
 }

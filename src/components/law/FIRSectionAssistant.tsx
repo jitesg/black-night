@@ -16,16 +16,14 @@ import {
   View,
   Text,
   Pressable,
-  Modal,
   TextInput,
-  ScrollView,
   useColorScheme,
 } from 'react-native';
-import { Sparkles, CheckSquare, X, Plus, Search, Check, AlertCircle, ChevronDown, BookOpen } from 'lucide-react-native';
+import { Sparkles, CheckSquare, Plus, Search, Check, AlertCircle, ChevronDown, BookOpen } from 'lucide-react-native';
 import { THEME } from '@/lib/theme';
 import { rankSectionSuggestions, getDetailedExplain, type SectionSuggestion, type DetailedExplainEntry, type RankedSuggestionsResult } from '@/lib/law/detailedAnalysis';
 import { extractRefs, getSection, parseSectionRef, type ActId } from '@/lib/law/lawLibrary';
-import { NAV_BAR_INSET } from '@/lib/navBarInset';
+import { AppSheet } from '@/components/common/AppSheet';
 
 interface FIRSectionAssistantProps {
   section: string;
@@ -172,79 +170,18 @@ export function FIRSectionAssistant({
       )}
 
       {/* ── Suggester Modal ──────────────────────────────────────────────── */}
-      <Modal
+      <AppSheet
         visible={isSuggesterOpen}
-        animationType="slide"
-        transparent
-        onRequestClose={handleCloseSuggester}
+        onClose={handleCloseSuggester}
+        maxHeightRatio={0.85}
+        title="धारा सुझाव (Section Suggester)"
+        subtitle="सहायक सुझाव — अंतिम निर्णय जाँच अधिकारी का"
+        icon={
+          <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: 'rgba(37,99,235,0.12)', alignItems: 'center', justifyContent: 'center' }}>
+            <Sparkles size={16} color="#2563EB" />
+          </View>
+        }
       >
-        <View
-          style={{
-            paddingBottom: NAV_BAR_INSET,
-            flex: 1,
-            backgroundColor: 'rgba(0,0,0,0.5)',
-            justifyContent: 'flex-end',
-          }}
-        >
-          <View
-            style={{
-              backgroundColor: C.card,
-              borderTopLeftRadius: 20,
-              borderTopRightRadius: 20,
-              maxHeight: '85%',
-              paddingBottom: 24,
-            }}
-          >
-            {/* Modal Header */}
-            <View
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                paddingHorizontal: 16,
-                paddingVertical: 14,
-                borderBottomWidth: 1,
-                borderBottomColor: C.border,
-              }}
-            >
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <View
-                  style={{
-                    width: 28,
-                    height: 28,
-                    borderRadius: 14,
-                    backgroundColor: 'rgba(37,99,235,0.12)',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <Sparkles size={16} color="#2563EB" />
-                </View>
-                <View>
-                  <Text style={{ fontSize: 16, fontWeight: '700', color: C.foreground }}>
-                    धारा सुझाव (Section Suggester)
-                  </Text>
-                  <Text style={{ fontSize: 11, color: C.mutedForeground }}>
-                    सहायक सुझाव — अंतिम निर्णय जाँच अधिकारी का
-                  </Text>
-                </View>
-              </View>
-
-              <Pressable
-                onPress={handleCloseSuggester}
-                style={{ padding: 6 }}
-                accessibilityRole="button"
-                accessibilityLabel="बंद करें"
-              >
-                <X size={20} color={C.mutedForeground} />
-              </Pressable>
-            </View>
-
-            {/* Modal Body */}
-            <ScrollView
-              contentContainerStyle={{ padding: 16 }}
-              keyboardShouldPersistTaps="handled"
-            >
               <Text style={{ fontSize: 12, fontWeight: '600', color: C.foreground, marginBottom: 6 }}>
                 घटना / संक्षिप्त तथ्य (Incident / Brief Facts):
               </Text>
@@ -480,68 +417,17 @@ export function FIRSectionAssistant({
                   )}
                 </View>
               )}
-            </ScrollView>
-          </View>
-        </View>
-      </Modal>
+      </AppSheet>
 
       {/* ── Elements & FIR Checklist Modal ───────────────────────────────── */}
-      <Modal
+      <AppSheet
         visible={inspectSection !== null}
-        animationType="slide"
-        transparent
-        onRequestClose={() => setInspectSection(null)}
+        onClose={() => setInspectSection(null)}
+        maxHeightRatio={0.85}
+        title={`${inspectSection ? `${inspectSection.act} ${inspectSection.n}` : ''}: आवश्यक तत्व एवं प्रारूपण`}
+        subtitle="सहायक सामग्री — आधिकारिक नहीं (जाँच अधिकारी का विवेक आवश्यक)"
       >
-        <View
-          style={{
-            paddingBottom: NAV_BAR_INSET,
-            flex: 1,
-            backgroundColor: 'rgba(0,0,0,0.5)',
-            justifyContent: 'flex-end',
-          }}
-        >
-          <View
-            style={{
-              backgroundColor: C.card,
-              borderTopLeftRadius: 20,
-              borderTopRightRadius: 20,
-              maxHeight: '85%',
-              paddingBottom: 24,
-            }}
-          >
-            {/* Header */}
-            <View
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                paddingHorizontal: 16,
-                paddingVertical: 14,
-                borderBottomWidth: 1,
-                borderBottomColor: C.border,
-              }}
-            >
-              <View style={{ flex: 1, paddingRight: 8 }}>
-                <Text style={{ fontSize: 16, fontWeight: '700', color: C.foreground }}>
-                  {inspectSection ? `${inspectSection.act} ${inspectSection.n}` : ''}: आवश्यक तत्व एवं प्रारूपण
-                </Text>
-                <Text style={{ fontSize: 11, color: C.mutedForeground }}>
-                  सहायक सामग्री — आधिकारिक नहीं (जाँच अधिकारी का विवेक आवश्यक)
-                </Text>
-              </View>
-
-              <Pressable
-                onPress={() => setInspectSection(null)}
-                style={{ padding: 6 }}
-                accessibilityRole="button"
-                accessibilityLabel="बंद करें"
-              >
-                <X size={20} color={C.mutedForeground} />
-              </Pressable>
-            </View>
-
-            {/* Checklist Body */}
-            <ScrollView contentContainerStyle={{ padding: 16, gap: 16 }}>
+            <View style={{ gap: 16 }}>
               {/* Ingredients (el) */}
               <View>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
@@ -651,10 +537,8 @@ export function FIRSectionAssistant({
                   </Text>
                 )}
               </View>
-            </ScrollView>
-          </View>
-        </View>
-      </Modal>
+            </View>
+      </AppSheet>
     </View>
   );
 }
