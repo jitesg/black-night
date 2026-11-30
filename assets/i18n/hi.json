@@ -6,6 +6,7 @@
     "searchAccessibility": "ज्ञान आधार खोजें",
     "sectionAnalytics": "विश्लेषण",
     "sectionCategories": "श्रेणियाँ",
+    "otherResults": "अन्य परिणाम",
     "homeLayout": { "recent": "🕘 हाल में देखा", "sections": "📂 विभाग", "saved": "⭐ सहेजे गए", "moreSaved": "सब देखें ({{n}})", "less": "कम दिखाएँ", "lawSub": "BNS · BNSS · BSA · {{n}}", "countSub": "{{n}} प्रविष्टि", "fard": "फर्द ज्ञान", "fardSub": "फर्द व दस्तावेज़", "guides": "जाँच गाइड", "guidesSub": "अपराध प्रकार से", "checklistSub": "जाँच की सूचियाँ", "courtSub": "{{n}} निर्णय" },
     "lawLayout": { "jumpPlaceholder": "धारा नंबर लिखें — जैसे 103, 35(3)", "jumpNone": "धारा {{n}} किसी संहिता में नहीं मिली", "mainActs": "मुख्य संहिताएँ", "special": "विशेष कानून व संदर्भ" },
     "searching": "खोज जारी है…",
@@ -133,6 +134,10 @@
       "aiError": "कुछ गड़बड़ हुई — कृपया दोबारा प्रयास करें",
       "aiExplainBtn": "समझाएं",
       "aiGenerating": "समझा रहे हैं…",
+      "aiExplainTitle": "आसान भाषा में समझें",
+      "aiRegenerate": "दोबारा समझाएं",
+      "aiGeneralError": "कुछ गड़बड़ हुई — कृपया दोबारा प्रयास करें",
+      "aiNoInternet": "इंटरनेट कनेक्शन नहीं है — नेटवर्क मिलने पर दोबारा प्रयास करें",
       "copyPrompt": "प्रॉम्प्ट कॉपी करें",
       "copied": "कॉपी हो गया ✓"
     },
@@ -1603,6 +1608,7 @@
     "export": "निर्यात करें"
   },
   "home": {
+    "searchSeeAll": "सब देखें",
     "searchPlaceholder": "FIR, GD, व्यक्ति, गाँव, BNS खोजें…",
     "noResultsFor": "\"{{query}}\" के लिए कोई परिणाम नहीं मिला",
     "greetingMorning": "शुभ प्रभात",
@@ -3201,5 +3207,16 @@
     "date": "तारीख",
     "status": "स्थिति",
     "type": "प्रकार"
+  },
+  "search": {
+    "recent": "हाल की खोजें",
+    "clearRecent": "सब मिटाएँ",
+    "removeRecent": "हटाएँ",
+    "suggestions": "सुझाव",
+    "didYouMean": "क्या आपका मतलब",
+    "didYouMeanEnd": "था?"
+  },
+  "checklists": {
+    "goBack": "वापस जाएं"
   }
 }

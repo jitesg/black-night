@@ -6,6 +6,7 @@
     "searchAccessibility": "Search knowledge base",
     "sectionAnalytics": "Analytics",
     "sectionCategories": "Categories",
+    "otherResults": "Other results",
     "homeLayout": { "recent": "🕘 Recently viewed", "sections": "📂 Sections", "saved": "⭐ Saved", "moreSaved": "See all ({{n}})", "less": "Show less", "lawSub": "BNS · BNSS · BSA · {{n}}", "countSub": "{{n}} entries", "fard": "Fard guide", "fardSub": "Fard & documents", "guides": "Investigation guides", "guidesSub": "By crime type", "checklistSub": "Investigation lists", "courtSub": "{{n}} judgments" },
     "lawLayout": { "jumpPlaceholder": "Type a section number — e.g. 103, 35(3)", "jumpNone": "Section {{n}} not found in any code", "mainActs": "Main codes", "special": "Special laws & reference" },
     "searching": "Searching…",
@@ -133,6 +134,10 @@
       "aiError": "Something went wrong — please try again",
       "aiExplainBtn": "Explain",
       "aiGenerating": "Generating…",
+      "aiExplainTitle": "Understand in Simple Language",
+      "aiRegenerate": "Explain again",
+      "aiGeneralError": "Something went wrong — please try again",
+      "aiNoInternet": "No internet connection — try again when network is available",
       "copyPrompt": "Copy Prompt",
       "copied": "Copied ✓"
     },
@@ -1603,6 +1608,7 @@
     "export": "Export"
   },
   "home": {
+    "searchSeeAll": "See all",
     "searchPlaceholder": "Search FIR, GD, person, village, BNS…",
     "noResultsFor": "No results for \"{{query}}\"",
     "greetingMorning": "Good Morning",
@@ -3201,5 +3207,16 @@
     "date": "Date",
     "status": "Status",
     "type": "Type"
+  },
+  "search": {
+    "recent": "Recent searches",
+    "clearRecent": "Clear all",
+    "removeRecent": "Remove",
+    "suggestions": "Suggestions",
+    "didYouMean": "Did you mean",
+    "didYouMeanEnd": "?"
+  },
+  "checklists": {
+    "goBack": "Go back"
   }
 }

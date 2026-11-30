@@ -899,6 +899,11 @@ detailed working log. Keep the guide up to date when the architecture changes.
   Word: `caseDiaryParchaDocx.ts` (Kokila 18pt, justified, single spacing, 1 inch margins, all diaries in one flow); data via
   `loadParchaParas(firId, diaryId?)` in caseDiaryExport.ts. A4 button in view-case-diary → `CaseDiaryA4Preview` with `parchaHtml` (31px lines,
   sheets cut on line boundaries, "पृष्ठ n / N").
+- Architecture audit (owner, 30/11/2026, read-only; report artifact https://claude.ai/artifact/NtFEcTr7BAC4Xhg46N9YvE): 8-step plan done one step at a
+  time with a sample each. Step 1 done: 13 missing i18n keys added in hi.json + en.json (knowledge.detail.aiExplainTitle / aiRegenerate /
+  aiGeneralError / aiNoInternet — the AI "आसान भाषा में समझें" card showed "Ai Explain Title"; search.recent / clearRecent / removeRecent /
+  suggestions / didYouMean / didYouMeanEnd, home.searchSeeAll, checklists.goBack, knowledge.otherResults — English UI showed Hindi). Files keep
+  their hand-made formatting (lines inserted, nothing reformatted). Next: step 2 = attachments (photos / PDF) in the backup.
 - Optimisation pass (owner, no behaviour change): 30 unreferenced files removed (unused rn-reusables `components/ui/*` like card/dialog/
   select/tabs…, ModuleHeader, ScreenHeader, ctx.tsx, formatColors, assertUniqueKeys, withRepoLogger, ConversationMemoryEngine) +
   186 unused import bindings (bundle module list checked identical via source map). Kept on purpose: `*Types.ts` (type-only), the
