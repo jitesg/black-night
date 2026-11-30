@@ -13,7 +13,7 @@ import {
 import {
   ChevronDown, MapPin, Edit2,
 } from 'lucide-react-native';
-import { DatePickerModal } from '@/components/common/DatePickerModal';
+import { DateField as SharedDateField } from '@/components/common/DateField';
 import { createFIR } from '@/lib/db/firRepo';
 import { createAccused } from '@/lib/db/firAccusedRepo';
 import { AccusedStatusFields } from '@/components/fir/AccusedStatusFields';
@@ -258,31 +258,11 @@ function FlatCrimeTypeSelect({
   );
 }
 
+/** Date box (shared DateField — audit step 4); the label keeps this screen's own label style. */
 function DateField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
-  const { i18n } = useTranslation();
-  const isHi = i18n.language === 'hi';
-  const [show, setShow] = useState(false);
-  const cleanLabel = label.replace(/\s*\*+\s*$/, '');
-  const placeholder = isHi ? 'तारीख चुनें' : 'Select date';
   return (
     <Field label={label}>
-      <Pressable
-        onPress={() => setShow(true)}
-        className="bg-secondary rounded-xl px-4 py-3 active:opacity-70 flex-row items-center justify-between"
-        style={{ borderCurve: 'continuous' }}
-      >
-        <Text className={`text-sm ${value ? 'text-foreground' : 'text-muted-foreground'}`}>
-          {value || placeholder}
-        </Text>
-        <ChevronDown size={14} color="#9CA3AF" />
-      </Pressable>
-      <DatePickerModal
-        visible={show}
-        value={value}
-        label={cleanLabel}
-        onConfirm={(v) => { onChange(v); setShow(false); }}
-        onClose={() => setShow(false)}
-      />
+      <SharedDateField value={value} onChange={onChange} pickerTitle={label.replace(/\s*\*+\s*$/, '')} />
     </Field>
   );
 }

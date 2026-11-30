@@ -6,14 +6,14 @@ import { View, Text, ScrollView, Pressable, KeyboardAvoidingView, BackHandler } 
 import { T } from '@/lib/typography';
 import { useColorScheme } from 'nativewind';
 import { THEME } from '@/lib/theme';
-import { DatePickerModal } from '@/components/common/DatePickerModal';
+import { DateField as SharedDateField } from '@/components/common/DateField';
 import { DocumentEditor } from '@/components/common/DocumentEditor';
 import { PersonGroupInput, initPersonGroup, parsePersonGroup, type PersonEntry } from '@/components/ui/PersonGroupInput';
 import { cardFromPPRow, ppRowFromCard } from '@/lib/personCard';
 import { AttachmentsSection } from '@/components/common/AttachmentsSection';
 import { addPendingAttachments, type PendingAttachment } from '@/lib/db/attachmentRepo';
 import { router, useLocalSearchParams, useFocusEffect } from 'expo-router';
-import { ChevronDown, Calendar } from 'lucide-react-native';
+import { ChevronDown } from 'lucide-react-native';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import {
   createPrarthnaPatra,
@@ -39,13 +39,6 @@ function toLocalDateStr(d: Date): string {
   const day = String(d.getDate()).padStart(2, '0');
   return `${y}-${m}-${day}`;
 }
-function formatDisplay(s: string): string {
-  if (!s) return '';
-  const [y, m, d] = s.split('-');
-  if (!y || !m || !d) return s;
-  return `${d}/${m}/${y}`;
-}
-
 // ── People = group cards (owner, 2026-11-17: the format group card) ─────────────
 
 /** Saved rows → group JSON (old rows keep their typed address). */
@@ -94,47 +87,17 @@ function Field({ label, error, children }: { label: string; error?: string; chil
 
 // ── Date Picker Field ─────────────────────────────────────────────────────────
 
+/** Date box (shared DateField — audit step 4); this screen's own FieldLabel stays above it. */
 function DatePickerField({
   label, value, onChange, error, helperText,
 }: {
   label: string; value: string; onChange: (v: string) => void;
   error?: string; helperText?: string;
 }) {
-  const [open, setOpen] = useState(false);
-  const { colorScheme: scheme } = useColorScheme();
-  const palette = scheme === 'dark' ? THEME.dark : THEME.light;
-  const BORDER  = palette.border;
-  const SURFACE = palette.card;
-
   return (
     <View style={{ marginBottom: T.space.md - 4 }}>
       <FieldLabel label={label} />
-      <Pressable
-        onPress={() => setOpen(true)}
-        style={{
-          borderWidth: 1, borderColor: error ? '#DC2626' : BORDER,
-          borderRadius: 10, paddingHorizontal: T.space.md - 4, paddingVertical: T.space.sm + 2,
-          flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-          backgroundColor: SURFACE,
-        }}
-        accessibilityLabel={`Pick ${label}`}
-      >
-        <Text style={{ ...T.subhead, color: value ? palette.foreground : palette.mutedForeground }}>
-          {value ? formatDisplay(value) : `Select ${label}`}
-        </Text>
-        <Calendar size={15} color="#9CA3AF" />
-      </Pressable>
-      {error ? <Text style={{ ...T.caption2, color: '#DC2626', marginTop: 3 }}>{error}</Text> : null}
-      {helperText && !error ? (
-        <Text style={{ ...T.caption2, color: palette.mutedForeground, marginTop: 3 }}>{helperText}</Text>
-      ) : null}
-      <DatePickerModal
-        visible={open}
-        value={value || _todayString()}
-        label={label}
-        onConfirm={(v) => { onChange(v); setOpen(false); }}
-        onClose={() => setOpen(false)}
-      />
+      <SharedDateField value={value} onChange={onChange} error={error} helperText={helperText} pickerTitle={label} pickerDefault={_todayString()} />
     </View>
   );
 }

@@ -922,7 +922,15 @@ detailed working log. Keep the guide up to date when the architecture changes.
   ('short' / 'start' / null — same numbers accepted as before), `isValidAge` / `isValidEmail` (old rules), `isBlank`, `isValidIsoDate`, `isNotFutureDate`.
   Used by PersonGroupInput (mobile + दूसरा मोबाइल), AccusedGroupInput, office officeCore.cleanMobile + ui2 दूसरा मोबाइल. Messages group.validation.mobileShort
   "मोबाइल नंबर में 10 अंक चाहिए — अभी {{n}} हैं" / mobileStart "मोबाइल नंबर 6, 7, 8 या 9 से शुरू होता है" (mobileInvalid kept). Other forms (add-fir alt
-  mobile, PP add, हल्का …) move to it when their screen is worked on. Next: step 4 = one shared date box (7 screens).
+  mobile, PP add, हल्का …) move to it when their screen is worked on.
+  Step 4 done (owner, sample approved, all 7 at once): ONE date box `components/common/DateField.tsx` (look = FormatKeyDateInput / Input: border, card
+  colour, radius 12, 📅 left, dd/mm/yyyy via formatDateValue, "तारीख चुनें" when empty, ✕ when `clearable`, red border + line for `error`, muted
+  `helperText`, optional `label` with red *, `pickerTitle` / `pickerDefault` / `accentColor` for the shared DatePickerModal; value stays YYYY-MM-DD).
+  Replaced the 7 local boxes — each screen keeps only a thin wrapper with ITS OWN label style (so the date label matches the time / other labels
+  beside it): मुकदमा add-fir, add-case-diary, FIR details tab (`DateField` + uppercase Field label; they showed raw "2026-11-30"), प्रार्थना पत्र add
+  (`DatePickerField` + FieldLabel, error, helper; empty showed English "Select …"), न्यायालय add (Field label + error), न्यायालय report (uppercase label,
+  calendar keeps MODULE_COLOR; showed "30 Nov 2026" + "संपादित करें"), AccusedStatusFields रिमांड dates (now clearable ✕). New date boxes: use DateField.
+  Next: step 5 = one place for the ~25 small "show a date" helpers.
 - Optimisation pass (owner, no behaviour change): 30 unreferenced files removed (unused rn-reusables `components/ui/*` like card/dialog/
   select/tabs…, ModuleHeader, ScreenHeader, ctx.tsx, formatColors, assertUniqueKeys, withRepoLogger, ConversationMemoryEngine) +
   186 unused import bindings (bundle module list checked identical via source map). Kept on purpose: `*Types.ts` (type-only), the

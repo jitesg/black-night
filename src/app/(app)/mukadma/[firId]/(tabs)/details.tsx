@@ -8,9 +8,9 @@ import {
 } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
-import { ChevronDown, MapPin, Edit2, ListChecks, ChevronRight, Plus, Search, X, CheckSquare } from 'lucide-react-native';
+import { MapPin, Edit2, ListChecks, ChevronRight, Plus, Search, X, CheckSquare } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { DatePickerModal } from '@/components/common/DatePickerModal';
+import { DateField as SharedDateField } from '@/components/common/DateField';
 import { getFIRById, updateFIR, type FIR } from '@/lib/db/firRepo';
 import { createAccused, getAccusedByFIR, updateAccused, type FIRAccused } from '@/lib/db/firAccusedRepo';
 import { AccusedStatusFields } from '@/components/fir/AccusedStatusFields';
@@ -96,28 +96,11 @@ function CollapsibleDocumentBox({
   );
 }
 
+/** Date box (shared DateField — audit step 4); the label keeps this screen's own label style. */
 function DateField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
-  const [show, setShow] = useState(false);
-  const { t } = useTranslation();
   return (
     <Field label={label}>
-      <Pressable
-        onPress={() => setShow(true)}
-        className="bg-secondary rounded-xl px-4 py-3 active:opacity-70 flex-row items-center justify-between"
-        style={{ borderCurve: 'continuous' }}
-      >
-        <Text className={`text-sm ${value ? 'text-foreground' : 'text-muted-foreground'}`}>
-          {value || t('fir.selectField', { label })}
-        </Text>
-        <ChevronDown size={14} color="#9CA3AF" />
-      </Pressable>
-      <DatePickerModal
-        visible={show}
-        value={value}
-        label={label}
-        onConfirm={(v) => { onChange(v); setShow(false); }}
-        onClose={() => setShow(false)}
-      />
+      <SharedDateField value={value} onChange={onChange} pickerTitle={label.replace(/\s*\*+\s*$/, '')} />
     </Field>
   );
 }

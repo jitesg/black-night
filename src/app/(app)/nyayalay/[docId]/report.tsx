@@ -24,11 +24,11 @@ import { HeaderDocButton } from '@/components/common/ReportFormParts';
 import { isHtml, markdownToHtml } from '@/lib/markdownToHtml';
 import { htmlToPlainText } from '@/lib/stringUtils';
 import { FardCheckButton } from '@/components/fard/FardCheckButton';
-import { DatePickerModal, dateStrToObj } from '@/components/common/DatePickerModal';
+import { DateField as SharedDateField } from '@/components/common/DateField';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFocusEffect } from '@react-navigation/native';
-import { Calendar, LayoutTemplate } from 'lucide-react-native';
+import { LayoutTemplate } from 'lucide-react-native';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -51,13 +51,6 @@ import { AddFromFormatCard } from '@/components/ui/ds/AddFromFormatCard';
 const MODULE_COLOR = '#1D4ED8';
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
-
-/** Format "YYYY-MM-DD" → "DD MMM YYYY" for display */
-function fmtDate(s: string): string {
-  if (!s) return '—';
-  const d = dateStrToObj(s);
-  return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-}
 
 /** Pick the first accused from persons array, fallback to appellant or null. */
 function primaryPerson(persons: NyayalayPerson[]): NyayalayPerson | null {
@@ -104,37 +97,13 @@ function DatePickerField({
   error?: string;
   onConfirm: (v: string) => void;
 }) {
-  const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
+  // shared date box (audit step 4): dd/mm/yyyy like every other date; the calendar keeps the module colour
   return (
     <View>
       <Text className="text-xs text-muted-foreground font-medium uppercase tracking-widest mb-2">
         {label}
       </Text>
-      <Pressable
-        onPress={() => setOpen(true)}
-        className="flex-row items-center bg-card border border-border rounded-xl px-4 py-3.5 gap-3 active:opacity-70"
-        style={{ borderCurve: 'continuous' }}
-        accessibilityRole="button"
-        accessibilityLabel={`${label}: ${fmtDate(value)}`}
-      >
-        <Calendar size={16} color={accentColor} />
-        <Text className="flex-1 text-sm text-foreground font-medium">
-          {fmtDate(value)}
-        </Text>
-        <Text className="text-xs font-medium" style={{ color: accentColor }}>{t('common.edit')}</Text>
-      </Pressable>
-      {error ? (
-        <Text className="text-xs text-destructive mt-1">{error}</Text>
-      ) : null}
-      <DatePickerModal
-        visible={open}
-        value={value}
-        label={label}
-        accentColor={accentColor}
-        onConfirm={(v) => { onConfirm(v); setOpen(false); }}
-        onClose={() => setOpen(false)}
-      />
+      <SharedDateField value={value} onChange={onConfirm} error={error} accentColor={accentColor} pickerTitle={label} />
     </View>
   );
 }

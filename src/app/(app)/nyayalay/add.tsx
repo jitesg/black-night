@@ -7,8 +7,8 @@ import {
 import { DocumentEditor } from '@/components/common/DocumentEditor';
 import { FardCheckButton } from '@/components/fard/FardCheckButton';
 import { router, useLocalSearchParams } from 'expo-router';
-import { CalendarDays, CheckSquare, ChevronDown, FileText, Plus, Scale, Square, Trash2 } from 'lucide-react-native';
-import { DatePickerModal } from '@/components/common/DatePickerModal';
+import { CheckSquare, ChevronDown, FileText, Plus, Scale, Square, Trash2 } from 'lucide-react-native';
+import { DateField as SharedDateField } from '@/components/common/DateField';
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -23,7 +23,6 @@ import { addPendingAttachments, type PendingAttachment } from '@/lib/db/attachme
 import { AppHeader } from '@/components/ui/ds/AppHeader';
 import { Input } from '@/components/ui/input';
 import { CourtSuggest } from '@/components/common/CourtSuggest';
-import { dmy } from '@/components/common/CardActionMenu';
 import { PersonGroupInput, initPersonGroup, parsePersonGroup, type PersonEntry } from '@/components/ui/PersonGroupInput';
 import { cardFromCourtRow, courtRowFromCard, type CourtPersonRow } from '@/lib/personCard';
 import { rememberCourtName } from '@/lib/courtNameStore';
@@ -50,40 +49,14 @@ function Field({ label, error, children }: { label: string; error?: string; chil
 
 // Local Input shim removed — all fields use universal <Input> from @/components/ui/input
 
-/** Compact date picker — tappable field that opens the shared DatePickerModal. */
+/** Date box: the shared DateField (opens the shared DatePickerModal). */
 function DatePickerField({
   label, value, onChange, error, hint,
 }: { label: string; value: string; onChange: (v: string) => void; error?: string; hint?: string }) {
-  const [open, setOpen] = useState(false);
-  const today = (() => {
-    const d = new Date();
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${y}-${m}-${day}`;
-  })();
-
+  // shared date box (audit step 4) — shows dd/mm/yyyy, the value stays YYYY-MM-DD; Field draws label + error as before
   return (
     <Field label={label} error={error}>
-      <Pressable
-        onPress={() => setOpen(true)}
-        className="border border-border rounded-xl px-3 py-3 flex-row items-center justify-between bg-card active:opacity-70"
-        style={{ borderCurve: 'continuous' }}
-      >
-        <Text className="text-sm text-foreground flex-1">
-          {/* shown dd/mm/yyyy (owner); the value stays YYYY-MM-DD */}
-          {dmy(value || today)}
-        </Text>
-        <CalendarDays size={16} color="#9CA3AF" />
-      </Pressable>
-      {hint ? <Text className="text-xs text-muted-foreground mt-1">{hint}</Text> : null}
-      <DatePickerModal
-        visible={open}
-        value={value || today}
-        label={label}
-        onConfirm={(v) => { onChange(v); setOpen(false); }}
-        onClose={() => setOpen(false)}
-      />
+      <SharedDateField value={value} onChange={onChange} helperText={hint} pickerTitle={label} />
     </Field>
   );
 }

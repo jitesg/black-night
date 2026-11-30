@@ -4,13 +4,12 @@
  * Used by mukadma/add-fir and the FIR details tab through PersonGroupInput `renderCardExtra`.
  * THEME colours (light + dark) — the old chips had hard-coded white / indigo.
  */
-import { memo, useState } from 'react';
+import { memo } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
-import { ChevronDown } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useColorScheme } from 'nativewind';
 import { THEME } from '@/lib/theme';
-import { DatePickerModal } from '@/components/common/DatePickerModal';
+import { DateField as SharedDateField } from '@/components/common/DateField';
 
 /** YYYY-MM-DD → dd/mm/yyyy (other text shown as it is). */
 function showDate(v: string): string {
@@ -24,20 +23,12 @@ function Label({ C, text }: { C: C; text: string }) {
   return <Text style={{ fontSize: 12, color: C.mutedForeground, fontWeight: '600', marginBottom: 6 }}>{text}</Text>;
 }
 
+/** रिमांड dates: the shared date box (audit step 4) — optional, so ✕ clears a wrong date. */
 function DateBox({ C, label, value, onChange }: { C: C; label: string; value: string; onChange: (v: string) => void }) {
-  const [show, setShow] = useState(false);
   return (
     <View style={{ flex: 1 }}>
       <Label C={C} text={label} />
-      <Pressable
-        onPress={() => setShow(true)}
-        style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 42, borderWidth: 1,
-          borderColor: C.border, borderRadius: 10, paddingHorizontal: 12, backgroundColor: C.background }}
-      >
-        <Text numberOfLines={1} style={{ fontSize: 14, color: value ? C.foreground : C.mutedForeground }}>{value ? showDate(value) : 'तारीख चुनें'}</Text>
-        <ChevronDown size={14} color={C.mutedForeground} />
-      </Pressable>
-      <DatePickerModal visible={show} value={value} label={label} onConfirm={(v) => { onChange(v); setShow(false); }} onClose={() => setShow(false)} />
+      <SharedDateField value={value} onChange={onChange} clearable pickerTitle={label} />
     </View>
   );
 }
