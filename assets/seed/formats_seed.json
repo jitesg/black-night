@@ -9,7 +9,7 @@
       "source": "system",
       "editable": 1,
       "content_type": "format",
-      "seed_version": 9,
+      "seed_version": 10,
       "app_version": "1.0.0",
       "tags": [
         "60(1)",
@@ -25,10 +25,10 @@
         {
           "key_name": "RecoveryDate",
           "label": "1. मौजूदगी — दिनांक",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 1,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 05.03.2025\", \"hint\": \"बरामदगी की तारीख बिंदु लगाकर, जैसे: 05.03.2025\"}",
+          "dropdown_options": "{\"hint\": \"बरामदगी की तारीख कैलेंडर से चुनें, जैसे: 05.03.2025\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 0
         },
         {
@@ -204,7 +204,7 @@
       "source": "system",
       "editable": 1,
       "content_type": "format",
-      "seed_version": 5,
+      "seed_version": 6,
       "app_version": "1.0.0",
       "tags": [
         "फर्द",
@@ -230,10 +230,10 @@
         {
           "key_name": "RecoveryDate",
           "label": "1. मौजूदगी — दिनांक",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 1,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 04.05.2025\", \"hint\": \"बरामदगी की तारीख बिंदु लगाकर, जैसे: 05.03.2025\"}",
+          "dropdown_options": "{\"hint\": \"बरामदगी की तारीख कैलेंडर से चुनें, जैसे: 05.03.2025\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 1
         },
         {
@@ -436,7 +436,7 @@
       "source": "system",
       "editable": 1,
       "content_type": "format",
-      "seed_version": 4,
+      "seed_version": 5,
       "app_version": "1.0.0",
       "tags": [
         "फर्द",
@@ -453,10 +453,10 @@
         {
           "key_name": "RecoveryDate",
           "label": "1. मौजूदगी — दिनांक",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 1,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 25.01.2024\", \"hint\": \"बरामदगी की तारीख बिंदु लगाकर, जैसे: 05.03.2025\"}",
+          "dropdown_options": "{\"hint\": \"बरामदगी की तारीख कैलेंडर से चुनें, जैसे: 05.03.2025\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 0
         },
         {
@@ -713,7 +713,7 @@
       "source": "system",
       "editable": 1,
       "content_type": "format",
-      "seed_version": 4,
+      "seed_version": 5,
       "app_version": "1.0.0",
       "tags": [
         "फर्द",
@@ -749,10 +749,10 @@
         {
           "key_name": "RecoveryDate",
           "label": "1. मौजूदगी — दिनांक",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 1,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 08.06.2026\", \"hint\": \"बरामदगी की तारीख बिंदु लगाकर, जैसे: 05.03.2025\"}",
+          "dropdown_options": "{\"hint\": \"बरामदगी की तारीख कैलेंडर से चुनें, जैसे: 05.03.2025\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 2
         },
         {
@@ -920,10 +920,10 @@
         {
           "key_name": "ArrestDate",
           "label": "12. गिरफ्तारी — दिनांक (रात 12 के बाद हो तो)",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 0,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 09.06.2026\", \"hint\": \"गिरफ्तारी रात 12 बजे के बाद हुई हो तो अगली तारीख, जैसे: 09.06.2026 — नहीं तो खाली (ऊपर वाली तारीख लगेगी)\"}",
+          "dropdown_options": "{\"hint\": \"गिरफ्तारी रात 12 बजे के बाद हुई हो तो अगली तारीख, जैसे: 09.06.2026 — नहीं तो खाली (ऊपर वाली तारीख लगेगी)\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 21
         },
         {
@@ -6682,7 +6682,7 @@
       "source": "system",
       "editable": 1,
       "content_type": "format",
-      "seed_version": 4,
+      "seed_version": 5,
       "app_version": "1.0.0",
       "tags": [
         "अवकाश",
@@ -6760,11 +6760,11 @@
         {
           "key_name": "LastReturn",
           "label": "अवकाश पर गये कर्मचारी की वापसी का दिनांक — खाली छोड़ें तो ....... छपेगा",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 0,
           "default_value": null,
           "sort_order": 7,
-          "dropdown_options": "{\"hint\": \"पिछले अवकाश से वापसी की तारीख — खाली छोड़ें तो …… छपेगा\"}"
+          "dropdown_options": "{\"hint\": \"पिछले अवकाश से वापसी की तारीख — खाली छोड़ें तो …… छपेगा\", \"dateFormat\": \"dd.mm.yyyy\"}"
         },
         {
           "key_name": "PoliceStation",
@@ -7142,7 +7142,7 @@
       "source": "system",
       "editable": 1,
       "content_type": "format",
-      "seed_version": 8,
+      "seed_version": 9,
       "app_version": "1.0.0",
       "tags": [
         "स्टेटस रिपोर्ट",
@@ -7302,10 +7302,10 @@
         {
           "key_name": "ArrestDate",
           "label": "5. गिरफ्तारी का दिनांक (वैकल्पिक)",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 0,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 10.07.2025\", \"hint\": \"गिरफ्तारी का दिनांक: तारीख बिंदु लगाकर लिखें — जैसे: 10.07.2025 (न हो तो खाली छोड़ें)\"}",
+          "dropdown_options": "{\"hint\": \"गिरफ्तारी का दिनांक: तारीख कैलेंडर से चुनें — जैसे: 10.07.2025 (न हो तो खाली छोड़ें)\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 16
         },
         {
@@ -7347,19 +7347,19 @@
         {
           "key_name": "Cognizance",
           "label": "प्रसंज्ञान लिये जाने का दिनांक (वैकल्पिक)",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 0,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 25.08.2025\", \"showIf\": \"CSStatus=आरोप पत्र प्रेषित\", \"hint\": \"प्रसंज्ञान लिये जाने का दिनांक: तारीख बिंदु लगाकर लिखें — जैसे: 25.08.2025 (न हो तो खाली छोड़ें)\"}",
+          "dropdown_options": "{\"showIf\": \"CSStatus=आरोप पत्र प्रेषित\", \"hint\": \"प्रसंज्ञान लिये जाने का दिनांक: तारीख कैलेंडर से चुनें — जैसे: 25.08.2025 (न हो तो खाली छोड़ें)\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 21
         },
         {
           "key_name": "ChargeFramed",
           "label": "आरोप विरचित किये जाने का दिनांक (वैकल्पिक)",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 0,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 15.09.2025\", \"showIf\": \"CSStatus=आरोप पत्र प्रेषित\", \"hint\": \"आरोप विरचित किये जाने का दिनांक: तारीख बिंदु लगाकर लिखें — जैसे: 15.09.2025 (न हो तो खाली छोड़ें)\"}",
+          "dropdown_options": "{\"showIf\": \"CSStatus=आरोप पत्र प्रेषित\", \"hint\": \"आरोप विरचित किये जाने का दिनांक: तारीख कैलेंडर से चुनें — जैसे: 15.09.2025 (न हो तो खाली छोड़ें)\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 22
         },
         {
@@ -7374,19 +7374,19 @@
         {
           "key_name": "CoJail",
           "label": "8. सहअभियुक्त — जेल में निरुद्धि का दिनांक (वैकल्पिक)",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 0,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 12.07.2025\", \"hint\": \"सहअभियुक्त — जेल में निरुद्धि का दिनांक: तारीख बिंदु लगाकर लिखें — जैसे: 12.07.2025 (न हो तो खाली छोड़ें)\"}",
+          "dropdown_options": "{\"hint\": \"सहअभियुक्त — जेल में निरुद्धि का दिनांक: तारीख कैलेंडर से चुनें — जैसे: 12.07.2025 (न हो तो खाली छोड़ें)\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 24
         },
         {
           "key_name": "CoBail",
           "label": "सहअभियुक्त — जमानत पर रिहा का दिनांक (वैकल्पिक)",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 0,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 01.08.2025\", \"hint\": \"सहअभियुक्त — जमानत पर रिहा का दिनांक: तारीख बिंदु लगाकर लिखें — जैसे: 01.08.2025 (न हो तो खाली छोड़ें)\"}",
+          "dropdown_options": "{\"hint\": \"सहअभियुक्त — जमानत पर रिहा का दिनांक: तारीख कैलेंडर से चुनें — जैसे: 01.08.2025 (न हो तो खाली छोड़ें)\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 25
         },
         {
@@ -7401,10 +7401,10 @@
         {
           "key_name": "PanDate",
           "label": "9. पंचायतनामा तैयार करने का दिनांक",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 0,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 02.07.2025\", \"showIf\": \"gDeath\", \"hint\": \"पंचायतनामा तैयार करने का दिनांक: तारीख बिंदु लगाकर लिखें — जैसे: 02.07.2025\"}",
+          "dropdown_options": "{\"showIf\": \"gDeath\", \"hint\": \"पंचायतनामा तैयार करने का दिनांक: तारीख कैलेंडर से चुनें — जैसे: 02.07.2025\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 27
         },
         {
@@ -7428,10 +7428,10 @@
         {
           "key_name": "DeathDate",
           "label": "10. मृत्यु का दिनांक",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 0,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 01.07.2025\", \"showIf\": \"gDeath\", \"hint\": \"मृत्यु का दिनांक: तारीख बिंदु लगाकर लिखें — जैसे: 01.07.2025\"}",
+          "dropdown_options": "{\"showIf\": \"gDeath\", \"hint\": \"मृत्यु का दिनांक: तारीख कैलेंडर से चुनें — जैसे: 01.07.2025\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 30
         },
         {
@@ -7545,10 +7545,10 @@
         {
           "key_name": "FslDate",
           "label": "12. रिपोर्ट प्राप्त करने का दिनांक",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 0,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 10.09.2025\", \"showIf\": \"gFsl\", \"hint\": \"रिपोर्ट प्राप्त करने का दिनांक: तारीख बिंदु लगाकर लिखें — जैसे: 10.09.2025\"}",
+          "dropdown_options": "{\"showIf\": \"gFsl\", \"hint\": \"रिपोर्ट प्राप्त करने का दिनांक: तारीख कैलेंडर से चुनें — जैसे: 10.09.2025\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 43
         },
         {
@@ -7626,19 +7626,19 @@
         {
           "key_name": "PocsoVictimDate",
           "label": "15. पीड़ित पक्ष को बेल नोटिस की सम्पूर्ण प्रति प्राप्त कराने का दिनांक",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 0,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 12.09.2025\", \"showIf\": \"gPocso\", \"hint\": \"पीड़ित पक्ष को बेल नोटिस की सम्पूर्ण प्रति प्राप्त कराने का दिनांक: तारीख बिंदु लगाकर लिखें — जैसे: 12.09.2025\"}",
+          "dropdown_options": "{\"showIf\": \"gPocso\", \"hint\": \"पीड़ित पक्ष को बेल नोटिस की सम्पूर्ण प्रति प्राप्त कराने का दिनांक: तारीख कैलेंडर से चुनें — जैसे: 12.09.2025\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 52
         },
         {
           "key_name": "CwcDate",
           "label": "16. बाल कल्याण समिति को बेल नोटिस की प्रति प्राप्त कराने का दिनांक",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 0,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 12.09.2025\", \"showIf\": \"gPocso\", \"hint\": \"बाल कल्याण समिति को बेल नोटिस की प्रति प्राप्त कराने का दिनांक: तारीख बिंदु लगाकर लिखें — जैसे: 12.09.2025\"}",
+          "dropdown_options": "{\"showIf\": \"gPocso\", \"hint\": \"बाल कल्याण समिति को बेल नोटिस की प्रति प्राप्त कराने का दिनांक: तारीख कैलेंडर से चुनें — जैसे: 12.09.2025\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 53
         },
         {
@@ -7662,10 +7662,10 @@
         {
           "key_name": "ScstDate",
           "label": "15. पीड़ित पक्ष / वादी को सूचना का दिनांक",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 0,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 12.09.2025\", \"showIf\": \"gScst\", \"hint\": \"पीड़ित पक्ष / वादी को सूचना का दिनांक: तारीख बिंदु लगाकर लिखें — जैसे: 12.09.2025\"}",
+          "dropdown_options": "{\"showIf\": \"gScst\", \"hint\": \"पीड़ित पक्ष / वादी को सूचना का दिनांक: तारीख कैलेंडर से चुनें — जैसे: 12.09.2025\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 56
         },
         {
@@ -8751,7 +8751,7 @@
       "source": "system",
       "editable": 1,
       "content_type": "format",
-      "seed_version": 7,
+      "seed_version": 8,
       "app_version": "1.0.0",
       "tags": [
         "183",
@@ -8861,10 +8861,10 @@
         {
           "key_name": "StmtDate",
           "label": "बयान किस दिनांक को अंकित हुआ (वैकल्पिक)",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 0,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 12.07.2025\", \"showIf\": \"doL2\", \"hint\": \"बयान जिस तारीख को दर्ज हुआ, जैसे: 12.07.2025 — न पता हो तो खाली\"}",
+          "dropdown_options": "{\"showIf\": \"doL2\", \"hint\": \"बयान जिस तारीख को दर्ज हुआ, जैसे: 12.07.2025 — न पता हो तो खाली\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 14
         },
         {
@@ -8950,7 +8950,7 @@
       "source": "system",
       "editable": 1,
       "content_type": "format",
-      "seed_version": 6,
+      "seed_version": 7,
       "app_version": "1.0.0",
       "tags": [
         "मेडिकल",
@@ -9006,10 +9006,10 @@
         {
           "key_name": "p1MlcDate",
           "label": "MLC — दिनांक",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 1,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 20.03.2025\", \"showIf\": \"p1Mlc\", \"hint\": \"मेडिकल की तारीख बिंदु लगाकर, जैसे: 20.03.2025\"}",
+          "dropdown_options": "{\"showIf\": \"p1Mlc\", \"hint\": \"मेडिकल की तारीख कैलेंडर से चुनें, जैसे: 20.03.2025\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 4
         },
         {
@@ -9078,10 +9078,10 @@
         {
           "key_name": "p1ErDate",
           "label": "इमरजेंसी — दिनांक",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 1,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 03.02.2026\", \"showIf\": \"p1Er\", \"hint\": \"इमरजेंसी में दर्ज होने की तारीख बिंदु लगाकर, जैसे: 20.03.2025\"}",
+          "dropdown_options": "{\"showIf\": \"p1Er\", \"hint\": \"इमरजेंसी में दर्ज होने की तारीख कैलेंडर से चुनें, जैसे: 20.03.2025\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 12
         },
         {
@@ -9123,10 +9123,10 @@
         {
           "key_name": "p1XrayDate",
           "label": "एक्स-रे — दिनांक",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 1,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 14.07.2025\", \"showIf\": \"p1Xray\", \"hint\": \"एक्स-रे की तारीख बिंदु लगाकर, जैसे: 20.03.2025\"}",
+          "dropdown_options": "{\"showIf\": \"p1Xray\", \"hint\": \"एक्स-रे की तारीख कैलेंडर से चुनें, जैसे: 20.03.2025\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 17
         },
         {
@@ -9186,10 +9186,10 @@
         {
           "key_name": "p1CtDate",
           "label": "सीटी स्कैन — दिनांक",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 1,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 15.07.2025\", \"showIf\": \"p1Ct\", \"hint\": \"सीटी स्कैन की तारीख बिंदु लगाकर, जैसे: 15.07.2025\"}",
+          "dropdown_options": "{\"showIf\": \"p1Ct\", \"hint\": \"सीटी स्कैन की तारीख कैलेंडर से चुनें, जैसे: 15.07.2025\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 24
         },
         {
@@ -9258,19 +9258,19 @@
         {
           "key_name": "p1BhtFrom",
           "label": "BHT — भर्ती दिनांक",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 1,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 03.02.2026\", \"showIf\": \"p1Bht\", \"hint\": \"भर्ती होने की तारीख बिंदु लगाकर, जैसे: 20.03.2025\"}",
+          "dropdown_options": "{\"showIf\": \"p1Bht\", \"hint\": \"भर्ती होने की तारीख कैलेंडर से चुनें, जैसे: 20.03.2025\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 32
         },
         {
           "key_name": "p1BhtTo",
           "label": "BHT — छुट्टी दिनांक",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 1,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 13.02.2026\", \"showIf\": \"p1Bht\", \"hint\": \"छुट्टी (डिस्चार्ज) की तारीख बिंदु लगाकर, जैसे: 20.03.2025\"}",
+          "dropdown_options": "{\"showIf\": \"p1Bht\", \"hint\": \"छुट्टी (डिस्चार्ज) की तारीख कैलेंडर से चुनें, जैसे: 20.03.2025\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 33
         },
         {
@@ -9312,10 +9312,10 @@
         {
           "key_name": "p1SupDate",
           "label": "सप्लीमेंट्री — दिनांक",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 1,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 18.07.2025\", \"showIf\": \"p1Sup\", \"hint\": \"सप्लीमेंट्री रिपोर्ट की तारीख बिंदु लगाकर, जैसे: 18.07.2025\"}",
+          "dropdown_options": "{\"showIf\": \"p1Sup\", \"hint\": \"सप्लीमेंट्री रिपोर्ट की तारीख कैलेंडर से चुनें, जैसे: 18.07.2025\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 38
         },
         {
@@ -9402,10 +9402,10 @@
         {
           "key_name": "p2MlcDate",
           "label": "MLC — दिनांक",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 1,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 20.03.2025\", \"showIf\": \"p2On & p2Mlc\", \"hint\": \"मेडिकल की तारीख बिंदु लगाकर, जैसे: 20.03.2025\"}",
+          "dropdown_options": "{\"showIf\": \"p2On & p2Mlc\", \"hint\": \"मेडिकल की तारीख कैलेंडर से चुनें, जैसे: 20.03.2025\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 48
         },
         {
@@ -9474,10 +9474,10 @@
         {
           "key_name": "p2ErDate",
           "label": "इमरजेंसी — दिनांक",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 1,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 03.02.2026\", \"showIf\": \"p2On & p2Er\", \"hint\": \"इमरजेंसी में दर्ज होने की तारीख बिंदु लगाकर, जैसे: 20.03.2025\"}",
+          "dropdown_options": "{\"showIf\": \"p2On & p2Er\", \"hint\": \"इमरजेंसी में दर्ज होने की तारीख कैलेंडर से चुनें, जैसे: 20.03.2025\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 56
         },
         {
@@ -9519,10 +9519,10 @@
         {
           "key_name": "p2XrayDate",
           "label": "एक्स-रे — दिनांक",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 1,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 14.07.2025\", \"showIf\": \"p2On & p2Xray\", \"hint\": \"एक्स-रे की तारीख बिंदु लगाकर, जैसे: 20.03.2025\"}",
+          "dropdown_options": "{\"showIf\": \"p2On & p2Xray\", \"hint\": \"एक्स-रे की तारीख कैलेंडर से चुनें, जैसे: 20.03.2025\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 61
         },
         {
@@ -9582,10 +9582,10 @@
         {
           "key_name": "p2CtDate",
           "label": "सीटी स्कैन — दिनांक",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 1,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 15.07.2025\", \"showIf\": \"p2On & p2Ct\", \"hint\": \"सीटी स्कैन की तारीख बिंदु लगाकर, जैसे: 15.07.2025\"}",
+          "dropdown_options": "{\"showIf\": \"p2On & p2Ct\", \"hint\": \"सीटी स्कैन की तारीख कैलेंडर से चुनें, जैसे: 15.07.2025\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 68
         },
         {
@@ -9654,19 +9654,19 @@
         {
           "key_name": "p2BhtFrom",
           "label": "BHT — भर्ती दिनांक",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 1,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 03.02.2026\", \"showIf\": \"p2On & p2Bht\", \"hint\": \"भर्ती होने की तारीख बिंदु लगाकर, जैसे: 20.03.2025\"}",
+          "dropdown_options": "{\"showIf\": \"p2On & p2Bht\", \"hint\": \"भर्ती होने की तारीख कैलेंडर से चुनें, जैसे: 20.03.2025\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 76
         },
         {
           "key_name": "p2BhtTo",
           "label": "BHT — छुट्टी दिनांक",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 1,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 13.02.2026\", \"showIf\": \"p2On & p2Bht\", \"hint\": \"छुट्टी (डिस्चार्ज) की तारीख बिंदु लगाकर, जैसे: 20.03.2025\"}",
+          "dropdown_options": "{\"showIf\": \"p2On & p2Bht\", \"hint\": \"छुट्टी (डिस्चार्ज) की तारीख कैलेंडर से चुनें, जैसे: 20.03.2025\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 77
         },
         {
@@ -9708,10 +9708,10 @@
         {
           "key_name": "p2SupDate",
           "label": "सप्लीमेंट्री — दिनांक",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 1,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 18.07.2025\", \"showIf\": \"p2On & p2Sup\", \"hint\": \"सप्लीमेंट्री रिपोर्ट की तारीख बिंदु लगाकर, जैसे: 18.07.2025\"}",
+          "dropdown_options": "{\"showIf\": \"p2On & p2Sup\", \"hint\": \"सप्लीमेंट्री रिपोर्ट की तारीख कैलेंडर से चुनें, जैसे: 18.07.2025\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 82
         },
         {
@@ -9798,10 +9798,10 @@
         {
           "key_name": "p3MlcDate",
           "label": "MLC — दिनांक",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 1,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 20.03.2025\", \"showIf\": \"p3On & p3Mlc\", \"hint\": \"मेडिकल की तारीख बिंदु लगाकर, जैसे: 20.03.2025\"}",
+          "dropdown_options": "{\"showIf\": \"p3On & p3Mlc\", \"hint\": \"मेडिकल की तारीख कैलेंडर से चुनें, जैसे: 20.03.2025\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 92
         },
         {
@@ -9870,10 +9870,10 @@
         {
           "key_name": "p3ErDate",
           "label": "इमरजेंसी — दिनांक",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 1,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 03.02.2026\", \"showIf\": \"p3On & p3Er\", \"hint\": \"इमरजेंसी में दर्ज होने की तारीख बिंदु लगाकर, जैसे: 20.03.2025\"}",
+          "dropdown_options": "{\"showIf\": \"p3On & p3Er\", \"hint\": \"इमरजेंसी में दर्ज होने की तारीख कैलेंडर से चुनें, जैसे: 20.03.2025\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 100
         },
         {
@@ -9915,10 +9915,10 @@
         {
           "key_name": "p3XrayDate",
           "label": "एक्स-रे — दिनांक",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 1,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 14.07.2025\", \"showIf\": \"p3On & p3Xray\", \"hint\": \"एक्स-रे की तारीख बिंदु लगाकर, जैसे: 20.03.2025\"}",
+          "dropdown_options": "{\"showIf\": \"p3On & p3Xray\", \"hint\": \"एक्स-रे की तारीख कैलेंडर से चुनें, जैसे: 20.03.2025\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 105
         },
         {
@@ -9978,10 +9978,10 @@
         {
           "key_name": "p3CtDate",
           "label": "सीटी स्कैन — दिनांक",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 1,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 15.07.2025\", \"showIf\": \"p3On & p3Ct\", \"hint\": \"सीटी स्कैन की तारीख बिंदु लगाकर, जैसे: 15.07.2025\"}",
+          "dropdown_options": "{\"showIf\": \"p3On & p3Ct\", \"hint\": \"सीटी स्कैन की तारीख कैलेंडर से चुनें, जैसे: 15.07.2025\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 112
         },
         {
@@ -10050,19 +10050,19 @@
         {
           "key_name": "p3BhtFrom",
           "label": "BHT — भर्ती दिनांक",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 1,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 03.02.2026\", \"showIf\": \"p3On & p3Bht\", \"hint\": \"भर्ती होने की तारीख बिंदु लगाकर, जैसे: 20.03.2025\"}",
+          "dropdown_options": "{\"showIf\": \"p3On & p3Bht\", \"hint\": \"भर्ती होने की तारीख कैलेंडर से चुनें, जैसे: 20.03.2025\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 120
         },
         {
           "key_name": "p3BhtTo",
           "label": "BHT — छुट्टी दिनांक",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 1,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 13.02.2026\", \"showIf\": \"p3On & p3Bht\", \"hint\": \"छुट्टी (डिस्चार्ज) की तारीख बिंदु लगाकर, जैसे: 20.03.2025\"}",
+          "dropdown_options": "{\"showIf\": \"p3On & p3Bht\", \"hint\": \"छुट्टी (डिस्चार्ज) की तारीख कैलेंडर से चुनें, जैसे: 20.03.2025\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 121
         },
         {
@@ -10104,10 +10104,10 @@
         {
           "key_name": "p3SupDate",
           "label": "सप्लीमेंट्री — दिनांक",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 1,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 18.07.2025\", \"showIf\": \"p3On & p3Sup\", \"hint\": \"सप्लीमेंट्री रिपोर्ट की तारीख बिंदु लगाकर, जैसे: 18.07.2025\"}",
+          "dropdown_options": "{\"showIf\": \"p3On & p3Sup\", \"hint\": \"सप्लीमेंट्री रिपोर्ट की तारीख कैलेंडर से चुनें, जैसे: 18.07.2025\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 126
         },
         {
@@ -10452,10 +10452,10 @@
         {
           "key_name": "PanDate",
           "label": "पंचायतनामा — दिनांक",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 1,
           "default_value": null,
-          "dropdown_options": "{\"showIf\": \"doPan\", \"hint\": \"पंचायतनामा भरे जाने की तारीख बिंदु लगाकर\", \"placeholder\": \"जैसे: 19.07.2025\"}",
+          "dropdown_options": "{\"showIf\": \"doPan\", \"hint\": \"पंचायतनामा भरे जाने की तारीख कैलेंडर से चुनें\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 13
         },
         {
@@ -10524,10 +10524,10 @@
         {
           "key_name": "PmDate",
           "label": "पोस्टमार्टम — दिनांक",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 1,
           "default_value": null,
-          "dropdown_options": "{\"hint\": \"पोस्टमार्टम की तारीख बिंदु लगाकर\", \"placeholder\": \"जैसे: 20.07.2025\"}",
+          "dropdown_options": "{\"hint\": \"पोस्टमार्टम की तारीख कैलेंडर से चुनें\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 21
         },
         {
@@ -10686,10 +10686,10 @@
         {
           "key_name": "InfoDate",
           "label": "मृत्यु की सूचना — दिनांक",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 1,
           "default_value": null,
-          "dropdown_options": "{\"hint\": \"जिस दिन मृत्यु की सूचना मिली, बिंदु लगाकर — बयान में आता है\", \"placeholder\": \"जैसे: 09.05.2025\"}",
+          "dropdown_options": "{\"hint\": \"जिस दिन मृत्यु की सूचना मिली, कैलेंडर से चुनें — बयान में आता है\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 39
         },
         {
@@ -10797,7 +10797,7 @@
       "editable": 1,
       "created_by": "system",
       "content_type": "format",
-      "seed_version": 3,
+      "seed_version": 4,
       "app_version": "1.0.0",
       "last_updated": "2026-11-13",
       "tags": [
@@ -10860,7 +10860,7 @@
       "source": "system",
       "editable": 1,
       "content_type": "format",
-      "seed_version": 2,
+      "seed_version": 3,
       "app_version": "1.0.0",
       "tags": [
         "वाहन",
@@ -10961,10 +10961,10 @@
         {
           "key_name": "RcDate",
           "label": "आरसी — Date of Reg",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 1,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 28/06/2011\", \"showIf\": \"doRC\", \"hint\": \"RC पर लिखी Date of Reg, जैसे: 28/06/2011\"}",
+          "dropdown_options": "{\"showIf\": \"doRC\", \"hint\": \"RC पर लिखी Date of Reg कैलेंडर से चुनें, जैसे: 28.06.2011\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 9
         },
         {
@@ -10997,19 +10997,19 @@
         {
           "key_name": "PermitFrom",
           "label": "परमिट — Validity from",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 0,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 15.10.2024\", \"showIf\": \"doPermit\", \"hint\": \"परमिट कब से मान्य — तारीख\"}",
+          "dropdown_options": "{\"showIf\": \"doPermit\", \"hint\": \"परमिट कब से मान्य — तारीख\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 13
         },
         {
           "key_name": "PermitTo",
           "label": "परमिट — Validity to",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 0,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 14.10.2029\", \"showIf\": \"doPermit\", \"hint\": \"परमिट कब तक मान्य — तारीख\"}",
+          "dropdown_options": "{\"showIf\": \"doPermit\", \"hint\": \"परमिट कब तक मान्य — तारीख\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 14
         },
         {
@@ -11042,19 +11042,19 @@
         {
           "key_name": "InsFrom",
           "label": "इंश्योरेन्स — from (तारीख)",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 0,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 31.08.2024\", \"showIf\": \"doIns\", \"hint\": \"बीमा कब से — तारीख\"}",
+          "dropdown_options": "{\"showIf\": \"doIns\", \"hint\": \"बीमा कब से — तारीख\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 18
         },
         {
           "key_name": "InsTo",
           "label": "इंश्योरेन्स — to (तारीख)",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 0,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 30.08.2025\", \"showIf\": \"doIns\", \"hint\": \"बीमा कब तक — तारीख\"}",
+          "dropdown_options": "{\"showIf\": \"doIns\", \"hint\": \"बीमा कब तक — तारीख\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 19
         },
         {
@@ -11078,19 +11078,19 @@
         {
           "key_name": "FitInspected",
           "label": "फिटनेस — Inspected on",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 0,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 12.08.2024\", \"showIf\": \"doFit\", \"hint\": \"जाँच (Inspected on) की तारीख\"}",
+          "dropdown_options": "{\"showIf\": \"doFit\", \"hint\": \"जाँच (Inspected on) की तारीख\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 22
         },
         {
           "key_name": "FitExpire",
           "label": "फिटनेस — will expire on",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 0,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 07.09.2025\", \"showIf\": \"doFit\", \"hint\": \"फिटनेस खत्म होने की तारीख\"}",
+          "dropdown_options": "{\"showIf\": \"doFit\", \"hint\": \"फिटनेस खत्म होने की तारीख\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 23
         },
         {
@@ -11114,10 +11114,10 @@
         {
           "key_name": "PucDate",
           "label": "प्रदूषण — Date",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 0,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 21.01.2025\", \"showIf\": \"doPuc\", \"hint\": \"प्रदूषण जाँच की तारीख\"}",
+          "dropdown_options": "{\"showIf\": \"doPuc\", \"hint\": \"प्रदूषण जाँच की तारीख\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 26
         },
         {
@@ -11132,10 +11132,10 @@
         {
           "key_name": "PucUpto",
           "label": "प्रदूषण — Validity upto",
-          "field_type": "text",
+          "field_type": "date",
           "is_required": 0,
           "default_value": null,
-          "dropdown_options": "{\"placeholder\": \"जैसे: 20.07.2025\", \"showIf\": \"doPuc\", \"hint\": \"प्रदूषण कब तक मान्य — तारीख\"}",
+          "dropdown_options": "{\"showIf\": \"doPuc\", \"hint\": \"प्रदूषण कब तक मान्य — तारीख\", \"dateFormat\": \"dd.mm.yyyy\"}",
           "sort_order": 28
         }
       ]

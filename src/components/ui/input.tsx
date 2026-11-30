@@ -1237,7 +1237,7 @@ const FormatKeyDateInput = forwardRef<View, FormatKeyDateInputProps>(
             } as TextStyle}
             numberOfLines={1}
           >
-            {displayText || (dateFmt ? 'तारीख चुनें (dd/mm/yyyy)' : `Select ${displayLabel}`)}
+            {displayText || (dateFmt ? `तारीख चुनें (${dateFmt})` : `Select ${displayLabel}`)}
           </Text>
           {dateFmt && !required && displayText ? (
             <Pressable onPress={() => onChange(keyDef.key_name, '')} hitSlop={10} accessibilityLabel="तारीख हटाएँ">

@@ -413,6 +413,11 @@ detailed working log. Keep the guide up to date when the architecture changes.
   notices_35_3_179_before_ro_split.json.
   NOW every date field in every format (also ones made in the app) shows / prints dd/mm/yyyy by default (`DEFAULT_DATE_FORMAT`; a key's
   dateFormat can change it), optional ones have ✕, empty box says "तारीख चुनें (dd/mm/yyyy)" (owner).
+  Typed date boxes → calendar (owner, sample approved): 51 text keys that held only a date ("जैसे: 04.05.2025") are now field_type date +
+  {"dateFormat": "dd.mm.yyyy"} (placeholder dropped; hints "बिंदु लगाकर" → "कैलेंडर से चुनें") — मेडिकल अवलोकन 21, स्टेटस रिपोर्ट 11, वाहन प्रपत्र 9,
+  पंचायतनामा/PM 3, फर्द (60(1), पीड़िता, माल मसरुका, NDPS) 5, 183 बयान 1, अवकाश LastReturn 1 (seed_version +1 each; backup
+  docs/format-backups/date_fields_before_calendar.json). Date + time / number boxes (12: घटना / FIR दिनांक व समय, फार्म 33 …) stay text. Empty date box
+  says "तारीख चुनें (<its dateFormat>)". Old typed values still read (dateParts). Tests in scripts/test_format_date.ts.
 - `sys-fmt-notice-179-bnss` "धारा 179 BNSS — तथ्यों से परिचित व्यक्ति को उपस्थिति हेतु नोटिस" (Case Diary, owner's docx, seed_version 1; right after
   the 35(3) notice, keys copied from it): bold-label [[सूची]] header (कार्यालय = Office default "थानाध्यक्ष थाना {{PoliceStation}} जनपद {{District}}",
   थाना, जनपद, मु0अ0सं0, धारा, FirDate, RoAam, "थाना … दिनांक NoticeDate … जनपद"), centred 179 heading, सेवा मे + NoticeCard (expand NName/NRel/
