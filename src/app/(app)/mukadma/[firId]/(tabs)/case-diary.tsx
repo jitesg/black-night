@@ -61,11 +61,9 @@ function DiaryCard({
       >
         <View className="flex-row items-start justify-between gap-3">
           <View className="flex-1 gap-0.5">
-            <Text className="text-xs text-muted-foreground font-semibold tracking-widest uppercase">
-              {t('fir.caseDiary.caseDiaryLabel')}
-            </Text>
+            {/* one line "केस डायरी क्र. 03" (owner) — was a small label line above "क्र. 03" */}
             <Text className="text-base font-bold text-foreground">
-              {t('fir.caseDiary.diaryNo')} {String(diaryNumber).padStart(2, '0')}
+              {t('fir.caseDiary.caseDiaryLabel')} {t('fir.caseDiary.diaryNo')} {String(diaryNumber).padStart(2, '0')}
             </Text>
             <Text className="text-xs text-muted-foreground">{isoToDmy(diary.preparation_date)}</Text>          </View>
           <View className="items-end gap-0.5">

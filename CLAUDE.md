@@ -882,6 +882,7 @@ detailed working log. Keep the guide up to date when the architecture changes.
   a full-width segmented control (14px, py-2.5, white active pill) right under the plain AppHeader, outside the list so it always stays visible.
 - FIR Case Diary tab header (`(tabs)/case-diary.tsx`): Export All / Add Diary are 38px icon-only buttons (green ⬇ / indigo +, labels in
   accessibilityLabel) — the text pills cut the tab title (owner).
+  Diary card title = ONE bold line "केस डायरी क्र. 03" (owner, sample approved; was a small "केस डायरी" label line above "क्र. 03"), date under it.
 - केस डायरी कार्यवाही screen (`add-case-diary-karyvahi.tsx`): ✕ on an entry (collapsed card or open form) → `askRemoveEntry`: empty entry removed at once,
   a filled one only after the "प्रविष्टि हटाएँ?" dialog (रद्द करें / हाँ, हटाएँ) — owner.
   Entry editors there and in edit-case-diary-entry pass `DocumentEditor noIndent` → print preview without the first-line paragraph indent
