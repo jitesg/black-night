@@ -10,7 +10,7 @@
  * Photos are taken at quality 0.6 so they stay small on the phone.
  */
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Modal, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { useColorScheme } from 'nativewind';
 import * as ImagePicker from 'expo-image-picker';
@@ -19,7 +19,7 @@ import * as Sharing from 'expo-sharing';
 import * as FileSystem from 'expo-file-system/legacy';
 import { Camera, FileText, Image as ImageIcon, Paperclip, Plus, Share2, Trash2 } from 'lucide-react-native';
 import { THEME } from '@/lib/theme';
-import { NAV_BAR_INSET } from '@/lib/navBarInset';
+import { AppSheet } from '@/components/common/AppSheet';
 import { openFile, persistPickedFile } from '@/lib/attachmentFiles';
 import {
   addAttachment, deleteAttachment, isImageMime, listAttachments,
@@ -229,11 +229,7 @@ export function AttachmentsSection({ module, parentId, pending, onPendingChange,
       {msg ? <Text style={{ fontSize: 12.5, color: ACC, marginTop: 4, fontWeight: '600' }}>{msg}</Text> : null}
 
       {/* Add sheet */}
-      <Modal visible={sheet} transparent animationType="slide" onRequestClose={() => setSheet(false)}>
-        <Pressable style={{ flex: 1, backgroundColor: '#0007' }} onPress={() => setSheet(false)} />
-        <View style={{ backgroundColor: C.card, borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 18 + NAV_BAR_INSET }}>
-          <View style={{ width: 44, height: 5, borderRadius: 3, backgroundColor: C.border, alignSelf: 'center', marginBottom: 10 }} />
-          <Text style={{ fontSize: 16, fontWeight: '700', color: C.foreground, marginBottom: 4 }}>कागज़ जोड़ें</Text>
+      <AppSheet visible={sheet} onClose={() => setSheet(false)} title="कागज़ जोड़ें" contentStyle={{ paddingTop: 4 }}>
           {[
             { key: 'cam', icon: <Camera size={20} color="#15803D" />, bg: '#DCFCE7', title: 'कैमरा से फ़ोटो', sub: 'कागज़ की फ़ोटो — फ़ोन में जगह बचाने को छोटी करके रखी जाएगी', on: pickCamera },
             { key: 'gal', icon: <ImageIcon size={20} color="#1D4ED8" />, bg: '#DBEAFE', title: 'गैलरी से फ़ोटो', sub: 'एक साथ कई फ़ोटो चुन सकते हैं', on: pickGallery },
@@ -249,14 +245,10 @@ export function AttachmentsSection({ module, parentId, pending, onPendingChange,
               </View>
             </Pressable>
           ))}
-        </View>
-      </Modal>
+      </AppSheet>
 
       {/* Long-press menu */}
-      <Modal visible={!!menuFor} transparent animationType="fade" onRequestClose={() => setMenuFor(null)}>
-        <Pressable style={{ flex: 1, backgroundColor: '#0007' }} onPress={() => setMenuFor(null)} />
-        <View style={{ backgroundColor: C.card, borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 18 + NAV_BAR_INSET }}>
-          <Text numberOfLines={1} style={{ fontSize: 15, fontWeight: '700', color: C.foreground, marginBottom: 6 }}>{menuFor?.name}</Text>
+      <AppSheet visible={!!menuFor} onClose={() => setMenuFor(null)} title={menuFor?.name ?? ''} contentStyle={{ paddingTop: 4 }}>
           <Pressable onPress={() => menuFor && void share(menuFor)}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13 }}>
               <Share2 size={20} color={C.foreground} />
@@ -269,24 +261,19 @@ export function AttachmentsSection({ module, parentId, pending, onPendingChange,
               <Text style={{ fontSize: 15, color: C.destructive }}>हटाएँ</Text>
             </View>
           </Pressable>
-        </View>
-      </Modal>
+      </AppSheet>
 
       {/* Delete confirm */}
-      <Modal visible={!!confirmFor} transparent animationType="fade" onRequestClose={() => setConfirmFor(null)}>
-        <Pressable style={{ flex: 1, backgroundColor: '#0007' }} onPress={() => setConfirmFor(null)} />
-        <View style={{ backgroundColor: C.card, borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 18 + NAV_BAR_INSET }}>
-          <Text style={{ fontSize: 16, fontWeight: '700', color: C.foreground }}>
-            {confirmFor && isImageMime(confirmFor.mime) ? 'फ़ोटो हटाएँ?' : 'फ़ाइल हटाएँ?'}
-          </Text>
+      <AppSheet visible={!!confirmFor} onClose={() => setConfirmFor(null)}
+        title={confirmFor && isImageMime(confirmFor.mime) ? 'फ़ोटो हटाएँ?' : 'फ़ाइल हटाएँ?'}>
           {confirmFor?.source === 'office' ? (
-            <View style={{ backgroundColor: colorScheme === 'dark' ? '#3A2414' : '#FFF7ED', borderWidth: 1, borderColor: '#FDBA74', borderRadius: 12, padding: 10, marginTop: 8 }}>
+            <View style={{ backgroundColor: colorScheme === 'dark' ? '#3A2414' : '#FFF7ED', borderWidth: 1, borderColor: '#FDBA74', borderRadius: 12, padding: 10 }}>
               <Text style={{ fontSize: 13, color: colorScheme === 'dark' ? '#FDBA74' : '#9A3412' }}>
                 ⚠️ यह कागज़ कार्यालय से आया है। हटाने पर सिर्फ़ आपके फ़ोन से हटेगा, कार्यालय में बना रहेगा।
               </Text>
             </View>
           ) : (
-            <Text style={{ fontSize: 13, color: C.mutedForeground, marginTop: 6 }}>यह कागज़ फ़ोन से हट जाएगा।</Text>
+            <Text style={{ fontSize: 13, color: C.mutedForeground }}>यह कागज़ फ़ोन से हट जाएगा।</Text>
           )}
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
             <Pressable style={{ flex: 1 }} onPress={() => setConfirmFor(null)}>
@@ -300,8 +287,7 @@ export function AttachmentsSection({ module, parentId, pending, onPendingChange,
               </View>
             </Pressable>
           </View>
-        </View>
-      </Modal>
+      </AppSheet>
     </View>
   );
 }

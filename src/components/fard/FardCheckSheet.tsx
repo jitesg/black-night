@@ -12,9 +12,7 @@
 
 import React, { useState } from 'react';
 import {
-  Modal,
   Pressable,
-  ScrollView,
   Text,
   View,
 } from 'react-native';
@@ -29,10 +27,9 @@ import {
   Info,
   RefreshCw,
   ShieldCheck,
-  X,
 } from 'lucide-react-native';
 import type { FardCheckResult } from '@/ai/fard/fardChecker';
-import { NAV_BAR_INSET } from '@/lib/navBarInset';
+import { AppSheet } from '@/components/common/AppSheet';
 
 export interface FardCheckSheetProps {
   visible: boolean;
@@ -62,47 +59,15 @@ export function FardCheckSheet({ visible, onClose, result, onChangeType }: FardC
   const isPerfect = missing.length === 0 && warnings.length === 0;
 
   return (
-    <Modal
+    <AppSheet
       visible={visible}
-      transparent
-      animationType="slide"
-      onRequestClose={onClose}
-    >
-      <View style={{ paddingBottom: NAV_BAR_INSET }} className="flex-1 justify-end bg-black/50">
-        {/* Dismiss backdrop */}
-        <Pressable
-          className="flex-1"
-          onPress={onClose}
-          accessibilityLabel={t('common.close', 'बंद करें')}
-          accessibilityRole="button"
-        />
-
-        {/* Sheet Content */}
-        <View
-          className="bg-card rounded-t-3xl border-t border-border shadow-xl max-h-[85%]"
-          style={{ borderCurve: 'continuous' }}
-        >
-          {/* Grab Handle */}
-          <View className="items-center pt-3 pb-1">
-            <View className="w-12 h-1.5 rounded-full bg-muted-foreground/30" />
-          </View>
-
-          {/* Header */}
-          <View className="flex-row items-center justify-between px-5 py-3 border-b border-border/60">
-            <View className="flex-1 pr-2">
-              <View className="flex-row items-center gap-2">
-                <ShieldCheck size={18} color="#2563EB" />
-                <Text className="text-base font-bold text-foreground" numberOfLines={1}>
-                  {type.name}
-                </Text>
-              </View>
-              <Text className="text-xs text-muted-foreground mt-0.5" numberOfLines={1}>
-                {t('fard.scoreLabel', 'पूर्णता स्कोर')}: {score.found}/{score.total} ({Math.round(score.ratio * 100)}%)
-              </Text>
-            </View>
-
-            <View className="flex-row items-center gap-2">
-              {onChangeType ? (
+      onClose={onClose}
+      maxHeightRatio={0.85}
+      icon={<ShieldCheck size={18} color="#2563EB" />}
+      title={type.name}
+      subtitle={`${t('fard.scoreLabel', 'पूर्णता स्कोर')}: ${score.found}/${score.total} (${Math.round(score.ratio * 100)}%)`}
+      headerRight={
+              onChangeType ? (
                 <Pressable
                   onPress={onChangeType}
                   className="flex-row items-center gap-1 rounded-full bg-secondary active:opacity-70 px-3 py-1.5"
@@ -114,25 +79,10 @@ export function FardCheckSheet({ visible, onClose, result, onChangeType }: FardC
                     {t('fard.changeType', 'प्रकार बदलें')}
                   </Text>
                 </Pressable>
-              ) : null}
-
-              <Pressable
-                onPress={onClose}
-                className="w-8 h-8 rounded-full bg-secondary items-center justify-center active:opacity-70"
-                accessibilityLabel={t('common.close', 'बंद करें')}
-                accessibilityRole="button"
-              >
-                <X size={18} className="text-foreground" />
-              </Pressable>
-            </View>
-          </View>
-
-          {/* Body */}
-          <ScrollView
-            className="px-5 py-4"
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingBottom: 28 }}
-          >
+              ) : null
+      }
+      contentStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 28 }}
+    >
             {/* Score progress bar */}
             <View className="mb-4">
               <View className="h-2 w-full bg-muted rounded-full overflow-hidden">
@@ -284,9 +234,6 @@ export function FardCheckSheet({ visible, onClose, result, onChangeType }: FardC
               </Text>
               <ChevronRight size={16} color="#FFFFFF" />
             </Pressable>
-          </ScrollView>
-        </View>
-      </View>
-    </Modal>
+    </AppSheet>
   );
 }

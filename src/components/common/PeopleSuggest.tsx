@@ -5,10 +5,10 @@
  * THEME colours, light + dark. Searches only the phone's own database.
  */
 import { memo, useEffect, useRef, useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useColorScheme } from 'nativewind';
 import { THEME } from '@/lib/theme';
-import { NAV_BAR_INSET } from '@/lib/navBarInset';
+import { AppSheet } from '@/components/common/AppSheet';
 import { searchPeople } from '@/lib/db/peopleRegistryRepo';
 import { MODULE_ICON, MODULE_WORD, hitPlace, hitSubline, sourceChip, type PersonHit, type PeopleSource } from '@/lib/peopleRegistry';
 
@@ -95,25 +95,15 @@ export const PeopleSuggest = memo(function PeopleSuggest({ query, active, onPick
       ) : null}
 
       {/* "+n जगह" → where this person was seen (व्यक्ति रजिस्टर) */}
-      <Modal transparent visible={!!sheet} animationType="fade" statusBarTranslucent onRequestClose={() => setSheet(null)}>
-        <Pressable style={{ flex: 1, backgroundColor: '#00000066' }} onPress={() => setSheet(null)} accessibilityLabel="बंद करें" />
-        {sheet ? (
-          <View style={{ backgroundColor: C.card, borderTopLeftRadius: 18, borderTopRightRadius: 18, padding: 16, paddingBottom: 16 + NAV_BAR_INSET, maxHeight: '75%' }}>
-            <Text style={{ fontSize: 16, fontWeight: '700', color: C.foreground }}>👤 {sheet.name}{sheet.father ? ` ${hitSubline(sheet).split(' · ')[0]}` : ''}</Text>
-            <Text style={{ fontSize: 12, color: C.mutedForeground, marginTop: 2 }}>
-              {[hitPlace(sheet) ? `📍 ${hitPlace(sheet)}` : '', sheet.mobile ? `📞 ${sheet.mobile}` : '', sheet.age ? `${sheet.age.replace(/\s*वर्ष$/, '')} वर्ष` : ''].filter(Boolean).join(' · ')}
-            </Text>
-            <ScrollView style={{ marginTop: 8 }}>
-              {sheet.sources.map((s, k) => (
-                <View key={k} style={{ borderWidth: 1, borderColor: C.border, borderRadius: 10, padding: 10, marginTop: 8 }}>
-                  <Text style={{ fontSize: 13, color: C.foreground }}>
-                    {MODULE_ICON[s.module]} {MODULE_WORD[s.module]} · <Text style={{ fontWeight: '700' }}>{s.title}</Text>{s.role ? ` · ${s.role}` : ''}
-                  </Text>
-                  {s.date ? <Text style={{ fontSize: 12, color: C.mutedForeground }}>{s.date}</Text> : null}
-                </View>
-              ))}
-            </ScrollView>
-            <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
+      <AppSheet
+        visible={!!sheet}
+        onClose={() => setSheet(null)}
+        maxHeightRatio={0.75}
+        title={sheet ? `👤 ${sheet.name}${sheet.father ? ` ${hitSubline(sheet).split(' · ')[0]}` : ''}` : ''}
+        subtitle={sheet ? [hitPlace(sheet) ? `📍 ${hitPlace(sheet)}` : '', sheet.mobile ? `📞 ${sheet.mobile}` : '', sheet.age ? `${sheet.age.replace(/\s*वर्ष$/, '')} वर्ष` : ''].filter(Boolean).join(' · ') : ''}
+        contentStyle={{ paddingTop: 4 }}
+        footer={sheet ? (
+            <View style={{ flexDirection: 'row', gap: 8 }}>
               <Pressable onPress={() => setSheet(null)} style={{ flex: 1 }} accessibilityRole="button">
                 <View style={{ borderWidth: 1.5, borderColor: C.border, borderRadius: 10, paddingVertical: 10, alignItems: 'center' }}>
                   <Text style={{ fontSize: 14, fontWeight: '700', color: C.foreground }}>बंद करें</Text>
@@ -125,9 +115,17 @@ export const PeopleSuggest = memo(function PeopleSuggest({ query, active, onPick
                 </View>
               </Pressable>
             </View>
-          </View>
         ) : null}
-      </Modal>
+      >
+        {sheet ? sheet.sources.map((s, k) => (
+                <View key={k} style={{ borderWidth: 1, borderColor: C.border, borderRadius: 10, padding: 10, marginTop: 8 }}>
+                  <Text style={{ fontSize: 13, color: C.foreground }}>
+                    {MODULE_ICON[s.module]} {MODULE_WORD[s.module]} · <Text style={{ fontWeight: '700' }}>{s.title}</Text>{s.role ? ` · ${s.role}` : ''}
+                  </Text>
+                  {s.date ? <Text style={{ fontSize: 12, color: C.mutedForeground }}>{s.date}</Text> : null}
+                </View>
+              )) : null}
+      </AppSheet>
     </>
   );
 });

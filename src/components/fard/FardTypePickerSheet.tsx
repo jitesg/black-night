@@ -8,9 +8,7 @@
 
 import React from 'react';
 import {
-  Modal,
   Pressable,
-  ScrollView,
   Text,
   View,
 } from 'react-native';
@@ -19,11 +17,10 @@ import {
   ChevronRight,
   FileText,
   Scale,
-  X,
 } from 'lucide-react-native';
 import { getFardEntries } from '@/knowledge/fard/fardKb';
 import type { FardEntry } from '@/knowledge/fard/types';
-import { NAV_BAR_INSET } from '@/lib/navBarInset';
+import { AppSheet } from '@/components/common/AppSheet';
 
 export interface FardTypePickerSheetProps {
   visible: boolean;
@@ -46,57 +43,14 @@ export function FardTypePickerSheet({
   }
 
   return (
-    <Modal
+    <AppSheet
       visible={visible}
-      transparent
-      animationType="slide"
-      onRequestClose={onClose}
+      onClose={onClose}
+      maxHeightRatio={0.82}
+      title={t('fard.selectTypeTitle', 'फर्द का प्रकार चुनें')}
+      subtitle={`${t('fard.selectTypeSubtitle', 'जाँच के लिए उपयुक्त फर्द प्रारूप चुनें')} (${entries.length})`}
     >
-      <View style={{ paddingBottom: NAV_BAR_INSET }} className="flex-1 justify-end bg-black/50">
-        {/* Backdrop */}
-        <Pressable
-          className="flex-1"
-          onPress={onClose}
-          accessibilityLabel={t('common.close', 'बंद करें')}
-          accessibilityRole="button"
-        />
-
-        {/* Sheet Content */}
-        <View
-          className="bg-card rounded-t-3xl border-t border-border shadow-2xl max-h-[82%]"
-          style={{ borderCurve: 'continuous' }}
-        >
-          {/* Grab Handle */}
-          <View className="items-center pt-3 pb-1">
-            <View className="w-12 h-1.5 rounded-full bg-muted-foreground/30" />
-          </View>
-
-          {/* Header */}
-          <View className="flex-row items-center justify-between px-5 py-3 border-b border-border/60">
-            <View className="flex-1 pr-3">
-              <Text className="text-base font-bold text-foreground">
-                {t('fard.selectTypeTitle', 'फर्द का प्रकार चुनें')}
-              </Text>
-              <Text className="text-xs text-muted-foreground mt-0.5">
-                {t('fard.selectTypeSubtitle', 'जाँच के लिए उपयुक्त फर्द प्रारूप चुनें')} ({entries.length})
-              </Text>
-            </View>
-            <Pressable
-              onPress={onClose}
-              className="p-1.5 rounded-full bg-muted/60 active:opacity-70"
-              accessibilityLabel={t('common.close', 'बंद करें')}
-              accessibilityRole="button"
-            >
-              <X size={18} className="text-foreground" />
-            </Pressable>
-          </View>
-
-          {/* List of 11 Fard Types */}
-          <ScrollView
-            className="p-4"
-            contentContainerClassName="gap-2.5 pb-8"
-            showsVerticalScrollIndicator={false}
-          >
+          <View className="gap-2.5 pb-4">
             {entries.map((entry: FardEntry) => {
               const isSelected = selectedCode === entry.code;
               const primaryLegal = entry.legal ? entry.legal.split(';')[0].trim() : '';
@@ -159,9 +113,7 @@ export function FardTypePickerSheet({
                 </Pressable>
               );
             })}
-          </ScrollView>
-        </View>
-      </View>
-    </Modal>
+          </View>
+    </AppSheet>
   );
 }

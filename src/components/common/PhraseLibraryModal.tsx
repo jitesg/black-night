@@ -1,7 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  KeyboardAvoidingView,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -22,7 +20,7 @@ import {
   incrementUsage,
   seedDefaultPhrasesIfEmpty,
 } from '@/lib/db/phraseLibraryRepo';
-import { NAV_BAR_INSET } from '@/lib/navBarInset';
+import { AppSheet } from '@/components/common/AppSheet';
 
 export interface PhraseLibraryModalProps {
   visible: boolean;
@@ -162,46 +160,22 @@ export function PhraseLibraryModal({
   };
 
   return (
-    <Modal
+    <AppSheet
       visible={visible}
-      animationType="slide"
-      transparent
-      onRequestClose={onClose}
+      onClose={onClose}
+      // Fixed height: with only a max-height the phrase list (flex-1) got no space and the sheet showed just the header,
+      // search and chips. AppSheet lifts it above the keyboard (shrinks to the room left).
+      height={0.92}
+      scroll={false}
+      contentStyle={{ paddingHorizontal: 0, paddingTop: 0, paddingBottom: 0 }}
+      icon={
+        <View className="w-8 h-8 rounded-full bg-primary/10 items-center justify-center">
+          <BookMarked size={16} color={palette.primary} />
+        </View>
+      }
+      title={t('editor.phrasesTitle')}
+      subtitle={t('editor.phrasesSubtitle')}
     >
-      <View style={{ paddingBottom: NAV_BAR_INSET }} className="flex-1 justify-end bg-black/60">
-        <KeyboardAvoidingView
-          // 'padding' on Android too: this Modal is its own window, so the
-          // sheet must lift itself above the keyboard (it hid behind it).
-          behavior="padding"
-          className="flex-col bg-card border-t border-border rounded-t-3xl overflow-hidden"
-          // Fixed height: with only a max-height the phrase list (flex-1) got no
-          // space and the sheet showed just the header, search and chips.
-          style={{ borderCurve: 'continuous', height: '92%' }}
-        >
-          {/* Header */}
-          <View className="flex-row items-center justify-between px-5 py-4 border-b border-border">
-            <View className="flex-row items-center gap-2.5 flex-1 mr-2">
-              <View className="w-8 h-8 rounded-full bg-primary/10 items-center justify-center">
-                <BookMarked size={16} color={palette.primary} />
-              </View>
-              <View className="flex-1">
-                <Text className="text-base font-bold text-foreground" numberOfLines={1}>
-                  {t('editor.phrasesTitle')}
-                </Text>
-                <Text className="text-xs text-muted-foreground" numberOfLines={1}>
-                  {t('editor.phrasesSubtitle')}
-                </Text>
-              </View>
-            </View>
-            <Pressable
-              onPress={onClose}
-              className="w-8 h-8 rounded-full bg-secondary items-center justify-center active:opacity-60"
-              accessibilityLabel={t('common.close')}
-            >
-              <X size={16} color={palette.mutedForeground} />
-            </Pressable>
-          </View>
-
           {/* Search bar */}
           <View className="px-5 pt-3 pb-2">
             <View className="flex-row items-center px-3 py-2 bg-secondary/60 border border-border rounded-xl">
@@ -540,8 +514,6 @@ export function PhraseLibraryModal({
               )}
             </View>
           </ScrollView>
-        </KeyboardAvoidingView>
-      </View>
-    </Modal>
+    </AppSheet>
   );
 }

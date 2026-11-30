@@ -5,12 +5,12 @@
  * (निरोधात्मक, हल्का); colours from THEME so light and dark both work, accent = the module colour.
  */
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SlidersHorizontal, X } from 'lucide-react-native';
 import { useColorScheme } from 'nativewind';
 import { useTranslation } from 'react-i18next';
 import { THEME } from '@/lib/theme';
-import { NAV_BAR_INSET } from '@/lib/navBarInset';
+import { AppSheet } from '@/components/common/AppSheet';
 
 export interface FilterOption { value: string; label: string }
 export interface FilterGroupDef {
@@ -118,15 +118,27 @@ export function FilterSheet({
   });
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
-      <Pressable onPress={onClose} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.45)' }} accessibilityLabel={t('common.close', 'बंद करें')} />
-      <View style={{
-        backgroundColor: C.card, borderTopLeftRadius: 20, borderTopRightRadius: 20,
-        paddingHorizontal: 16, paddingTop: 14, paddingBottom: 16 + NAV_BAR_INSET, maxHeight: '80%',
-      }}>
-        <View style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: C.border, marginBottom: 10 }} />
-        <Text style={{ fontSize: 17, fontWeight: '700', color: C.foreground, marginBottom: 4 }}>{t('common.filter', 'Filter')}</Text>
-        <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+    <AppSheet visible={visible} onClose={onClose} title={t('common.filter', 'Filter')} maxHeightRatio={0.8}
+      contentStyle={{ paddingTop: 0 }}
+      footer={
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <Pressable
+            onPress={() => setDraft(Object.fromEntries(groups.filter((g) => g.defaultValue != null).map((g) => [g.key, g.defaultValue])))}
+            style={{ flex: 1, height: 46, borderRadius: 12, borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center' }}
+          >
+            <Text style={{ fontSize: 14, fontWeight: '700', color: C.foreground }}>{t('filter.clearAll', 'सब हटाएँ')}</Text>
+          </Pressable>
+          <Pressable
+            onPress={() => { onApply(draft); onClose(); }}
+            style={{ flex: 1, height: 46, borderRadius: 12, backgroundColor: accent, alignItems: 'center', justifyContent: 'center' }}
+          >
+            <Text style={{ fontSize: 14, fontWeight: '700', color: '#FFFFFF' }}>
+              {t('filter.apply', 'लागू करें')}{n != null && Number.isFinite(n) ? ` (${n})` : ''}
+            </Text>
+          </Pressable>
+        </View>
+      }
+    >
           {groups.map((g) => {
             const cur = draft[g.key] ?? null;
             return (
@@ -153,24 +165,6 @@ export function FilterSheet({
               </View>
             );
           })}
-        </ScrollView>
-        <View style={{ flexDirection: 'row', gap: 10, marginTop: 18 }}>
-          <Pressable
-            onPress={() => setDraft(Object.fromEntries(groups.filter((g) => g.defaultValue != null).map((g) => [g.key, g.defaultValue])))}
-            style={{ flex: 1, height: 46, borderRadius: 12, borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center' }}
-          >
-            <Text style={{ fontSize: 14, fontWeight: '700', color: C.foreground }}>{t('filter.clearAll', 'सब हटाएँ')}</Text>
-          </Pressable>
-          <Pressable
-            onPress={() => { onApply(draft); onClose(); }}
-            style={{ flex: 1, height: 46, borderRadius: 12, backgroundColor: accent, alignItems: 'center', justifyContent: 'center' }}
-          >
-            <Text style={{ fontSize: 14, fontWeight: '700', color: '#FFFFFF' }}>
-              {t('filter.apply', 'लागू करें')}{n != null && Number.isFinite(n) ? ` (${n})` : ''}
-            </Text>
-          </Pressable>
-        </View>
-      </View>
-    </Modal>
+    </AppSheet>
   );
 }

@@ -949,8 +949,10 @@ detailed working log. Keep the guide up to date when the architecture changes.
   `maxHeightRatio`; `scroll={false}` when the child is a FlatList with flex 1). Batch 1 (the buggy ones): ds/BottomSheet is now a thin wrapper on it
   (प्रारूप सूची 👁 + FormatPreviewSheet — used insets.bottom, slid under the 3 buttons), धारा पेज "पुरानी धारा" sheet (no nav inset), FirPickerModal +
   CourtPaperPick (keyboard covered the list), bns-ref row sheet (NAV_BAR_INSET was on the backdrop, not the sheet), FIRSectionAssistant (2 sheets),
-  SopChecklistTab note editor (centre popup → sheet, buttons in footer). Next: batch 2 = FilterSheet, AttachmentsSection, PeopleSuggest "+n जगह",
-  फर्द प्रकार / जाँचें, वाक्यांश लाइब्रेरी, मुकदमा विवरण sheet; batch 3 = कैसे भरें, sentence field, ⓘ जानकारी, समय चुनें, SOP समझें, settings sheets.
+  SopChecklistTab note editor (centre popup → sheet, buttons in footer). Batch 2 done (look only): FilterSheet (सब हटाएँ / लागू करें = footer),
+  AttachmentsSection (add / hold menu / delete confirm — the last two were fade popups), PeopleSuggest "+n जगह" (buttons = footer), FardTypePickerSheet,
+  FardCheckSheet (प्रकार बदलें = headerRight), PhraseLibraryModal (height 0.92, scroll false; its own KeyboardAvoidingView dropped — AppSheet lifts it),
+  FIR details "SOP चुनें" (height 0.85, list flex 1). Batch 3 = कैसे भरें, sentence field, ⓘ जानकारी, समय चुनें, SOP समझें, settings sheets.
   New sheets: use AppSheet.
 - Optimisation pass (owner, no behaviour change): 30 unreferenced files removed (unused rn-reusables `components/ui/*` like card/dialog/
   select/tabs…, ModuleHeader, ScreenHeader, ctx.tsx, formatColors, assertUniqueKeys, withRepoLogger, ConversationMemoryEngine) +

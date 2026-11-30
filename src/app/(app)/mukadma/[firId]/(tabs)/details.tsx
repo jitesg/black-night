@@ -17,14 +17,13 @@ import { AccusedStatusFields } from '@/components/fir/AccusedStatusFields';
 import { getKaryvahiByFIR, type FIRKaryvahi, type KaryvahiStatus, type KaryvahiPriority } from '@/lib/db/firKaryvahiRepo';
 import { getCaseChecklists } from '@/lib/db/sopChecklistRepo';
 import { getAll as getAllSops, getById as getSopById } from '@/ai/sopIndex';
-import { Modal } from 'react-native';
 import { AppHeader } from '@/components/ui/ds/AppHeader';
 import { useFIRContext } from '@/context/FIRContext';
 import { Input } from '@/components/ui/input';
 import { DocumentEditor } from '@/components/common/DocumentEditor';
 import { Progress } from '@/components/ui/progress';
 import { matchesQuery } from '@/lib/searchUtils';
-import { NAV_BAR_INSET } from '@/lib/navBarInset';
+import { AppSheet } from '@/components/common/AppSheet';
 import { PersonGroupInput, initPersonGroup, parsePersonGroup, type PersonEntry } from '@/components/ui/PersonGroupInput';
 import { cardFromFirAccused, firAccusedFromCard, type AccusedCard } from '@/lib/personCard';
 import { complainantToGroup, groupToComplainant } from '@/lib/firComplainant';
@@ -693,39 +692,15 @@ function FIRDetailsTab() {
       </ScrollView>
 
       {/* ── SOP Picker Modal (+ SOP जोड़ें) ── */}
-      <Modal
+      <AppSheet
         visible={sopPickerOpen}
-        transparent={true}
-        animationType="slide"
-        onRequestClose={() => setSopPickerOpen(false)}
+        onClose={() => setSopPickerOpen(false)}
+        height={0.85}
+        scroll={false}
+        title="SOP चुनें और चेकलिस्ट जोड़ें"
+        subtitle="विवेचना के लिए उपयुक्त मानक संचालन प्रक्रिया चुनें"
       >
-        <Pressable style={{ paddingBottom: NAV_BAR_INSET }}
-          onPress={() => setSopPickerOpen(false)}
-          className="flex-1 bg-black/50 justify-end"
-        >
-          <Pressable
-            onPress={(e) => e.stopPropagation()}
-            className="bg-card border-t border-border rounded-t-3xl max-h-[85%] p-4 gap-3 shadow-2xl"
-          >
-            {/* Header */}
-            <View className="flex-row items-center justify-between pb-2 border-b border-border">
-              <View>
-                <Text className="text-base font-bold text-foreground">
-                  SOP चुनें और चेकलिस्ट जोड़ें
-                </Text>
-                <Text className="text-xs text-muted-foreground">
-                  विवेचना के लिए उपयुक्त मानक संचालन प्रक्रिया चुनें
-                </Text>
-              </View>
-              <Pressable
-                onPress={() => setSopPickerOpen(false)}
-                hitSlop={8}
-                className="p-1 rounded-full bg-muted"
-              >
-                <X size={18} color="#6B7280" />
-              </Pressable>
-            </View>
-
+          <View className="flex-1 gap-3">
             {/* Search Box */}
             <View className="flex-row items-center bg-muted/30 border border-border rounded-xl px-3 py-2 gap-2">
               <Search size={16} color="#9CA3AF" />
@@ -776,7 +751,7 @@ function FIRDetailsTab() {
             </View>
 
             {/* SOP List */}
-            <ScrollView className="max-h-96 gap-2">
+            <ScrollView className="flex-1" keyboardShouldPersistTaps="handled">
               {filteredSops.length > 0 ? (
                 filteredSops.map((sop) => (
                   <Pressable
@@ -817,9 +792,8 @@ function FIRDetailsTab() {
                 </View>
               )}
             </ScrollView>
-          </Pressable>
-        </Pressable>
-      </Modal>
+          </View>
+      </AppSheet>
     </KeyboardAvoidingView>
   );
 }
