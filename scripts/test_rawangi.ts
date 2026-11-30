@@ -25,7 +25,7 @@ test('क्षेत्र (default wording) and no हमराह', () => {
 });
 
 test('मुकदमा, न्यायालय, गैर प्रान्त, अन्य', () => {
-  assert.match(gen({ Kind: 'मुकदमा', FIRNo: '284/2025', Sections: '352 बीएनएस' }), /^रवानगी उ0नि0 मु0अ0सं0 284\/2025 धारा 352 बीएनएस\n\n.*अजय यादव, मु0अ0सं0 284\/2025 धारा 352 बीएनएस की विवेचना/);
+  assert.match(gen({ Kind: 'मुकदमा', FIRNo: '284/2025', Sections: '352 बीएनएस', GoPlace: 'क्षेत्र' }), /^रवानगी उ0नि0 मु0अ0सं0 284\/2025 धारा 352 बीएनएस\n\n.*अजय यादव के मु0अ0सं0 284\/2025 धारा 352 बीएनएस की विवेचना.* हेतु क्षेत्र में रवाना हुआ।$/);
   assert.match(gen({ Kind: 'उच्च न्यायालय', HCourt: 'लखनऊ खंडपीठ', Purpose: 'जमानत पैरवी हेतु' }), /^रवानगी उ0नि0 मा0 उच्च न्यायालय जनपद लखनऊ\n\n.*अजय यादव जमानत पैरवी हेतु मा0 उच्च न्यायालय जनपद लखनऊ रवाना हुआ।$/);
   assert.match(gen({ Kind: 'उच्च न्यायालय', HCourt: 'इलाहाबाद' }), /यादव मा0 उच्च न्यायालय जनपद प्रयागराज रवाना हुआ।$/);
   assert.match(gen({ Kind: 'जनपद न्यायालय', CourtDist: 'लखनऊ' }), /^रवानगी उ0नि0 मा0 न्यायालय जनपद लखनऊ\n\n.*यादव मा0 न्यायालय जनपद लखनऊ रवाना हुआ।$/);
@@ -96,4 +96,18 @@ test('अभियुक्त दाखिला ⓘ note = owner\'s 4 GD sampl
       else if (b.t === 'h2') { k += 1; assert.ok(b.x.startsWith(`(${k})`), `${f}: ${b.x.slice(0, 20)}`); }
     }
   }
+});
+
+test('मुकदमा: "के" only with हमराह, कहाँ रवाना = typed box (default क्षेत्र, quick words)', () => {
+  const k = f.keys.find((x: { key_name: string }) => x.key_name === 'GoPlace');
+  assert.equal(k.default_value, 'क्षेत्र');
+  assert.equal(k.is_required, 1);
+  assert.deepEqual(JSON.parse(k.dropdown_options).quick, ['क्षेत्र', 'गैर जनपद', 'गैर प्रदेश', 'क्षेत्र व गैर जनपद']);
+  const r = gen({ Kind: 'मुकदमा', FIRNo: '284/2025', Sections: '352 बीएनएस', GoPlace: 'गैर जनपद लखनऊ' });
+  assert.match(r, /मय हमराह का0 अजय यादव के मु0अ0सं0 284\/2025/);
+  assert.match(r, /गिरफ्तारी\/तलाश हेतु गैर जनपद लखनऊ में रवाना हुआ।$/);
+  assert.doesNotMatch(r, /क्षेत्र\/ गैर जनपद\/ गैर प्रदेश/);
+  const n = gen({ Kind: 'मुकदमा', FIRNo: '284/2025', Sections: '352 बीएनएस', GoPlace: 'क्षेत्र', Hamrah: '' });
+  assert.match(n, /इस समय मैं उ0नि0 जीतेश सिंह मु0अ0सं0 284\/2025/);
+  assert.doesNotMatch(n, / के मु0अ0सं0|सिंह,/);
 });

@@ -839,10 +839,53 @@ const FormatKeyField = forwardRef<View, FormatKeyInputProps>(
           aboveBox={live?.aboveBox}
           {...(multilineLines !== undefined ? (autoGrow ? { autoGrow: true } : { numberOfLines: multilineLines }) : {})}
         />
+        <QuickFillChips options={quickOptionsOf(keyDef.dropdown_options)} value={value} onPick={(v) => onChange(keyDef.key_name, v)} />
       </View>
     );
   }
 );
+
+// ── Quick-fill chips under a typed box (owner, रवानगी "कहाँ रवाना हो रहे"): key option {"quick": ["क्षेत्र", …]} — a tap puts that
+//    word in the box; the officer may type more after it (e.g. "गैर जनपद लखनऊ"). Display only — the box value is what prints.
+
+/** The key's quick-fill words ({"quick": [...]}); [] when none. */
+export function quickOptionsOf(raw: string | null | undefined): string[] {
+  if (!raw) return [];
+  try {
+    const o = JSON.parse(raw) as { quick?: unknown };
+    return Array.isArray(o?.quick) ? o.quick.filter((x): x is string => typeof x === 'string' && !!x.trim()) : [];
+  } catch {
+    return [];
+  }
+}
+
+function QuickFillChips({ options, value, onPick }: { options: string[]; value: string; onPick: (v: string) => void }) {
+  const { colorScheme } = useColorScheme();
+  const t = THEME[colorScheme === 'dark' ? 'dark' : 'light'];
+  if (!options.length) return null;
+  const green = colorScheme === 'dark' ? '#4ADE80' : '#15803D';
+  const cur = String(value ?? '').trim();
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+      {options.map((o) => {
+        const on = cur === o;
+        return (
+          <Pressable
+            key={o}
+            onPress={() => onPick(o)}
+            accessibilityLabel={`${o} भरें`}
+            style={{
+              borderWidth: on ? 1.5 : 1, borderColor: on ? green : t.border, backgroundColor: t.card,
+              borderRadius: 999, paddingHorizontal: 11, paddingVertical: 4,
+            }}
+          >
+            <Text style={{ fontSize: 12.5, color: on ? green : t.foreground, fontWeight: on ? '700' : '400' }}>{o}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
 
 // ── FormatCaseInput — मु0अ0सं0 / धारा box with case suggestions (owner) ─────────────────────────────
 
