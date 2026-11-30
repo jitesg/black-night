@@ -457,6 +457,8 @@ detailed working log. Keep the guide up to date when the architecture changes.
   an h2 part brings its h section heading; count = parts). UI `components/common/InfoSearch.tsx` (`useInfoSearch`, `InfoSearchBox` with
   "n भाग मिले" / "कुछ नहीं मिला"); InfoBlocksView `highlight` (yellow marks via buildHighlightSegments, context so nested cards follow).
   FormatInfoSheet: 🔍 in the blue bar opens the box; DetailedAnalysisCard (law note): box always at the top "इस विश्लेषण में खोजें…".
+  NOW (owner, option ख): FormatInfoSheet shows 🔍 on EVERY format info note (`headerRight={info ? …}` — was `search.long`, so तस्करा 4.1k /
+  179 4.9k / 35(3) 1.4k letters had none); isLongInfo (8000) still gates only the law-note card.
   FormatInfoSheet with 🔍 open = FIXED height 90% (owner's bug: it shrank / jumped per letter and collapsed on no match) + empty state
   "\"q\" — इस जानकारी में कुछ नहीं मिला" with a "खोज हटाएँ" button (clears q) in place of the text.
 - `sys-fmt-bayan-183-patra` "पीड़िता — 183 BNSS बयान (दर्ज कराने व अवलोकन) तथा CWC सुपुर्दगी पत्र (तीनों एक साथ)" (Case Diary, owner's docx +

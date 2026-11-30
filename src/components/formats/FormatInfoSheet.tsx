@@ -34,7 +34,8 @@ export function FormatInfoSheet({ formatId, visible, onClose, onFill }: {
       scroll={false}
       contentStyle={{ paddingHorizontal: 0, paddingTop: 0, paddingBottom: 0 }}
       title="ⓘ प्रारूप की जानकारी"
-      headerRight={search.long ? (
+      // 🔍 on EVERY format info note (owner, option ख — before: only notes of 8000+ letters, so तस्करा / 179 / 35(3) had none)
+      headerRight={info ? (
         <Pressable onPress={search.toggle} hitSlop={12} accessibilityLabel="इस पन्ने में खोजें"
           style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: search.open ? C.infoBg : th.muted }}>
           <Search size={18} color={search.open ? C.navyText : th.mutedForeground} />
