@@ -1,6 +1,7 @@
 /**
  * InvestSuite कार्यालय — pure rules (no React / Supabase). Tests: scripts/test_office_core.ts
  */
+import { normalizeMobile } from '../lib/validation';
 
 export type MemberRole = 'cm' | 'hm' | 'officer' | 'constable';
 
@@ -85,10 +86,7 @@ export function cleanCode(input: string): string {
 
 /** 10-digit Indian mobile from what was typed (+91 / 0 / spaces dropped); '' when not 10 digits. */
 export function cleanMobile(input: string | null | undefined): string {
-  let d = String(input ?? '').replace(/\D/g, '');
-  if (d.length === 12 && d.startsWith('91')) d = d.slice(2);
-  if (d.length === 11 && d.startsWith('0')) d = d.slice(1);
-  return /^[6-9]\d{9}$/.test(d) ? d : '';
+  return normalizeMobile(input); // shared rule (src/lib/validation.ts) — now also reads Hindi digits ०–९
 }
 
 /** The WhatsApp text that tells a person where to type their code. */

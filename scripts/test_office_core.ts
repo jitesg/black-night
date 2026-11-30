@@ -1,7 +1,11 @@
 /** InvestSuite कार्यालय — pure rules. Run: node --experimental-strip-types --test scripts/test_office_core.ts */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import * as o from '../src/office/officeCore.ts';
+import { register } from 'node:module';
+register('data:text/javascript,' + encodeURIComponent(
+  "export async function resolve(s, c, next) { try { return await next(s, c); } catch (e) { if (s.startsWith('.') && !/\\.[a-z]+$/.test(s)) return next(s + '.ts', c); throw e; } }",
+));
+const o = await import('../src/office/officeCore.ts');
 
 test('member state: joined / code / expired / nocode', () => {
   const now = Date.parse('2026-11-16T10:00:00Z');

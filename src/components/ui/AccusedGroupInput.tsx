@@ -31,6 +31,7 @@ import { AutocompleteInput } from '@/components/common/AutocompleteInput';
 import { FilledFromStrip, PeopleSuggest } from '@/components/common/PeopleSuggest';
 import { applyHitToCard, type PeopleSource, type PersonHit } from '@/lib/peopleRegistry';
 import { FIELD_KEYS } from '@/lib/db/fieldValueHistoryRepo';
+import { cleanMobileInput, isValidAge, isValidEmail, mobileProblem } from '@/lib/validation';
 
 function useGroupTokens() {
   const { colorScheme } = useColorScheme();
@@ -134,35 +135,35 @@ export function parseAccusedGroup(jsonStr: string): AccusedEntry[] {
 
 type CardErrors = Partial<Record<keyof AccusedEntry, string>>;
 
-const MOBILE_RE = /^[6-9]\d{9}$/;
-const EMAIL_RE  = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// mobile / age / e-mail rules: src/lib/validation.ts (shared — audit step 3)
 
 // Validation is called outside React components, so we pass translated strings in.
 function validateAccusedEntry(e: AccusedEntry, msgs: {
   nameRequired: string;
   addressRequired: string;
   ageInvalid: string;
-  mobileInvalid: string;
+  mobileShort: (n: number) => string;
+  mobileStart: string;
   emailInvalid: string;
 }): CardErrors {
   const errs: CardErrors = {};
   if (!e.name.trim())          errs.name = msgs.nameRequired;
   if (!e.fullAddress.trim())   errs.fullAddress = msgs.addressRequired;
-  if (e.age.trim()) {
-    const n = parseInt(e.age, 10);
-    if (isNaN(n) || n < 1 || n > 120) errs.age = msgs.ageInvalid;
-  }
-  if (e.mobile.trim() && !MOBILE_RE.test(e.mobile.trim())) {
-    errs.mobile = msgs.mobileInvalid;
-  }
-  if (e.email.trim() && !EMAIL_RE.test(e.email.trim())) {
-    errs.email = msgs.emailInvalid;
-  }
+  if (!isValidAge(e.age)) errs.age = msgs.ageInvalid;
+  const mob = mobileMessage(e.mobile, msgs);
+  if (mob) errs.mobile = mob;
+  if (!isValidEmail(e.email)) errs.email = msgs.emailInvalid;
   return errs;
 }
 
 function hasCardErrors(errs: CardErrors) {
   return Object.keys(errs).length > 0;
+}
+
+/** The officer's message for a mobile box ('' = fine): fewer than 10 digits → "अभी n हैं", else must start 6–9. */
+function mobileMessage(v: string | undefined, msgs: { mobileShort: (n: number) => string; mobileStart: string }): string {
+  const p = mobileProblem(v);
+  return p === 'short' ? msgs.mobileShort(String(v ?? '').replace(/\D/g, '').length) : p === 'start' ? msgs.mobileStart : '';
 }
 
 // ─── Sub-components ────────────────────────────────────────────────────────────
@@ -582,7 +583,7 @@ const AccusedCard = memo(({
             <SimpleInput
               C={C}
               value={entry.mobile}
-              onChangeText={(v) => onChange(index, 'mobile', v.replace(/\D/g, '').slice(0, 10))}
+              onChangeText={(v) => onChange(index, 'mobile', cleanMobileInput(v))}
               onBlur={() => onBlur(index, 'mobile')}
               placeholder={t('group.fields.mobilePlaceholder')}
               keyboardType="phone-pad"
@@ -663,7 +664,8 @@ export const AccusedGroupInput = memo(({
     nameRequired:    t('group.validation.nameRequired'),
     addressRequired: t('group.validation.addressRequired'),
     ageInvalid:      t('group.validation.ageInvalid'),
-    mobileInvalid:   t('group.validation.mobileInvalid'),
+    mobileShort:     (n: number) => t('group.validation.mobileShort', { n }),
+    mobileStart:     t('group.validation.mobileStart'),
     emailInvalid:    t('group.validation.emailInvalid'),
   };
 

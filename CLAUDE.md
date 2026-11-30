@@ -915,8 +915,14 @@ detailed working log. Keep the guide up to date when the architecture changes.
   newDocDir)` (`src/lib/db/backupRepo.ts`: REPLACE in every TEXT column of every table, only when the folders differ). Screen data-backup.tsx:
   "संलग्न फ़ोटो / PDF: n फ़ाइलें · size — बैकअप में शामिल", progress "n / m" + bar (`BackupProgress`), "बैकअप बनने तक ऐप बंद न करें।", Hindi errors
   settings.backup.err_* / errNoSpace. Tests scripts/test_backup_zip.ts (real createBackupZip / restoreBackup on temp folders via scripts/mocks/*,
-  zip checked with Python zipfile, path switch on node:sqlite). Not yet in the backup: AsyncStorage / localStorage settings. Next: step 3 = shared
-  validation file.
+  zip checked with Python zipfile, path switch on node:sqlite). Not yet in the backup: AsyncStorage / localStorage settings.
+  Step 3 done (owner, sample approved): shared checks `src/lib/validation.ts` (pure; tests scripts/test_validation.ts compare against the old rules):
+  `cleanMobileInput` (mobile box while typing / pasting: Hindi digits ०–९ → 0–9, a pasted "+91 98765 43210" / "098765 43210" loses the prefix — the
+  old `replace(/\D/g,'').slice(0,10)` turned it into the WRONG number 9198765432 —, max 10), `normalizeMobile` (= office cleanMobile), `mobileProblem`
+  ('short' / 'start' / null — same numbers accepted as before), `isValidAge` / `isValidEmail` (old rules), `isBlank`, `isValidIsoDate`, `isNotFutureDate`.
+  Used by PersonGroupInput (mobile + दूसरा मोबाइल), AccusedGroupInput, office officeCore.cleanMobile + ui2 दूसरा मोबाइल. Messages group.validation.mobileShort
+  "मोबाइल नंबर में 10 अंक चाहिए — अभी {{n}} हैं" / mobileStart "मोबाइल नंबर 6, 7, 8 या 9 से शुरू होता है" (mobileInvalid kept). Other forms (add-fir alt
+  mobile, PP add, हल्का …) move to it when their screen is worked on. Next: step 4 = one shared date box (7 screens).
 - Optimisation pass (owner, no behaviour change): 30 unreferenced files removed (unused rn-reusables `components/ui/*` like card/dialog/
   select/tabs…, ModuleHeader, ScreenHeader, ctx.tsx, formatColors, assertUniqueKeys, withRepoLogger, ConversationMemoryEngine) +
   186 unused import bindings (bundle module list checked identical via source map). Kept on purpose: `*Types.ts` (type-only), the

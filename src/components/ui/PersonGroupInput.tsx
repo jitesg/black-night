@@ -39,6 +39,7 @@ import { AutocompleteInput } from '@/components/common/AutocompleteInput';
 import { FilledFromStrip, PeopleSuggest } from '@/components/common/PeopleSuggest';
 import { applyHitToCard, type PeopleSource, type PersonHit } from '@/lib/peopleRegistry';
 import { FIELD_KEYS } from '@/lib/db/fieldValueHistoryRepo';
+import { cleanMobileInput, isValidAge, isValidEmail, mobileProblem } from '@/lib/validation';
 import { getAllGramPanchayats } from '@/lib/db/gramPanchayatRepo';
 import { getAllHamlets } from '@/lib/db/hamletRepo';
 
@@ -158,35 +159,36 @@ export function parsePersonGroup(jsonStr: string): PersonEntry[] {
 
 type CardErrors = Partial<Record<keyof PersonEntry, string>>;
 
-const MOBILE_RE = /^[6-9]\d{9}$/;
-const EMAIL_RE  = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// mobile / age / e-mail rules: src/lib/validation.ts (shared — audit step 3)
 
 function validatePersonEntry(e: PersonEntry, msgs: {
   nameRequired: string;
   addressRequired: string;
   ageInvalid: string;
-  mobileInvalid: string;
+  mobileShort: (n: number) => string;
+  mobileStart: string;
   emailInvalid: string;
 }): CardErrors {
   const errs: CardErrors = {};
   if (!e.name.trim())        errs.name = msgs.nameRequired;
   // '' = address optional; parts mode needs ग्राम or मकान / मोहल्ला (थाना / जनपद come prefilled)
   if (msgs.addressRequired && !hasAddress(e)) errs.fullAddress = msgs.addressRequired;
-  if ((e.altMobile ?? '').trim() && !MOBILE_RE.test((e.altMobile ?? '').trim())) errs.altMobile = msgs.mobileInvalid;
-  if (e.age.trim()) {
-    const n = parseInt(e.age, 10);
-    if (isNaN(n) || n < 1 || n > 120) errs.age = msgs.ageInvalid;
-  }
-  if (e.mobile.trim() && !MOBILE_RE.test(e.mobile.trim())) {
-    errs.mobile = msgs.mobileInvalid;
-  }
-  if (e.email.trim() && !EMAIL_RE.test(e.email.trim())) {
-    errs.email = msgs.emailInvalid;
-  }
+  const alt = mobileMessage(e.altMobile, msgs);
+  if (alt) errs.altMobile = alt;
+  if (!isValidAge(e.age)) errs.age = msgs.ageInvalid;
+  const mob = mobileMessage(e.mobile, msgs);
+  if (mob) errs.mobile = mob;
+  if (!isValidEmail(e.email)) errs.email = msgs.emailInvalid;
   return errs;
 }
 
 function hasCardErrors(errs: CardErrors) { return Object.keys(errs).length > 0; }
+
+/** The officer's message for a mobile box ('' = fine): fewer than 10 digits → "अभी n हैं", else must start 6–9. */
+function mobileMessage(v: string | undefined, msgs: { mobileShort: (n: number) => string; mobileStart: string }): string {
+  const p = mobileProblem(v);
+  return p === 'short' ? msgs.mobileShort(String(v ?? '').replace(/\D/g, '').length) : p === 'start' ? msgs.mobileStart : '';
+}
 
 // ─── Sub-components ────────────────────────────────────────────────────────────
 
@@ -681,7 +683,7 @@ const PersonCard = memo(({
             <SimpleInput
               C={C}
               value={entry.mobile}
-              onChangeText={(v) => onChange(index, 'mobile', v.replace(/\D/g, '').slice(0, 10))}
+              onChangeText={(v) => onChange(index, 'mobile', cleanMobileInput(v))}
               onBlur={() => onBlur(index, 'mobile')}
               placeholder={t('group.fields.mobilePlaceholder')}
               keyboardType="phone-pad"
@@ -710,7 +712,7 @@ const PersonCard = memo(({
             <View style={{ gap: 8, borderWidth: 1, borderColor: C.border, borderRadius: 12, padding: 10 }}>
               <FieldRow C={C} label="दूसरा मोबाइल" error={fieldErr('altMobile')}>
                 <SimpleInput C={C} value={entry.altMobile ?? ''}
-                  onChangeText={(v) => onChange(index, 'altMobile', v.replace(/\D/g, '').slice(0, 10))}
+                  onChangeText={(v) => onChange(index, 'altMobile', cleanMobileInput(v))}
                   onBlur={() => onBlur(index, 'altMobile')}
                   placeholder={t('group.fields.mobilePlaceholder')} keyboardType="phone-pad" hasError={!!fieldErr('altMobile')} />
               </FieldRow>
@@ -786,7 +788,8 @@ export const PersonGroupInput = memo(({
     nameRequired:    t('group.validation.nameRequired'),
     addressRequired: addressOptional ? '' : t('group.validation.addressRequired'),
     ageInvalid:      t('group.validation.ageInvalid'),
-    mobileInvalid:   t('group.validation.mobileInvalid'),
+    mobileShort:     (n: number) => t('group.validation.mobileShort', { n }),
+    mobileStart:     t('group.validation.mobileStart'),
     emailInvalid:    t('group.validation.emailInvalid'),
   };
 

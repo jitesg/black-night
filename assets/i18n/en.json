@@ -1137,6 +1137,8 @@
       "addressRequired": "Full address is required",
       "ageInvalid": "Enter a valid age (1–120)",
       "mobileInvalid": "Enter a valid 10-digit mobile number",
+      "mobileShort": "A mobile number needs 10 digits — it has {{n}} now",
+      "mobileStart": "A mobile number starts with 6, 7, 8 or 9",
       "emailInvalid": "Enter a valid email address"
     },
     "fields": {

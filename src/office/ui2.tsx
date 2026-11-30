@@ -14,6 +14,7 @@ import {
   ADOPT_SUBS, ID_TYPES, RELATION_CHIPS, TRANS_SUBS, chipOf, composeAddress, fatherLabel, genderOfRelation, isFeminine, relationWord,
   type RelationChip,
 } from '@/lib/personCard';
+import { cleanMobileInput } from '../lib/validation';
 
 export function Section({ title, right, children }: { title: string; right?: ReactNode; children: ReactNode }) {
   const C = useOfficeColors();
@@ -245,7 +246,7 @@ function OfficePersonCard({ C, p, i, cardLabel, set, onRemove, withRelation, ave
         </Pressable>
         {more ? (
           <View style={{ gap: 8, borderWidth: 1, borderColor: C.border, borderRadius: 12, padding: 10 }}>
-            <SmallInput C={C} value={p.altMobile ?? ''} onChange={(v) => set({ altMobile: v.replace(/\D/g, '').slice(0, 10) })} placeholder="दूसरा मोबाइल" keyboardType="phone-pad" />
+            <SmallInput C={C} value={p.altMobile ?? ''} onChange={(v) => set({ altMobile: cleanMobileInput(v) })} placeholder="दूसरा मोबाइल" keyboardType="phone-pad" />
             <Text style={{ fontSize: 12, color: C.muted }}>पहचान पत्र</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5 }}>
               {ID_TYPES.map((t) => (
