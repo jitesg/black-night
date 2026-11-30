@@ -2,7 +2,7 @@ import React, { Component, useCallback, useEffect, useMemo, useRef, useState, ty
 import { ErrorBoundary } from '@/components/common/ErrorBoundary';
 import { logger } from '@/lib/logger';
 import {
-  ActivityIndicator, Alert, Pressable, ScrollView, Share, Text, TextInput, View,
+  ActivityIndicator, Pressable, ScrollView, Share, Text, TextInput, View,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useRouter, useLocalSearchParams } from 'expo-router';
@@ -53,6 +53,7 @@ import { useColorScheme } from 'nativewind';
 import { THEME } from '@/lib/theme';
 import { useSettingsStore } from '@/hooks/useSettingsStore';
 import { tsToDmyTime as fmtTs } from '@/lib/dateDisplay';
+import { appAlert } from '@/lib/appAlert';
 
 // ─── Categories that support AI explanation ───────────────────────────────
 const AI_EXPLAIN_CATEGORIES = ['Law', 'SOP', 'Circular', 'Court Judgment'] as const;
@@ -1271,7 +1272,7 @@ export function SopDetail({
       if (process.env.EXPO_OS === 'web') {
         window.open(a.uri, '_blank');
       } else {
-        Alert.alert(a.name, err instanceof Error ? err.message : String(err));
+        appAlert(a.name, err instanceof Error ? err.message : String(err));
       }
     }
   };
@@ -1683,7 +1684,7 @@ export function CircularDetail({ entry }: { entry: KnowledgeEntry }) {
       if (process.env.EXPO_OS === 'web') {
         window.open(a.uri, '_blank');
       } else {
-        Alert.alert(a.name, err instanceof Error ? err.message : String(err));
+        appAlert(a.name, err instanceof Error ? err.message : String(err));
       }
     }
   };
@@ -1975,7 +1976,7 @@ export function LawDetail({ entry }: { entry: KnowledgeEntry }) {
       if (process.env.EXPO_OS === 'web') {
         window.open(a.uri, '_blank');
       } else {
-        Alert.alert(a.name, err instanceof Error ? err.message : String(err));
+        appAlert(a.name, err instanceof Error ? err.message : String(err));
       }
     }
   };
@@ -2262,7 +2263,7 @@ export function DefaultDetail({ entry }: { entry: KnowledgeEntry }) {
       if (process.env.EXPO_OS === 'web') {
         window.open(a.uri, '_blank');
       } else {
-        Alert.alert(a.name, err instanceof Error ? err.message : String(err));
+        appAlert(a.name, err instanceof Error ? err.message : String(err));
       }
     }
   };

@@ -5,11 +5,12 @@
  * editor HTML with layout marks (reportLayout.layoutSource).
  */
 import { memo, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { FileText, Printer } from 'lucide-react-native';
 import { useColorScheme } from 'nativewind';
 import { THEME } from '@/lib/theme';
 import { PrintPreviewModal } from '@/components/common/DocumentEditor';
+import { appAlert } from '@/lib/appAlert';
 
 interface Props {
   /** What to print / export. Empty → the buttons are not shown. */
@@ -37,7 +38,7 @@ export const ReportExportButtons = memo(function ReportExportButtons({ source, t
       const { exportReportToDocx } = await import('@/lib/reportDocxExport');
       await exportReportToDocx(source, title);
     } catch (e) {
-      Alert.alert('Word फ़ाइल नहीं बनी', e instanceof Error ? e.message : String(e));
+      appAlert('Word फ़ाइल नहीं बनी', e instanceof Error ? e.message : String(e));
     } finally {
       setBusy(false);
     }

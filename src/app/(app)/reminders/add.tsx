@@ -3,7 +3,7 @@
  * Params: id (edit) · title, firId, firLabel, category (prefill from other screens)
  */
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   AlertTriangle, Bell, CalendarDays, Check, Clock, FolderOpen, Trash2, Volume2, X,
@@ -22,6 +22,7 @@ import type { ReminderCategory, ReminderPriority, ReminderRepeatMode } from '@/l
 import { requestReminderPermissions, sendTestReminder, type ReminderSound } from '@/lib/reminderNotifications';
 import { dueMs, removeReminder, saveReminder } from '@/lib/reminderService';
 import { SOUND_OPTION_KEYS } from '@/app/(app)/settings/reminders';
+import { appAlert } from '@/lib/appAlert';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const toDateStr = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -213,7 +214,7 @@ export default function ReminderEditorScreen() {
       if (r) await removeReminder(r);
       router.back();
     } catch (e) {
-      Alert.alert(t('reminders.deleteFailed'), String((e as Error)?.message ?? e));
+      appAlert(t('reminders.deleteFailed'), String((e as Error)?.message ?? e));
     }
   };
 

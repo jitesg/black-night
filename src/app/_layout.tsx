@@ -10,6 +10,7 @@ import { CopLoader } from '@/components/common/CopLoader';
 import { Stack, router, useRouter, useSegments, type RelativePathString } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { PortalHost } from '@rn-primitives/portal';
+import { AppAlertHost } from '@/components/common/AppAlertHost';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useColorScheme } from 'nativewind';
@@ -229,6 +230,8 @@ function AppNavigatorContent({
             </View>
           )}
           <PortalHost />
+          {/* appAlert(...) popups (audit step 8ख) */}
+          <AppAlertHost />
           {/* App-switcher blur shield — covers the entire screen when the app
               is backgrounded so the OS screenshot does not capture FIR/case data. */}
           {isBackground && hideSensitive && (

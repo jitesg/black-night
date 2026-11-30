@@ -4,7 +4,7 @@
  * cards (छूटे, आज, कल, अगले 7 दिन, बाद में) · undo bar · add button.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, AppState, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
+import { AppState, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
 import { useFocusEffect, useRouter, type RelativePathString } from 'expo-router';
 import { AlarmClock, BellOff, Plus, Search, ShieldCheck, Undo2, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
@@ -21,6 +21,7 @@ import { navigateToFIRTab } from '@/lib/firNavigation';
 import { ReminderCard } from '@/components/reminders/ReminderCard';
 import { OVERDUE_COLOR, dayLabel, fmtTime, sameDay } from '@/components/reminders/reminderUi';
 import { matchesQuery } from '@/lib/searchUtils';
+import { appAlert } from '@/lib/appAlert';
 
 type Reminder = reminderRepo.Reminder;
 type Tab = 'today' | 'upcoming' | 'all' | 'done';
@@ -184,7 +185,7 @@ export default function RemindersScreen() {
     } catch (e) {
       console.error('[Reminders] delete failed:', e);
       // Tell the user instead of failing silently.
-      Alert.alert(t('reminders.deleteFailed'), String((e as Error)?.message ?? e));
+      appAlert(t('reminders.deleteFailed'), String((e as Error)?.message ?? e));
     }
     loadData();
   }, [loadData, t]);
@@ -211,7 +212,7 @@ export default function RemindersScreen() {
   }, [loadData, t]);
 
   const handleMenu = useCallback((r: Reminder) => {
-    Alert.alert(r.title, undefined, [
+    appAlert(r.title, undefined, [
       { text: r.is_completed ? t('reminders.undo') : t('reminders.tabDone'), onPress: () => handleToggleDone(r) },
       ...(r.is_completed ? [] : [{ text: t('reminders.snooze') + ' 1h', onPress: () => handleSnooze(r, 60) }]),
       { text: t('common.delete'), style: 'destructive' as const, onPress: () => handleDelete(r) },

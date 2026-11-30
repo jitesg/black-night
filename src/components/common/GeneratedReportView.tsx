@@ -19,7 +19,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator, Alert, Pressable, Share, Text, View,
+  ActivityIndicator, Pressable, Share, Text, View,
 } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import * as Print from 'expo-print';
@@ -34,6 +34,7 @@ import { DocumentEditor, PrintPreviewModal } from '@/components/common/DocumentE
 import { FardCheckButton } from '@/components/fard/FardCheckButton';
 import { renderMarkdown } from '@/lib/markdownRenderer';
 import { useTranslation } from 'react-i18next';
+import { appAlert } from '@/lib/appAlert';
 
 interface GeneratedReportViewProps {
   /** The generated report content (plain text or lightly formatted) */
@@ -165,7 +166,7 @@ export function GeneratedReportView({
       const { exportReportToDocx } = await import('@/lib/reportDocxExport');
       await exportReportToDocx(layoutSrc, title);
     } catch (e) {
-      Alert.alert('Word फ़ाइल नहीं बनी', e instanceof Error ? e.message : String(e));
+      appAlert('Word फ़ाइल नहीं बनी', e instanceof Error ? e.message : String(e));
     } finally {
       setExporting(false);
     }

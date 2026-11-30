@@ -4,13 +4,14 @@
  *   HeaderDocButton  — ".doc" at the top right of the header; faded / not pressable while the text is empty.
  */
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { CalendarDays, Download } from 'lucide-react-native';
 import { useColorScheme } from 'nativewind';
 import { THEME } from '@/lib/theme';
 import { DatePickerModal } from '@/components/common/DatePickerModal';
 import { htmlToPlainText } from '@/lib/stringUtils';
 import { isoToDmy } from '@/lib/dateDisplay';
+import { appAlert } from '@/lib/appAlert';
 
 /** "2026-11-17" → "17/11/2026" (owner: dates as dd/mm/yyyy everywhere); anything else unchanged. */
 function showDate(v: string | null | undefined): string | undefined {
@@ -65,7 +66,7 @@ export function HeaderDocButton({ source, title }: { source: string; title: stri
       const { exportReportToDocx } = await import('@/lib/reportDocxExport');
       await exportReportToDocx(source, title);
     } catch (e) {
-      Alert.alert('Word फ़ाइल नहीं बनी', e instanceof Error ? e.message : String(e));
+      appAlert('Word फ़ाइल नहीं बनी', e instanceof Error ? e.message : String(e));
     } finally {
       setBusy(false);
     }

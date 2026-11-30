@@ -12,7 +12,7 @@
  */
 import React, { Component, memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
-  Alert, FlatList, Pressable, ScrollView, Share, Text, TextInput, View, useWindowDimensions,
+  FlatList, Pressable, ScrollView, Share, Text, TextInput, View, useWindowDimensions,
   type NativeScrollEvent, type NativeSyntheticEvent,
 } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -36,6 +36,7 @@ import {
   ACT_META, CONFIDENTIAL_PREFIX, actOfId, isWomenAct, sectionLabel,
   type RegExample, type RegPara, type RegSection, type RegSections,
 } from '@/lib/regulations/regCore';
+import { appAlert } from '@/lib/appAlert';
 
 type Theme = (typeof THEME)['light'];
 type TabKey = 'original' | 'simple' | 'examples' | 'related';
@@ -417,7 +418,7 @@ const RelatedTab = memo(function RelatedTab({ c, isDark, section, para, targets,
             <Pressable
               key={i}
               onPress={() => onLaw(lw.new[0] || lw.old)}
-              onLongPress={lw.u ? () => Alert.alert('सत्यापित करें', 'यह संदर्भ मूल स्रोत से मिलाकर ही प्रयोग करें।') : undefined}
+              onLongPress={lw.u ? () => appAlert('सत्यापित करें', 'यह संदर्भ मूल स्रोत से मिलाकर ही प्रयोग करें।') : undefined}
               style={({ pressed }) => ({
                 minHeight: 44, maxWidth: '100%', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 6,
                 borderRadius: 22, backgroundColor: `${c.primary}1A`, borderWidth: 1, borderColor: `${c.primary}40`, opacity: pressed ? 0.7 : 1,
@@ -614,7 +615,7 @@ export function RegulationViewer({ entry }: { entry: KnowledgeEntry }) {
       return;
     }
     await Clipboard.setStringAsync(text);
-    Alert.alert('कॉपी हुआ', `"${text}" कॉपी कर लिया गया।`);
+    appAlert('कॉपी हुआ', `"${text}" कॉपी कर लिया गया।`);
   }, [router]);
 
   const onOpen = useCallback((id: string) => {

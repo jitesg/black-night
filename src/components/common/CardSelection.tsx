@@ -7,13 +7,14 @@
  * THEME colours; `accent` = the module colour.
  */
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Platform, Text, ToastAndroid, View } from 'react-native';
+import { ActivityIndicator, Platform, Text, ToastAndroid, View } from 'react-native';
 import { Check, CheckCheck, FileDown, Trash2 } from 'lucide-react-native';
 import { useColorScheme } from 'nativewind';
 import { THEME } from '@/lib/theme';
 import { AppHeader, HeaderIconBtn } from '@/components/ui/ds/AppHeader';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import type { BatchResult } from '@/lib/batchReportExport';
+import { appAlert } from '@/lib/appAlert';
 
 export function useCardSelection(shownIds: readonly string[]) {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
@@ -113,16 +114,16 @@ export async function runBatchExport(run: () => Promise<BatchResult>, what: { no
   try {
     const { exported, skipped } = await run();
     if (!exported) {
-      Alert.alert('Word फ़ाइल नहीं बनी', `चुने गए किसी भी ${what.noun} में ${what.report} नहीं लगी है।`);
+      appAlert('Word फ़ाइल नहीं बनी', `चुने गए किसी भी ${what.noun} में ${what.report} नहीं लगी है।`);
       return;
     }
     if (skipped) {
       const msg = `${skipped} ${what.noun} में ${what.report} नहीं — छोड़ा गया`;
       if (Platform.OS === 'android') ToastAndroid.show(msg, ToastAndroid.LONG);
-      else Alert.alert('', msg);
+      else appAlert('', msg);
     }
   } catch (e) {
-    Alert.alert('Word फ़ाइल नहीं बनी', e instanceof Error ? e.message : String(e));
+    appAlert('Word फ़ाइल नहीं बनी', e instanceof Error ? e.message : String(e));
   }
 }
 

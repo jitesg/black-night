@@ -10,19 +10,18 @@ import {
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { T } from '@/lib/typography';
+import { usePinColors } from '@/lib/pinColors';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Lock, ChevronLeft, Delete } from 'lucide-react-native';
 import { setAppLockPin, touchAppLockSession } from '@/lib/appLockAuth';
 import { useSettingsStore } from '@/hooks/useSettingsStore';
 
-const NAVY = '#1E3A5F';
-const SAFFRON = '#2563EB';
-const RED     = '#DC2626';
 const PIN_LEN = 6;
 
 // ── Shared sub-components ─────────────────────────────────────────────────────
 function PinDots({ value, total, color }: { value: string; total: number; color: string }) {
+  const pc = usePinColors();
   return (
     <View className="flex-row items-center justify-center gap-4 my-8">
       {Array.from({ length: total }).map((_, i) => (
@@ -31,7 +30,7 @@ function PinDots({ value, total, color }: { value: string; total: number; color:
           style={{
             width: 16, height: 16, borderRadius: 8,
             backgroundColor: i < value.length ? color : 'transparent',
-            borderWidth: 2, borderColor: i < value.length ? color : '#D1D5DB',
+            borderWidth: 2, borderColor: i < value.length ? color : pc.dotEmpty,
           }}
         />
       ))}
@@ -40,6 +39,7 @@ function PinDots({ value, total, color }: { value: string; total: number; color:
 }
 
 function NumPad({ onPress }: { onPress: (k: string) => void }) {
+  const pc = usePinColors();
   return (
     <View style={{ width: 280, alignSelf: 'center' }}>
       {[
@@ -57,12 +57,12 @@ function NumPad({ onPress }: { onPress: (k: string) => void }) {
               className="items-center justify-center active:opacity-50"
               style={{
                 width: 80, height: 80, borderRadius: 40,
-                backgroundColor: k ? '#F9FAFB' : 'transparent',
+                backgroundColor: k ? pc.key : 'transparent',
               }}
             >
               {k === '⌫'
-                ? <Delete size={22} color="#374151" />
-                : <Text style={{ ...T.title3, fontWeight: T.weight.semibold, color: '#111827' }}>{k}</Text>}
+                ? <Delete size={22} color={pc.icon} />
+                : <Text style={{ ...T.title3, fontWeight: T.weight.semibold, color: pc.title }}>{k}</Text>}
             </Pressable>
           ))}
         </View>
@@ -89,6 +89,9 @@ function useShake() {
 type Step = 'create' | 'confirm';
 
 export default function PinSetupScreen() {
+  // colours follow the theme (audit step 8क) — light = the old fixed colours
+  const pc = usePinColors();
+  const NAVY = pc.navy, SAFFRON = pc.blue, RED = pc.red;
   const { t }                 = useTranslation();
   const { update }            = useSettingsStore();
   const [step, setStep]       = useState<Step>('create');
@@ -149,15 +152,15 @@ export default function PinSetupScreen() {
 
   return (
     <View className="flex-1 bg-background items-center justify-center px-6">
-      <StatusBar style="dark" />
+      <StatusBar style={pc.dark ? 'light' : 'dark'} />
 
       {/* Back */}
       <Pressable
         onPress={handleBack}
         className="absolute top-14 left-6 w-10 h-10 rounded-full items-center justify-center active:opacity-60"
-        style={{ backgroundColor: '#F3F4F6' }}
+        style={{ backgroundColor: pc.back }}
       >
-        <ChevronLeft size={20} color="#374151" />
+        <ChevronLeft size={20} color={pc.icon} />
       </Pressable>
 
       {/* Icon */}
@@ -169,7 +172,7 @@ export default function PinSetupScreen() {
       </View>
 
       {/* Title */}
-      <Text style={{ ...T.title2, fontWeight: T.weight.bold, color: '#111827', textAlign: 'center' }}>
+      <Text style={{ ...T.title2, fontWeight: T.weight.bold, color: pc.title, textAlign: 'center' }}>
         {step === 'create' ? t('appLock.setPin') : t('appLock.confirmPin')}
       </Text>
       <Text className="text-sm text-muted-foreground text-center mt-2 leading-6">
@@ -179,7 +182,7 @@ export default function PinSetupScreen() {
       {/* Step indicator */}
       <View className="flex-row items-center gap-2 mt-4">
         <View className="w-6 h-1 rounded-full" style={{ backgroundColor: NAVY }} />
-        <View className="w-6 h-1 rounded-full" style={{ backgroundColor: step === 'confirm' ? NAVY : '#E5E7EB' }} />
+        <View className="w-6 h-1 rounded-full" style={{ backgroundColor: step === 'confirm' ? NAVY : pc.barOff }} />
       </View>
 
       {/* Dots */}

@@ -1,7 +1,7 @@
 import { useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import { ErrorBoundary } from '@/components/common/ErrorBoundary';
 import { logger } from '@/lib/logger';
-import { View, Text, FlatList, Pressable, ActivityIndicator, Alert } from 'react-native';
+import { View, Text, FlatList, Pressable, ActivityIndicator } from 'react-native';
 import { T } from '@/lib/typography';
 import { useLocalSearchParams, router, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -18,6 +18,9 @@ import { exportCaseDiaryToDocx, exportAllCaseDiariesToDocx } from '@/lib/caseDia
 import { AppHeader } from '@/components/ui/ds/AppHeader';
 import { useFIRContext } from '@/context/FIRContext';
 import { tsToDmy } from '@/lib/dateDisplay';
+import { useColorScheme } from 'nativewind';
+import { THEME } from '@/lib/theme';
+import { appAlert } from '@/lib/appAlert';
 
 // ─── Design tokens ─────────────────────────────────────────────────────────────
 const INDIGO = '#6366F1';
@@ -37,6 +40,9 @@ function DiaryCard({
   onExport: (id: string) => void;
   onDelete: (id: string) => void;
 }) {
+  // theme colours for the plain grey parts (audit step 8क: "देखें" was dim grey and the divider a white line in dark mode)
+  const { colorScheme } = useColorScheme();
+  const tc = THEME[colorScheme === 'dark' ? 'dark' : 'light'];
   const { t } = useTranslation();
   const places = deserializePlaces(diary.places_visited);
   const karyvahiCount  = karyvahiList.filter((e) => e.entry_type === 'karyvahi').length;
@@ -119,10 +125,10 @@ function DiaryCard({
       {/* ── Action row ── */}
       <View
         className="flex-row items-center border-t border-border"
-        style={{ borderTopColor: '#F3F4F6' }}
+        style={{ borderTopColor: colorScheme === 'dark' ? tc.border : '#F3F4F6' }}
       >
         {([
-          { icon: Eye,      label: t('fir.caseDiary.view'),   onPress: () => onView(diary.id),   color: '#374151' },
+          { icon: Eye,      label: t('fir.caseDiary.view'),   onPress: () => onView(diary.id),   color: colorScheme === 'dark' ? tc.foreground : '#374151' },
           { icon: Pencil,   label: t('fir.caseDiary.edit'),   onPress: () => onEdit(diary.id),   color: INDIGO },
           { icon: Download, label: t('fir.caseDiary.export'), onPress: () => onExport(diary.id), color: '#059669' },
           { icon: Trash2,   label: t('fir.caseDiary.delete'), onPress: () => onDelete(diary.id), color: '#DC2626' },
@@ -236,7 +242,7 @@ function CaseDiaryTab() {
       await exportCaseDiaryToDocx(id);
     } catch (e) {
       logger.error('[CaseDiary] Export failed', e);
-      Alert.alert(t('fir.caseDiary.exportFailed'), e instanceof Error ? e.message : String(e));
+      appAlert(t('fir.caseDiary.exportFailed'), e instanceof Error ? e.message : String(e));
     } finally {
       setExporting(null);
     }
@@ -250,7 +256,7 @@ function CaseDiaryTab() {
       await exportAllCaseDiariesToDocx(stableFirId);
     } catch (e) {
       logger.error('[CaseDiary] Export all failed', e);
-      Alert.alert(t('fir.caseDiary.exportFailed'), e instanceof Error ? e.message : String(e));
+      appAlert(t('fir.caseDiary.exportFailed'), e instanceof Error ? e.message : String(e));
     } finally {
       setExporting(null);
     }

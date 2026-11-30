@@ -4,7 +4,7 @@
  * formats/preview), Word, हटाएँ. Rules: src/lib/reportRecordCore.ts, data: src/lib/db/reportRecordRepo.ts.
  */
 import React, { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useColorScheme } from 'nativewind';
 import { BookOpen, Eye, FileClock, FileText, NotebookPen, Pencil, Scale, Scroll, Search, ShieldAlert, Trash2 } from 'lucide-react-native';
@@ -13,6 +13,7 @@ import { THEME } from '@/lib/theme';
 import { deleteReportRecord, listReportRecords } from '@/lib/db/reportRecordRepo';
 import { groupByDay, isDraftRecord, matchesRecord, moduleLabel, timeLabel, type RecordRange, type ReportRecord } from '@/lib/reportRecordCore';
 import { openReportRecord } from '@/lib/reportRecordOpen';
+import { appAlert } from '@/lib/appAlert';
 
 const MODULE_LOOK: Record<string, { icon: typeof FileText; color: string }> = {
   'न्यायालय': { icon: Scale, color: '#3B82F6' },
@@ -52,7 +53,7 @@ export default function RecentTasksScreen() {
       const { exportReportToDocx } = await import('@/lib/reportDocxExport');
       await exportReportToDocx(r.edited_html || r.marked_text, r.format_title);
     } catch (e) {
-      Alert.alert('Word फ़ाइल नहीं बनी', e instanceof Error ? e.message : String(e));
+      appAlert('Word फ़ाइल नहीं बनी', e instanceof Error ? e.message : String(e));
     } finally {
       setBusyId(null);
     }
@@ -66,7 +67,7 @@ export default function RecentTasksScreen() {
   const open = (r: ReportRecord) => (isDraftRecord(r) ? continueDraft(r) : openReportRecord(r));
 
   const remove = (r: ReportRecord) => {
-    Alert.alert(isDraftRecord(r) ? 'अधूरा ड्राफ़्ट हटाएँ?' : 'रिपोर्ट हटाएँ?', `"${r.format_title}" हाल के कार्य से हट जाएगी।`, [
+    appAlert(isDraftRecord(r) ? 'अधूरा ड्राफ़्ट हटाएँ?' : 'रिपोर्ट हटाएँ?', `"${r.format_title}" हाल के कार्य से हट जाएगी।`, [
       { text: 'रद्द करें', style: 'cancel' },
       { text: 'हटाएँ', style: 'destructive', onPress: async () => { await deleteReportRecord(r.id); void load(range); } },
     ]);
