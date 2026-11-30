@@ -1,16 +1,17 @@
 /**
  * Data & Backup Screen
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View, Text, Pressable, ScrollView, ActivityIndicator } from 'react-native';
 import { Database, RotateCcw, Info } from 'lucide-react-native';
-import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import * as DocumentPicker from 'expo-document-picker';
 import { useTranslation } from 'react-i18next';
 import { useSettingsStore } from '@/hooks/useSettingsStore';
 import { AppHeader } from '@/components/ui/ds/AppHeader';
-import { clearStubCache, checkpointDatabase, closeDatabaseForRestore, getDatabase } from '@/lib/db/database';
+import { clearStubCache } from '@/lib/db/database';
+import { BackupError, attachmentStats, createBackupZip, restoreBackup } from '@/lib/backupZip';
+import { sizeText } from '@/lib/backupZipCore';
 import { dcClearAll } from '@/lib/devContentPersistence';
 import {
   AlertDialog,
@@ -30,7 +31,23 @@ export default function DataBackupScreen() {
   const [clearing, setClearing] = useState(false);
   const [backupMsg, setBackupMsg] = useState('');
   const [showRestoreConfirm, setShowRestoreConfirm] = useState(false);
+  // photos / PDF the backup carries (owner, audit step 2) + "n / m" while a backup / restore runs
+  const [stats, setStats] = useState<{ files: number; bytes: number } | null>(null);
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const { t } = useTranslation();
+
+  useEffect(() => {
+    if (process.env.EXPO_OS !== 'web') setStats(attachmentStats());
+  }, []);
+
+  /** A BackupError → the officer's message; anything else → the old "विफल: …" text. */
+  const errorText = (e: unknown, failKey: string): string => {
+    if (e instanceof BackupError) {
+      if (e.code === 'no-space') return t('settings.backup.errNoSpace', { need: sizeText(e.need), free: sizeText(e.free) });
+      return t(`settings.backup.err_${e.code.replace('-', '_')}`);
+    }
+    return t(failKey, { error: e instanceof Error ? e.message : 'Unknown error' });
+  };
 
   const handleBackup = async () => {
     setBacking(true);
@@ -40,27 +57,24 @@ export default function DataBackupScreen() {
         setBackupMsg(t('settings.backup.backupWebMsg'));
         return;
       }
-      const dbPath = `${FileSystem.documentDirectory}SQLite/investsuite.db`;
-      const dbInfo = await FileSystem.getInfoAsync(dbPath);
-      if (!dbInfo.exists) throw new Error('Database file not found');
-      // Flush WAL changes into the main file first, or the copy misses them.
-      await checkpointDatabase();
-      const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-      const backupPath = `${FileSystem.cacheDirectory}investsuite-backup-${timestamp}.db`;
-      await FileSystem.copyAsync({ from: dbPath, to: backupPath });
+      // database + every photo / PDF in one .zip (src/lib/backupZip.ts)
+      const r = await createBackupZip((done, total) => setProgress({ done, total }));
+      setProgress(null);
       const canShare = await Sharing.isAvailableAsync();
       if (canShare) {
-        await Sharing.shareAsync(backupPath, {
-          mimeType: 'application/octet-stream',
+        await Sharing.shareAsync(r.uri, {
+          mimeType: 'application/zip',
           dialogTitle: 'Save InvestSuite Backup',
         });
       }
       const now = new Date().toLocaleString('en-IN');
       update('lastBackupDate', now);
-      setBackupMsg(t('settings.backup.backupSuccess', { date: now }));
+      setStats(attachmentStats());
+      setBackupMsg(t('settings.backup.backupDoneFiles', { date: now, n: r.files, size: sizeText(r.bytes) }));
     } catch (e) {
-      setBackupMsg(t('settings.backup.backupFailed', { error: e instanceof Error ? e.message : 'Unknown error' }));
+      setBackupMsg(errorText(e, 'settings.backup.backupFailed'));
     } finally {
+      setProgress(null);
       setBacking(false);
     }
   };
@@ -81,27 +95,15 @@ export default function DataBackupScreen() {
       });
       if (result.canceled || !result.assets?.[0]) return;
       const src = result.assets[0].uri;
-
-      // Make sure it's a SQLite file before replacing the data.
-      const head = await FileSystem.readAsStringAsync(src, {
-        encoding: FileSystem.EncodingType.Base64, position: 0, length: 15,
-      });
-      if (!head.startsWith('U1FMaXRlIGZvcm1hdCAz')) { // "SQLite format 3"
-        throw new Error('Not an InvestSuite backup file');
-      }
-
-      // Close the open database and drop its WAL files, otherwise the old
-      // WAL is replayed onto the restored file and corrupts it.
-      const dbPath = `${FileSystem.documentDirectory}SQLite/investsuite.db`;
-      await closeDatabaseForRestore();
-      await FileSystem.deleteAsync(`${dbPath}-wal`, { idempotent: true });
-      await FileSystem.deleteAsync(`${dbPath}-shm`, { idempotent: true });
-      await FileSystem.copyAsync({ from: src, to: dbPath });
-      await getDatabase(); // reopen + run migrations on the restored data
-      setBackupMsg(t('settings.backup.restoreSuccess'));
+      // new .zip = data + photos / PDF; old .db = data only (src/lib/backupZip.ts checks the whole file before touching data)
+      const r = await restoreBackup(src, (done, total) => setProgress({ done, total }));
+      setProgress(null);
+      setStats(attachmentStats());
+      setBackupMsg(r.kind === 'zip' ? t('settings.backup.restoreZipDone', { n: r.files }) : t('settings.backup.restoreOldDone'));
     } catch (e) {
-      setBackupMsg(t('settings.backup.restoreFailed', { error: e instanceof Error ? e.message : 'Unknown error' }));
+      setBackupMsg(errorText(e, 'settings.backup.restoreFailed'));
     } finally {
+      setProgress(null);
       setRestoring(false);
     }
   };
@@ -129,6 +131,11 @@ export default function DataBackupScreen() {
             <Text className="text-xs text-muted-foreground mt-1">
               {t('settings.backup.lastBackup', { date: settings.lastBackupDate ?? t('settings.backup.never') })}
             </Text>
+            {stats ? (
+              <Text className="text-xs text-muted-foreground mt-0.5">
+                {t('settings.backup.attachInfo', { n: stats.files, size: sizeText(stats.bytes) })}
+              </Text>
+            ) : null}
             {backupMsg ? (
               <Text className="text-xs mt-1.5 font-medium" style={{ color: '#10B981' }}>{backupMsg}</Text>
             ) : null}
@@ -149,6 +156,7 @@ export default function DataBackupScreen() {
             <View className="flex-1">
               <Text className="text-sm font-semibold text-foreground">{t('settings.backup.manualBackup')}</Text>
               <Text className="text-xs text-muted-foreground mt-0.5">{t('settings.backup.manualBackupDesc')}</Text>
+              {backing && progress ? <BackupProgress label={t('settings.backup.progress', progress)} note={t('settings.backup.keepOpen')} {...progress} /> : null}
             </View>
           </Pressable>
 
@@ -164,6 +172,7 @@ export default function DataBackupScreen() {
             <View className="flex-1">
               <Text className="text-sm font-semibold text-foreground">{t('settings.backup.restoreBackup')}</Text>
               <Text className="text-xs text-muted-foreground mt-0.5">{t('settings.backup.restoreBackupDesc')}</Text>
+              {restoring && progress ? <BackupProgress label={t('settings.backup.restoreProgress', progress)} {...progress} /> : null}
             </View>
           </Pressable>
         </View>
@@ -194,6 +203,20 @@ export default function DataBackupScreen() {
           </AlertDialogContent>
         </AlertDialog>
       </ScrollView>
+    </View>
+  );
+}
+
+/** "फ़ाइलें जोड़ रहे हैं… 27 / 42" + a thin bar (THEME colours via className). */
+function BackupProgress({ label, note, done, total }: { label: string; note?: string; done: number; total: number }) {
+  const pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 100;
+  return (
+    <View className="mt-1.5 gap-1">
+      <Text className="text-xs text-foreground">{label}</Text>
+      <View className="h-1.5 rounded-full bg-secondary overflow-hidden">
+        <View className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
+      </View>
+      {note ? <Text className="text-xs text-muted-foreground">{note}</Text> : null}
     </View>
   );
 }

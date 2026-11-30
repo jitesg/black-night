@@ -903,7 +903,20 @@ detailed working log. Keep the guide up to date when the architecture changes.
   time with a sample each. Step 1 done: 13 missing i18n keys added in hi.json + en.json (knowledge.detail.aiExplainTitle / aiRegenerate /
   aiGeneralError / aiNoInternet — the AI "आसान भाषा में समझें" card showed "Ai Explain Title"; search.recent / clearRecent / removeRecent /
   suggestions / didYouMean / didYouMeanEnd, home.searchSeeAll, checklists.goBack, knowledge.otherResults — English UI showed Hindi). Files keep
-  their hand-made formatting (lines inserted, nothing reformatted). Next: step 2 = attachments (photos / PDF) in the backup.
+  their hand-made formatting (lines inserted, nothing reformatted).
+  Step 2 done (owner, sample approved): backup = ONE stored (uncompressed) .zip "InvestSuite-backup-YYYY-MM-DD-HHMM.zip" = info.json (BackupInfo:
+  docDir, counts) + investsuite.db (WAL checkpointed) + attachments/<file> (the whole documents/attachments folder: PP / न्यायालय कागज़, कार्यवाही
+  evidence, हल्का photos, ज्ञानकोष notes, office files). `src/lib/backupZip.ts` (new expo-file-system File / Directory / Paths API, FileHandle
+  read / write in 256 KB pieces — each file read twice: CRC first, then copy, so headers carry real sizes, no seeking; free-space check
+  `neededSpace`, < 4 GB, old cached backups cleared) + pure `src/lib/backupZipCore.ts` (CRC-32, ZIP records, `entryKind` = only db / info /
+  attachments/<name> accepted, no "../"). Restore: old bare .db = as before (data only, message says photos were not in it); .zip = unpacked into
+  cache/investsuite-restore with every CRC checked BEFORE the live data is touched (damaged / foreign → BackupError, nothing changed), then DB
+  swapped (WAL / SHM dropped), files copied into attachments/ (this phone's other files kept), DB reopened, `rewriteStoredFilePaths(oldDocDir,
+  newDocDir)` (`src/lib/db/backupRepo.ts`: REPLACE in every TEXT column of every table, only when the folders differ). Screen data-backup.tsx:
+  "संलग्न फ़ोटो / PDF: n फ़ाइलें · size — बैकअप में शामिल", progress "n / m" + bar (`BackupProgress`), "बैकअप बनने तक ऐप बंद न करें।", Hindi errors
+  settings.backup.err_* / errNoSpace. Tests scripts/test_backup_zip.ts (real createBackupZip / restoreBackup on temp folders via scripts/mocks/*,
+  zip checked with Python zipfile, path switch on node:sqlite). Not yet in the backup: AsyncStorage / localStorage settings. Next: step 3 = shared
+  validation file.
 - Optimisation pass (owner, no behaviour change): 30 unreferenced files removed (unused rn-reusables `components/ui/*` like card/dialog/
   select/tabs…, ModuleHeader, ScreenHeader, ctx.tsx, formatColors, assertUniqueKeys, withRepoLogger, ConversationMemoryEngine) +
   186 unused import bindings (bundle module list checked identical via source map). Kept on purpose: `*Types.ts` (type-only), the

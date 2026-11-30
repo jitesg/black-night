@@ -240,6 +240,10 @@ Honest list of what a new team should know:
 6. Many screens still have Hindi text written directly in the components (~1,300 places incl. data lists) instead of i18n keys, so the
    English mode is partly Hindi. Being moved to `hi.json` / `en.json` module by module.
 7. No UI / end-to-end tests.
+8. Backup (Settings → डेटा और बैकअप) = one stored .zip: `info.json` + `investsuite.db` + `attachments/` (every photo / PDF).
+   Made / restored by `src/lib/backupZip.ts` (format + CRC in pure `backupZipCore.ts`; path switch for another phone in
+   `db/backupRepo.ts`); an old bare `.db` backup still restores. Tests: `scripts/test_backup_zip.ts` (real code on temp folders).
+   Small key-value settings (AsyncStorage / expo-sqlite localStorage: drafts, own court names) are NOT in the backup yet.
 
 ---
 
