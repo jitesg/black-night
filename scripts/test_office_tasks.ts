@@ -1,7 +1,12 @@
 /** InvestSuite कार्यालय — कागज़ rules. Run: node --experimental-strip-types --test scripts/test_office_tasks.ts */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import * as t from '../src/office/taskCore.ts';
+import { register } from 'node:module';
+// src files import siblings without ".ts" (bundler style) — let node find them
+register('data:text/javascript,' + encodeURIComponent(
+  "export async function resolve(s, c, next) { try { return await next(s, c); } catch (e) { if (s.startsWith('.') && !/\\.[a-z]+$/.test(s)) return next(s + '.ts', c); throw e; } }",
+));
+const t = await import('../src/office/taskCore.ts');
 
 const TODAY = '2026-11-18'; // Wednesday
 

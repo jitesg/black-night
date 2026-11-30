@@ -14,6 +14,7 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction,
 } from '@/components/ui/alert-dialog';
 import { AppHeader } from '@/components/ui/ds/AppHeader';
+import { isoToDmy as fmtDate, tsToDmyTime as fmtTs } from '@/lib/dateDisplay';
 
 const GD_COLOR = '#D97706';
 
@@ -31,19 +32,7 @@ const GD_TYPE_KEYS: Record<string, string> = {
   'अन्य':   'other',
 };
 
-function fmtDate(str: string): string {
-  if (!str) return '';
-  const [y, m, d] = str.split('-');
-  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  return `${d} ${months[parseInt(m, 10) - 1]} ${y}`;
-}
 
-function fmtTs(ts: number): string {
-  return new Date(ts * 1000).toLocaleString('en-IN', {
-    day: '2-digit', month: 'short', year: 'numeric',
-    hour: '2-digit', minute: '2-digit',
-  });
-}
 
 export default function GdDetailScreen() {
   const { gdId } = useLocalSearchParams<{ gdId: string }>();

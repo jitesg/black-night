@@ -37,6 +37,7 @@ import { getRegProgress, getWomenProgress } from '@/lib/regulations/regIndex';
 import { isSensitiveId } from '@/lib/regulations/regCore';
 import { buildCaseItems } from '@/lib/cases/caseCore';
 import { getRegIndex } from '@/lib/regulations/regIndex';
+import { tsToDmy as fmtTs } from '@/lib/dateDisplay';
 
 export const KNOWLEDGE_DIAG_BUILD = 'L18D';
 
@@ -44,11 +45,6 @@ export const KNOWLEDGE_DIAG_BUILD = 'L18D';
 const SOURCE_FILTERS = ['All', 'System', 'User'] as const;
 type SourceFilter = (typeof SOURCE_FILTERS)[number];
 
-function fmtTs(ts: number): string {
-  return new Date(ts * 1000).toLocaleDateString('en-IN', {
-    day: '2-digit', month: 'short', year: 'numeric',
-  });
-}
 
 // ─── Record Card ──────────────────────────────────────────────────────────
 function RecordCard({

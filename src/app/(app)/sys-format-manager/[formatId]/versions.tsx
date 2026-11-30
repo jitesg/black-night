@@ -20,15 +20,10 @@ import {
   AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle,
   AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction,
 } from '@/components/ui/alert-dialog';
+import { tsToDmyTime as formatDate } from '@/lib/dateDisplay';
 
 const NAVY = '#1E3A5F';
 const SAFFRON = '#2563EB';
-function formatDate(ts: number): string {
-  return new Date(ts * 1000).toLocaleString('en-IN', {
-    day: '2-digit', month: 'short', year: 'numeric',
-    hour: '2-digit', minute: '2-digit',
-  });
-}
 
 export default function SysFormatVersionsScreen() {
 

@@ -52,6 +52,7 @@ import { AppHeader } from '@/components/ui/ds/AppHeader';
 import { useColorScheme } from 'nativewind';
 import { THEME } from '@/lib/theme';
 import { useSettingsStore } from '@/hooks/useSettingsStore';
+import { tsToDmyTime as fmtTs } from '@/lib/dateDisplay';
 
 // ─── Categories that support AI explanation ───────────────────────────────
 const AI_EXPLAIN_CATEGORIES = ['Law', 'SOP', 'Circular', 'Court Judgment'] as const;
@@ -165,12 +166,6 @@ function fmtSize(bytes?: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-function fmtTs(ts: number): string {
-  return new Date(ts * 1000).toLocaleString('en-IN', {
-    day: '2-digit', month: 'short', year: 'numeric',
-    hour: '2-digit', minute: '2-digit',
-  });
-}
 
 // ─── Attachment Row ───────────────────────────────────────────────────────
 function AttachmentRow({

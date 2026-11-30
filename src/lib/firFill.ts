@@ -3,6 +3,9 @@
  * Used by contextDefaultResolver for "@FIR.<field>" defaults; pure so it can be tested
  * (scripts/test_fir_fill.ts).  A default may carry a fallback: "@FIR.complainant_relation|पुत्री".
  */
+
+import { isoToDmy } from './dateDisplay';
+
 export interface FirLike {
   fir_number?: string | null;
   section?: string | null;
@@ -42,8 +45,7 @@ const tenDigits = (m: string) => {
 };
 /** "2025-07-01" → "01.07.2025"; anything else as is. */
 export function hiDate(v: string): string {
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(v);
-  return m ? `${m[3]}.${m[2]}.${m[1]}` : v;
+  return isoToDmy(v, '.');
 }
 
 function full(f: FirLike): string {

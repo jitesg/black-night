@@ -1,7 +1,12 @@
 /** Run: node --experimental-strip-types --test scripts/test_case_diary_gap.ts */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseLocalDate, daysBetween, cdGapDays, planCdAlerts, cdAlertText, gapBase } from '../src/lib/caseDiaryGap.ts';
+import { register } from 'node:module';
+// src files import siblings without ".ts" (bundler style) — let node find them
+register('data:text/javascript,' + encodeURIComponent(
+  "export async function resolve(s, c, next) { try { return await next(s, c); } catch (e) { if (s.startsWith('.') && !/\\.[a-z]+$/.test(s)) return next(s + '.ts', c); throw e; } }",
+));
+const { parseLocalDate, daysBetween, cdGapDays, planCdAlerts, cdAlertText, gapBase } = await import('../src/lib/caseDiaryGap.ts');
 
 const fir = (o: Record<string, unknown> = {}) => ({ id: 'f1', fir_number: '123/26', section: '115(2) BNS', date_of_information: '2026-10-01', created_at: 0, last_diary_date: '2026-10-10', ...o });
 

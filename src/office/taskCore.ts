@@ -5,6 +5,8 @@
  * fields keys follow InvestSuite's columns so step ग can drop them straight into प्रार्थना पत्र / न्यायालय.
  */
 
+import { isoToDmy } from '../lib/dateDisplay';
+
 export type TaskKind = 'petition' | 'court';
 export type AssigneeStatus = 'sent' | 'received' | 'seen' | 'done' | 'not_done' | 'returned' | 'removed';
 
@@ -48,8 +50,7 @@ export function addDaysIso(iso: string, days: number): string {
 }
 
 export function showDate(iso: string | null | undefined): string {
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso ?? '');
-  return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
+  return isoToDmy(iso, '/', 'empty');
 }
 
 /** Whole days from today to `iso` (negative = passed). */

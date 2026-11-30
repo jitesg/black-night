@@ -26,6 +26,7 @@ import { useSettingsStore } from '@/hooks/useSettingsStore';
 import { useListBottomPadding } from '@/hooks/useListBottomPadding';
 import { THEME } from '@/lib/theme';
 import { useGoHome } from '@/lib/goHome';
+import { isoToDmy as fmtDate, tsToDmy as fmtTs } from '@/lib/dateDisplay';
 
 // ─── Design Tokens ────────────────────────────────────────────────────────
 const ACCENT = '#6366F1';
@@ -63,18 +64,7 @@ const FILTER_OPTIONS: { value: string; labelKey: string }[] = [
 ];
 
 
-function fmtDate(str: string): string {
-  if (!str) return '';
-  const [y, m, d] = str.split('-');
-  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  return `${d} ${months[parseInt(m, 10) - 1]} ${y}`;
-}
 
-function fmtTs(ts: number): string {
-  return new Date(ts * 1000).toLocaleDateString('en-IN', {
-    day: '2-digit', month: 'short', year: 'numeric',
-  });
-}
 
 // ─── GD Card ──────────────────────────────────────────────────────────────
 const GdCard = memo(function GdCard({

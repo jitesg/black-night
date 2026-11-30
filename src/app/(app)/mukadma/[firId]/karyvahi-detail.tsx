@@ -14,6 +14,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { persistPickedFile } from '@/lib/attachmentFiles';
 import { View, Text, ScrollView, Pressable, ActivityIndicator, TextInput, KeyboardAvoidingView } from 'react-native';
 import { Image } from 'react-native';
+import { tsToDmy } from '@/lib/dateDisplay';
 import { useLocalSearchParams, useFocusEffect, router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import * as ImagePicker from 'expo-image-picker';
@@ -71,9 +72,7 @@ function InfoSection({ section }: { section: KnowledgeSection }) {
 
 function ExecutionRow({ exec, idx }: { exec: KaryvahiExecution; idx: number }) {
   const { t } = useTranslation();
-  const dt = new Date(exec.created_at * 1000).toLocaleDateString('en-IN', {
-    day: '2-digit', month: 'short', year: 'numeric',
-  });
+  const dt = tsToDmy(exec.created_at);
   return (
     <View className="flex-row items-center gap-3 py-2.5 border-b border-border">
       <View className="w-6 h-6 rounded-full items-center justify-center" style={{ backgroundColor: NAVY }}>
@@ -106,9 +105,7 @@ function EvidenceItem({ item, onDelete, onCaptionSave }: EvidenceItemProps) {
   const [editing, setEditing] = useState(false);
   const [caption, setCaption] = useState(item.caption ?? '');
 
-  const dt = new Date(item.created_at * 1000).toLocaleDateString('en-IN', {
-    day: '2-digit', month: 'short', year: 'numeric',
-  });
+  const dt = tsToDmy(item.created_at);
 
   const handleSave = () => {
     onCaptionSave(item.id, caption);

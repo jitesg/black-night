@@ -23,6 +23,7 @@ import { CaseDiaryA4Preview } from '@/components/caseDiary/CaseDiaryA4Preview';
 import { parchaHtml } from '@/lib/caseDiaryParcha';
 
 import { useColorScheme } from 'nativewind';
+import { tsToDmy } from '@/lib/dateDisplay';
 
 const NAVY = '#6366F1';
 
@@ -200,7 +201,7 @@ export default function ViewCaseDiaryScreen() {
 
   const places    = deserializePlaces(diary.places_visited);
   // updated_at is a Unix epoch in seconds — multiply by 1000 for JS Date
-  const lastMod   = new Date(diary.updated_at * 1000).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+  const lastMod   = tsToDmy(diary.updated_at);
   const karyvahiCount  = entries.filter((e) => e.entry_type === 'karyvahi').length;
   const narrativeCount = entries.filter((e) => e.entry_type === 'narrative').length;
 

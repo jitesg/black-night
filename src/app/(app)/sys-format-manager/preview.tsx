@@ -14,6 +14,7 @@ import {
   getFormatById, getFormatKeys, getFormatTags,
 } from '@/lib/db/predefinedFormatRepo';
 import { isSessionActive, touchSession } from '@/lib/sysFormatAuth';
+import { tsToDmy as formatDate } from '@/lib/dateDisplay';
 
 const STATUS_COLORS: Record<string, string> = {
   published: '#059669',
@@ -21,11 +22,6 @@ const STATUS_COLORS: Record<string, string> = {
   archived:  '#6B7280',
 };
 
-function formatDate(ts: number) {
-  return new Date(ts * 1000).toLocaleDateString('en-IN', {
-    day: '2-digit', month: 'short', year: 'numeric',
-  });
-}
 
 export default function SysFormatPreviewScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();

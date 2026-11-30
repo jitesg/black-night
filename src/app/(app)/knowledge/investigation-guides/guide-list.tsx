@@ -23,6 +23,7 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction,
 } from '@/components/ui/alert-dialog';
 import { AppHeader, HeaderIconBtn } from '@/components/ui/ds/AppHeader';
+import { tsToDmy as fmtTs } from '@/lib/dateDisplay';
 
 const COLOR = '#0891B2';
 const CATEGORY = 'Investigation Guides';
@@ -73,11 +74,6 @@ function isGuideType(v: string | undefined): v is GuideType {
   return v === 'sops' || v === 'evidence' || v === 'witness' || v === 'charge-sheet';
 }
 
-function fmtTs(ts: number) {
-  return new Date(ts * 1000).toLocaleDateString('en-IN', {
-    day: '2-digit', month: 'short', year: 'numeric',
-  });
-}
 
 // ─── Guide Card ───────────────────────────────────────────────────────────
 function GuideCard({

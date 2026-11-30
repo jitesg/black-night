@@ -13,6 +13,7 @@ import { ClipboardList, CheckCircle2, FileEdit, Archive,
 import { getAuditLog, type SysFormatAudit } from '@/lib/db/sysFormatRepo';
 import { getFormatById } from '@/lib/db/predefinedFormatRepo';
 import { isSessionActive, touchSession } from '@/lib/sysFormatAuth';
+import { tsToDmyTime as formatDateTime } from '@/lib/dateDisplay';
 
 const NAVY = '#1E3A5F';
 const SAFFRON = '#2563EB';
@@ -28,12 +29,6 @@ const ACTION_META: Record<string, { color: string; icon: typeof CheckCircle2; la
   duplicate: { color: '#D97706', icon: Eye,           label: 'Duplicated'  },
 };
 
-function formatDateTime(ts: number): string {
-  return new Date(ts * 1000).toLocaleString('en-IN', {
-    day: '2-digit', month: 'short', year: 'numeric',
-    hour: '2-digit', minute: '2-digit',
-  });
-}
 
 export default function SysFormatAuditScreen() {
 

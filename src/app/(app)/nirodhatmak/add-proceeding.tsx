@@ -39,6 +39,7 @@ import { exportKaryvahiDocx } from '@/lib/nirodhatmak/karyvahiDocx';
 import { AddFromFormatCard } from '@/components/ui/ds/AddFromFormatCard';
 import { cleanFormatTitle, NK_NO_FORMAT_TYPE } from '@/lib/nirodhatmak/nkCardMeta';
 import { getFormatById } from '@/lib/db/predefinedFormatRepo';
+import { isoToDmy as fmtDate } from '@/lib/dateDisplay';
 
 const MODULE_COLOR = '#DC2626';
 
@@ -57,12 +58,6 @@ function dateToString(d: Date): string {
   return `${y}-${m}-${day}`;
 }
 
-function fmtDate(str: string): string {
-  if (!str) return '';
-  const [y, m, d] = str.split('-');
-  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  return `${d} ${months[parseInt(m, 10) - 1]} ${y}`;
-}
 
 // ─── Screen ───────────────────────────────────────────────────────────────
 export default function AddProceedingScreen() {

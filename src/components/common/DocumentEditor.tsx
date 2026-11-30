@@ -335,7 +335,7 @@ export function buildPrintHtml(bodyHtml: string, title: string): string {
   </div>
   <script>
     document.getElementById('ts').textContent =
-      new Date().toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+      (function(d){function p(n){return (n<10?'0':'')+n}return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()})(new Date());
   </script>
   ${letters ? `<script>${LETTER_FIT_SCRIPT}</script>` : ''}
 </body>

@@ -930,7 +930,13 @@ detailed working log. Keep the guide up to date when the architecture changes.
   beside it): मुकदमा add-fir, add-case-diary, FIR details tab (`DateField` + uppercase Field label; they showed raw "2026-11-30"), प्रार्थना पत्र add
   (`DatePickerField` + FieldLabel, error, helper; empty showed English "Select …"), न्यायालय add (Field label + error), न्यायालय report (uppercase label,
   calendar keeps MODULE_COLOR; showed "30 Nov 2026" + "संपादित करें"), AccusedStatusFields रिमांड dates (now clearable ✕). New date boxes: use DateField.
-  Next: step 5 = one place for the ~25 small "show a date" helpers.
+  Step 5 done (owner, option B): every SHOWN date = 30/11/2026 (with a time "30/11/2026, 16:15", 24-hour) — `src/lib/dateDisplay.ts` (pure;
+  tests scripts/test_date_display.ts compare with the old helpers): `isoToDmy(v, sep?, ifNotDate?)`, `dateToDmy(d, sep?)`, `tsToDmy(seconds)`,
+  `tsToDmyTime(seconds)`. The 32 one-screen helpers now call it (screens keep their local names via `import { x as oldName }`); "30 Nov 2026"
+  is gone from GD, निरोधात्मक (card + date filter chip, full 30/11/2026), ज्ञानकोष, प्रारूप card, मुकदमा list, केस डायरी, कार्यवाही detail, both
+  managers and the DocumentEditor print footer. Printed "30.11.2026" (@FIR dates, केस डायरी alert) unchanged. Home's English hero date untouched.
+  test_fir_fill / test_case_diary_gap / test_office_tasks now register the ".ts" resolve hook (their src files import dateDisplay).
+  New screens: show dates with dateDisplay, never toLocaleDateString.
 - Optimisation pass (owner, no behaviour change): 30 unreferenced files removed (unused rn-reusables `components/ui/*` like card/dialog/
   select/tabs…, ModuleHeader, ScreenHeader, ctx.tsx, formatColors, assertUniqueKeys, withRepoLogger, ConversationMemoryEngine) +
   186 unused import bindings (bundle module list checked identical via source map). Kept on purpose: `*Types.ts` (type-only), the

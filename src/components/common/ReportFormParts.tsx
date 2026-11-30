@@ -10,12 +10,11 @@ import { useColorScheme } from 'nativewind';
 import { THEME } from '@/lib/theme';
 import { DatePickerModal } from '@/components/common/DatePickerModal';
 import { htmlToPlainText } from '@/lib/stringUtils';
+import { isoToDmy } from '@/lib/dateDisplay';
 
 /** "2026-11-17" → "17/11/2026" (owner: dates as dd/mm/yyyy everywhere); anything else unchanged. */
 function showDate(v: string | null | undefined): string | undefined {
-  if (!v) return undefined;
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(v);
-  return m ? `${m[3]}/${m[2]}/${m[1]}` : v;
+  return v ? isoToDmy(v) : undefined; // shared rule (src/lib/dateDisplay.ts)
 }
 
 /** Date box that opens the app's calendar (DatePickerModal) — same look as the other form boxes. */

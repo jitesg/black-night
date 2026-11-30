@@ -24,6 +24,7 @@ import {
 import { matchesQuery } from '@/lib/searchUtils';
 import { crimeTypeLabel } from '@/lib/db/checklistRepo';
 import { crimeEmoji, crimeTypeCounts, itemsOfCrime } from '@/lib/knowledge/crimeTypeGrid';
+import { tsToDmy } from '@/lib/dateDisplay';
 
 const COLOR = '#0891B2';
 
@@ -126,9 +127,7 @@ function ItemCard({
       <View className="flex-row items-center justify-between border-t border-border/50 pt-2">
         <SourceBadge source={item.source ?? 'user'} size="xs" />
         <Text className="text-xs text-muted-foreground">
-          {new Date(item.updated_at * 1000).toLocaleDateString('en-IN', {
-            day: '2-digit', month: 'short', year: 'numeric',
-          })}
+          {tsToDmy(item.updated_at)}
         </Text>
       </View>
     </View>

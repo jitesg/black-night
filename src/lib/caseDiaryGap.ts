@@ -9,6 +9,8 @@
  *   node --experimental-strip-types --test scripts/test_case_diary_gap.ts
  */
 
+import { dateToDmy } from './dateDisplay';
+
 export const CD_ALERT_AFTER_DAYS = 7;   // first alert on day 7
 export const CD_MAX_GAP_DAYS = 15;      // gap that should never be crossed
 export const CD_ALERT_HOUR = 9;         // 9 AM
@@ -55,7 +57,7 @@ export function daysBetween(from: Date, to: Date): number {
 }
 
 export function fmtDate(d: Date): string {
-  return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
+  return dateToDmy(d, '.');
 }
 
 /** Date the gap is counted from: last diary, else FIR information date, else FIR created_at. */

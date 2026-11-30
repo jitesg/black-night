@@ -15,6 +15,7 @@ import { NAV_BAR_INSET } from '@/lib/navBarInset';
 import {
   fillValuesFrom, matchPaper, orderPapers, paperFir, paperPersonLine, typesFor, type CourtPickSpec, type PickPaper,
 } from '@/lib/courtPick';
+import { isoToDmy as dmy } from '@/lib/dateDisplay';
 
 const TYPE_WORD: Record<string, string> = { NBW: 'NBW', Summons: 'सम्मन', Death_Report: 'मृत्यु आख्या' };
 const TYPE_COLOR: Record<string, { light: [string, string]; dark: [string, string] }> = {
@@ -24,8 +25,6 @@ const TYPE_COLOR: Record<string, { light: [string, string]; dark: [string, strin
 };
 const COURT = { light: { fg: '#1D4ED8', bg: '#EFF6FF' }, dark: { fg: '#60A5FA', bg: '#172554' } };
 
-/** YYYY-MM-DD → dd/mm/yyyy */
-const dmy = (s: string) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s ?? ''); return m ? `${m[3]}/${m[2]}/${m[1]}` : (s ?? ''); };
 
 export const CourtPaperPick = memo(function CourtPaperPick({ spec, choice, allValues, onChange }: {
   spec: CourtPickSpec;

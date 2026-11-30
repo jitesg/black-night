@@ -13,6 +13,7 @@ import { Pill } from '@/components/ui/ds/Pill';
 import type { FormatWithMeta } from '@/lib/db/predefinedFormatRepo';
 import { hasFormatInfo } from '@/lib/formatInfo';
 import { FormatInfoSheet } from '@/components/formats/FormatInfoSheet';
+import { tsToDmy as formatDate } from '@/lib/dateDisplay';
 
 const INDIGO = '#6366F1';
 // One colour per format type (7 types), light + dark shade so the pill reads on both themes.
@@ -33,10 +34,6 @@ export function formatTypeColor(type: string, isDark: boolean): string {
   return isDark ? c.dark : c.light;
 }
 
-function formatDate(ts?: number): string {
-  if (!ts) return '';
-  return new Date(ts * 1000).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-}
 
 export function getFormatTypeLabel(type: string, t: (k: string) => string): string {
   switch (type) {

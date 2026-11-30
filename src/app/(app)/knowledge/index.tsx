@@ -32,12 +32,8 @@ import { KNOWLEDGE_HIT_COLOR, searchAllKnowledge, type KnowledgeHit } from '@/li
 import { buildCaseItems } from '@/lib/cases/caseCore';
 import { getRegIndex } from '@/lib/regulations/regIndex';
 import { useGoHome } from '@/lib/goHome';
+import { tsToDmy as fmtTs } from '@/lib/dateDisplay';
 
-function fmtTs(ts: number): string {
-  return new Date(ts * 1000).toLocaleDateString('en-IN', {
-    day: '2-digit', month: 'short', year: 'numeric',
-  });
-}
 
 // ─── Search Result Row ────────────────────────────────────────────────────
 function SearchResultRow({

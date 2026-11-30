@@ -23,6 +23,7 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction,
 } from '@/components/ui/alert-dialog';
 import { NAV_BAR_INSET } from '@/lib/navBarInset';
+import { tsToDmy as formatDate } from '@/lib/dateDisplay';
 
 const GREEN   = '#059669';
 const RED     = '#DC2626';
@@ -35,9 +36,6 @@ const STATUS_COLORS: Record<string, string> = {
   published: GREEN, draft: '#F59E0B', archived: MUTED,
 };
 
-function formatDate(ts: number): string {
-  return new Date(ts * 1000).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-}
 
 // ─── Action Menu ──────────────────────────────────────────────────────────────
 function ActionMenu({

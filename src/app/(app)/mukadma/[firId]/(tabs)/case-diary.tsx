@@ -17,6 +17,7 @@ import {
 import { exportCaseDiaryToDocx, exportAllCaseDiariesToDocx } from '@/lib/caseDiaryExport';
 import { AppHeader } from '@/components/ui/ds/AppHeader';
 import { useFIRContext } from '@/context/FIRContext';
+import { tsToDmy } from '@/lib/dateDisplay';
 
 // ─── Design tokens ─────────────────────────────────────────────────────────────
 const INDIGO = '#6366F1';
@@ -40,9 +41,7 @@ function DiaryCard({
   const places = deserializePlaces(diary.places_visited);
   const karyvahiCount  = karyvahiList.filter((e) => e.entry_type === 'karyvahi').length;
   const narrativeCount = karyvahiList.filter((e) => e.entry_type === 'narrative').length;
-  const lastMod = new Date(diary.updated_at * 1000).toLocaleDateString('en-IN', {
-    day: '2-digit', month: 'short', year: 'numeric',
-  });
+  const lastMod = tsToDmy(diary.updated_at);
 
   return (
     <View

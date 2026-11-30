@@ -26,6 +26,7 @@ import { useListBottomPadding } from '@/hooks/useListBottomPadding';
 import { THEME } from '@/lib/theme';
 import { crimeTypeLabel } from '@/lib/db/checklistRepo';
 import { useGoHome } from '@/lib/goHome';
+import { dateToDmy } from '@/lib/dateDisplay';
 
 const ACCENT = '#6366F1';
 const STATUS_FILTER_KEYS = ['All', 'Pending', 'Finished'] as const;
@@ -89,9 +90,7 @@ const FIRCard = memo(function FIRCard({
   const crimeLabel = crimeTypeLabel(fir.crime_type);
   // created_at is stored in seconds (older rows may be in ms).
   const createdMs = fir.created_at < 10000000000 ? fir.created_at * 1000 : fir.created_at;
-  const registrationDate = new Date(createdMs).toLocaleDateString('en-IN', {
-    day: '2-digit', month: 'short', year: 'numeric',
-  });
+  const registrationDate = dateToDmy(new Date(createdMs));
 
   const handleAskAI = async (e?: any) => {
     e?.stopPropagation?.();

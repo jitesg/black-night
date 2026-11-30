@@ -33,6 +33,7 @@ import { useListBottomPadding } from '@/hooks/useListBottomPadding';
 import { THEME } from '@/lib/theme';
 import { extractKaryvahiFacts } from '@/lib/nirodhatmak/extractKaryvahi';
 import { useGoHome } from '@/lib/goHome';
+import { dateToDmy, isoToDmy } from '@/lib/dateDisplay';
 
 const MODULE_COLOR = '#DC2626';
 
@@ -123,7 +124,6 @@ const CARD_COLORS = {
 } as const;
 // "Kokila" is not on phones; Android's serif face carries Noto Serif Devanagari.
 const SERIF_HINDI = Platform.select({ android: 'serif', ios: 'Kohinoor Devanagari', default: 'Kokila, "Noto Serif Devanagari", serif' });
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 function cardDate(item: NirodhatmakKaryvahi): string {
   const raw = item.proceeding_date ?? '';
@@ -133,7 +133,7 @@ function cardDate(item: NirodhatmakKaryvahi): string {
   else if ((m = /^(\d{1,2})[./-](\d{1,2})[./-](\d{4})/.exec(raw))) d = new Date(+m[3], +m[2] - 1, +m[1]);
   else if (item.created_at) d = new Date(item.created_at < 10000000000 ? item.created_at * 1000 : item.created_at);
   if (!d || isNaN(d.getTime())) return raw;
-  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  return dateToDmy(d);
 }
 
 const KaryvahiCard = memo(function KaryvahiCard({
@@ -283,17 +283,17 @@ const KaryvahiCard = memo(function KaryvahiCard({
 });
 
 // ─── Date filter "से – तक" (owner) ─────────────────────────────────────────
-function shortDate(s: string | null | undefined, withYear: boolean): string {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s ?? '');
-  return m ? `${+m[3]} ${MONTHS[+m[2] - 1]}${withYear ? ` ${m[1]}` : ''}` : '';
+/** always the full 30/11/2026 (owner, audit step 5 option B) */
+function shortDate(s: string | null | undefined): string {
+  return /^\d{4}-\d{2}-\d{2}$/.test(s ?? '') ? isoToDmy(s, '/', 'empty') : '';
 }
 function rangeChipLabel(from: string | null | undefined, to: string | null | undefined): string | null {
   if (from && to) {
     const [a, b] = from <= to ? [from, to] : [to, from];
-    return `${shortDate(a, a.slice(0, 4) !== b.slice(0, 4))} – ${shortDate(b, true)}`;
+    return `${shortDate(a)} – ${shortDate(b)}`;
   }
-  if (from) return `${shortDate(from, true)} से`;
-  if (to) return `${shortDate(to, true)} तक`;
+  if (from) return `${shortDate(from)} से`;
+  if (to) return `${shortDate(to)} तक`;
   return null;
 }
 function DateRangeBoxes({ draft, setDraft, scheme }: {

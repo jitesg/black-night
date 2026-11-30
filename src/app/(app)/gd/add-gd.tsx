@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { AppHeader } from '@/components/ui/ds/AppHeader';
 import { AddFromFormatCard } from '@/components/ui/ds/AddFromFormatCard';
+import { isoToDmy as fmtDate } from '@/lib/dateDisplay';
 
 const GD_COLOR = '#D97706';
 
@@ -47,12 +48,6 @@ function dateToString(d: Date): string {
   return `${y}-${m}-${day}`;
 }
 
-function fmtDate(str: string): string {
-  if (!str) return '';
-  const [y, m, d] = str.split('-');
-  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  return `${d} ${months[parseInt(m, 10) - 1]} ${y}`;
-}
 
 export default function AddGdScreen() {
   const { editId } = useLocalSearchParams<{ editId?: string }>();

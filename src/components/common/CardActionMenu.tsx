@@ -9,6 +9,7 @@ import { Edit2, Eye, MoreVertical, Trash2 } from 'lucide-react-native';
 import { useColorScheme } from 'nativewind';
 import { THEME } from '@/lib/theme';
 import { NAV_BAR_INSET } from '@/lib/navBarInset';
+import { isoToDmy } from '@/lib/dateDisplay';
 
 type Anchor = { x: number; y: number; w: number; h: number };
 const MENU_W = 196;
@@ -91,6 +92,5 @@ export function CardActionMenu({ anchor, onClose, onView, onEdit, onDelete }: {
 
 /** "2026-11-26" → "26/11/2026" (owner: dates as dd/mm/yyyy); anything else unchanged. */
 export function dmy(v: string | null | undefined): string {
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(v ?? '');
-  return m ? `${m[3]}/${m[2]}/${m[1]}` : (v ?? '');
+  return isoToDmy(v); // shared rule (src/lib/dateDisplay.ts)
 }

@@ -10,12 +10,8 @@ import { useTranslation } from 'react-i18next';
 import { useColorScheme } from 'nativewind';
 import { THEME } from '@/lib/theme';
 import { DateField as SharedDateField } from '@/components/common/DateField';
+import { isoToDmy as showDate } from '@/lib/dateDisplay';
 
-/** YYYY-MM-DD → dd/mm/yyyy (other text shown as it is). */
-function showDate(v: string): string {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v.trim());
-  return m ? `${m[3]}/${m[2]}/${m[1]}` : v;
-}
 
 type C = typeof THEME.light;
 

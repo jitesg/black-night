@@ -16,6 +16,7 @@ import { isDevSessionActive } from '@/lib/devOptionsAuth';
 import { getSysKnowledgeStats, type SysKnowledgeStats } from '@/lib/db/sysKnowledgeRepo';
 import { AppHeader } from '@/components/ui/ds/AppHeader';
 import { KNOWLEDGE_CATEGORIES } from '@/lib/knowledgeConstants';
+import { tsToDmy as formatDate } from '@/lib/dateDisplay';
 
 const GREEN   = '#059669';
 const MUTED   = '#6B7280';
@@ -70,11 +71,6 @@ function SectionDivider() {
   return <View className="h-px bg-border mx-4" />;
 }
 
-function formatDate(ts: number): string {
-  return new Date(ts * 1000).toLocaleDateString('en-IN', {
-    day: '2-digit', month: 'short', year: 'numeric',
-  });
-}
 
 export default function SysKnowledgeDashboard() {
   const [stats, setStats]     = useState<SysKnowledgeStats | null>(null);

@@ -15,15 +15,10 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction,
 } from '@/components/ui/alert-dialog';
 import { AppHeader } from '@/components/ui/ds/AppHeader';
+import { tsToDmyTime as fmtTs } from '@/lib/dateDisplay';
 
 const COLOR = '#0891B2';
 
-function fmtTs(ts: number): string {
-  return new Date(ts * 1000).toLocaleString('en-IN', {
-    day: '2-digit', month: 'short', year: 'numeric',
-    hour: '2-digit', minute: '2-digit',
-  });
-}
 
 export default function ChecklistDetailScreen() {
   const { t } = useTranslation();

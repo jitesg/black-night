@@ -19,6 +19,7 @@ import {
   isActionWorkflow,
   type PPWithDetails,
 } from '@/lib/db/prarthnaPatraRepo';
+import { isoToDmy as dmyDate } from '@/lib/dateDisplay';
 
 // ── Helpers ───────────────────────────────────────────────────────────────
 
@@ -69,11 +70,6 @@ function StatusChip({ pp }: { pp: PPWithDetails }) {
 
 // ── Screen ────────────────────────────────────────────────────────────────
 
-/** "2026-10-28" → "28/10/2026" (owner: dd/mm/yyyy everywhere); other text as it is. */
-const dmyDate = (v: string | null | undefined) => {
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v ?? ''));
-  return m ? `${m[3]}/${m[2]}/${m[1]}` : String(v ?? '');
-};
 
 export default function PPDetailScreen() {
   const { t } = useTranslation();

@@ -1,6 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { firFillValue, hiDate } from '../src/lib/firFill.ts';
+import { register } from 'node:module';
+// src files import siblings without ".ts" (bundler style) — let node find them
+register('data:text/javascript,' + encodeURIComponent(
+  "export async function resolve(s, c, next) { try { return await next(s, c); } catch (e) { if (s.startsWith('.') && !/\\.[a-z]+$/.test(s)) return next(s + '.ts', c); throw e; } }",
+));
+const { firFillValue, hiDate } = await import('../src/lib/firFill.ts');
 
 const fir = { fir_number: '703/2024', complainant_name: 'आरती', complainant_father: 'राजबहादुर', complainant_relation: 'पुत्री',
   complainant_gender: 'महिला', complainant_age: '13', complainant_address: 'ग्राम मैहरोरा थाना बछरावां', complainant_mobile: '+919876543210',

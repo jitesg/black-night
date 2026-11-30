@@ -4,16 +4,14 @@
  * (person cards inside saved form values), हल्का persons. Rules (merge / rank) in src/lib/peopleRegistry.ts. On the phone only.
  */
 import { getDatabase } from './database';
+import { isoToDmy } from '../dateDisplay';
 import { queryTokens, searchNormalize, sqlWordFilter } from '../searchUtils';
 import { mergePeople, peopleInValues, rankPeople, type PeopleSource, type PersonHit, type RawPerson } from '../peopleRegistry';
 
 const PER_SOURCE = 25;
 
 /** "2026-11-17" → "17/11/2026" (other text unchanged). */
-const dmy = (v: unknown) => {
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v ?? ''));
-  return m ? `${m[3]}/${m[2]}/${m[1]}` : String(v ?? '');
-};
+const dmy = (v: unknown) => isoToDmy(String(v ?? ''));
 
 /** Each source in its own try — one missing column / table never hides the rest. */
 async function safe<T>(fn: () => Promise<T[]>): Promise<T[]> {

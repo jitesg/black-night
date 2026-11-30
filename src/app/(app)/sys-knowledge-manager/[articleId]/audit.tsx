@@ -18,6 +18,7 @@ import {
 } from '@/lib/db/sysKnowledgeRepo';
 import { isDevSessionActive } from '@/lib/devOptionsAuth';
 import { AppHeader } from '@/components/ui/ds/AppHeader';
+import { tsToDmyTime as formatDate } from '@/lib/dateDisplay';
 
 const GREEN   = '#059669';
 const RED     = '#DC2626';
@@ -36,12 +37,6 @@ const ACTION_META: Record<string, { icon: React.ComponentType<{ size: number; co
   bulk_import: { icon: ClipboardList, color: '#1E3A5F',   label: 'Bulk Import'},
 };
 
-function formatDate(ts: number): string {
-  return new Date(ts * 1000).toLocaleString('en-IN', {
-    day: '2-digit', month: 'short', year: 'numeric',
-    hour: '2-digit', minute: '2-digit',
-  });
-}
 
 function AuditCard({ item }: { item: SysKnowledgeAudit }) {
   const meta = ACTION_META[item.action] ?? { icon: Shield, color: MUTED, label: item.action };

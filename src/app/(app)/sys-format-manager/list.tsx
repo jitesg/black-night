@@ -32,6 +32,7 @@ import * as Clipboard from 'expo-clipboard';
 import { exportFormatsAsSeedJSON } from '@/lib/db/seedManager';
 import { HighlightText } from '@/components/HighlightText';
 import { NAV_BAR_INSET } from '@/lib/navBarInset';
+import { tsToDmy as formatDate } from '@/lib/dateDisplay';
 
 type SortOption = 'title' | 'updated' | 'version' | 'status';
 type StatusFilter = 'all' | FormatStatus;
@@ -55,11 +56,6 @@ const STATUS_TEXT: Record<string, string> = {
   archived:  '#6B7280',
 };
 
-function formatDate(ts: number): string {
-  return new Date(ts * 1000).toLocaleDateString('en-IN', {
-    day: '2-digit', month: 'short', year: 'numeric',
-  });
-}
 
 // ─── Action Menu ─────────────────────────────────────────────────────────────
 function ActionMenu({

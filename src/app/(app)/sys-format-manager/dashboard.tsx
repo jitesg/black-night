@@ -17,6 +17,7 @@ import {
   AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle,
   AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction,
 } from '@/components/ui/alert-dialog';
+import { tsToDmy as formatDate } from '@/lib/dateDisplay';
 
 function StatCard({
   label, value, icon: Icon, color, onPress,
@@ -40,11 +41,6 @@ function StatCard({
   );
 }
 
-function formatDate(ts: number): string {
-  return new Date(ts * 1000).toLocaleDateString('en-IN', {
-    day: '2-digit', month: 'short', year: 'numeric',
-  });
-}
 
 export default function SysFormatDashboard() {
   const { t } = useTranslation();
