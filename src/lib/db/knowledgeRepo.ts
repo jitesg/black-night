@@ -680,6 +680,20 @@ export async function getKnowledgeAnalytics(): Promise<KnowledgeAnalytics> {
   }
 }
 
+// ─── जाँच गाइड: entries per subcategory (audit step 6 — was in the guide home screen) ─────
+export async function getInvestigationGuideCounts(): Promise<Record<string, number>> {
+  const db = await getDatabase();
+  const rows = await db.getAllAsync<{ subcategory: string; cnt: number }>(
+    `SELECT subcategory, COUNT(*) as cnt
+     FROM knowledge_entries
+     WHERE category='Investigation Guides' AND deleted_at IS NULL
+     GROUP BY subcategory`
+  );
+  const map: Record<string, number> = {};
+  for (const r of rows) { map[r.subcategory] = r.cnt; }
+  return map;
+}
+
 // ─── Total count ──────────────────────────────────────────────────────────
 export async function getKnowledgeTotalCount(): Promise<number> {
   try {

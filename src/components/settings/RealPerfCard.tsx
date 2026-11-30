@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { perfSnapshot } from '@/lib/perfLog';
-import { getDatabase } from '@/lib/db/database';
+import { getDbSizeAndKnowledgeTypes } from '@/lib/db/devDiagnosticsRepo';
 
 export function RealPerfCard() {
   const [db, setDb] = useState<{ sizeKb: number; byType: { t: string; n: number }[] } | null>(null);
@@ -10,13 +10,7 @@ export function RealPerfCard() {
   useEffect(() => {
     (async () => {
       try {
-        const d = await getDatabase();
-        const pc = await d.getFirstAsync<{ page_count: number }>('PRAGMA page_count');
-        const ps = await d.getFirstAsync<{ page_size: number }>('PRAGMA page_size');
-        const rows = await d.getAllAsync<{ t: string | null; n: number }>(
-          `SELECT COALESCE(content_type, '(none)') AS t, COUNT(*) AS n FROM knowledge_entries WHERE deleted_at IS NULL GROUP BY content_type ORDER BY n DESC`,
-        );
-        setDb({ sizeKb: Math.round(((pc?.page_count ?? 0) * (ps?.page_size ?? 0)) / 1024), byType: rows.map((r) => ({ t: r.t ?? '(none)', n: r.n })) });
+        setDb(await getDbSizeAndKnowledgeTypes());
       } catch { setDb({ sizeKb: 0, byType: [] }); }
     })();
   }, []);

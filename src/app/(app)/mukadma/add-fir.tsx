@@ -18,7 +18,6 @@ import { createFIR } from '@/lib/db/firRepo';
 import { createAccused } from '@/lib/db/firAccusedRepo';
 import { AccusedStatusFields } from '@/components/fir/AccusedStatusFields';
 import { seedFIRKaryvahi } from '@/lib/db/firKaryvahiRepo';
-import { getDatabase, getDbInstanceTag } from '@/lib/db/database';
 import { getFlatCrimeTypes, type CrimeTypeMeta } from '@/lib/db/checklistRepo';
 import { AppHeader } from '@/components/ui/ds/AppHeader';
 import { Input } from '@/components/ui/input';
@@ -454,19 +453,6 @@ export default function AddFIRScreen() {
       try {
         await seedFIRKaryvahi(firId, encodedCrimeType);
         logger.warn(`[TRACE] T2b seedFIRKaryvahi OK elapsed=${now() - t2a}ms t=${now()}`);
-
-        // ── Q1+Q3 PROBE ──────────────────────────────────────────────────
-        {
-          const _dbQ1 = await getDatabase();
-          const _tagQ1 = getDbInstanceTag();
-          const _rowsQ1 = await _dbQ1.getAllAsync<{ id: string }>(
-            'SELECT id FROM fir_karyvahi WHERE fir_id = ?', [firId]
-          );
-          logger.warn(
-            `[TRACE] Q1+Q3 post-seed SELECT rows=${_rowsQ1.length}` +
-            ` instance="${_tagQ1}" firId="${firId}" t=${now()}`
-          );
-        }
       } catch (seedErr) {
         logger.error(`[TRACE] T2b seedFIRKaryvahi FAILED elapsed=${now() - t2a}ms t=${now()}`, seedErr);
         setFailedStep('karyvahi');

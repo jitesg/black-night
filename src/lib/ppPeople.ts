@@ -10,6 +10,8 @@
  * Pure — tests: scripts/test_pp_people.ts
  */
 
+import { genderOfRelation } from './personCard';
+
 // The words themselves live in formatDerived.ts (it runs them for every format; plain node tests import it directly).
 export {
   roleConfigOf, namedCards, isWomanCard, avedakCardWord, avedakWord, vipakshiWord, roleWord,
@@ -18,10 +20,8 @@ export {
 
 const s = (v: unknown) => (v == null ? '' : String(v).trim());
 
-/** पुत्र → पुरुष, पुत्री / पत्नी → महिला (the form fills लिंग from the सम्बन्ध chip). */
-export function genderOfRelation(rel: string): string {
-  return rel === 'पुत्र' ? 'पुरुष' : rel === 'पुत्री' || rel === 'पत्नी' ? 'महिला' : '';
-}
+/** लिंग from the सम्बन्ध — the one rule of the person card (audit step 6; also दत्तक पुत्र / पुत्री, संतान / गुरु → ट्रांसजेंडर). */
+export { genderOfRelation };
 
 /** "पिता का नाम" / "पति का नाम" for a सम्बन्ध. */
 export function fatherLabelOf(rel: string): string {

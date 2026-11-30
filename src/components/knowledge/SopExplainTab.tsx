@@ -20,7 +20,7 @@ import { type SopExplain, phaseSteps, memParts } from '@/ai/sopExplain';
 import { type SopStep } from '@/ai/sopIndex';
 import { getChecklist, setStepDone } from '@/lib/db/sopChecklistRepo';
 import { getAllFIRs, type FIR } from '@/lib/db/firRepo';
-import { getDatabase } from '@/lib/db/database';
+import { getSopQaKnown, setSopQaKnown } from '@/lib/db/sopMediaRepo';
 import { NAV_BAR_INSET } from '@/lib/navBarInset';
 
 const BLUE = '#2563EB';
@@ -181,30 +181,23 @@ export const SopExplainTab = forwardRef<SopExplainTabHandle, Props>(function Sop
   };
 
   // ── QA flip cards + local "याद" counter in app_settings ──
-  const qaKey = `sop_qa_known:${sopId}`;
   const [flipped, setFlipped] = useState<Set<number>>(() => new Set());
   const [known, setKnown] = useState<Set<number>>(() => new Set());
   useEffect(() => {
     (async () => {
       try {
-        const db = await getDatabase();
-        const row = await db.getFirstAsync<{ value: string }>('SELECT value FROM app_settings WHERE key = ?', [qaKey]);
-        if (row?.value) setKnown(new Set(JSON.parse(row.value) as number[]));
+        const ids = await getSopQaKnown(sopId);
+        if (ids.length) setKnown(new Set(ids));
       } catch { /* counter is optional */ }
     })();
-  }, [qaKey]);
+  }, [sopId]);
   const markQA = async (i: number, remembered: boolean) => {
     const next = new Set(known);
     if (remembered) next.add(i); else next.delete(i);
     setKnown(next);
     setFlipped((s) => { const n = new Set(s); n.delete(i); return n; });
     try {
-      const db = await getDatabase();
-      await db.runAsync(
-        `INSERT INTO app_settings (key, value, updated_at) VALUES (?, ?, ?)
-         ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
-        [qaKey, JSON.stringify([...next]), Math.floor(Date.now() / 1000)],
-      );
+      await setSopQaKnown(sopId, [...next]);
     } catch { /* ignore */ }
   };
 

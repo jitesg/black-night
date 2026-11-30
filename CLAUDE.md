@@ -937,6 +937,12 @@ detailed working log. Keep the guide up to date when the architecture changes.
   managers and the DocumentEditor print footer. Printed "30.11.2026" (@FIR dates, केस डायरी alert) unchanged. Home's English hero date untouched.
   test_fir_fill / test_case_diary_gap / test_office_tasks now register the ".ts" resolve hook (their src files import dateDisplay).
   New screens: show dates with dateDisplay, never toLocaleDateString.
+  Step 6 done (owner, no visible change): no screen / component runs SQL itself any more — SOP photos + समझें "याद" counter →
+  `src/lib/db/sopMediaRepo.ts` (getStoredSopImageIds / getSopImage / getSopQaKnown / setSopQaKnown; same SQL, callers keep their try / fallback),
+  जाँच गाइड counts → knowledgeRepo `getInvestigationGuideCounts`, RealPerfCard → devDiagnosticsRepo `getDbSizeAndKnowledgeTypes`; add-fir's old
+  "Q1+Q3 PROBE" debug query after seeding karyvahi removed (ran on every FIR save, only logged). ppPeople's own `genderOfRelation` (knew only
+  पुत्र / पुत्री / पत्नी) is now personCard's one rule (re-exported) — an old PP row with empty लिंग and सम्बन्ध दत्तक / संतान / गुरु gets the right
+  word. Only `_layout.tsx` (migrations) still calls getDatabase outside src/lib/db. New screens: SQL only in a repo.
 - Optimisation pass (owner, no behaviour change): 30 unreferenced files removed (unused rn-reusables `components/ui/*` like card/dialog/
   select/tabs…, ModuleHeader, ScreenHeader, ctx.tsx, formatColors, assertUniqueKeys, withRepoLogger, ConversationMemoryEngine) +
   186 unused import bindings (bundle module list checked identical via source map). Kept on purpose: `*Types.ts` (type-only), the

@@ -176,3 +176,14 @@ export async function validateSchema(): Promise<string[]> {
   if (issues.length === 0) issues.push('All expected tables present.');
   return issues;
 }
+
+/** Developer options → Performance "Measured (real)": DB size + ज्ञानकोष rows per content_type (audit step 6 — was in RealPerfCard). */
+export async function getDbSizeAndKnowledgeTypes(): Promise<{ sizeKb: number; byType: { t: string; n: number }[] }> {
+  const d = await getDatabase();
+  const pc = await d.getFirstAsync<{ page_count: number }>('PRAGMA page_count');
+  const ps = await d.getFirstAsync<{ page_size: number }>('PRAGMA page_size');
+  const rows = await d.getAllAsync<{ t: string | null; n: number }>(
+    `SELECT COALESCE(content_type, '(none)') AS t, COUNT(*) AS n FROM knowledge_entries WHERE deleted_at IS NULL GROUP BY content_type ORDER BY n DESC`,
+  );
+  return { sizeKb: Math.round(((pc?.page_count ?? 0) * (ps?.page_size ?? 0)) / 1024), byType: rows.map((r) => ({ t: r.t ?? '(none)', n: r.n })) };
+}

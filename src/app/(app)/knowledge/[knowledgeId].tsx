@@ -21,7 +21,7 @@ import { SopChecklistTab } from '@/components/knowledge/SopChecklistTab';
 import { SopExplainTab, type SopExplainTabHandle } from '@/components/knowledge/SopExplainTab';
 import { SopImage } from '@/components/knowledge/SopImage';
 import { useSopExplain } from '@/ai/sopExplain';
-import { getDatabase } from '@/lib/db/database';
+import { getStoredSopImageIds } from '@/lib/db/sopMediaRepo';
 import { openSection } from '@/lib/law/openLaw';
 import { getSection, type ActId } from '@/lib/law/lawLibrary';
 import * as Clipboard from 'expo-clipboard';
@@ -1160,10 +1160,8 @@ export function SopDetail({
     (async () => {
       if (sopImageIds.length === 0) { setStoredImageIds([]); return; }
       try {
-        const db = await getDatabase();
-        const marks = sopImageIds.map(() => '?').join(',');
-        const rows = await db.getAllAsync<{ id: string }>(`SELECT id FROM sop_images WHERE id IN (${marks})`, sopImageIds.map((x) => x.id));
-        if (alive) setStoredImageIds(rows.map((r) => r.id));
+        const ids = await getStoredSopImageIds(sopImageIds.map((x) => x.id));
+        if (alive) setStoredImageIds(ids);
       } catch {
         if (alive) setStoredImageIds([]); // table not there yet
       }

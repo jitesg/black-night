@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, Image } from 'react-native';
 import { ImageOff, AlertTriangle } from 'lucide-react-native';
-import { getDatabase } from '../../lib/db/database';
+import { getSopImage } from '../../lib/db/sopMediaRepo';
 
 export interface SopImageProps {
   id?: string;
@@ -29,12 +29,8 @@ export function SopImage({ id, cap, sens, className }: SopImageProps) {
 
     (async () => {
       try {
-        const db = await getDatabase();
         // Safe check on sop_images table
-        const row = await db.getFirstAsync<ImageDataRow>(
-          'SELECT data, mime FROM sop_images WHERE id = ? LIMIT 1',
-          [id]
-        );
+        const row: ImageDataRow | null = await getSopImage(id);
         if (isMounted) {
           if (row && row.data) {
             setImageData(row.data);

@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { useColorScheme } from 'nativewind';
 import { THEME } from '@/lib/theme';
 import { AppHeader } from '@/components/ui/ds/AppHeader';
-import { getDatabase } from '@/lib/db/database';
+import { getInvestigationGuideCounts } from '@/lib/db/knowledgeRepo';
 
 const COLOR = '#0891B2';
 
@@ -58,18 +58,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
 ];
 
 // ─── Counts per subcategory ───────────────────────────────────────────────
-async function getGuideCounts(): Promise<Record<string, number>> {
-  const db = await getDatabase();
-  const rows = await db.getAllAsync<{ subcategory: string; cnt: number }>(
-    `SELECT subcategory, COUNT(*) as cnt
-     FROM knowledge_entries
-     WHERE category='Investigation Guides' AND deleted_at IS NULL
-     GROUP BY subcategory`
-  );
-  const map: Record<string, number> = {};
-  for (const r of rows) { map[r.subcategory] = r.cnt; }
-  return map;
-}
+const getGuideCounts = getInvestigationGuideCounts;
 
 // ─── Section Card ─────────────────────────────────────────────────────────
 function SectionCard({
