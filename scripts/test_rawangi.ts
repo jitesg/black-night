@@ -26,11 +26,11 @@ test('क्षेत्र (default wording) and no हमराह', () => {
 
 test('मुकदमा, न्यायालय, गैर प्रान्त, अन्य', () => {
   assert.match(gen({ Kind: 'मुकदमा', FIRNo: '284/2025', Sections: '352 बीएनएस', GoPlace: 'क्षेत्र' }), /^रवानगी उ0नि0 मु0अ0सं0 284\/2025 धारा 352 बीएनएस\n\n.*अजय यादव के मु0अ0सं0 284\/2025 धारा 352 बीएनएस की विवेचना.* हेतु क्षेत्र में रवाना हुआ।$/);
-  assert.match(gen({ Kind: 'उच्च न्यायालय', HCourt: 'लखनऊ खंडपीठ', Purpose: 'जमानत पैरवी हेतु' }), /^रवानगी उ0नि0 मा0 उच्च न्यायालय जनपद लखनऊ\n\n.*अजय यादव जमानत पैरवी हेतु मा0 उच्च न्यायालय जनपद लखनऊ रवाना हुआ।$/);
-  assert.match(gen({ Kind: 'उच्च न्यायालय', HCourt: 'इलाहाबाद' }), /यादव मा0 उच्च न्यायालय जनपद प्रयागराज रवाना हुआ।$/);
-  assert.match(gen({ Kind: 'जनपद न्यायालय', CourtDist: 'लखनऊ' }), /^रवानगी उ0नि0 मा0 न्यायालय जनपद लखनऊ\n\n.*यादव मा0 न्यायालय जनपद लखनऊ रवाना हुआ।$/);
-  assert.match(gen({ Kind: 'गैर प्रान्त', DestState: 'बिहार' }), /^रवानगी उ0नि0 गैर प्रान्त \(बिहार\)\n\n.*यादव गैर प्रान्त बिहार रवाना हुआ।$/);
-  assert.match(gen({ Kind: 'अन्य', Other: 'परेड हेतु पुलिस लाइन' }), /^रवानगी उ0नि0\n\n.*यादव परेड हेतु पुलिस लाइन रवाना हुआ।$/);
+  assert.match(gen({ Kind: 'उच्च न्यायालय', HCourt: 'लखनऊ खंडपीठ', Purpose: 'जमानत पैरवी हेतु' }), /^रवानगी उ0नि0 मा0 उच्च न्यायालय खंडपीठ लखनऊ\n\n.*अजय यादव के जमानत पैरवी हेतु मा0 उच्च न्यायालय खंडपीठ लखनऊ को रवाना हुआ।$/);
+  assert.match(gen({ Kind: 'उच्च न्यायालय', HCourt: 'इलाहाबाद' }), /^रवानगी उ0नि0 मा0 उच्च न्यायालय इलाहाबाद\n\n.*यादव के मा0 उच्च न्यायालय इलाहाबाद को रवाना हुआ।$/);
+  assert.match(gen({ Kind: 'जनपद न्यायालय', CourtDist: 'लखनऊ' }), /^रवानगी उ0नि0 मा0 न्यायालय जनपद लखनऊ\n\n.*यादव के मा0 न्यायालय जनपद लखनऊ को रवाना हुआ।$/);
+  assert.match(gen({ Kind: 'गैर प्रान्त', DestState: 'बिहार' }), /^रवानगी उ0नि0 गैर प्रान्त \(बिहार\)\n\n.*यादव के गैर प्रान्त बिहार को रवाना हुआ।$/);
+  assert.match(gen({ Kind: 'अन्य', Other: 'परेड हेतु पुलिस लाइन' }), /^रवानगी उ0नि0\n\n.*यादव के परेड हेतु पुलिस लाइन रवाना हुआ।$/);
 });
 
 test('NBW / सम्मन / मृत्यु आख्या', () => {
@@ -59,7 +59,7 @@ test('प्रान्त का नाम = the format own box, not the setti
   const ws = { police_station: 'बछरावां', district: 'रायबरेली', state: '', halka: '', beat: '', officer_name: 'जीतेश सिंह' };
   const r = g.resolveGlobalKeys(f.vivran, ws);
   assert.deepEqual(g.emptyWorkspaceKeys(g.withEmptyWorkspaceKeys(f.vivran, r.autoValues)), []);
-  assert.match(gen({ Kind: 'गैर प्रान्त', DestState: 'बिहार' }), /गैर प्रान्त बिहार रवाना हुआ।$/);
+  assert.match(gen({ Kind: 'गैर प्रान्त', DestState: 'बिहार' }), /गैर प्रान्त बिहार को रवाना हुआ।$/);
 });
 
 test('वारंट: अ0सं0 / धारा optional (owner) — empty parts left out', () => {
@@ -110,4 +110,12 @@ test('मुकदमा: "के" only with हमराह, कहाँ र�
   const n = gen({ Kind: 'मुकदमा', FIRNo: '284/2025', Sections: '352 बीएनएस', GoPlace: 'क्षेत्र', Hamrah: '' });
   assert.match(n, /इस समय मैं उ0नि0 जीतेश सिंह मु0अ0सं0 284\/2025/);
   assert.doesNotMatch(n, / के मु0अ0सं0|सिंह,/);
+});
+
+test('बिना हमराह: no "के"; किस काम से has the quick list (all 3 kinds)', () => {
+  assert.match(gen({ Kind: 'उच्च न्यायालय', HCourt: 'इलाहाबाद', Hamrah: '' }), /जीतेश सिंह मा0 उच्च न्यायालय इलाहाबाद को रवाना हुआ।$/);
+  assert.match(gen({ Kind: 'गैर प्रान्त', DestState: 'बिहार', Hamrah: '' }), /जीतेश सिंह गैर प्रान्त बिहार को रवाना हुआ।$/);
+  assert.doesNotMatch(f.vivran, /\{\{if:Hamrah\| मय हमराह \{\{Hamrah\}\}\}\}/);
+  const p = f.keys.find((x: { key_name: string }) => x.key_name === 'Purpose');
+  assert.equal(JSON.parse(p.dropdown_options).quick.length, 4);
 });

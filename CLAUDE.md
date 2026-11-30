@@ -254,6 +254,11 @@ detailed working log. Keep the guide up to date when the architecture changes.
   रवाना हुआ" (was the fixed "क्षेत्र/ गैर जनपद/ गैर प्रदेश"). Key option `{"quick": [...]}` (any typed format box) → small chips under the box
   (`QuickFillChips` / `quickOptionsOf` in input.tsx; tap puts that word in the box, officer can type more, e.g. "गैर जनपद लखनऊ"); here क्षेत्र / गैर जनपद /
   गैर प्रदेश / क्षेत्र व गैर जनपद. Tests in scripts/test_rawangi.ts.
+  "के" + "को" everywhere (owner, sample approved; seed_version 13, backup gd_rawangi_samanya_v12_before_ke_ko_all.json): every kind has
+  "{{if:Hamrah| मय हमराह {{Hamrah}} के}}"; उच्च न्यायालय / जनपद न्यायालय / गैर प्रान्त end "… को रवाना हुआ" (अन्य / वारंट keep their own ending);
+  HCourt prints "मा0 उच्च न्यायालय खंडपीठ लखनऊ" / "मा0 उच्च न्यायालय इलाहाबाद" (heading + body; was "…जनपद लखनऊ / जनपद प्रयागराज"); Purpose
+  quick list (जमानत प्रार्थना पत्र की पैरवी हेतु / शपथ पत्र / आख्या दाखिल करने हेतु / केस डायरी सहित उपस्थित होने हेतु / रिट याचिका की पैरवी हेतु).
+  QuickFillChips look = owner's layout B: one bordered list, full-width row per word, "＋" → green "✓" + tint when it is the box text.
   वारंट अ0सं0 / धारा optional (owner, option क; seed_version 9, backup gd_rawangi_samanya_v8_before_fir_sec_optional.json): WFir / WSec
   is_required 0 + "(वैकल्पिक)"; empty → left out of the heading ("सम्बन्धित मु0अ0सं0 … धारा …" / "सम्बन्धित धारा …" / nothing) and the body
   ("अ0सं0 …", "धारा …"). न्यायालय का नाम + वाद सं0 stay required. Test in scripts/test_rawangi.ts.

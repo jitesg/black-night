@@ -845,7 +845,7 @@ const FormatKeyField = forwardRef<View, FormatKeyInputProps>(
   }
 );
 
-// ── Quick-fill chips under a typed box (owner, रवानगी "कहाँ रवाना हो रहे"): key option {"quick": ["क्षेत्र", …]} — a tap puts that
+// ── Quick-fill list under a typed box (owner, रवानगी "कहाँ रवाना हो रहे" / "किस काम से"): key option {"quick": ["क्षेत्र", …]} — a tap puts that
 //    word in the box; the officer may type more after it (e.g. "गैर जनपद लखनऊ"). Display only — the box value is what prints.
 
 /** The key's quick-fill words ({"quick": [...]}); [] when none. */
@@ -864,10 +864,12 @@ function QuickFillChips({ options, value, onPick }: { options: string[]; value: 
   const t = THEME[colorScheme === 'dark' ? 'dark' : 'light'];
   if (!options.length) return null;
   const green = colorScheme === 'dark' ? '#4ADE80' : '#15803D';
+  const tint = colorScheme === 'dark' ? '#16261D' : '#F1F7F3';
   const cur = String(value ?? '').trim();
+  // owner, layout B: one full-width row per word (long phrases stay on one tidy line), "＋" → "✓" when it is the box text
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
-      {options.map((o) => {
+    <View style={{ marginTop: 8, borderWidth: 1, borderColor: t.border, borderRadius: 12, overflow: 'hidden', backgroundColor: t.card }}>
+      {options.map((o, i) => {
         const on = cur === o;
         return (
           <Pressable
@@ -875,11 +877,12 @@ function QuickFillChips({ options, value, onPick }: { options: string[]; value: 
             onPress={() => onPick(o)}
             accessibilityLabel={`${o} भरें`}
             style={{
-              borderWidth: on ? 1.5 : 1, borderColor: on ? green : t.border, backgroundColor: t.card,
-              borderRadius: 999, paddingHorizontal: 11, paddingVertical: 4,
+              flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 8,
+              borderTopWidth: i ? 1 : 0, borderTopColor: t.border, backgroundColor: on ? tint : t.card,
             }}
           >
-            <Text style={{ fontSize: 12.5, color: on ? green : t.foreground, fontWeight: on ? '700' : '400' }}>{o}</Text>
+            <Text style={{ width: 14, fontSize: 14, fontWeight: '700', color: green }}>{on ? '✓' : '＋'}</Text>
+            <Text style={{ flex: 1, fontSize: 13.5, lineHeight: 20, color: on ? green : t.foreground, fontWeight: on ? '700' : '400' }}>{o}</Text>
           </Pressable>
         );
       })}
