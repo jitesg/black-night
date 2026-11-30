@@ -587,6 +587,15 @@ detailed working log. Keep the guide up to date when the architecture changes.
   "21." / "81." (seed_version +1; backup docs/format-backups/pp_lat_long_before_decimal.json). The केस डायरी निरीक्षण घटना स्थल LAT / LONG keep 26. / 81.
 - Format field type "decimal" (FormatKeyInput → Input type 'decimal': digits + one "."; for अक्षांश / देशान्तर). "number" strips the "." — never use
   it for lat/long. ✕ / 📋 on every typed format box except date.
+- टाइप करते समय वाक्य (owner, sample C + ⛶ पूरा देखें approved; ALL formats): while a typed format box (text / multiline / number / decimal,
+  incl. the मु0अ0सं0 / न्यायालय / सेवा में boxes) has focus, a green strip between its label and the box shows the report sentence it goes into,
+  typed part yellow, empty → "______" (amber); "⛶ पूरा देखें" → full-screen sheet (white paper, this box yellow, other filled boxes green, scrolled to
+  it; "✎ खाने पर वापस" / ✕ / back refocus the box). Display only — the report is built as before. Rules pure `src/lib/liveSentence.ts` (tests
+  `scripts/test_live_sentence.ts`): values wrapped in private-use marks U+E000–E003 (`wrapValues`, retry with only the current box), `sentenceSegments`
+  (previous "।" / line → next "।" / line, long sides cut with …), `fullSegments`. UI `components/formats/LiveSentence.tsx`: `LiveTemplateProvider`
+  (template, title, extra = workspace pills) in formats/fill, प्रार्थना पत्र + न्यायालय fill-format and the केस डायरी कार्यवाही panel; `useLiveSentence`
+  in FormatKeyField (input.tsx) → Input `aboveBox` slot + ref / onFocus / onBlur (wrappers FormatCase/Court/SewaInput get `live`). Report rebuilt
+  150 ms after typing stops. Box not in the report yet (a choice / list hides it) → muted note instead of a sentence.
 - Format tick look (owner, design B): `FormatKeyCheckboxInput` = a row with title + small ⓘ (`HintLink iconOnly`) and a muted note under it
   (`splitTickLabel`: text before the first ":" / "—" / "(…)" = title, never inside a quote), on / off switch on the right; no bold green label /
   thick border any more. Value unchanged.

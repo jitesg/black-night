@@ -39,6 +39,7 @@ import {
 } from '@/lib/globalKeyEngine';
 import { validateRequiredFields, clearFieldError } from '@/lib/templateValidation';
 import { FormatKeyInput, keyHint } from '@/components/ui/input';
+import { LiveTemplateProvider } from '@/components/formats/LiveSentence';
 import { AccusedGroupInput, initAccusedGroup, parseAccusedGroup } from '@/components/ui/AccusedGroupInput';
 import { PersonGroupInput, initPersonGroup, parsePersonGroup } from '@/components/ui/PersonGroupInput';
 // Button kept for other potential uses; generate CTA uses Pressable directly
@@ -556,7 +557,8 @@ export default function FillScreen() {
               </Text>
             </View>
           ) : dynamicKeys.length > 0 ? (
-            <>
+            // टाइप करते समय वाक्य (owner): fields show their report sentence while typed in
+            <LiveTemplateProvider template={format?.vivran ?? ''} title={format?.title} extra={autoValues}>
               {/* (the "नीचे दिए क्षेत्र भरें" heading was removed — owner: it said nothing the boxes don't) */}
               {dynamicKeys.filter((key) => isKeyVisible(key, values)).map((key) =>
                 key.field_type === 'accused_group' ? (
@@ -600,7 +602,7 @@ export default function FillScreen() {
                   />
                 )
               )}
-            </>
+            </LiveTemplateProvider>
           ) : null}
 
           {/* ── Auto-filled Global Keys pill row (shared, editable — owner) ── */}

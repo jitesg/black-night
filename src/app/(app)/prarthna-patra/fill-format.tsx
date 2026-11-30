@@ -31,6 +31,7 @@ import { generateReport } from '@/lib/templateEngine';
 import { resolveGlobalKeys, filterDynamicKeys, GLOBAL_KEY_LABELS, fillWorkspaceDefault, emptyWorkspaceKeys, isWorkspaceKey, withEmptyWorkspaceKeys } from '@/lib/globalKeyEngine';
 import { validateRequiredFields, clearFieldError } from '@/lib/templateValidation';
 import { FormatKeyInput, keyHint } from '@/components/ui/input';
+import { LiveTemplateProvider } from '@/components/formats/LiveSentence';
 import { saveReportRecord } from '@/lib/db/reportRecordRepo';
 import { clearFillDraft, loadFillDraft, saveFillDraft } from '@/lib/fillDraft';
 import { DraftResumeBanner } from '@/components/common/DraftResumeBanner';
@@ -300,7 +301,8 @@ export default function PPFillFormatScreen() {
               </Text>
             </View>
           ) : dynamicKeys.length > 0 ? (
-            <>
+            // टाइप करते समय वाक्य (owner): fields show their report sentence while typed in
+            <LiveTemplateProvider template={format?.vivran ?? ''} title={format?.title} extra={autoValues}>
               {/* (the "नीचे दिए क्षेत्र भरें" heading was removed — owner: it said nothing the boxes don't) */}
               {dynamicKeys.filter((key) => isKeyVisible(key, values)).map((key) =>
                 key.field_type === 'accused_group' ? (
@@ -344,7 +346,7 @@ export default function PPFillFormatScreen() {
                   />
                 )
               )}
-            </>
+            </LiveTemplateProvider>
           ) : null}
 
           {/* Auto-filled global keys — editable (owner): the edit goes into the report, not into the settings */}

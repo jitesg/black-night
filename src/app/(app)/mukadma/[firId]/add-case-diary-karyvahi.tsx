@@ -21,6 +21,7 @@ import {
 } from 'react-native';
 import { DocumentEditor } from '@/components/common/DocumentEditor';
 import { FormatKeyInput, keyHint } from '@/components/ui/input';
+import { LiveTemplateProvider } from '@/components/formats/LiveSentence';
 import { saveReportRecord } from '@/lib/db/reportRecordRepo';
 import { useLocalSearchParams, useFocusEffect, router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -224,6 +225,8 @@ function FormatFillPanel({
       {loadingKeys ? (
         <View className="py-8 items-center"><ActivityIndicator size="small" color="#7C3AED" /></View>
       ) : (
+        // टाइप करते समय वाक्य (owner): fields show their report sentence while typed in
+        <LiveTemplateProvider template={format.vivran ?? ''} title={format.title}>
         <View className="px-4 py-4 gap-4">
           {dynKeys.length === 0 ? (
             <Text className="text-xs text-muted-foreground text-center py-2">No variable fields — tap Generate to use as-is.</Text>
@@ -278,6 +281,7 @@ function FormatFillPanel({
             <Text className="text-white text-sm font-bold">Generate &amp; Fill</Text>
           </Pressable>
         </View>
+        </LiveTemplateProvider>
       )}
     </View>
     </FirPeopleContext.Provider>

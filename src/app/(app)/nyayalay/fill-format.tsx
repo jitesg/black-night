@@ -36,6 +36,7 @@ import { generateReport } from '@/lib/templateEngine';
 import { resolveGlobalKeys, filterDynamicKeys, fillWorkspaceDefault, GLOBAL_KEY_LABELS, resolveNyayalayKeys, NYAYALAY_KEY_LABELS, emptyWorkspaceKeys, isWorkspaceKey, withEmptyWorkspaceKeys } from '@/lib/globalKeyEngine';
 import { validateRequiredFields, clearFieldError } from '@/lib/templateValidation';
 import { FormatKeyInput, keyHint } from '@/components/ui/input';
+import { LiveTemplateProvider } from '@/components/formats/LiveSentence';
 import { AccusedGroupInput, initAccusedGroup } from '@/components/ui/AccusedGroupInput';
 import { PersonGroupInput, initPersonGroup } from '@/components/ui/PersonGroupInput';
 import { saveReportRecord } from '@/lib/db/reportRecordRepo';
@@ -298,7 +299,8 @@ export default function NyayalayFillFormatScreen() {
               </Text>
             </View>
           ) : dynamicKeys.length > 0 ? (
-            <>
+            // टाइप करते समय वाक्य (owner): fields show their report sentence while typed in
+            <LiveTemplateProvider template={format?.vivran ?? ''} title={format?.title} extra={allAutoFilled}>
               <Text className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
                 {t('nyayalay.format.fillRequiredDetails')}
               </Text>
@@ -344,7 +346,7 @@ export default function NyayalayFillFormatScreen() {
                   />
                 )
               )}
-            </>
+            </LiveTemplateProvider>
           ) : null}
 
           {/* Auto-filled keys (workspace + nyayalay document combined) — editable (owner); edits go into the report only */}

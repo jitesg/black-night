@@ -48,6 +48,7 @@ import { CourtSuggest } from '@/components/common/CourtSuggest';
 import { isCourtKey } from '@/lib/courtNames';
 import { changedLineIndex, isSewaKey, replaceLine } from '@/lib/sewaNames';
 import type { CaseHit } from '@/lib/db/peopleRegistryRepo';
+import { useLiveSentence, type LiveSentenceBinding } from '@/components/formats/LiveSentence';
 import { dateFormatOf, daysBetweenInclusive, daysSpecOf, formatDateValue, toIsoDate } from '@/lib/formatDerived';
 
 // ─── Input Type Definitions ───────────────────────────────────────────────────
@@ -235,6 +236,8 @@ export interface InputProps {
 
   /** ✕ / 📋 inside the filled box (name / father / address fields). */
   clearCopy?: boolean;
+  /** shown between the label and the box (format boxes: the live report sentence — components/formats/LiveSentence.tsx) */
+  aboveBox?: React.ReactNode;
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -274,6 +277,7 @@ export const Input = memo(forwardRef<TextInput, InputProps>(function Input(
     containerStyle,
     className,
     clearCopy,
+    aboveBox,
   },
   ref
 ) {
@@ -429,6 +433,8 @@ export const Input = memo(forwardRef<TextInput, InputProps>(function Input(
           </Text>
         </LabelWithHint>
       ) : null}
+
+      {aboveBox}
 
       {/* Input row */}
       <Pressable
@@ -604,6 +610,8 @@ const FormatKeyField = forwardRef<View, FormatKeyInputProps>(
     const required = Boolean(keyDef.is_required);
     // "ⓘ कैसे भरें?" at the right end of the label line (owner, design B)
     const hint = keyHint(keyDef.dropdown_options, fieldType);
+    // टाइप करते समय वाक्य (owner): the report sentence above a typed box while it has focus — null for other field types
+    const live = useLiveSentence(keyDef, value, allValues, allKeys);
 
     // ── कुल दिवस (owner): worked out from two dates, locked — the report gets it from formatDerived ──
     const daysSpec = daysSpecOf(keyDef.dropdown_options);
@@ -768,6 +776,7 @@ const FormatKeyField = forwardRef<View, FormatKeyInputProps>(
           required={required}
           inputType={inputType}
           multilineProps={multilineLines !== undefined ? (autoGrow ? { autoGrow: true } : { numberOfLines: multilineLines }) : {}}
+          live={live}
         />
       );
     }
@@ -785,6 +794,7 @@ const FormatKeyField = forwardRef<View, FormatKeyInputProps>(
           required={required}
           inputType={inputType}
           multilineProps={multilineLines !== undefined ? (autoGrow ? { autoGrow: true } : { numberOfLines: multilineLines }) : {}}
+          live={live}
         />
       );
     }
@@ -806,6 +816,7 @@ const FormatKeyField = forwardRef<View, FormatKeyInputProps>(
           required={required}
           inputType={inputType}
           multilineProps={multilineLines !== undefined ? (autoGrow ? { autoGrow: true } : { numberOfLines: multilineLines }) : {}}
+          live={live}
         />
       );
     }
@@ -822,6 +833,10 @@ const FormatKeyField = forwardRef<View, FormatKeyInputProps>(
           required={required}
           // ✕ / 📋 in every typed format box (owner)
           clearCopy={inputType !== 'date'}
+          ref={live?.inputRef}
+          onFocus={live?.onFocus}
+          onBlur={live?.onBlur}
+          aboveBox={live?.aboveBox}
           {...(multilineLines !== undefined ? (autoGrow ? { autoGrow: true } : { numberOfLines: multilineLines }) : {})}
         />
       </View>
@@ -843,7 +858,8 @@ const FormatCaseInput = forwardRef<View, {
   keyDef: FormatKeyDef; value: string; onChange: (keyName: string, value: string) => void; error?: string;
   role: 'no' | 'sec'; partnerKey?: string; displayLabel: string; hint?: string; required: boolean; inputType: InputType;
   multilineProps: { autoGrow?: boolean; numberOfLines?: number };
-}>(({ keyDef, value, onChange, error, role, partnerKey, displayLabel, hint, required, inputType, multilineProps }, ref) => {
+  live?: LiveSentenceBinding | null;
+}>(({ keyDef, value, onChange, error, role, partnerKey, displayLabel, hint, required, inputType, multilineProps, live }, ref) => {
   const [focused, setFocused] = useState(false);
   const blurTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (blurTimer.current) clearTimeout(blurTimer.current); }, []);
@@ -862,8 +878,10 @@ const FormatCaseInput = forwardRef<View, {
         placeholder={keyPlaceholder(keyDef.dropdown_options) ?? (isMarkerDefault(keyDef.default_value) ? undefined : keyDef.default_value) ?? `Enter ${displayLabel}`}
         value={value}
         onChangeText={(v) => onChange(keyDef.key_name, v)}
-        onFocus={() => { if (blurTimer.current) clearTimeout(blurTimer.current); setFocused(true); }}
-        onBlur={() => { blurTimer.current = setTimeout(() => setFocused(false), 200); }}
+        onFocus={() => { if (blurTimer.current) clearTimeout(blurTimer.current); setFocused(true); live?.onFocus(); }}
+        onBlur={() => { blurTimer.current = setTimeout(() => setFocused(false), 200); live?.onBlur(); }}
+        ref={live?.inputRef}
+        aboveBox={live?.aboveBox}
         errorText={error}
         required={required}
         clearCopy
@@ -881,7 +899,8 @@ const FormatCourtInput = forwardRef<View, {
   keyDef: FormatKeyDef; value: string; onChange: (keyName: string, value: string) => void; error?: string;
   displayLabel: string; hint?: string; required: boolean; inputType: InputType;
   multilineProps: { autoGrow?: boolean; numberOfLines?: number };
-}>(({ keyDef, value, onChange, error, displayLabel, hint, required, inputType, multilineProps }, ref) => {
+  live?: LiveSentenceBinding | null;
+}>(({ keyDef, value, onChange, error, displayLabel, hint, required, inputType, multilineProps, live }, ref) => {
   const [focused, setFocused] = useState(false);
   const blurTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (blurTimer.current) clearTimeout(blurTimer.current); }, []);
@@ -894,8 +913,10 @@ const FormatCourtInput = forwardRef<View, {
         placeholder={keyPlaceholder(keyDef.dropdown_options) ?? (isMarkerDefault(keyDef.default_value) ? undefined : keyDef.default_value) ?? `Enter ${displayLabel}`}
         value={value}
         onChangeText={(v) => onChange(keyDef.key_name, v)}
-        onFocus={() => { if (blurTimer.current) clearTimeout(blurTimer.current); setFocused(true); }}
-        onBlur={() => { blurTimer.current = setTimeout(() => setFocused(false), 200); }}
+        onFocus={() => { if (blurTimer.current) clearTimeout(blurTimer.current); setFocused(true); live?.onFocus(); }}
+        onBlur={() => { blurTimer.current = setTimeout(() => setFocused(false), 200); live?.onBlur(); }}
+        ref={live?.inputRef}
+        aboveBox={live?.aboveBox}
         errorText={error}
         required={required}
         clearCopy
@@ -915,7 +936,8 @@ const FormatSewaInput = forwardRef<View, {
   keyDef: FormatKeyDef; value: string; onChange: (keyName: string, value: string) => void; error?: string;
   displayLabel: string; hint?: string; required: boolean; inputType: InputType;
   multilineProps: { autoGrow?: boolean; numberOfLines?: number };
-}>(({ keyDef, value, onChange, error, displayLabel, hint, required, inputType, multilineProps }, ref) => {
+  live?: LiveSentenceBinding | null;
+}>(({ keyDef, value, onChange, error, displayLabel, hint, required, inputType, multilineProps, live }, ref) => {
   const [focused, setFocused] = useState(false);
   const [line, setLine] = useState(0);
   const blurTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -931,8 +953,10 @@ const FormatSewaInput = forwardRef<View, {
         placeholder={keyPlaceholder(keyDef.dropdown_options) ?? (isMarkerDefault(keyDef.default_value) ? undefined : keyDef.default_value) ?? `Enter ${displayLabel}`}
         value={value}
         onChangeText={(v) => { setLine(changedLineIndex(String(value ?? ''), v)); onChange(keyDef.key_name, v); }}
-        onFocus={() => { if (blurTimer.current) clearTimeout(blurTimer.current); setFocused(true); }}
-        onBlur={() => { blurTimer.current = setTimeout(() => setFocused(false), 200); }}
+        onFocus={() => { if (blurTimer.current) clearTimeout(blurTimer.current); setFocused(true); live?.onFocus(); }}
+        onBlur={() => { blurTimer.current = setTimeout(() => setFocused(false), 200); live?.onBlur(); }}
+        ref={live?.inputRef}
+        aboveBox={live?.aboveBox}
         errorText={error}
         required={required}
         clearCopy
