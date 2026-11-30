@@ -2,14 +2,14 @@
  * Security & Privacy Screen
  */
 import { useState } from 'react';
-import { View, Text, Pressable, ScrollView, Switch, Modal } from 'react-native';
+import { View, Text, Pressable, ScrollView, Switch } from 'react-native';
 import { Lock, KeyRound, Fingerprint, Timer, EyeOff, ChevronDown, Check } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useSettingsStore, type SettingsState } from '@/hooks/useSettingsStore';
 import { AppHeader } from '@/components/ui/ds/AppHeader';
 import { hasAppLockPinSet, touchAppLockSession } from '@/lib/appLockAuth';
 import { router } from 'expo-router';
-import { NAV_BAR_INSET } from '@/lib/navBarInset';
+import { AppSheet } from '@/components/common/AppSheet';
 import { SecurityCheckCard } from '@/components/settings/SecurityCheckCard';
 
 export type TimeoutVal = SettingsState['autoLockTimeout'];
@@ -178,10 +178,7 @@ export default function SecurityScreen() {
       </ScrollView>
 
       {/* Timeout picker modal */}
-      <Modal visible={timeoutOpen} transparent animationType="fade" onRequestClose={() => setTimeoutOpen(false)}>
-        <Pressable style={{ paddingBottom: NAV_BAR_INSET, flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }} onPress={() => setTimeoutOpen(false)}>
-          <View className="bg-card rounded-t-3xl px-4 pt-4 pb-10">
-            <Text className="text-base font-bold text-foreground mb-4 text-center">{t('settings.security.timeout')}</Text>
+      <AppSheet visible={timeoutOpen} onClose={() => setTimeoutOpen(false)} title={t('settings.security.timeout')} contentStyle={{ paddingTop: 4 }}>
             {TIMEOUT_OPTIONS.map((opt) => (
               <Pressable
                 key={opt.value}
@@ -192,9 +189,7 @@ export default function SecurityScreen() {
                 {opt.value === settings.autoLockTimeout && <Check size={16} color='#2563EB' />}
               </Pressable>
             ))}
-          </View>
-        </Pressable>
-      </Modal>
+      </AppSheet>
     </View>
   );
 }

@@ -952,8 +952,13 @@ detailed working log. Keep the guide up to date when the architecture changes.
   SopChecklistTab note editor (centre popup → sheet, buttons in footer). Batch 2 done (look only): FilterSheet (सब हटाएँ / लागू करें = footer),
   AttachmentsSection (add / hold menu / delete confirm — the last two were fade popups), PeopleSuggest "+n जगह" (buttons = footer), FardTypePickerSheet,
   FardCheckSheet (प्रकार बदलें = headerRight), PhraseLibraryModal (height 0.92, scroll false; its own KeyboardAvoidingView dropped — AppSheet lifts it),
-  FIR details "SOP चुनें" (height 0.85, list flex 1). Batch 3 = कैसे भरें, sentence field, ⓘ जानकारी, समय चुनें, SOP समझें, settings sheets.
-  New sheets: use AppSheet.
+  FIR details "SOP चुनें" (height 0.85, list flex 1). Batch 3 done: FieldHintLink "कैसे भरें" (ⓘ circle = icon, field name = title, "कैसे भरें" =
+  subtitle, समझ गया = footer), SentenceFieldInput slot sheet (its own keyboard listener dropped; ठीक है = footer, not for choice slots), FormatInfoSheet
+  (blue bar → AppSheet header; 🔍 = headerRight round button; 🔍 open keeps the fixed 90 % height; प्रारूप भरें → = footer; note content keeps the
+  blue docx design), TimePickerModal (fade centre-bottom → sheet, scroll false so the wheels keep their own scroll; रद्द / ठीक है = footer), SOP समझें
+  "केस चुनें", settings सुरक्षा timeout + रिमाइंडर option sheets. Step 7 complete — not moved on purpose: AI full-screen panels, DocumentEditor /
+  A4 previews / LiveSentence full view (full screen), DatePickerModal, CardActionMenu / ⋮ popups, SopChecklistTab centre case picker, office ui2 sheet
+  (already right), developer screens. New sheets: use AppSheet.
 - Optimisation pass (owner, no behaviour change): 30 unreferenced files removed (unused rn-reusables `components/ui/*` like card/dialog/
   select/tabs…, ModuleHeader, ScreenHeader, ctx.tsx, formatColors, assertUniqueKeys, withRepoLogger, ConversationMemoryEngine) +
   186 unused import bindings (bundle module list checked identical via source map). Kept on purpose: `*Types.ts` (type-only), the

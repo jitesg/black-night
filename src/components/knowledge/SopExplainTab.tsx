@@ -12,7 +12,7 @@
  */
 import { crimeTypeLabel } from '@/lib/db/checklistRepo';
 import React, { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, forwardRef } from 'react';
-import { View, Text, Pressable, ScrollView, Modal, type LayoutChangeEvent } from 'react-native';
+import { View, Text, Pressable, ScrollView, type LayoutChangeEvent } from 'react-native';
 import { useColorScheme } from 'nativewind';
 import { CheckSquare, Square, ChevronDown, ChevronUp, ArrowRight, Check } from 'lucide-react-native';
 import { THEME } from '@/lib/theme';
@@ -21,7 +21,7 @@ import { type SopStep } from '@/ai/sopIndex';
 import { getChecklist, setStepDone } from '@/lib/db/sopChecklistRepo';
 import { getAllFIRs, type FIR } from '@/lib/db/firRepo';
 import { getSopQaKnown, setSopQaKnown } from '@/lib/db/sopMediaRepo';
-import { NAV_BAR_INSET } from '@/lib/navBarInset';
+import { AppSheet } from '@/components/common/AppSheet';
 
 const BLUE = '#2563EB';
 const RED = '#DC2626';
@@ -546,11 +546,7 @@ export const SopExplainTab = forwardRef<SopExplainTabHandle, Props>(function Sop
       </Text>
 
       {/* case picker */}
-      <Modal visible={casePickerOpen} transparent animationType="fade" onRequestClose={() => setCasePickerOpen(false)}>
-        <Pressable className="flex-1 justify-end" style={{ paddingBottom: NAV_BAR_INSET, backgroundColor: 'rgba(0,0,0,0.4)' }} onPress={() => setCasePickerOpen(false)}>
-          <View className="bg-card rounded-t-3xl px-4 pt-4 pb-8" style={{ maxHeight: '70%' }}>
-            <Text className="text-base font-bold text-foreground text-center mb-3">केस चुनें</Text>
-            <ScrollView>
+      <AppSheet visible={casePickerOpen} onClose={() => setCasePickerOpen(false)} title="केस चुनें" maxHeightRatio={0.7} contentStyle={{ paddingTop: 4 }}>
               {[{ id: null as string | null, label: 'बिना केस (सामान्य)' }, ...cases.map((c) => ({ id: c.id as string | null, label: `FIR ${c.fir_number} (${crimeTypeLabel(c.crime_type)})` }))].map((o) => (
                 <Pressable
                   key={o.id ?? 'none'}
@@ -561,10 +557,7 @@ export const SopExplainTab = forwardRef<SopExplainTabHandle, Props>(function Sop
                   {o.id === selectedCaseId && <Check size={16} color={C.primary} />}
                 </Pressable>
               ))}
-            </ScrollView>
-          </View>
-        </Pressable>
-      </Modal>
+      </AppSheet>
     </View>
   );
 });

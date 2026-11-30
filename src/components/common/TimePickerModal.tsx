@@ -4,12 +4,12 @@
  */
 import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Modal, Pressable, ScrollView, Text, View,
+  Pressable, ScrollView, Text, View,
   type NativeScrollEvent, type NativeSyntheticEvent,
 } from 'react-native';
 import { useColorScheme } from 'nativewind';
 import { THEME } from '@/lib/theme';
-import { NAV_BAR_INSET } from '@/lib/navBarInset';
+import { AppSheet } from '@/components/common/AppSheet';
 
 interface Props {
   visible: boolean;
@@ -147,12 +147,30 @@ export function TimePickerModal({ visible, value, title = 'समय चुन�
   };
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={{ paddingBottom: NAV_BAR_INSET, flex: 1, justifyContent: 'flex-end' }}>
-        <Pressable style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.45)' }} onPress={onClose} />
-        <View style={{ backgroundColor: c.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 18, paddingBottom: 34 }}>
-          <Text style={{ color: c.foreground, fontSize: 16, fontWeight: '700', textAlign: 'center' }}>{title}</Text>
-          <Text style={{ color: accentColor, fontSize: 15, fontWeight: '700', textAlign: 'center', marginTop: 4 }}>
+    <AppSheet
+      visible={visible}
+      onClose={onClose}
+      title={title}
+      // the hour / minute wheels are ScrollViews of their own — no outer scroll around them
+      scroll={false}
+      footer={
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <Pressable
+              onPress={onClose}
+              style={{ flex: 1, height: 48, borderRadius: 12, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center' }}
+            >
+              <Text style={{ color: c.foreground, fontWeight: '600' }}>रद्द करें</Text>
+            </Pressable>
+            <Pressable
+              onPress={confirm}
+              style={{ flex: 1, height: 48, borderRadius: 12, backgroundColor: accentColor, alignItems: 'center', justifyContent: 'center' }}
+            >
+              <Text style={{ color: '#fff', fontWeight: '700' }}>ठीक है</Text>
+            </Pressable>
+          </View>
+      }
+    >
+          <Text style={{ color: accentColor, fontSize: 15, fontWeight: '700', textAlign: 'center' }}>
             {sel.h12}:{String(sel.m).padStart(2, '0')} {sel.pm ? 'PM' : 'AM'}
           </Text>
 
@@ -203,23 +221,6 @@ export function TimePickerModal({ visible, value, title = 'समय चुन�
               })}
             </View>
           </View>
-
-          <View style={{ flexDirection: 'row', gap: 10, marginTop: 18 }}>
-            <Pressable
-              onPress={onClose}
-              style={{ flex: 1, height: 48, borderRadius: 12, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center' }}
-            >
-              <Text style={{ color: c.foreground, fontWeight: '600' }}>रद्द करें</Text>
-            </Pressable>
-            <Pressable
-              onPress={confirm}
-              style={{ flex: 1, height: 48, borderRadius: 12, backgroundColor: accentColor, alignItems: 'center', justifyContent: 'center' }}
-            >
-              <Text style={{ color: '#fff', fontWeight: '700' }}>ठीक है</Text>
-            </Pressable>
-          </View>
-        </View>
-      </View>
-    </Modal>
+    </AppSheet>
   );
 }

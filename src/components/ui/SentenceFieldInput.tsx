@@ -7,12 +7,12 @@
  */
 import 'expo-sqlite/localStorage/install';
 import { LabelWithHint } from './FieldHintLink';
-import React, { forwardRef, useEffect, useMemo, useState } from 'react';
-import { Keyboard, Modal, Pressable, ScrollView, Text, TextInput, View, type TextStyle } from 'react-native';
+import React, { forwardRef, useMemo, useState } from 'react';
+import { Pressable, ScrollView, Text, TextInput, View, type TextStyle } from 'react-native';
 import { useColorScheme } from 'nativewind';
 import { T } from '@/lib/typography';
 import { THEME } from '@/lib/theme';
-import { NAV_BAR_INSET } from '@/lib/navBarInset';
+import { AppSheet } from '@/components/common/AppSheet';
 import { generateReport, type KeyDefForRender } from '@/lib/templateEngine';
 import {
   findCard, parseSentenceConfig, parseSentenceValue, pendingSlots, serializeSentenceValue,
@@ -204,13 +204,7 @@ function SlotSheet({ name, cfg, current, onClose, onDone }: {
   const isExtra = name === '__extra';
   const slot = isExtra ? { label: cfg.extraLabel ?? 'और कुछ लिखें', type: 'multiline' as const } : (cfg.slots[name] ?? {});
   const [text, setText] = useState(current);
-  const [kb, setKb] = useState(0);
   const recent = useMemo(() => (!isExtra && slot.remember ? loadRecent(name) : []), [isExtra, slot.remember, name]);
-  useEffect(() => {
-    const a = Keyboard.addListener('keyboardDidShow', (e) => setKb(e.endCoordinates?.height ?? 0));
-    const b = Keyboard.addListener('keyboardDidHide', () => setKb(0));
-    return () => { a.remove(); b.remove(); };
-  }, []);
   const chip = (label: string, on: boolean, onPress: () => void) => (
     <Pressable key={label} onPress={onPress}
       style={{ paddingHorizontal: 13, paddingVertical: 7, borderRadius: 18, borderWidth: on ? 2 : 1, borderColor: on ? green : c.border, backgroundColor: on ? `${green}14` : c.background }}>
@@ -220,11 +214,17 @@ function SlotSheet({ name, cfg, current, onClose, onDone }: {
   const yesterday = todayDmy(new Date(Date.now() - 86400000));
 
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
-      <Pressable onPress={onClose} style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.55)' }} />
-      <View style={{ backgroundColor: c.card, borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 16, gap: 10, paddingBottom: 16 + Math.max(NAV_BAR_INSET, kb) }}>
-        <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: c.border, alignSelf: 'center' }} />
-        <Text style={{ fontSize: 16, lineHeight: 25, fontWeight: '700', color: c.foreground }}>{('title' in slot && slot.title) || slot.label || name}</Text>
+    <AppSheet
+      visible
+      onClose={onClose}
+      title={('title' in slot && slot.title) || slot.label || name}
+      footer={slot.type === 'choice' ? undefined : (
+            <Pressable onPress={() => onDone(text)} style={{ backgroundColor: green, borderRadius: 12, paddingVertical: 12, alignItems: 'center' }}>
+              <Text style={{ color: dark ? '#052E16' : '#FFFFFF', fontSize: 15, lineHeight: 22, fontWeight: '700' }}>ठीक है</Text>
+            </Pressable>
+      )}
+    >
+      <View style={{ gap: 10 }}>
 
         {slot.type === 'choice' ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -261,12 +261,9 @@ function SlotSheet({ name, cfg, current, onClose, onDone }: {
                 </View>
               </>
             ) : null}
-            <Pressable onPress={() => onDone(text)} style={{ backgroundColor: green, borderRadius: 12, paddingVertical: 12, alignItems: 'center', marginTop: 4 }}>
-              <Text style={{ color: dark ? '#052E16' : '#FFFFFF', fontSize: 15, lineHeight: 22, fontWeight: '700' }}>ठीक है</Text>
-            </Pressable>
           </>
         )}
       </View>
-    </Modal>
+    </AppSheet>
   );
 }

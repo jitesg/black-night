@@ -4,11 +4,11 @@
  * question-answer table — and "प्रारूप भरें →" at the bottom. Dark theme uses darker shades of the same colours.
  */
 import React from 'react';
-import { Modal, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
-import { Search, X } from 'lucide-react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Search } from 'lucide-react-native';
 import { useColorScheme } from 'nativewind';
 import { THEME } from '@/lib/theme';
-import { NAV_BAR_INSET } from '@/lib/navBarInset';
+import { AppSheet } from '@/components/common/AppSheet';
 import { getFormatInfo } from '@/lib/formatInfo';
 import { InfoBlocksView, INFO_DARK, INFO_LIGHT } from '@/components/common/InfoBlocksView';
 import { InfoSearchBox, useInfoSearch } from '@/components/common/InfoSearch';
@@ -20,36 +20,42 @@ export function FormatInfoSheet({ formatId, visible, onClose, onFill }: {
   const dark = colorScheme === 'dark';
   const th = THEME[dark ? 'dark' : 'light'];
   const C = dark ? INFO_DARK : INFO_LIGHT;
-  const { height } = useWindowDimensions();
   const info = visible ? getFormatInfo(formatId) : null;
   const search = useInfoSearch(info?.blocks);
   if (!visible) return null;
   const txt = { fontSize: 15, lineHeight: 25, color: th.foreground };
 
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
-      <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.45)', paddingBottom: NAV_BAR_INSET }}>
-        <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel="बंद करें" />
-        {/* 🔍 open → fixed height (owner's bug: the sheet shrank and jumped with every letter, and collapsed when nothing matched) */}
-        <View style={{ ...(search.open ? { height: height * 0.9 } : { maxHeight: height * 0.9 }), backgroundColor: th.card, borderTopLeftRadius: 22, borderTopRightRadius: 22, overflow: 'hidden' }}>
-          <View style={{ alignItems: 'center', paddingVertical: 8 }}>
-            <View style={{ width: 44, height: 5, borderRadius: 3, backgroundColor: th.border }} />
-          </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: C.navy, paddingHorizontal: 16, paddingVertical: 10 }}>
-            <Text style={{ flex: 1, fontSize: 15, fontWeight: '700', color: C.headText }}>ⓘ प्रारूप की जानकारी</Text>
-            {search.long ? (
-              <Pressable onPress={search.toggle} hitSlop={12} accessibilityLabel="इस पन्ने में खोजें" style={{ marginRight: 14 }}>
-                <Search size={20} color={C.headText} />
-              </Pressable>
-            ) : null}
-            <Pressable onPress={onClose} hitSlop={12} accessibilityLabel="बंद करें"><X size={20} color={C.headText} /></Pressable>
-          </View>
+    <AppSheet
+      visible
+      onClose={onClose}
+      // 🔍 open → fixed height (owner's bug: the sheet shrank and jumped with every letter, and collapsed when nothing matched)
+      {...(search.open ? { height: 0.9 } : { maxHeightRatio: 0.9 })}
+      scroll={false}
+      contentStyle={{ paddingHorizontal: 0, paddingTop: 0, paddingBottom: 0 }}
+      title="ⓘ प्रारूप की जानकारी"
+      headerRight={search.long ? (
+        <Pressable onPress={search.toggle} hitSlop={12} accessibilityLabel="इस पन्ने में खोजें"
+          style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: search.open ? C.infoBg : th.muted }}>
+          <Search size={18} color={search.open ? C.navyText : th.mutedForeground} />
+        </Pressable>
+      ) : null}
+      footer={onFill ? (
+            <Pressable
+              onPress={() => { onClose(); onFill(); }}
+              accessibilityRole="button"
+              style={{ backgroundColor: C.navy, borderRadius: 12, paddingVertical: 12, alignItems: 'center' }}
+            >
+              <Text style={{ color: C.headText, fontSize: 15, fontWeight: '700' }}>प्रारूप भरें →</Text>
+            </Pressable>
+      ) : undefined}
+    >
           {search.open ? (
             <View style={{ paddingHorizontal: 16, paddingTop: 10 }}>
               <InfoSearchBox q={search.q} setQ={search.setQ} count={search.count} active={search.active} onClose={search.close} autoFocus />
             </View>
           ) : null}
-          <ScrollView style={search.open ? { flex: 1 } : undefined} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 8 }}>
+          <ScrollView style={search.open ? { flex: 1 } : { flexShrink: 1 }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 8 }}>
             {info && search.active && !search.count ? (
               // nothing matched: say so where the text was + one tap back to the whole note
               <View style={{ alignItems: 'center', paddingTop: 28, paddingBottom: 12, gap: 10 }}>
@@ -67,17 +73,6 @@ export function FormatInfoSheet({ formatId, visible, onClose, onFill }: {
               <Text style={{ ...txt, color: th.mutedForeground }}>इस प्रारूप की जानकारी अभी उपलब्ध नहीं है।</Text>
             )}
           </ScrollView>
-          {onFill ? (
-            <Pressable
-              onPress={() => { onClose(); onFill(); }}
-              accessibilityRole="button"
-              style={{ margin: 16, marginTop: 8, backgroundColor: C.navy, borderRadius: 12, paddingVertical: 12, alignItems: 'center' }}
-            >
-              <Text style={{ color: C.headText, fontSize: 15, fontWeight: '700' }}>प्रारूप भरें →</Text>
-            </Pressable>
-          ) : null}
-        </View>
-      </View>
-    </Modal>
+    </AppSheet>
   );
 }

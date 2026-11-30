@@ -2,7 +2,7 @@
  * Reminders Settings Screen
  */
 import { useState } from 'react';
-import { View, Text, Pressable, ScrollView, Modal, Switch } from 'react-native';
+import { View, Text, Pressable, ScrollView, Switch } from 'react-native';
 import { useRouter, type RelativePathString } from 'expo-router';
 import { Clock, Music, RefreshCw, ChevronDown, ChevronRight, Check, Bell, Volume2, BatteryCharging, ShieldCheck, EyeOff, Timer, Repeat } from 'lucide-react-native';
 import { resyncReminderNotifications } from '@/lib/reminderService';
@@ -10,7 +10,7 @@ import { sendTestReminder, openBatterySettings } from '@/lib/reminderNotificatio
 import { useTranslation } from 'react-i18next';
 import { useSettingsStore, type SettingsState } from '@/hooks/useSettingsStore';
 import { AppHeader } from '@/components/ui/ds/AppHeader';
-import { NAV_BAR_INSET } from '@/lib/navBarInset';
+import { AppSheet } from '@/components/common/AppSheet';
 
 // Generic inline dropdown picker
 export function OptionPicker<T extends string | number>({
@@ -39,10 +39,7 @@ export function OptionPicker<T extends string | number>({
           <ChevronDown size={14} color='#2563EB' />
         </View>
       </Pressable>
-      <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
-        <Pressable style={{ paddingBottom: NAV_BAR_INSET, flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }} onPress={() => setOpen(false)}>
-          <View className="bg-card rounded-t-3xl px-4 pt-4 pb-10">
-            <Text className="text-base font-bold text-foreground mb-4 text-center">{label}</Text>
+      <AppSheet visible={open} onClose={() => setOpen(false)} title={label} contentStyle={{ paddingTop: 4 }}>
             {options.map((opt) => (
               <Pressable
                 key={String(opt.value)}
@@ -53,9 +50,7 @@ export function OptionPicker<T extends string | number>({
                 {opt.value === value && <Check size={16} color='#2563EB' />}
               </Pressable>
             ))}
-          </View>
-        </Pressable>
-      </Modal>
+      </AppSheet>
     </>
   );
 }
