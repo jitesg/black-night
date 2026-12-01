@@ -271,7 +271,7 @@ detailed working log. Keep the guide up to date when the architecture changes.
   क्षेत्र, रोकथाम जुर्म जरायम, चेकिंग संदिग्ध व्यक्ति/वाहन"). Only this format — the 170 / फर्द lines keep their own words.
 - धारा घटोत्तरी / बढ़ोत्तरी एक साथ (owner, sample approved; backup docs/format-backups/dhara_change_before_combined.json): वापसी उ0नि0 v22 — h5 (बढ़ोत्तरी)
   merged into h4 "⚖️ धारा घटोत्तरी / बढ़ोत्तरी" (keys h5 / h5FIR / h5Sec / h5Dhara / h5Extra gone, BoxCase 17 members): h4Dhara "घटाई गई धारा (वैकल्पिक)" +
-  new h4PlusSec "बढ़ाई गई धारा (वैकल्पिक)" side by side (row dh; key option `needOne` → templateValidation "घटाई या बढ़ाई गई धारा में से कम से कम एक भरें"),
+  new h4PlusSec "बढ़ाई गई धारा (वैकल्पिक)" one under the other (owner: long धारा — v23 dropped the side-by-side row; key option `needOne` → templateValidation "घटाई या बढ़ाई गई धारा में से कम से कम एक भरें"),
   new h4Calc field_type "dhara_calc" (`components/formats/DharaCalcStrip.tsx`, display only: green "✓ अपने-आप — अग्रिम विवेचना धारा: …", red when none filled /
   पूर्व धारा empty / removed धारा not in it; options {from, minus, plus, minusIf, plusIf, override}), h4Extra = "आधार लिखें" default "में की गयी तमामी विवेचना बयान
   वादी, बयान गवाहान एवं अन्य संकलित साक्ष्यों से" (empty → "की विवेचना में संकलित साक्ष्यों के आधार पर"). Owner's wording: "अभियोग में धारा X के अंतर्गत अपराध का
