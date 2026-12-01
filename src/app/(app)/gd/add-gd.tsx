@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { logger } from '@/lib/logger';
-import { BackHandler, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
+import { BackHandler, KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
 import { Calendar, ChevronDown, Save, AlertCircle } from 'lucide-react-native';
@@ -64,6 +64,8 @@ export default function AddGdScreen() {
   const [gdType, setGdType] = useState<GdType>(GD_TYPES.includes(typeParam as GdType) ? (typeParam as GdType) : 'रवानगी');
   // रवानगी बाहर? (owner) — null = guessed from the text (गैर प्रान्त / गैर जनपद / उच्च न्यायालय), else the officer's switch
   const [outFlag, setOutFlag] = useState<boolean | null>(null);
+  // रोजनामचा आम रपट नं0 (owner, optional) — a रवानगी's number fills the वापसी formats' "रवानगी रपट नं0"
+  const [rapatNo, setRapatNo] = useState('');
   const { colorScheme } = useColorScheme();
   const tc = THEME[colorScheme === 'dark' ? 'dark' : 'light'];
   const [vivran, setVivran] = useState('');
@@ -266,6 +268,7 @@ export default function AddGdScreen() {
           setVivran(entry.vivran_content);
           setFormatId(entry.format_id);
           setOutFlag(entry.rawangi_out == null ? null : entry.rawangi_out === 1);
+          setRapatNo(entry.rapat_no ?? '');
           originalRef.current = {
             prepDate: entry.preparation_date,
             taDaFlag: entry.ta_da_flag === 1,
@@ -345,6 +348,7 @@ export default function AddGdScreen() {
         vivran_content: vivran.trim(),
         format_id: formatId,
         rawangi_out: gdType === 'रवानगी' ? ((outFlag ?? isOutsideRawangi(vivran)) ? 1 : 0) : null,
+        rapat_no: rapatNo.trim() || null,
       };
       if (isEdit && editId) {
         await updateGdEntry(editId, data);
@@ -568,6 +572,23 @@ export default function AddGdScreen() {
                 ))}
               </View>
             )}
+          </View>
+
+          {/* ── रपट नं0 (owner, optional) ── */}
+          <View className="gap-1.5">
+            <Text className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">रपट नं0 (वैकल्पिक)</Text>
+            <TextInput
+              value={rapatNo}
+              onChangeText={(v) => { setRapatNo(v.replace(/[^0-9]/g, '').slice(0, 6)); isDirty.current = true; }}
+              keyboardType="number-pad"
+              placeholder="जैसे: 12"
+              placeholderTextColor={tc.mutedForeground}
+              accessibilityLabel="रपट नं0"
+              style={{ borderWidth: 1, borderColor: tc.border, backgroundColor: tc.card, color: tc.foreground, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 12, fontSize: 16 }}
+            />
+            <Text style={{ fontSize: 12, lineHeight: 18, color: tc.mutedForeground }}>
+              रोजनामचा आम में जो रपट संख्या मिली — रवानगी की हो तो वापसी GD में अपने-आप भरेगी
+            </Text>
           </View>
 
           {/* ── रवानगी बाहर? (owner) — याद हर 24 घंटे, बंद = हर 8 घंटे (जनपद न्यायालय = क्षेत्र) ── */}

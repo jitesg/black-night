@@ -14,6 +14,9 @@ export interface RawangiGdRow {
   vivran_content: string;
   created_at: number; // seconds (old rows may hold ms)
   rawangi_out?: number | null;
+  /** GD date 'YYYY-MM-DD' and रोजनामचा रपट नं0 (owner) — fill the वापसी formats' रवानगी रपट नं0 / दिनांक */
+  preparation_date?: string | null;
+  rapat_no?: string | null;
 }
 
 export interface OpenRawangi {
@@ -21,6 +24,9 @@ export interface OpenRawangi {
   at: Date;
   heading: string;
   out: boolean;
+  /** 'YYYY-MM-DD' ('' when unknown) */
+  date: string;
+  rapatNo: string;
 }
 
 export const RAWANGI_EVERY_HOURS = 8;
@@ -50,6 +56,7 @@ export function openRawangis(rows: RawangiGdRow[]): OpenRawangi[] {
   return open.reverse().map((r) => ({
     id: r.id, at: new Date(toMs(r.created_at)), heading: rawangiHeading(r.vivran_content),
     out: r.rawangi_out == null ? isOutsideRawangi(r.vivran_content) : r.rawangi_out === 1,
+    date: r.preparation_date ?? '', rapatNo: String(r.rapat_no ?? '').trim(),
   }));
 }
 

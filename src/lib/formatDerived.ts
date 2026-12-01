@@ -73,6 +73,13 @@ export function deriveFormatValues(values: Record<string, string>, keyDefs?: Der
   const cur = (k: string) => (out ?? values)[k];
   const groupings: { rows: Record<string, string>[]; g: GroupInto }[] = [];
 
+  // रवानाशुदा रो0आम … (owner): a रवानगी date key with {"roja": "<WordKey>"} → WordKey = "तारीखी इमरोजा" (same day) / "तारीखी द्विरोजा"
+  // (a day before) / "तारीखी 29.11.2026" (earlier) — before the dates are re-written as dd/mm/yyyy below
+  for (const kd of keyDefs) {
+    const wk = (parseJson(kd.dropdown_options) as { roja?: unknown } | null)?.roja;
+    if (typeof wk === 'string' && wk) set(wk, rojaWord(values[kd.key_name], new Date()));
+  }
+
   // कुल दिवस (owner): worked out from the two dates — before they are re-written as dd/mm/yyyy below; a typed value never wins
   for (const kd of keyDefs) {
     const sp = daysSpecOf(kd.dropdown_options);
@@ -228,6 +235,21 @@ export function deriveFormatValues(values: Record<string, string>, keyDefs?: Der
 //    every date key shows and prints dd/mm/yyyy (owner: all formats; {"dateFormat": …} can change it). Tests scripts/test_format_date.ts.
 
 /** Any of YYYY-MM-DD, dd.mm.yyyy, dd/mm/yyyy, dd-mm-yyyy → [yyyy, mm, dd]; null otherwise. */
+/**
+ * "तारीखी इमरोजा" / "तारीखी द्विरोजा" / "तारीखी dd.mm.yyyy" — the रवानगी date against the day the GD is written (owner).
+ * Empty / not a date / a later day → "तारीखी इमरोजा" (the old fixed words).
+ */
+export function rojaWord(dateValue: string | null | undefined, today: Date): string {
+  const p = dateParts(dateValue);
+  if (!p) return 'तारीखी इमरोजा';
+  const d = Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  const t = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  const back = Math.round((t - d) / 86400000);
+  if (back <= 0) return 'तारीखी इमरोजा';
+  if (back === 1) return 'तारीखी द्विरोजा';
+  return `तारीखी ${p[2]}.${p[1]}.${p[0]}`;
+}
+
 export function dateParts(v: string | null | undefined): [string, string, string] | null {
   const s = String(v ?? '').trim();
   let m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s);

@@ -20,6 +20,8 @@ export interface GdEntry {
   deleted_at?: number;
   /** रवानगी बाहर (1) / क्षेत्र (0) — reminder every 24 / 8 hours (rawangiAlert.ts); null = guessed from the text */
   rawangi_out?: number | null;
+  /** रोजनामचा आम रपट नं0 (owner, optional) */
+  rapat_no?: string | null;
   version: number;
   sync_status: string;
 }
@@ -43,7 +45,7 @@ function endOfDay(dateStr: string): number {
 
 // ─── Create ───────────────────────────────────────────────────────────────
 export async function createGdEntry(
-  data: Pick<GdEntry, 'preparation_date' | 'ta_da_flag' | 'gd_type' | 'vivran_content' | 'format_id' | 'rawangi_out'>
+  data: Pick<GdEntry, 'preparation_date' | 'ta_da_flag' | 'gd_type' | 'vivran_content' | 'format_id' | 'rawangi_out' | 'rapat_no'>
 ): Promise<string> {
   const db = await getDatabase();
   const id = generateUUID();
@@ -51,10 +53,10 @@ export async function createGdEntry(
   await db.runAsync(
     `INSERT INTO gd_entries
       (id, preparation_date, ta_da_flag, gd_type, vivran_content, format_id,
-       is_favorite, created_at, updated_at, version, sync_status, rawangi_out)
-     VALUES (?,?,?,?,?,?,0,?,?,1,'pending',?)`,
+       is_favorite, created_at, updated_at, version, sync_status, rawangi_out, rapat_no)
+     VALUES (?,?,?,?,?,?,0,?,?,1,'pending',?,?)`,
     [id, data.preparation_date, data.ta_da_flag, data.gd_type,
-     data.vivran_content, data.format_id ?? null, now, now, data.rawangi_out ?? null]
+     data.vivran_content, data.format_id ?? null, now, now, data.rawangi_out ?? null, data.rapat_no?.trim() || null]
   );
   resyncRawangiSoon();
   return id;
@@ -63,18 +65,18 @@ export async function createGdEntry(
 // ─── Update ───────────────────────────────────────────────────────────────
 export async function updateGdEntry(
   id: string,
-  data: Pick<GdEntry, 'preparation_date' | 'ta_da_flag' | 'gd_type' | 'vivran_content' | 'format_id' | 'rawangi_out'>
+  data: Pick<GdEntry, 'preparation_date' | 'ta_da_flag' | 'gd_type' | 'vivran_content' | 'format_id' | 'rawangi_out' | 'rapat_no'>
 ): Promise<void> {
   const db = await getDatabase();
   const now = nowTimestamp();
   await db.runAsync(
     `UPDATE gd_entries
        SET preparation_date=?, ta_da_flag=?, gd_type=?,
-           vivran_content=?, format_id=?, rawangi_out=?,
+           vivran_content=?, format_id=?, rawangi_out=?, rapat_no=?,
            updated_at=?, version=version+1, sync_status='pending'
      WHERE id=? AND deleted_at IS NULL`,
     [data.preparation_date, data.ta_da_flag, data.gd_type,
-     data.vivran_content, data.format_id ?? null, data.rawangi_out ?? null, now, id]
+     data.vivran_content, data.format_id ?? null, data.rawangi_out ?? null, data.rapat_no?.trim() || null, now, id]
   );
   resyncRawangiSoon();
 }
@@ -96,7 +98,7 @@ export async function getRawangiRows(): Promise<RawangiGdRow[]> {
   const db = await getDatabase();
   const since = nowTimestamp() - 60 * 86400;
   return db.getAllAsync<RawangiGdRow>(
-    `SELECT id, gd_type, vivran_content, created_at, rawangi_out FROM gd_entries
+    `SELECT id, gd_type, vivran_content, created_at, rawangi_out, preparation_date, rapat_no FROM gd_entries
      WHERE deleted_at IS NULL AND gd_type IN ('रवानगी','वापसी') AND (created_at >= ? OR created_at >= ? * 1000)
      ORDER BY created_at`,
     [since, since],

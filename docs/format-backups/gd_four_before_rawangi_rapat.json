@@ -1,0 +1,1240 @@
+{
+  "sys-gd-fmt-abhiyukt-dakhila": {
+    "id": "sys-gd-fmt-abhiyukt-dakhila",
+    "title": "तस्करा / वापसी — अभियुक्त दाखिला",
+    "format_type": "GD",
+    "is_favorite": 0,
+    "created_by": "system",
+    "source": "system",
+    "editable": 1,
+    "content_type": "format",
+    "seed_version": 9,
+    "app_version": "1.0.0",
+    "tags": [
+      "दाखिला",
+      "अभियुक्त",
+      "गिरफ्तारी",
+      "हवालात",
+      "GD"
+    ],
+    "last_updated": "2026-10-31",
+    "vivran": "{{ifnot:Mode=मैं वापस आकर दाखिल कर रहा (वापसी)|तस्करा बावत दाखिला {{Accused#cnt}} नफर {{Accused#n|अभियुक्त|अभियुक्तगण}} {{if:CaseType=मुकदमा|सम्बन्धित मु0अ0सं0 {{FIRNo}}{{if:Sections| धारा {{Sections}}}} मय {{Accused#cnt}} किता गिरफ्तारी प्रपत्र}}{{if:CaseType=170 BNSS चालानी (शांति भंग)|मय 01 किता चालानी रिपोर्ट अन्तर्गत धारा 170/126/135 भा0ना0सु0सं0 मय {{Accused#cnt}} अदद गिरफ्तारी प्रपत्र}}}}{{if:Mode=मैं वापस आकर दाखिल कर रहा (वापसी)|वापसी {{if:pad=उपनिरीक्षक|उ0नि0}}{{if:pad=निरीक्षक|निरीक्षक}}{{if:pad=प्रभारी निरीक्षक|प्रभारी निरीक्षक}}{{if:pad=थानाध्यक्ष|थानाध्यक्ष}} व दाखिला {{Accused#cnt}} नफर {{Accused#n|अभियुक्त|अभियुक्तगण}} {{if:CaseType=मुकदमा|सम्बन्धित मु0अ0सं0 {{FIRNo}}{{if:Sections| धारा {{Sections}}}} मय {{Accused#cnt}} किता गिरफ्तारी प्रपत्र}}{{if:CaseType=170 BNSS चालानी (शांति भंग)|मय 01 किता चालानी रिपोर्ट अन्तर्गत धारा 170/126/135 भा0ना0सु0सं0 मय {{Accused#cnt}} अदद गिरफ्तारी प्रपत्र}}}}\n{{if:Mode=दूसरे अधिकारी ने लाकर दाखिल किया|इस समय {{BringerRank}} {{BringerName}} थाना उपस्थित आकर मय गिरफ्तारशुदा {{Accused#cnt}} नफर {{Accused#n|अभियुक्त|अभियुक्तगण}} {{Accused#inline}}{{if:CaseType=मुकदमा| सम्बन्धित मु0अ0सं0 {{FIRNo}}{{if:Sections| धारा {{Sections}}}}}} के जेर निगरानी व हिरासत खुद के मय {{if:CaseType=मुकदमा|{{Accused#cnt}} किता गिरफ्तारी प्रपत्र}}{{if:CaseType=170 BNSS चालानी (शांति भंग)|01 किता चालानी रिपोर्ट अन्तर्गत धारा 170/126/135 भा0ना0सु0सं0 व {{Accused#cnt}} अदद गिरफ्तारी प्रपत्र}} के दाखिल किये।}}{{if:Mode=मैं वापस आकर दाखिल कर रहा (वापसी)|इस समय मैं {{pad}} {{OfficerName}}{{if:Hamrah| मय हमराह {{Hamrah}} के}} रवानाशुदा रो0आम तारीखी इमरोजा से बाद {{Purpose}} से मय गिरफ्तारशुदा {{Accused#cnt}} नफर {{Accused#n|अभियुक्त|अभियुक्तगण}} {{Accused#inline}}{{if:CaseType=मुकदमा| सम्बन्धित मु0अ0सं0 {{FIRNo}}{{if:Sections| धारा {{Sections}}}}}} के जेर निगरानी खुद व हिरासत {{if:Hamrah|हमराहीगण}}{{ifnot:Hamrah|स्वयं}} के मय {{if:CaseType=मुकदमा|{{Accused#cnt}} किता गिरफ्तारी प्रपत्र}}{{if:CaseType=170 BNSS चालानी (शांति भंग)|01 किता चालानी रिपोर्ट अन्तर्गत धारा 170/126/135 भा0ना0सु0सं0 व {{Accused#cnt}} अदद गिरफ्तारी प्रपत्र}} के वापस थाना आकर दाखिल किये।}}{{if:Mode=थाने पर ही गिरफ्तार कर दाखिल किया|इस समय मुझ {{pad}} {{OfficerName}} द्वारा{{if:CaseType=मुकदमा| मु0अ0सं0 {{FIRNo}}{{if:Sections| धारा {{Sections}}}} से सम्बन्धित}} गिरफ्तारशुदा {{Accused#cnt}} नफर {{Accused#n|अभियुक्त|अभियुक्तगण}} {{Accused#inline}} को मय {{if:CaseType=मुकदमा|{{Accused#cnt}} किता गिरफ्तारी प्रपत्र}}{{if:CaseType=170 BNSS चालानी (शांति भंग)|01 किता चालानी रिपोर्ट अन्तर्गत धारा 170/126/135 भा0ना0सु0सं0 व {{Accused#cnt}} अदद गिरफ्तारी प्रपत्र}} के दाखिल किया गया।}} {{Accused#n|अभियुक्त|अभियुक्तगण}} की जामा तलाशी रूबरू सन्तरी पहरा लिवायी गयी तो {{ifnot:Recovery|पहने कपड़ों के अलावा अन्य कोई शय बरामद नहीं हुई।}}{{if:Recovery|{{Recovery}}}} {{Accused#n|अभियुक्त|अभियुक्तगण}} के जिस्म जरावात का मुआयना किया गया तो {{if:Injury=कोई जाहिरा चोट नहीं|शरीर पर कोई जाहिरा चोट नहीं है।}}{{if:Injury=चोट है|{{InjuryText}}}} खाना खुराक को पूछा गया तो खाना खाने से मुनकिर {{Accused#n|है|हैं}}, हस्व ख्वाहिश खाना दिया जायेगा। {{Accused#n|अभियुक्त|अभियुक्तगण}} को बाद देकर सरकारी रिहायशी इस्तेमाली कम्बल अन्दर हवालात {{Hawalat}} किया गया, जो पूर्व से खाली व साफ था। ताला बन्द ठीक सन्तरी पहरा को दिखाया गया। चाबी पूर्ववत है।{{if:doHulia| हुलिया {{Accused#n|अभियुक्त|अभियुक्तगण}} {{each:Hulia?who|{#}.{who} उपरोक्त आँख, नाक, कान, कद {kad}, रंग {rang}, {jism} जिस्म{ उम्र करीब ~age~ वर्ष}|, }} है।}} विवरण गिरफ्तारी इस प्रकार है – {{ArrestDetail}} दौराने गिरफ्तारी मा0 सर्वोच्च न्यायालय एवं मा0 मानवाधिकार आयोग के आदेशों-निर्देशों का अक्षरशः पालन किया गया।{{if:InformName| गिरफ्तारी की सूचना {{Accused#n|अभियुक्त|अभियुक्तगण}} {{if:InformRel=पत्नी/माता/बहन|की}}{{ifnot:InformRel=पत्नी/माता/बहन|के}} {{InformRel}} {{InformName}} को {{if:InformMobile|जरिये दूरभाष मो0नं0 {{InformMobile}} पर }}दी गयी।}} {{Accused#n|अभियुक्त|अभियुक्तगण}} को रो0आम में दाखिल कराया गया।{{if:CaseType=170 BNSS चालानी (शांति भंग)| रिपोर्ट चालानी दाखिल दफ्तर की गयी।}} हे0मो0/का0मो0 को हिदायत दी गयी कि बाद तकमीला सम्बन्धित रजिस्ट्रान {{Accused#n|अभियुक्त|अभियुक्तगण}} का मेडिकल परीक्षण कराकर समय से मा0 न्यायालय रवाना करना सुनिश्चित करें।{{if:CaseType=मुकदमा| विस्तृत विवरण जरिये सीडी इरसाल है।}}",
+    "keys": [
+      {
+        "key_name": "Mode",
+        "label": "दाखिला कैसे",
+        "field_type": "dropdown",
+        "is_required": 1,
+        "default_value": "दूसरे अधिकारी ने लाकर दाखिल किया",
+        "dropdown_options": "{\"options\": [\"दूसरे अधिकारी ने लाकर दाखिल किया\", \"मैं वापस आकर दाखिल कर रहा (वापसी)\", \"थाने पर ही गिरफ्तार कर दाखिल किया\"], \"hint\": \"अभियुक्त किसने और कैसे दाखिल किया — इसी से हैडिंग और पहली लाइन बदलती है\"}",
+        "sort_order": 0
+      },
+      {
+        "key_name": "CaseType",
+        "label": "किस मामले में",
+        "field_type": "dropdown",
+        "is_required": 1,
+        "default_value": "मुकदमा",
+        "dropdown_options": "{\"options\": [\"मुकदमा\", \"170 BNSS चालानी (शांति भंग)\"], \"hint\": \"मुकदमे में गिरफ्तारी है तो \\\"मुकदमा\\\"; शांति भंग में चालानी है तो \\\"170 BNSS चालानी\\\"\"}",
+        "sort_order": 1
+      },
+      {
+        "key_name": "FIRNo",
+        "label": "मु0अ0सं0",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "@FIR.fir_number",
+        "dropdown_options": "{\"showIf\": \"CaseType=मुकदमा\", \"hint\": \"मु0अ0सं0 / वर्ष, जैसे: 123/2026 — मुकदमा चुनने पर अपने आप भरता है\"}",
+        "sort_order": 2
+      },
+      {
+        "key_name": "Sections",
+        "label": "धारा",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": "@FIR.section",
+        "dropdown_options": "{\"showIf\": \"CaseType=मुकदमा\", \"hint\": \"धाराएँ अधिनियम सहित, जैसे: 115(2), 352, 351(3) बीएनएस — मुकदमा चुनने पर अपने आप भरता है\"}",
+        "sort_order": 3
+      },
+      {
+        "key_name": "BringerRank",
+        "label": "लाने वाले अधिकारी का पद",
+        "field_type": "dropdown",
+        "is_required": 1,
+        "default_value": "उ0नि0",
+        "dropdown_options": "{\"options\": [\"उ0नि0\", \"निरीक्षक\", \"हे0का0\", \"का0\", \"प्रभारी निरीक्षक\"], \"showIf\": \"Mode=दूसरे अधिकारी ने लाकर दाखिल किया\"}",
+        "sort_order": 4
+      },
+      {
+        "key_name": "BringerName",
+        "label": "लाने वाले अधिकारी का नाम",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"showIf\": \"Mode=दूसरे अधिकारी ने लाकर दाखिल किया\", \"hint\": \"लाने वाले अधिकारी का सिर्फ़ नाम, जैसे: राजेश कुमार\"}",
+        "sort_order": 5
+      },
+      {
+        "key_name": "pad",
+        "label": "मेरा पद",
+        "field_type": "dropdown",
+        "is_required": 1,
+        "default_value": "उपनिरीक्षक",
+        "dropdown_options": "{\"options\": [\"उपनिरीक्षक\", \"निरीक्षक\", \"प्रभारी निरीक्षक\", \"थानाध्यक्ष\"], \"showIf\": \"Mode=मैं वापस आकर दाखिल कर रहा (वापसी)/थाने पर ही गिरफ्तार कर दाखिल किया\"}",
+        "sort_order": 6
+      },
+      {
+        "key_name": "OfficerName",
+        "label": "मेरा नाम",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "__FROM_APP_UNIVERSAL_KEYS__",
+        "dropdown_options": "{\"showIf\": \"Mode=मैं वापस आकर दाखिल कर रहा (वापसी)/थाने पर ही गिरफ्तार कर दाखिल किया\", \"hint\": \"सिर्फ़ अपना नाम, जैसे: राम सिंह\"}",
+        "sort_order": 7
+      },
+      {
+        "key_name": "Hamrah",
+        "label": "हमराह (जैसे: हे0का0 मनोज कुमार) — न हो तो खाली",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": null,
+        "dropdown_options": "{\"showIf\": \"Mode=मैं वापस आकर दाखिल कर रहा (वापसी)\", \"hint\": \"साथ गए कर्मचारी पद सहित, जैसे: का0 अजय यादव, हे0का0 मनोज कुमार — कोई साथ न हो तो खाली छोड़ें\", \"oneLine\": true, \"placeholder\": \"जैसे: का0 अजय यादव, हे0का0 मनोज कुमार\"}",
+        "sort_order": 8
+      },
+      {
+        "key_name": "Purpose",
+        "label": "किस काम से गये थे",
+        "field_type": "multiline",
+        "is_required": 1,
+        "default_value": "देखभाल क्षेत्र, चेकिंग संदिग्ध व्यक्ति/वाहन, रोकथाम जुर्म जरायम व तलाश वांछित",
+        "dropdown_options": "{\"showIf\": \"Mode=मैं वापस आकर दाखिल कर रहा (वापसी)\", \"hint\": \"किस काम से क्षेत्र में गये थे — पहले से भरा text ठीक हो तो वैसा ही रहने दें, नहीं तो अपने शब्दों में बदलें\"}",
+        "sort_order": 9
+      },
+      {
+        "key_name": "Accused",
+        "label": "गिरफ्तारशुदा अभियुक्त",
+        "field_type": "person_group",
+        "is_required": 1,
+        "default_value": "@FIR.accused_cards",
+        "sort_order": 10,
+        "dropdown_options": "{\"hint\": \"हर गिरफ्तार अभियुक्त का अलग कार्ड — नाम, पिता/पति, उम्र और पूरा पता (मुकदमा चुनने पर FIR के अभियुक्त अपने आप आते हैं)\"}"
+      },
+      {
+        "key_name": "Recovery",
+        "label": "जामा तलाशी में बरामदगी — कुछ न मिला हो तो खाली (पूरा वाक्य, जैसे: एक अदद मोबाइल फोन बरामद हुआ, जिसे सुरक्षित रखा गया।)",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": null,
+        "sort_order": 11,
+        "dropdown_options": "{\"hint\": \"जामा तलाशी में कुछ मिला हो तो पूरा वाक्य, जैसे: एक अदद मोबाइल फोन बरामद हुआ, जिसे सुरक्षित रखा गया। — कुछ न मिला हो तो खाली छोड़ें\"}"
+      },
+      {
+        "key_name": "Injury",
+        "label": "शरीर पर चोट",
+        "field_type": "dropdown",
+        "is_required": 1,
+        "default_value": "कोई जाहिरा चोट नहीं",
+        "dropdown_options": "{\"options\": [\"कोई जाहिरा चोट नहीं\", \"चोट है\"]}",
+        "sort_order": 12
+      },
+      {
+        "key_name": "InjuryText",
+        "label": "चोट का विवरण (पूरा वाक्य, जैसे: बायें हाथ पर पुरानी खरोंच का निशान है।)",
+        "field_type": "multiline",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"showIf\": \"Injury=चोट है\", \"hint\": \"चोट का पूरा वाक्य, जैसे: बायें हाथ पर पुरानी खरोंच का निशान है।\"}",
+        "sort_order": 13
+      },
+      {
+        "key_name": "Hawalat",
+        "label": "हवालात",
+        "field_type": "dropdown",
+        "is_required": 1,
+        "default_value": "मर्दाना",
+        "dropdown_options": "{\"options\": [\"मर्दाना\", \"महिला\"]}",
+        "sort_order": 14
+      },
+      {
+        "key_name": "doHulia",
+        "label": "हुलिया लिखना है",
+        "field_type": "checkbox",
+        "is_required": 0,
+        "default_value": "",
+        "sort_order": 15,
+        "dropdown_options": "{\"hint\": \"टिक करें तो नीचे हर अभियुक्त का हुलिया (कद, रंग, चेहरा…) भरने की पंक्तियाँ खुलेंगी और GD में छपेंगी\"}"
+      },
+      {
+        "key_name": "Hulia",
+        "label": "हुलिया (हर अभियुक्त की एक पंक्ति)",
+        "field_type": "item_group",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"columns\": [{\"key\": \"who\", \"label\": \"अभियुक्त का नाम\"}, {\"key\": \"kad\", \"label\": \"कद\", \"type\": \"choice\", \"options\": [\"औसत\", \"लम्बा\", \"नाटा\"], \"default\": \"औसत\"}, {\"key\": \"rang\", \"label\": \"रंग\", \"type\": \"choice\", \"options\": [\"गेंहुआ\", \"सांवला\", \"गोरा\", \"काला\"], \"default\": \"गेंहुआ\"}, {\"key\": \"jism\", \"label\": \"जिस्म\", \"type\": \"choice\", \"options\": [\"इकहरा\", \"इकहरा मजबूत\", \"भारी\"], \"default\": \"इकहरा मजबूत\"}, {\"key\": \"age\", \"label\": \"उम्र (जैसे 25)\"}], \"addLabel\": \"+ और हुलिया जोड़ें\", \"itemLabel\": \"हुलिया\", \"showIf\": \"doHulia\", \"hint\": \"हर अभियुक्त की एक पंक्ति — नाम और कद, रंग आदि चुनें; \\\"+\\\" से अगला अभियुक्त\"}",
+        "sort_order": 16
+      },
+      {
+        "key_name": "ArrestDetail",
+        "label": "विवरण गिरफ्तारी",
+        "field_type": "sentence",
+        "is_required": 1,
+        "default_value": null,
+        "sort_order": 17,
+        "dropdown_options": "{\"hint\": \"अभियुक्त कैसे पकड़ा गया? एक कार्ड छुएँ\", \"cards\": [{\"id\": \"mukhbir\", \"icon\": \"🕵️\", \"label\": \"मुखबिर की सूचना\", \"text\": \"दिनांक <<date>> को<<time>> {{if:Mode=दूसरे अधिकारी ने लाकर दाखिल किया|{{BringerRank}} {{BringerName}} द्वारा}}{{ifnot:Mode=दूसरे अधिकारी ने लाकर दाखिल किया|मुझ {{pad}} {{OfficerName}} द्वारा{{if:Hamrah| मय हमराह}}}} मुखबिर खास की सूचना पर <<place>> से {{Accused#n|अभियुक्त|अभियुक्तगण}} उपरोक्त को <<basis>> गिरफ्तार किया गया।\"}, {\"id\": \"dabish\", \"icon\": \"🚪\", \"label\": \"दबिश\", \"text\": \"दिनांक <<date>> को<<time>> {{if:Mode=दूसरे अधिकारी ने लाकर दाखिल किया|{{BringerRank}} {{BringerName}} द्वारा}}{{ifnot:Mode=दूसरे अधिकारी ने लाकर दाखिल किया|मुझ {{pad}} {{OfficerName}} द्वारा{{if:Hamrah| मय हमराह}}}} <<place>> पर दबिश देकर {{Accused#n|अभियुक्त|अभियुक्तगण}} उपरोक्त को <<basis>> गिरफ्तार किया गया।\"}, {\"id\": \"checking\", \"icon\": \"🚓\", \"label\": \"चेकिंग के दौरान\", \"text\": \"दिनांक <<date>> को<<time>> {{if:Mode=दूसरे अधिकारी ने लाकर दाखिल किया|{{BringerRank}} {{BringerName}} द्वारा}}{{ifnot:Mode=दूसरे अधिकारी ने लाकर दाखिल किया|मुझ {{pad}} {{OfficerName}} द्वारा{{if:Hamrah| मय हमराह}}}} <<place>> पर चेकिंग के दौरान {{Accused#n|अभियुक्त|अभियुक्तगण}} उपरोक्त को <<basis>> गिरफ्तार किया गया।\"}, {\"id\": \"mauka\", \"icon\": \"📍\", \"label\": \"मौके पर ही\", \"text\": \"दिनांक <<date>> को<<time>> {{if:Mode=दूसरे अधिकारी ने लाकर दाखिल किया|{{BringerRank}} {{BringerName}} द्वारा}}{{ifnot:Mode=दूसरे अधिकारी ने लाकर दाखिल किया|मुझ {{pad}} {{OfficerName}} द्वारा{{if:Hamrah| मय हमराह}}}} घटना स्थल <<place>> से मौके पर ही {{Accused#n|अभियुक्त|अभियुक्तगण}} उपरोक्त को <<basis>> गिरफ्तार किया गया।\"}, {\"id\": \"dial112\", \"icon\": \"📞\", \"label\": \"डायल 112 से प्राप्त\", \"text\": \"दिनांक <<date>> को<<time>> {{if:Mode=दूसरे अधिकारी ने लाकर दाखिल किया|{{BringerRank}} {{BringerName}} द्वारा}}{{ifnot:Mode=दूसरे अधिकारी ने लाकर दाखिल किया|मुझ {{pad}} {{OfficerName}} द्वारा{{if:Hamrah| मय हमराह}}}} डायल 112 की पीआरवी <<prv>> द्वारा पकड़कर सुपुर्द किये गये {{Accused#n|अभियुक्त|अभियुक्तगण}} उपरोक्त को प्राप्त कर <<basis>> गिरफ्तार किया गया।\"}, {\"id\": \"warrant\", \"icon\": \"⚖️\", \"label\": \"वारंट पर\", \"text\": \"दिनांक <<date>> को<<time>> {{if:Mode=दूसरे अधिकारी ने लाकर दाखिल किया|{{BringerRank}} {{BringerName}} द्वारा}}{{ifnot:Mode=दूसरे अधिकारी ने लाकर दाखिल किया|मुझ {{pad}} {{OfficerName}} द्वारा{{if:Hamrah| मय हमराह}}}} मा0 न्यायालय <<court>> द्वारा जारी वारंट के अनुपालन में <<place>> से {{Accused#n|अभियुक्त|अभियुक्तगण}} उपरोक्त को गिरफ्तार किया गया।\"}, {\"id\": \"swayam\", \"icon\": \"🙋\", \"label\": \"स्वयं थाने आया\", \"text\": \"दिनांक <<date>> को<<time>> {{if:Mode=दूसरे अधिकारी ने लाकर दाखिल किया|{{BringerRank}} {{BringerName}} द्वारा}}{{ifnot:Mode=दूसरे अधिकारी ने लाकर दाखिल किया|मुझ {{pad}} {{OfficerName}} द्वारा{{if:Hamrah| मय हमराह}}}} स्वयं थाने पर उपस्थित होने पर थाना परिसर से {{Accused#n|अभियुक्त|अभियुक्तगण}} उपरोक्त को <<basis>> गिरफ्तार किया गया।\"}, {\"id\": \"own\", \"icon\": \"✍️\", \"label\": \"अपने शब्दों में\", \"text\": \"दिनांक <<date>> को<<time>> {{if:Mode=दूसरे अधिकारी ने लाकर दाखिल किया|{{BringerRank}} {{BringerName}} द्वारा}}{{ifnot:Mode=दूसरे अधिकारी ने लाकर दाखिल किया|मुझ {{pad}} {{OfficerName}} द्वारा{{if:Hamrah| मय हमराह}}}} <<own>> {{Accused#n|अभियुक्त|अभियुक्तगण}} उपरोक्त को <<basis>> गिरफ्तार किया गया।\"}], \"slots\": {\"date\": {\"label\": \"गिरफ्तारी दिनांक\", \"type\": \"date\", \"default\": \"today\", \"placeholder\": \"जैसे 30.10.2025\"}, \"time\": {\"label\": \"समय\", \"type\": \"text\", \"optional\": true, \"before\": \" समय करीब \", \"after\": \" बजे\", \"placeholder\": \"जैसे 10.30\", \"title\": \"गिरफ्तारी का समय\"}, \"place\": {\"label\": \"स्थान\", \"type\": \"text\", \"remember\": true, \"placeholder\": \"जैसे ग्राम रामपुर तिराहा\", \"title\": \"गिरफ्तारी का स्थान\"}, \"prv\": {\"label\": \"पीआरवी नं0\", \"type\": \"text\", \"remember\": true, \"placeholder\": \"जैसे 1234\", \"title\": \"डायल 112 पीआरवी नंबर\"}, \"court\": {\"label\": \"न्यायालय\", \"type\": \"text\", \"remember\": true, \"placeholder\": \"जैसे सी0जे0एम0 लखनऊ\", \"title\": \"वारंट जारी करने वाला न्यायालय\"}, \"own\": {\"label\": \"कैसे पकड़ा\", \"type\": \"multiline\", \"placeholder\": \"जैसे: वादी द्वारा पकड़कर सुपुर्द करने पर\", \"title\": \"अभियुक्त कैसे पकड़ा गया — अपने शब्दों में\"}, \"basis\": {\"label\": \"गिरफ्तारी का आधार\", \"type\": \"choice\", \"default\": \"नामजद होने के आधार पर\", \"options\": [\"नामजद होने के आधार पर\", \"साक्ष्य संकलन के आधार पर\", \"नाम प्रकाश में आने पर\", \"अपराध करते समय रंगे हाथ\"], \"showIf\": \"CaseType=मुकदमा\", \"whenHidden\": \"शांति व्यवस्था भंग होने की प्रबल आशंका के दृष्टिगत धारा 170 भा0ना0सु0सं0 के अन्तर्गत\"}}, \"extraLabel\": \"और कुछ लिखें\", \"tip\": \"अभियुक्त कैसे पकड़ा गया — जो स्थिति सही हो वह कार्ड छुएँ, फिर पीले खाली स्थान छूकर भरें (हरा = भर गया)। पूरा वाक्य अपने आप बनता है\"}"
+      },
+      {
+        "key_name": "InformRel",
+        "label": "गिरफ्तारी की सूचना किसे दी — रिश्ता",
+        "field_type": "dropdown",
+        "is_required": 0,
+        "default_value": "पिता",
+        "dropdown_options": "{\"options\": [\"पिता\", \"माता\", \"पत्नी\", \"पति\", \"भाई\", \"बहन\", \"पुत्र\", \"परिजन\"]}",
+        "sort_order": 18
+      },
+      {
+        "key_name": "InformName",
+        "label": "सूचना पाने वाले का नाम — न हो तो खाली",
+        "field_type": "text",
+        "is_required": 0,
+        "default_value": null,
+        "sort_order": 19,
+        "dropdown_options": "{\"hint\": \"सूचना पाने वाले का नाम, जैसे: श्याम लाल — न पता हो तो खाली छोड़ें\"}"
+      },
+      {
+        "key_name": "InformMobile",
+        "label": "उनका मोबाइल नं0 — न हो तो खाली",
+        "field_type": "text",
+        "is_required": 0,
+        "default_value": null,
+        "sort_order": 20,
+        "dropdown_options": "{\"hint\": \"10 अंकों का मोबाइल नम्बर, जैसे: 9876543210 — न हो तो खाली छोड़ें\"}"
+      }
+    ]
+  },
+  "sys-gd-fmt-vivechana-parivartan": {
+    "id": "sys-gd-fmt-vivechana-parivartan",
+    "title": "तस्करा — विवेचना में परिवर्तन (धारा / नाम)",
+    "format_type": "GD",
+    "is_favorite": 0,
+    "created_by": "system",
+    "source": "system",
+    "editable": 1,
+    "content_type": "format",
+    "seed_version": 7,
+    "app_version": "1.0.0",
+    "tags": [
+      "तस्करा",
+      "धारा बढ़ोत्तरी",
+      "धारा घटोत्तरी",
+      "नाम प्रकाश में",
+      "नामजदगी गलत",
+      "GD"
+    ],
+    "last_updated": "2026-10-31",
+    "vivran": "{{if:doWapsi|वापसी {{if:pad=उपनिरीक्षक|उ0नि0}}{{if:pad=निरीक्षक|निरीक्षक}}{{if:pad=प्रभारी निरीक्षक|प्रभारी निरीक्षक}}{{if:pad=थानाध्यक्ष|थानाध्यक्ष}} व }}तस्करा बावत {{if:doBadh|{{seq||व }}धारा बढ़ोत्तरी }}{{if:doGhat|{{seq||व }}धारा घटोत्तरी }}{{if:doNaamAdd|{{seq||व }}अभियुक्त का नाम प्रकाश में लाये जाने }}{{if:doNaamHata|{{seq||व }}नामजदगी गलत पाये जाने }}सम्बन्धित मु0अ0सं0 {{FIRNo}}{{if:Sections| धारा {{Sections}}}}\n{{if:doWapsi|इस समय मैं {{pad}} {{OfficerName}}{{if:Hamrah| मय हमराह {{Hamrah}} के}} रवानाशुदा रो0आम तारीखी इमरोजा से बाद {{WapsiKaam}} से वापस थाना हाजा आया।{{if:doShastra| हमराह के रवानाशुदा शस्त्र-कारतूस अन्दर मालखाना रखाकर ताला मालखाना बन्द ठीक सन्तरी पहरा को दिखाया गया, चाबी पूर्ववत रही।}} }}{{ifnot:doWapsi|इस समय }}मु0अ0सं0 {{FIRNo}}{{if:Sections| धारा {{Sections}}}} की विवेचना मुझ {{pad}}{{ifnot:doWapsi| {{OfficerName}}}} द्वारा सम्पादित की जा रही है।{{if:doBadh| अब तक की गयी तमामी विवेचना, बयान वादी, गवाहान एवं अन्य संकलित साक्ष्यों से {{BadhReason}} अतः अभियोग में धारा {{BadhSection}} की बढ़ोत्तरी की जाती है।}}{{if:doGhat| अब तक की गयी तमामी विवेचना, बयान वादी, गवाहान एवं अन्य संकलित साक्ष्यों से {{GhatReason}} अतः अभियोग से धारा {{GhatSection}} का लोप किया जाता है।}}{{if:doNaamAdd| विवेचना से {{NaamAddReason}} अतः {{NaamAdd#inline}} {{NaamAdd#n|का नाम प्रकाश में लाया जाता है।|के नाम प्रकाश में लाये जाते हैं।}}}}{{if:doNaamHata| {{NaamHataReason}} अतः {{NaamHata#n|नामित आरोपी|नामित आरोपीगण}} {{NaamHata#inline}} की नामजदगी गलत पाये जाने पर {{NaamHata#n|उसका नाम विवेचना से पृथक किया जाता है।|उनके नाम विवेचना से पृथक किये जाते हैं।}}}} अभियोग की अग्रिम विवेचना{{if:NewSections| अन्तर्गत धारा {{NewSections}}}}{{if:FurtherAgainst| बनाम {{FurtherAgainst}}}} सम्पादित की जायेगी। विवरण विवेचना जरिये सीडी प्रेषित है। तस्करा दर्ज किया जाता है।",
+    "keys": [
+      {
+        "key_name": "doWapsi",
+        "label": "वापसी के साथ (मैं क्षेत्र से वापस आया)",
+        "field_type": "checkbox",
+        "is_required": 0,
+        "default_value": "",
+        "sort_order": 0,
+        "dropdown_options": "{\"hint\": \"आप क्षेत्र से वापस आकर यह तस्करा लिख रहे हैं तो टिक करें — \\\"वापसी\\\" वाली लाइन और हमराह के बॉक्स खुलेंगे\"}"
+      },
+      {
+        "key_name": "pad",
+        "label": "मेरा पद",
+        "field_type": "dropdown",
+        "is_required": 1,
+        "default_value": "उपनिरीक्षक",
+        "dropdown_options": "{\"options\": [\"उपनिरीक्षक\", \"निरीक्षक\", \"प्रभारी निरीक्षक\", \"थानाध्यक्ष\"]}",
+        "sort_order": 1
+      },
+      {
+        "key_name": "OfficerName",
+        "label": "मेरा नाम",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "__FROM_APP_UNIVERSAL_KEYS__",
+        "sort_order": 2,
+        "dropdown_options": "{\"hint\": \"सिर्फ़ अपना नाम, जैसे: राम सिंह (पद अलग से चुना / लिखा है)\"}"
+      },
+      {
+        "key_name": "Hamrah",
+        "label": "हमराह — न हो तो खाली",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": null,
+        "dropdown_options": "{\"showIf\": \"doWapsi\", \"hint\": \"साथ गए कर्मचारी पद सहित, जैसे: का0 अजय यादव, हे0का0 मनोज कुमार — कोई साथ न हो तो खाली छोड़ें\", \"oneLine\": true, \"placeholder\": \"जैसे: का0 अजय यादव, हे0का0 मनोज कुमार\"}",
+        "sort_order": 3
+      },
+      {
+        "key_name": "WapsiKaam",
+        "label": "किस काम से गये थे",
+        "field_type": "multiline",
+        "is_required": 1,
+        "default_value": "देखभाल क्षेत्र, रोकथाम जुर्म जरायम, चेकिंग संदिग्ध व्यक्ति/वाहन व जाँच पेण्डिंग विवेचना",
+        "dropdown_options": "{\"showIf\": \"doWapsi\", \"hint\": \"किस काम से क्षेत्र में गये थे — पहले से भरा text ठीक हो तो वैसा ही रहने दें, नहीं तो अपने शब्दों में बदलें\"}",
+        "sort_order": 4
+      },
+      {
+        "key_name": "doShastra",
+        "label": "हमराह के शस्त्र-कारतूस मालखाना में जमा किये",
+        "field_type": "checkbox",
+        "is_required": 0,
+        "default_value": "",
+        "dropdown_options": "{\"showIf\": \"doWapsi\", \"hint\": \"हमराह के शस्त्र-कारतूस मालखाने में जमा किये हों तो टिक करें\"}",
+        "sort_order": 5
+      },
+      {
+        "key_name": "FIRNo",
+        "label": "मु0अ0सं0",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "@FIR.fir_number",
+        "sort_order": 6,
+        "dropdown_options": "{\"hint\": \"मु0अ0सं0 / वर्ष, जैसे: 123/2026 — मुकदमा चुनने पर अपने आप भरता है\"}"
+      },
+      {
+        "key_name": "Sections",
+        "label": "धारा (अभी तक की)",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": "@FIR.section",
+        "sort_order": 7,
+        "dropdown_options": "{\"hint\": \"अभी तक जिन धाराओं में मुकदमा चल रहा है, जैसे: 115(2), 352 बीएनएस\"}"
+      },
+      {
+        "key_name": "doBadh",
+        "label": "धारा बढ़ोत्तरी",
+        "field_type": "checkbox",
+        "is_required": 0,
+        "default_value": "",
+        "sort_order": 8,
+        "dropdown_options": "{\"hint\": \"कोई नयी धारा जुड़ी है तो टिक करें — उसकी धारा और कारण के बॉक्स खुलेंगे\"}"
+      },
+      {
+        "key_name": "BadhSection",
+        "label": "कौन सी धारा बढ़ी (जैसे: 106(1) बीएनएस)",
+        "field_type": "multiline",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"showIf\": \"doBadh\", \"hint\": \"सिर्फ़ जुड़ने वाली धारा, जैसे: 106(1) बीएनएस\"}",
+        "sort_order": 9
+      },
+      {
+        "key_name": "BadhReason",
+        "label": "बढ़ोत्तरी का कारण — पूरा वाक्य (जैसे: मजरूब जियाउद्दीन पुत्र नूर मोहम्मद … की इलाज के दौरान मृत्यु हो गयी है।)",
+        "field_type": "multiline",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"showIf\": \"doBadh\", \"hint\": \"धारा क्यों बढ़ी — पूरा वाक्य, जैसे: मजरूब … की इलाज के दौरान मृत्यु हो गयी है।\"}",
+        "sort_order": 10
+      },
+      {
+        "key_name": "doGhat",
+        "label": "धारा घटोत्तरी (लोप)",
+        "field_type": "checkbox",
+        "is_required": 0,
+        "default_value": "",
+        "sort_order": 11,
+        "dropdown_options": "{\"hint\": \"कोई धारा हटानी (लोप) है तो टिक करें — उसकी धारा और कारण के बॉक्स खुलेंगे\"}"
+      },
+      {
+        "key_name": "GhatSection",
+        "label": "कौन सी धारा हटी (जैसे: 303(2) बीएनएस)",
+        "field_type": "multiline",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"showIf\": \"doGhat\", \"hint\": \"सिर्फ़ हटने वाली धारा, जैसे: 303(2) बीएनएस\"}",
+        "sort_order": 12
+      },
+      {
+        "key_name": "GhatReason",
+        "label": "घटोत्तरी का कारण — पूरा वाक्य (जैसे: अभियोग में धारा 303(2) बीएनएस का अपराध होना नहीं पाया गया।)",
+        "field_type": "multiline",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"showIf\": \"doGhat\", \"hint\": \"धारा क्यों हटी — पूरा वाक्य, जैसे: अभियोग में धारा 303(2) बीएनएस का अपराध होना नहीं पाया गया।\"}",
+        "sort_order": 13
+      },
+      {
+        "key_name": "doNaamAdd",
+        "label": "अभियुक्त का नाम प्रकाश में लाना",
+        "field_type": "checkbox",
+        "is_required": 0,
+        "default_value": "",
+        "sort_order": 14,
+        "dropdown_options": "{\"hint\": \"किसी नये अभियुक्त का नाम प्रकाश में आया है तो टिक करें\"}"
+      },
+      {
+        "key_name": "NaamAdd",
+        "label": "जिनके नाम प्रकाश में आये",
+        "field_type": "person_group",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"showIf\": \"doNaamAdd\", \"hint\": \"प्रकाश में आये हर व्यक्ति का अलग कार्ड — नाम, पिता/पति, उम्र और पूरा पता\"}",
+        "sort_order": 15
+      },
+      {
+        "key_name": "NaamAddReason",
+        "label": "कैसे प्रकाश में आये — पूरा वाक्य (जैसे: यह तथ्य प्रकाश में आया है कि … ने अपराध कारित किया है।)",
+        "field_type": "multiline",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"showIf\": \"doNaamAdd\", \"hint\": \"नाम कैसे सामने आया — पूरा वाक्य, जैसे: गवाहों के बयान से यह तथ्य प्रकाश में आया है कि … ने अपराध कारित किया है।\"}",
+        "sort_order": 16
+      },
+      {
+        "key_name": "doNaamHata",
+        "label": "नामजदगी गलत / नाम पृथक",
+        "field_type": "checkbox",
+        "is_required": 0,
+        "default_value": "",
+        "sort_order": 17,
+        "dropdown_options": "{\"hint\": \"किसी नामजद का नाम गलत पाया गया / हटाना है तो टिक करें\"}"
+      },
+      {
+        "key_name": "NaamHata",
+        "label": "जिनके नाम पृथक किये",
+        "field_type": "person_group",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"showIf\": \"doNaamHata\", \"hint\": \"जिनके नाम हटाने हैं, हर व्यक्ति का अलग कार्ड — नाम, पिता/पति, उम्र और पता\"}",
+        "sort_order": 18
+      },
+      {
+        "key_name": "NaamHataReason",
+        "label": "पृथक करने का कारण — पूरा वाक्य (जैसे: अब तक की विवेचना से … द्वारा अपराध कारित किया जाना नहीं पाया गया।)",
+        "field_type": "multiline",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"showIf\": \"doNaamHata\", \"hint\": \"नाम क्यों हटाया — पूरा वाक्य, जैसे: अब तक की विवेचना से … द्वारा अपराध कारित किया जाना नहीं पाया गया।\"}",
+        "sort_order": 19
+      },
+      {
+        "key_name": "NewSections",
+        "label": "अग्रिम विवेचना किन धाराओं में (जैसे: 281/125(b)/106(1) बीएनएस) — न हो तो खाली",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": null,
+        "sort_order": 20,
+        "dropdown_options": "{\"hint\": \"आगे की विवेचना जिन धाराओं में होगी, जैसे: 281/125(b)/106(1) बीएनएस — न लिखना हो तो खाली छोड़ें\"}"
+      },
+      {
+        "key_name": "FurtherAgainst",
+        "label": "अग्रिम विवेचना किसके विरुद्ध (जैसे: प्रकाश में आये अभियुक्त रविकान्त पुत्र रामनरेश …) — न हो तो खाली",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": null,
+        "sort_order": 21,
+        "dropdown_options": "{\"hint\": \"आगे की विवेचना किसके विरुद्ध, जैसे: प्रकाश में आये अभियुक्त रविकान्त पुत्र रामनरेश — न लिखना हो तो खाली छोड़ें\"}"
+      }
+    ]
+  },
+  "sys-gd-fmt-vahan-dakhila": {
+    "id": "sys-gd-fmt-vahan-dakhila",
+    "title": "वापसी व दाखिला वाहन",
+    "format_type": "GD",
+    "is_favorite": 0,
+    "created_by": "system",
+    "source": "system",
+    "editable": 1,
+    "content_type": "format",
+    "seed_version": 7,
+    "app_version": "1.0.0",
+    "tags": [
+      "वाहन",
+      "दाखिला",
+      "वापसी",
+      "GD"
+    ],
+    "last_updated": "2026-10-31",
+    "vivran": "वापसी {{if:pad=उपनिरीक्षक|उ0नि0}}{{if:pad=निरीक्षक|निरीक्षक}}{{if:pad=प्रभारी निरीक्षक|प्रभारी निरीक्षक}}{{if:pad=थानाध्यक्ष|थानाध्यक्ष}} व दाखिला {{cnt:Vehicles?vno|}} अदद वाहन{{if:FIRNo| सम्बन्धित मु0अ0सं0 {{FIRNo}}{{if:Sections| धारा {{Sections}}}}}}\nइस समय मैं {{pad}} {{OfficerName}}{{if:Hamrah| मय हमराह {{Hamrah}} के}} रवानाशुदा रो0आम तारीखी इमरोजा से बाद {{WapsiKaam}}{{if:FIRNo| व विवेचना मु0अ0सं0 {{FIRNo}}{{if:Sections| धारा {{Sections}}}}}} से मय {{cnt:Vehicles?vno|}} अदद वाहन {{each:Vehicles?vno|{role} वाहन {vtype} संख्या {vno}{ चेचिस सं0 ~chassis}{ इंजन सं0 ~engine}| व }} के वापस थाना हाजा आया।{{if:doShastra| हमराह के रवानाशुदा शस्त्र-कारतूस अन्दर मालखाना रखाकर ताला मालखाना बन्द ठीक सन्तरी पहरा को दिखाया गया, चाबी पूर्ववत रही।}} {{count:Vehicles?vno|वाहन को|वाहनों को}} {{From}} से {{Lana}} थाने लाकर थाना परिसर में सन्तरी पहरा की निगरानी में {{count:Vehicles?vno|खड़ा कराया गया।|खड़े कराये गये।}} हे0मो0 को अवगत कराया गया।{{if:FIRNo| विवरण विवेचना जरिये सीडी प्रेषित है।}}",
+    "keys": [
+      {
+        "key_name": "pad",
+        "label": "मेरा पद",
+        "field_type": "dropdown",
+        "is_required": 1,
+        "default_value": "उपनिरीक्षक",
+        "dropdown_options": "{\"options\": [\"उपनिरीक्षक\", \"निरीक्षक\", \"प्रभारी निरीक्षक\", \"थानाध्यक्ष\"]}",
+        "sort_order": 0
+      },
+      {
+        "key_name": "OfficerName",
+        "label": "मेरा नाम",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "__FROM_APP_UNIVERSAL_KEYS__",
+        "sort_order": 1,
+        "dropdown_options": "{\"hint\": \"सिर्फ़ अपना नाम, जैसे: राम सिंह (पद अलग से चुना / लिखा है)\"}"
+      },
+      {
+        "key_name": "Hamrah",
+        "label": "हमराह — न हो तो खाली",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": null,
+        "sort_order": 2,
+        "dropdown_options": "{\"hint\": \"साथ गए कर्मचारी पद सहित, जैसे: का0 अजय यादव, हे0का0 मनोज कुमार — कोई साथ न हो तो खाली छोड़ें\", \"oneLine\": true, \"placeholder\": \"जैसे: का0 अजय यादव, हे0का0 मनोज कुमार\"}"
+      },
+      {
+        "key_name": "WapsiKaam",
+        "label": "किस काम से गये थे",
+        "field_type": "multiline",
+        "is_required": 1,
+        "default_value": "देखभाल क्षेत्र, रोकथाम जुर्म जरायम, चेकिंग संदिग्ध व्यक्ति/वाहन",
+        "sort_order": 3,
+        "dropdown_options": "{\"hint\": \"किस काम से क्षेत्र में गये थे — पहले से भरा text ठीक हो तो वैसा ही रहने दें, नहीं तो अपने शब्दों में बदलें\"}"
+      },
+      {
+        "key_name": "doShastra",
+        "label": "हमराह के शस्त्र-कारतूस मालखाना में जमा किये",
+        "field_type": "checkbox",
+        "is_required": 0,
+        "default_value": "",
+        "sort_order": 4,
+        "dropdown_options": "{\"hint\": \"हमराह के शस्त्र-कारतूस मालखाने में जमा किये हों तो टिक करें\"}"
+      },
+      {
+        "key_name": "FIRNo",
+        "label": "मु0अ0सं0 — न हो तो खाली",
+        "field_type": "text",
+        "is_required": 0,
+        "default_value": "@FIR.fir_number",
+        "sort_order": 5,
+        "dropdown_options": "{\"hint\": \"वाहन किसी मुकदमे से जुड़ा है तो मु0अ0सं0, जैसे: 123/2026 — न हो तो खाली छोड़ें (तब धारा का बॉक्स भी छिप जाता है)\"}"
+      },
+      {
+        "key_name": "Sections",
+        "label": "धारा",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": "@FIR.section",
+        "dropdown_options": "{\"showIf\": \"FIRNo\", \"hint\": \"धाराएँ अधिनियम सहित, जैसे: 115(2), 352, 351(3) बीएनएस — मुकदमा चुनने पर अपने आप भरता है\"}",
+        "sort_order": 6
+      },
+      {
+        "key_name": "Vehicles",
+        "label": "वाहन (हर वाहन की एक पंक्ति)",
+        "field_type": "item_group",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"columns\": [{\"key\": \"role\", \"label\": \"वाहन किस रूप में\", \"type\": \"choice\", \"options\": [\"दुर्घटनाकारक\", \"दुर्घटनाग्रस्त\", \"बरामद\", \"सम्बन्धित\"], \"default\": \"दुर्घटनाकारक\"}, {\"key\": \"vtype\", \"label\": \"वाहन का प्रकार (जैसे: स्कार्पियो, ओमनी कार, मोटरसाइकिल)\"}, {\"key\": \"vno\", \"label\": \"वाहन संख्या\"}, {\"key\": \"chassis\", \"label\": \"चेचिस सं0 — न हो तो खाली\"}, {\"key\": \"engine\", \"label\": \"इंजन सं0 — न हो तो खाली\"}], \"addLabel\": \"+ और वाहन जोड़ें\", \"itemLabel\": \"वाहन\", \"hint\": \"हर वाहन की एक पंक्ति — वाहन किस रूप में (दुर्घटनाकारक / बरामद…), प्रकार, नम्बर, चेचिस व इंजन नं0; \\\"+\\\" से अगला वाहन\"}",
+        "sort_order": 7
+      },
+      {
+        "key_name": "From",
+        "label": "वाहन कहाँ से लाये",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "घटनास्थल",
+        "sort_order": 8,
+        "dropdown_options": "{\"hint\": \"वाहन कहाँ से लाये, जैसे: घटनास्थल / ग्राम अघौरा मोड़\"}"
+      },
+      {
+        "key_name": "Lana",
+        "label": "कैसे लाये",
+        "field_type": "dropdown",
+        "is_required": 1,
+        "default_value": "वैकल्पिक व्यवस्था कर",
+        "dropdown_options": "{\"options\": [\"वैकल्पिक व्यवस्था कर\", \"चलवाकर\", \"क्रेन की सहायता से\"]}",
+        "sort_order": 9
+      }
+    ]
+  },
+  "sys-gd-fmt-wapsi": {
+    "id": "sys-gd-fmt-wapsi",
+    "title": "वापसी उ0नि0 / तस्करा (हैडिंग सहित)",
+    "format_type": "GD",
+    "vivran": "{{if:doWapsi|वापसी {{if:pad=उपनिरीक्षक|उ0नि0}}{{if:pad=निरीक्षक|निरीक्षक}}}}{{if:h1|{{seq:h|{{if:doWapsi| व }}| व }}दाखिला {{h1Kita}} किता चालानी अंतर्गत धारा 126/135 BNSS}}{{if:h2|{{seq:h|{{if:doWapsi| व }}| व }}दाखिला {{h2Kita}} किता चालानी अंतर्गत धारा 170/135 BNSS व {{h2Names#n|अभियुक्त|अभियुक्तगण}} {{h2Names#cnt}} नफर}}{{if:h3|{{seq:h|{{if:doWapsi| व }}| व }}{{if:h3Why=मुकदमा|दाखिला {{h3Count}} अदद वाहन सम्बन्धित मु0अ0सं0 {{h3FIR}}{{if:h3Sec| धारा {{h3Sec}}}}}}{{if:h3Why=लावारिस|दाखिला {{h3Count}} अदद लावारिस वाहन}}{{if:h3Why=सुरक्षार्थ|दाखिला {{h3Count}} अदद वाहन सुरक्षार्थ}}}}{{if:h4|{{seq:h|{{if:doWapsi| व }}| व }}तस्करा बावत धारा घटोत्तरी सम्बन्धित मु0अ0सं0 {{h4FIR}}{{if:h4Sec| धारा {{h4Sec}}}}}}{{if:h5|{{seq:h|{{if:doWapsi| व }}| व }}तस्करा बावत धारा बढ़ोत्तरी सम्बन्धित मु0अ0सं0 {{h5FIR}}{{if:h5Sec| धारा {{h5Sec}}}}}}{{if:h6|{{seq:h|{{if:doWapsi| व }}| व }}तस्करा बावत दाखिला गिरफ्तारशुदा {{h6Names#cnt}} नफर {{h6Names#n|अभियुक्त|अभियुक्तगण}} सम्बन्धित मु0अ0सं0 {{h6FIR}}{{if:h6Sec| धारा {{h6Sec}}}}}}{{if:h7|{{seq:h|{{if:doWapsi| व }}| व }}तस्करा बावत अवमुक्त किये जाने {{h7Names#n|आरोपी|आरोपीगण}} सम्बन्धित मु0अ0सं0 {{h7FIR}}{{if:h7Sec| धारा {{h7Sec}}}}}}{{if:h8|{{seq:h|{{if:doWapsi| व }}| व }}तस्करा बावत प्रकाश में लाये जाने {{h8Names#n|अभियुक्त|अभियुक्तगण}} सम्बन्धित मु0अ0सं0 {{h8FIR}}{{if:h8Sec| धारा {{h8Sec}}}}}}{{if:h9|{{seq:h|{{if:doWapsi| व }}| व }}तस्करा बावत नामजदगी गलत पाये जाने के सम्बन्ध में सम्बन्धित मु0अ0सं0 {{h9FIR}}{{if:h9Sec| धारा {{h9Sec}}}}}}\n\n{{if:doWapsi|इस समय मैं {{if:pad=उपनिरीक्षक|उ0नि0}}{{if:pad=निरीक्षक|निरीक्षक}} {{OfficerName}}{{if:Hamrah| मय हमराह {{Hamrah}} के}} रवानाशुदा रो0आम तारीखी इमरोजा से बाद देखभाल क्षेत्र, रोकथाम जुर्म जरायम, चेकिंग संदिग्ध व्यक्ति/वाहन के वापस थाना आया।{{ticks:h1,h2,h3,h4,h5,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| कार्य विवरण इस प्रकार है –| कार्य विवरण इस प्रकार है –}}}}{{ifnot:doWapsi|इस समय मुझ {{pad}} {{OfficerName}} द्वारा तस्करा अंकित किया जाता है कि –}}{{if:h1|{{if:doWapsi|{{seq:w|{{ticks:h1,h2,h3,h4,h5,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nतत्पश्चात बालाबाला रवाना होकर |\n\nवहाँ से बालाबाला रवाना होकर |\n\nतदोपरान्त बालाबाला रवाना होकर |\n\nपुनः बालाबाला रवाना होकर }}}}{{ifnot:doWapsi|\n\n}}{{if:h1Detail|{{h1Detail}}}}{{ifnot:h1Detail|शान्ति व्यवस्था बनाये रखने हेतु {{h1Kita}} किता चालानी रिपोर्ट अन्तर्गत धारा 126/135 BNSS तैयार कर दाखिल दफ्तर की गयी।}}}}{{if:h2|{{if:doWapsi|{{seq:w|{{ticks:h1,h2,h3,h4,h5,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nतत्पश्चात बालाबाला रवाना होकर |\n\nवहाँ से बालाबाला रवाना होकर |\n\nतदोपरान्त बालाबाला रवाना होकर |\n\nपुनः बालाबाला रवाना होकर }}}}{{ifnot:doWapsi|\n\n}}शान्ति व्यवस्था भंग होने की प्रबल आशंका पर {{h2Names#cnt}} नफर {{h2Names#n|अभियुक्त|अभियुक्तगण}} {{h2Names#prose}} को धारा 170 BNSS के अन्तर्गत गिरफ्तार कर {{h2Kita}} किता चालानी रिपोर्ट अन्तर्गत धारा 170/135 BNSS तैयार की गयी तथा {{h2Names#n|अभियुक्त|अभियुक्तगण}} को मय चालानी रिपोर्ट दाखिल किया गया।{{if:h2Extra| {{h2Extra}}}}}}{{if:h3|{{if:doWapsi|{{seq:w|{{ticks:h1,h2,h3,h4,h5,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nतत्पश्चात बालाबाला रवाना होकर |\n\nवहाँ से बालाबाला रवाना होकर |\n\nतदोपरान्त बालाबाला रवाना होकर |\n\nपुनः बालाबाला रवाना होकर }}}}{{ifnot:doWapsi|\n\n}}{{if:h3Why=मुकदमा|मु0अ0सं0 {{h3FIR}}{{if:h3Sec| धारा {{h3Sec}}}} से सम्बन्धित {{h3Detail}} को {{h3How}}।}}{{if:h3Why=लावारिस|{{h3LText}}}}{{if:h3Why=सुरक्षार्थ|{{h3SText}}}} {{h3Place}} {{if:h3Count=01|वाहन}}{{ifnot:h3Count=01|वाहनों}} के दाखिला के सम्बन्ध में हे0मो0 को अवगत कराया गया। विस्तृत विवरण जरिये सीडी प्रेषित किया जाएगा।}}{{if:h4|{{if:doWapsi|{{seq:w!|{{ticks:h1,h2,h3,h4,h5,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nव }}}}{{ifnot:doWapsi|\n\n}}मु0अ0सं0 {{h4FIR}}{{if:h4Sec| धारा {{h4Sec}}}} की विवेचना में संकलित साक्ष्यों के आधार पर धारा {{h4Dhara}} की घटोत्तरी की गयी।{{dhara-:h4Sec|h4Dhara| अग्रिम विवेचना धारा | में प्रचलित है।}}{{if:h4Extra| {{h4Extra}}}}}}{{if:h5|{{if:doWapsi|{{seq:w!|{{ticks:h1,h2,h3,h4,h5,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nव }}}}{{ifnot:doWapsi|\n\n}}मु0अ0सं0 {{h5FIR}}{{if:h5Sec| धारा {{h5Sec}}}} की विवेचना में संकलित साक्ष्यों के आधार पर धारा {{h5Dhara}} की बढ़ोत्तरी की गयी।{{if:h5Sec|{{dhara+:h5Sec|h5Dhara| अग्रिम विवेचना धारा | में प्रचलित है।}}}}{{if:h5Extra| {{h5Extra}}}}}}{{if:h6|{{if:doWapsi|{{seq:w|{{ticks:h1,h2,h3,h4,h5,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nतत्पश्चात बालाबाला रवाना होकर |\n\nवहाँ से बालाबाला रवाना होकर |\n\nतदोपरान्त बालाबाला रवाना होकर |\n\nपुनः बालाबाला रवाना होकर }}}}{{ifnot:doWapsi|\n\n}}मु0अ0सं0 {{h6FIR}}{{if:h6Sec| धारा {{h6Sec}}}} से सम्बन्धित गिरफ्तारशुदा {{h6Names#cnt}} नफर {{h6Names#n|अभियुक्त|अभियुक्तगण}} {{h6Names#prose}} को मय गिरफ्तारी प्रपत्र दाखिल हवालात किया गया।{{if:h6Extra| {{h6Extra}}}}}}{{if:h7|{{if:doWapsi|{{seq:w!|{{ticks:h1,h2,h3,h4,h5,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nव }}}}{{ifnot:doWapsi|\n\n}}मु0अ0सं0 {{h7FIR}}{{if:h7Sec| धारा {{h7Sec}}}} की विवेचना से प्राप्त नये तथ्यों के आधार पर {{h7Names#n|आरोपी|आरोपीगण}} {{h7Names#prose}} के विरुद्ध पर्याप्त साक्ष्य न पाये जाने पर {{h7Names#n|उसे|उन्हें}} धारा 480(2) BNSS के अन्तर्गत व्यक्तिगत बंध पत्र के आधार पर अवमुक्त किया गया।{{if:h7Extra| {{h7Extra}}}}}}{{if:h8|{{if:doWapsi|{{seq:w!|{{ticks:h1,h2,h3,h4,h5,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nव }}}}{{ifnot:doWapsi|\n\n}}मु0अ0सं0 {{h8FIR}}{{if:h8Sec| धारा {{h8Sec}}}} की विवेचना से {{h8Names#n|अभियुक्त|अभियुक्तगण}} {{h8Names#prose}} {{h8Names#n|का नाम प्रकाश में आया है।|के नाम प्रकाश में आये हैं।}}{{if:h8Extra| {{h8Extra}}}}}}{{if:h9|{{if:doWapsi|{{seq:w!|{{ticks:h1,h2,h3,h4,h5,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nव }}}}{{ifnot:doWapsi|\n\n}}मु0अ0सं0 {{h9FIR}}{{if:h9Sec| धारा {{h9Sec}}}} की विवेचना से नामजद {{h9Names#prose}} की नामजदगी गलत पायी गयी है।{{if:h9Extra| {{h9Extra}}}}}}{{if:doWapsi|{{if:doPP|{{if:doWapsi|{{seq:w|{{ticks:h1,h2,h3,h4,h5,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nतत्पश्चात बालाबाला रवाना होकर |\n\nवहाँ से बालाबाला रवाना होकर |\n\nतदोपरान्त बालाबाला रवाना होकर |\n\nपुनः बालाबाला रवाना होकर }}}}{{ifnot:doWapsi|\n\n}}{{PrarthnaPatraJanch}}}}{{if:doVivechana|{{if:doWapsi|{{seq:w|{{ticks:h1,h2,h3,h4,h5,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nतत्पश्चात बालाबाला रवाना होकर |\n\nवहाँ से बालाबाला रवाना होकर |\n\nतदोपरान्त बालाबाला रवाना होकर |\n\nपुनः बालाबाला रवाना होकर }}}}{{ifnot:doWapsi|\n\n}}थाना स्थानीय पर पंजीकृत {{if:FIRNo|मु0अ0सं0 {{FIRNo}}{{if:Sections| धारा {{Sections}}}}}}{{ifnot:FIRNo|पेंडिंग मुकदमात}} की विवेचना के क्रम में {{VivechanaKaryawahi}}}}{{if:doGumshuda|{{if:doWapsi|{{seq:w|{{ticks:h1,h2,h3,h4,h5,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nतत्पश्चात बालाबाला रवाना होकर |\n\nवहाँ से बालाबाला रवाना होकर |\n\nतदोपरान्त बालाबाला रवाना होकर |\n\nपुनः बालाबाला रवाना होकर }}}}{{ifnot:doWapsi|\n\n}}{{GumshudaTalash}}}}{{if:doBeat|{{if:doWapsi|{{seq:w|{{ticks:h1,h2,h3,h4,h5,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nतत्पश्चात बालाबाला रवाना होकर |\n\nवहाँ से बालाबाला रवाना होकर |\n\nतदोपरान्त बालाबाला रवाना होकर |\n\nपुनः बालाबाला रवाना होकर }}}}{{ifnot:doWapsi|\n\n}}{{BeatSuchna}}}}{{if:doHS|{{if:doWapsi|{{seq:w|{{ticks:h1,h2,h3,h4,h5,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nतत्पश्चात बालाबाला रवाना होकर |\n\nवहाँ से बालाबाला रवाना होकर |\n\nतदोपरान्त बालाबाला रवाना होकर |\n\nपुनः बालाबाला रवाना होकर }}}}{{ifnot:doWapsi|\n\n}}{{HSNigrani}}}}{{if:doVishesh|{{if:doWapsi|{{seq:w|{{ticks:h1,h2,h3,h4,h5,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nतत्पश्चात बालाबाला रवाना होकर |\n\nवहाँ से बालाबाला रवाना होकर |\n\nतदोपरान्त बालाबाला रवाना होकर |\n\nपुनः बालाबाला रवाना होकर }}}}{{ifnot:doWapsi|\n\n}}{{VisheshAbhiyan}}}}{{if:doSuraksha|{{if:doWapsi|{{seq:w|{{ticks:h1,h2,h3,h4,h5,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nतत्पश्चात बालाबाला रवाना होकर |\n\nवहाँ से बालाबाला रवाना होकर |\n\nतदोपरान्त बालाबाला रवाना होकर |\n\nपुनः बालाबाला रवाना होकर }}}}{{ifnot:doWapsi|\n\n}}{{SurakshaChecking}}}}{{if:doCourt|{{if:doWapsi|{{seq:w|{{ticks:h1,h2,h3,h4,h5,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nतत्पश्चात बालाबाला रवाना होकर |\n\nवहाँ से बालाबाला रवाना होकर |\n\nतदोपरान्त बालाबाला रवाना होकर |\n\nपुनः बालाबाला रवाना होकर }}}}{{ifnot:doWapsi|\n\n}}{{CourtTamila}}}}{{if:doVistrit|{{if:doWapsi|{{seq:w|{{ticks:h1,h2,h3,h4,h5,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nतत्पश्चात बालाबाला रवाना होकर |\n\nवहाँ से बालाबाला रवाना होकर |\n\nतदोपरान्त बालाबाला रवाना होकर |\n\nपुनः बालाबाला रवाना होकर }}}}{{ifnot:doWapsi|\n\n}}{{VistritKaryawahi}}}}}}",
+    "is_favorite": 0,
+    "created_by": "system",
+    "source": "system",
+    "editable": 0,
+    "content_type": "format",
+    "seed_version": 19,
+    "app_version": "1.0.0",
+    "tags": [
+      "GD",
+      "कार्य विवरण",
+      "गश्त",
+      "चालानी",
+      "तस्करा",
+      "दाखिला",
+      "वापसी",
+      "हैडिंग"
+    ],
+    "keys": [
+      {
+        "key_name": "doWapsi",
+        "label": "मैं वापस थाने आया (हैडिंग \"वापसी उ0नि0 व …\") — थाने पर ही तस्करा हो तो हटाएँ",
+        "field_type": "checkbox",
+        "is_required": 0,
+        "default_value": "हाँ",
+        "sort_order": 0,
+        "dropdown_options": "{\"hint\": \"आप क्षेत्र से वापस थाने आये हैं तो टिक रहने दें (हैडिंग \\\"वापसी उ0नि0 व …\\\"); थाने पर ही तस्करा लिखना है तो टिक हटा दें\"}"
+      },
+      {
+        "key_name": "pad",
+        "label": "पद/रैंक",
+        "field_type": "dropdown",
+        "is_required": 1,
+        "default_value": "उपनिरीक्षक",
+        "dropdown_options": "{\"options\": [\"उपनिरीक्षक\", \"निरीक्षक\"]}",
+        "sort_order": 1
+      },
+      {
+        "key_name": "OfficerName",
+        "label": "अधिकारी का नाम",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "__FROM_APP_UNIVERSAL_KEYS__",
+        "sort_order": 2,
+        "dropdown_options": "{\"hint\": \"सिर्फ़ अपना नाम, जैसे: राम सिंह (पद अलग से चुना / लिखा है)\"}"
+      },
+      {
+        "key_name": "Hamrah",
+        "label": "हमराह (जैसे: का0 अजय यादव, का0 …) — न हो तो खाली छोड़ें",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": null,
+        "sort_order": 3,
+        "dropdown_options": "{\"showIf\": \"doWapsi\", \"hint\": \"साथ गए कर्मचारी पद सहित, जैसे: का0 अजय यादव, हे0का0 मनोज कुमार — कोई साथ न हो तो खाली छोड़ें\", \"oneLine\": true, \"placeholder\": \"जैसे: का0 अजय यादव, हे0का0 मनोज कुमार\"}"
+      },
+      {
+        "key_name": "BoxCase",
+        "label": "मुकदमा सम्बन्धी वापसी",
+        "field_type": "tick_group",
+        "is_required": 0,
+        "default_value": "",
+        "dropdown_options": "{\"icon\": \"📌\", \"sub\": \"दाखिला चालानी, वाहन, धारा, अभियुक्त …\", \"tag\": \"मुकदमा\", \"members\": [{\"key\": \"h1\", \"icon\": \"📄\", \"label\": \"दाखिला चालानी 126/135 BNSS\", \"sub\": \"कितनी किता, विवरण\", \"short\": \"चालानी 126/135\"}, {\"key\": \"h2\", \"icon\": \"👤\", \"label\": \"दाखिला चालानी 170/135 BNSS व अभियुक्त\", \"sub\": \"किता, अभियुक्त कार्ड\", \"short\": \"चालानी 170/135\"}, {\"key\": \"h3\", \"icon\": \"🚗\", \"label\": \"दाखिला वाहन\", \"sub\": \"मुकदमा / लावारिस / सुरक्षार्थ\", \"short\": \"वाहन\"}, {\"key\": \"h4\", \"icon\": \"➖\", \"label\": \"धारा घटोत्तरी\", \"sub\": \"मु0अ0सं0, पूर्व व हटाई धारा\", \"short\": \"घटोत्तरी\"}, {\"key\": \"h5\", \"icon\": \"➕\", \"label\": \"धारा बढ़ोत्तरी\", \"sub\": \"मु0अ0सं0, पूर्व व नई धारा\", \"short\": \"बढ़ोत्तरी\"}, {\"key\": \"h6\", \"icon\": \"🔒\", \"label\": \"दाखिला गिरफ्तारशुदा अभियुक्त\", \"sub\": \"मु0अ0सं0, अभियुक्त कार्ड\", \"short\": \"गिरफ्तारशुदा\"}, {\"key\": \"h7\", \"icon\": \"🔓\", \"label\": \"अवमुक्त किये जाने आरोपी\", \"sub\": \"मु0अ0सं0, आरोपी कार्ड\", \"short\": \"अवमुक्त\"}, {\"key\": \"h8\", \"icon\": \"💡\", \"label\": \"प्रकाश में लाये जाने अभियुक्त\", \"sub\": \"मु0अ0सं0, अभियुक्त कार्ड\", \"short\": \"प्रकाश में\"}, {\"key\": \"h9\", \"icon\": \"✖️\", \"label\": \"नामजदगी गलत\", \"sub\": \"मु0अ0सं0, व्यक्ति कार्ड\", \"short\": \"नामजदगी गलत\"}], \"hint\": \"डिब्बा खोलकर आज के मुकदमा सम्बन्धी काम चुनें — हर चुने काम के खाने नीचे \\\"भरें\\\" में खुलेंगे और हैडिंग में जुड़ेगा\"}",
+        "sort_order": 4
+      },
+      {
+        "key_name": "BoxWork",
+        "label": "वापसी में किये काम",
+        "field_type": "tick_group",
+        "is_required": 0,
+        "default_value": "",
+        "dropdown_options": "{\"icon\": \"🚓\", \"sub\": \"विवेचना, जांच, बीट भ्रमण, तामीली …\", \"tag\": \"वापसी\", \"members\": [{\"key\": \"doPP\", \"icon\": \"📨\", \"label\": \"प्रार्थना पत्र जांच\", \"sub\": \"आईजीआरएस आदि — विवरण पहले से भरा\", \"short\": \"प्रार्थना पत्र\"}, {\"key\": \"doVivechana\", \"icon\": \"🔎\", \"label\": \"विवेचना सम्बन्धी कार्यवाही\", \"sub\": \"मु0अ0सं0, धारा, विवरण\", \"short\": \"विवेचना\"}, {\"key\": \"doGumshuda\", \"icon\": \"🧒\", \"label\": \"गुमशुदा / अपहृत की तलाश\", \"sub\": \"विवरण पहले से भरा\", \"short\": \"गुमशुदा\"}, {\"key\": \"doBeat\", \"icon\": \"🗺️\", \"label\": \"बीट भ्रमण व आसूचना संकलन\", \"sub\": \"विवरण पहले से भरा\", \"short\": \"बीट भ्रमण\"}, {\"key\": \"doHS\", \"icon\": \"📋\", \"label\": \"हिस्ट्रीशीटर व निगरानीशुदा की चेकिंग\", \"sub\": \"विवरण पहले से भरा\", \"short\": \"HS चेकिंग\"}, {\"key\": \"doVishesh\", \"icon\": \"🚨\", \"label\": \"विशेष अभियान\", \"sub\": \"शराब / जुआ / वांछित\", \"short\": \"विशेष अभियान\"}, {\"key\": \"doSuraksha\", \"icon\": \"🏦\", \"label\": \"सुरक्षा चेकिंग\", \"sub\": \"बैंक / एटीएम / प्रतिष्ठान\", \"short\": \"सुरक्षा चेकिंग\"}, {\"key\": \"doCourt\", \"icon\": \"⚖️\", \"label\": \"सम्मन / वारंट तामीली\", \"sub\": \"विवरण पहले से भरा\", \"short\": \"तामीली\"}, {\"key\": \"doVistrit\", \"icon\": \"🤝\", \"label\": \"आमजन से वार्ता / ग्राम सुरक्षा समिति\", \"sub\": \"विवरण पहले से भरा\", \"short\": \"आमजन वार्ता\"}], \"showIf\": \"doWapsi\", \"hint\": \"क्षेत्र में किये काम चुनें — हर काम का पैरा GD में जुड़ेगा (दूसरे काम से \\\"तत्पश्चात बालाबाला रवाना होकर …\\\")\"}",
+        "sort_order": 5
+      },
+      {
+        "key_name": "h1",
+        "label": "हैडिंग: दाखिला चालानी 126/135 BNSS",
+        "field_type": "checkbox",
+        "is_required": 0,
+        "default_value": "",
+        "sort_order": 6,
+        "dropdown_options": "{\"hint\": \"आज 126/135 BNSS की चालानी दाखिल की है तो टिक करें — हैडिंग में \\\"दाखिला चालानी\\\" जुड़ेगा और उसके बॉक्स खुलेंगे\"}"
+      },
+      {
+        "key_name": "h1Nk",
+        "label": "निरोधात्मक से चालानी",
+        "field_type": "nk_chalani",
+        "is_required": 0,
+        "default_value": "",
+        "dropdown_options": "{\"showIf\": \"h1\", \"hint\": \"उस दिन की निरोधात्मक (126/135) कार्यवाहियाँ चुनें — उनका \\\"चालानी का GD प्रारूप\\\" वाला वाक्य एक ही पैरा में नीचे \\\"विवरण\\\" खाने में भर जाएगा (बदल सकते हैं), वही छपेगा; किता की संख्या पहले लिखें\", \"target\": \"h1Detail\", \"countKey\": \"h1Kita\"}",
+        "sort_order": 7
+      },
+      {
+        "key_name": "h1Kita",
+        "label": "कितनी किता चालानी",
+        "field_type": "number",
+        "is_required": 1,
+        "default_value": "02",
+        "dropdown_options": "{\"showIf\": \"h1\", \"even\": true, \"pad2\": true, \"placeholder\": \"जैसे: 2, 4, 6\", \"hint\": \"कितनी किता चालानी — सिर्फ़ सम संख्या (2, 4, 6 …), क्योंकि चालानी दोनों पक्षों की होती है; दो अंकों में छपेगी (2 → 02) — हैडिंग में और आखिर की लाइन में\"}",
+        "sort_order": 8
+      },
+      {
+        "key_name": "h1Detail",
+        "label": "विवरण",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": null,
+        "dropdown_options": "{\"showIf\": \"h1\", \"placeholder\": \"ग्राम रामपुर में भूमि विवाद के उभय पक्षों के विरुद्ध शान्ति व्यवस्था बनाये रखने हेतु 02 किता चालानी रिपोर्ट अन्तर्गत धारा 126/135 BNSS तैयार कर दाखिल दफ्तर की गयी।\", \"hint\": \"पूरा वाक्य — जो इस खाने में है वही छपेगा (निरोधात्मक से चुनी चालानी भी यहीं भरती है, बदल सकते हैं); खाली छोड़ें तो छपेगा: शान्ति व्यवस्था बनाये रखने हेतु 02 किता चालानी रिपोर्ट … दाखिल दफ्तर की गयी।\"}",
+        "sort_order": 9
+      },
+      {
+        "key_name": "h2",
+        "label": "हैडिंग: दाखिला चालानी 170/135 BNSS व अभियुक्त",
+        "field_type": "checkbox",
+        "is_required": 0,
+        "default_value": "",
+        "sort_order": 10,
+        "dropdown_options": "{\"hint\": \"आज 170/135 BNSS की चालानी व अभियुक्त दाखिल किये हैं तो टिक करें\"}"
+      },
+      {
+        "key_name": "h2Kita",
+        "label": "कितनी किता चालानी",
+        "field_type": "dropdown",
+        "is_required": 1,
+        "default_value": "01",
+        "dropdown_options": "{\"options\": [\"01\", \"02\", \"03\", \"04\", \"05\", \"06\", \"07\", \"08\"], \"showIf\": \"h2\", \"hint\": \"गिनती चुनें — 01 चुनने पर शब्द एकवचन (किता / नफर) में और ज़्यादा पर बहुवचन में छपते हैं\"}",
+        "sort_order": 11
+      },
+      {
+        "key_name": "h2Names",
+        "label": "अभियुक्त (हर एक का कार्ड)",
+        "field_type": "person_group",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"showIf\": \"h2\", \"hint\": \"हर अभियुक्त का अलग कार्ड — ऊपर \\\"📁 मुकदमे से भरें\\\" से चुनें या खुद लिखें (नाम, पिता/पति, पता)। गिनती (01 नफर) और अभियुक्त/अभियुक्तगण अपने आप बनते हैं।\"}",
+        "sort_order": 12
+      },
+      {
+        "key_name": "h2Extra",
+        "label": "और विवरण / कारण — वैकल्पिक (हल्के रंग वाला सिर्फ़ उदाहरण है, छपेगा नहीं)",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": null,
+        "dropdown_options": "{\"showIf\": \"h2\", \"placeholder\": \"जैसे: अभियुक्तगण को मा0 उपजिलाधिकारी न्यायालय के समक्ष प्रस्तुत किया जायेगा।\", \"hint\": \"वैकल्पिक — इस हैडिंग वाले पैराग्राफ के आखिर में जोड़ने को कुछ और हो तो पूरा वाक्य लिखें; हल्के रंग वाला text सिर्फ़ उदाहरण है, छपता नहीं\"}",
+        "sort_order": 13
+      },
+      {
+        "key_name": "h3",
+        "label": "हैडिंग: दाखिला वाहन",
+        "field_type": "checkbox",
+        "is_required": 0,
+        "default_value": "",
+        "sort_order": 14,
+        "dropdown_options": "{\"hint\": \"आज कोई वाहन दाखिल किया है तो टिक करें\"}"
+      },
+      {
+        "key_name": "h3Why",
+        "label": "वाहन किस वजह से दाखिल",
+        "field_type": "dropdown",
+        "is_required": 1,
+        "default_value": "मुकदमा",
+        "dropdown_options": "{\"options\": [{\"value\": \"मुकदमा\", \"label\": \"मुकदमा\"}, {\"value\": \"लावारिस\", \"label\": \"लावारिस\"}, {\"value\": \"सुरक्षार्थ\", \"label\": \"सुरक्षार्थ (दुर्घटना के बाद)\"}], \"showIf\": \"h3\", \"hint\": \"मुकदमे से सम्बन्धित वाहन, लावारिस मिला वाहन, या दुर्घटना के बाद सुरक्षार्थ लाया वाहन — चुनते ही उसी के खाने खुलेंगे और हैडिंग / लाइन उसी हिसाब से बनेगी\"}",
+        "sort_order": 15
+      },
+      {
+        "key_name": "h3Count",
+        "label": "कितने अदद वाहन",
+        "field_type": "dropdown",
+        "is_required": 1,
+        "default_value": "01",
+        "dropdown_options": "{\"options\": [\"01\", \"02\", \"03\", \"04\", \"05\", \"06\", \"07\", \"08\"], \"showIf\": \"h3\", \"hint\": \"गिनती चुनें — 01 चुनने पर शब्द एकवचन (किता / नफर) में और ज़्यादा पर बहुवचन में छपते हैं\"}",
+        "sort_order": 16
+      },
+      {
+        "key_name": "h3FIR",
+        "label": "मु0अ0सं0",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "@FIR.fir_number",
+        "dropdown_options": "{\"showIf\": \"h3 & h3Why=मुकदमा\", \"placeholder\": \"जैसे: 106/2026\", \"hint\": \"मु0अ0सं0 / वर्ष, जैसे: 106/2026 — मुकदमा चुनने पर अपने आप भरता है\"}",
+        "sort_order": 17
+      },
+      {
+        "key_name": "h3Sec",
+        "label": "धारा",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": null,
+        "dropdown_options": "{\"showIf\": \"h3 & h3Why=मुकदमा\", \"placeholder\": \"जैसे: 281/125(b)/106(1) BNS\", \"hint\": \"धाराएँ अधिनियम सहित, जैसे: 281/125(b)/106(1) BNS\"}",
+        "sort_order": 18
+      },
+      {
+        "key_name": "h3Detail",
+        "label": "वाहन का विवरण",
+        "field_type": "multiline",
+        "is_required": 1,
+        "default_value": "दुर्घटनाकारक वाहन 01 अदद स्कार्पियो रंग सफेद, रजिस्ट्रेशन संख्या UP-___",
+        "dropdown_options": "{\"showIf\": \"h3 & h3Why=मुकदमा\", \"oneLine\": true, \"hint\": \"वाहन किस रूप में, गिनती, प्रकार, रंग व नंबर, जैसे: दुर्घटनाकारक वाहन 01 अदद स्कार्पियो रंग सफेद, रजिस्ट्रेशन संख्या UP33AB1234\"}",
+        "sort_order": 19
+      },
+      {
+        "key_name": "h3LText",
+        "label": "वाहन कहाँ व कैसे मिला और कैसे लाये",
+        "field_type": "multiline",
+        "is_required": 1,
+        "default_value": "दौराने क्षेत्र भ्रमण ग्राम रामपुर के पास नहर पटरी पर 01 अदद मोटरसाइकिल रंग काला, रजिस्ट्रेशन संख्या UP-___ लावारिस हालत में खड़ा मिला, जिसके स्वामी के सम्बन्ध में आस-पास पूछताछ करने पर कोई जानकारी नहीं हो सकी, जिसे घटनास्थल से उचित व्यवस्था कर थाना हाजा लाया।",
+        "dropdown_options": "{\"showIf\": \"h3 & h3Why=लावारिस\", \"oneLine\": true, \"hint\": \"वाहन कहाँ व कैसे मिला और थाने कैसे लाये — पूरा वाक्य, ज्यों का त्यों छपेगा, आखिर में ।\"}",
+        "sort_order": 20
+      },
+      {
+        "key_name": "h3SText",
+        "label": "दुर्घटना कहाँ हुई, कौन सा वाहन और कैसे लाये",
+        "field_type": "multiline",
+        "is_required": 1,
+        "default_value": "दौराने क्षेत्र भ्रमण ग्राम ___ के पास ___ मार्ग पर हुई सड़क दुर्घटना में शामिल दुर्घटनाग्रस्त वाहन 01 अदद स्कार्पियो रंग सफेद, रजिस्ट्रेशन संख्या UP-___ को सुरक्षार्थ घटनास्थल से उचित व्यवस्था कर थाना हाजा लाया।",
+        "dropdown_options": "{\"showIf\": \"h3 & h3Why=सुरक्षार्थ\", \"oneLine\": true, \"hint\": \"दुर्घटना कहाँ हुई, कौन सा वाहन और थाने कैसे लाये — पूरा वाक्य, ज्यों का त्यों छपेगा, आखिर में ।; ___ की जगह सही नाम लिखें\"}",
+        "sort_order": 21
+      },
+      {
+        "key_name": "h3How",
+        "label": "कैसे लाये",
+        "field_type": "multiline",
+        "is_required": 1,
+        "default_value": "घटनास्थल से उचित व्यवस्था कर थाना हाजा लाया",
+        "dropdown_options": "{\"showIf\": \"h3 & h3Why=मुकदमा\", \"oneLine\": true, \"hint\": \"वाहन कहाँ से और कैसे लाये — ज्यों का त्यों छपेगा, आखिर में । अपने आप लगेगा; जैसे: घटनास्थल से क्रेन की सहायता से थाना हाजा लाया\"}",
+        "sort_order": 22
+      },
+      {
+        "key_name": "h3Place",
+        "label": "कहाँ खड़ा किया",
+        "field_type": "multiline",
+        "is_required": 1,
+        "default_value": "उक्त वाहन को थाना परिसर में सुरक्षित स्थान पर खड़ा कराकर सन्तरी पहरा की निगरानी में रखा गया।",
+        "dropdown_options": "{\"showIf\": \"h3\", \"oneLine\": true, \"hint\": \"वाहन कहाँ और कैसे रखा — पूरा वाक्य, आखिर में ।; जैसे: उक्त वाहन को थाना परिसर में सुरक्षित स्थान पर खड़ा कराकर सन्तरी पहरा की निगरानी में रखा गया।\"}",
+        "sort_order": 23
+      },
+      {
+        "key_name": "h4",
+        "label": "हैडिंग: धारा घटोत्तरी",
+        "field_type": "checkbox",
+        "is_required": 0,
+        "default_value": "",
+        "sort_order": 24,
+        "dropdown_options": "{\"hint\": \"मुकदमे में कोई धारा हटी (घटोत्तरी) है तो टिक करें — नई धारा अपने आप हिसाब से लिखी जाती है\"}"
+      },
+      {
+        "key_name": "h4FIR",
+        "label": "मु0अ0सं0",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "@FIR.fir_number",
+        "dropdown_options": "{\"showIf\": \"h4\", \"placeholder\": \"जैसे: 106/2026\", \"hint\": \"मु0अ0सं0 / वर्ष, जैसे: 106/2026 — मुकदमा चुनने पर अपने आप भरता है\"}",
+        "sort_order": 25
+      },
+      {
+        "key_name": "h4Sec",
+        "label": "पूर्व की धारा (अभी जिसमें मुकदमा दर्ज है)",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": "@FIR.section",
+        "dropdown_options": "{\"showIf\": \"h4\", \"placeholder\": \"जैसे: 281/125(b)/106(1) BNS\", \"hint\": \"धाराएँ अधिनियम सहित, जैसे: 281/125(b)/106(1) BNS — अभी जिन धाराओं में मुकदमा दर्ज है\"}",
+        "sort_order": 26
+      },
+      {
+        "key_name": "h4Dhara",
+        "label": "किस धारा की घटोत्तरी",
+        "field_type": "multiline",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"showIf\": \"h4\", \"placeholder\": \"जैसे: 125(a) BNS\", \"hint\": \"सिर्फ़ वह धारा जो हट रही है, जैसे: 125(a) BNS — बाकी धाराएँ अपने आप जुड़/घट जाती हैं\"}",
+        "sort_order": 27
+      },
+      {
+        "key_name": "h4Extra",
+        "label": "और विवरण / कारण — वैकल्पिक (हल्के रंग वाला सिर्फ़ उदाहरण है, छपेगा नहीं)",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": null,
+        "dropdown_options": "{\"showIf\": \"h4\", \"placeholder\": \"जैसे: मजरूब की सप्लीमेंटरी मेडिकल रिपोर्ट में चोट साधारण पायी गयी।\", \"hint\": \"वैकल्पिक — इस हैडिंग वाले पैराग्राफ के आखिर में जोड़ने को कुछ और हो तो पूरा वाक्य लिखें; हल्के रंग वाला text सिर्फ़ उदाहरण है, छपता नहीं\"}",
+        "sort_order": 28
+      },
+      {
+        "key_name": "h5",
+        "label": "हैडिंग: धारा बढ़ोत्तरी",
+        "field_type": "checkbox",
+        "is_required": 0,
+        "default_value": "",
+        "sort_order": 29,
+        "dropdown_options": "{\"hint\": \"मुकदमे में कोई धारा बढ़ी है तो टिक करें — नई धारा अपने आप हिसाब से लिखी जाती है\"}"
+      },
+      {
+        "key_name": "h5FIR",
+        "label": "मु0अ0सं0",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "@FIR.fir_number",
+        "dropdown_options": "{\"showIf\": \"h5\", \"placeholder\": \"जैसे: 106/2026\", \"hint\": \"मु0अ0सं0 / वर्ष, जैसे: 106/2026 — मुकदमा चुनने पर अपने आप भरता है\"}",
+        "sort_order": 30
+      },
+      {
+        "key_name": "h5Sec",
+        "label": "पूर्व की धारा (अभी जिसमें मुकदमा दर्ज है)",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": "@FIR.section",
+        "dropdown_options": "{\"showIf\": \"h5\", \"placeholder\": \"जैसे: 281/125(b)/106(1) BNS\", \"hint\": \"धाराएँ अधिनियम सहित, जैसे: 281/125(b)/106(1) BNS — अभी जिन धाराओं में मुकदमा दर्ज है\"}",
+        "sort_order": 31
+      },
+      {
+        "key_name": "h5Dhara",
+        "label": "किस धारा की बढ़ोत्तरी",
+        "field_type": "multiline",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"showIf\": \"h5\", \"placeholder\": \"जैसे: 125(a) BNS\", \"hint\": \"सिर्फ़ वह धारा जो बढ़ रही है, जैसे: 125(a) BNS — बाकी धाराएँ अपने आप जुड़/घट जाती हैं\"}",
+        "sort_order": 32
+      },
+      {
+        "key_name": "h5Extra",
+        "label": "और विवरण / कारण — वैकल्पिक (हल्के रंग वाला सिर्फ़ उदाहरण है, छपेगा नहीं)",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": null,
+        "dropdown_options": "{\"showIf\": \"h5\", \"placeholder\": \"जैसे: मजरूब की मेडिकल रिपोर्ट में चोट गंभीर पायी गयी।\", \"hint\": \"वैकल्पिक — इस हैडिंग वाले पैराग्राफ के आखिर में जोड़ने को कुछ और हो तो पूरा वाक्य लिखें; हल्के रंग वाला text सिर्फ़ उदाहरण है, छपता नहीं\"}",
+        "sort_order": 33
+      },
+      {
+        "key_name": "h6",
+        "label": "हैडिंग: दाखिला गिरफ्तारशुदा अभियुक्त",
+        "field_type": "checkbox",
+        "is_required": 0,
+        "default_value": "",
+        "sort_order": 34,
+        "dropdown_options": "{\"hint\": \"आज गिरफ्तार अभियुक्त दाखिल किये हैं तो टिक करें\"}"
+      },
+      {
+        "key_name": "h6FIR",
+        "label": "मु0अ0सं0",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "@FIR.fir_number",
+        "dropdown_options": "{\"showIf\": \"h6\", \"placeholder\": \"जैसे: 106/2026\", \"hint\": \"मु0अ0सं0 / वर्ष, जैसे: 106/2026 — मुकदमा चुनने पर अपने आप भरता है\"}",
+        "sort_order": 35
+      },
+      {
+        "key_name": "h6Sec",
+        "label": "धारा",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": null,
+        "dropdown_options": "{\"showIf\": \"h6\", \"placeholder\": \"जैसे: 281/125(b)/106(1) BNS\", \"hint\": \"धाराएँ अधिनियम सहित, जैसे: 281/125(b)/106(1) BNS\"}",
+        "sort_order": 36
+      },
+      {
+        "key_name": "h6Names",
+        "label": "गिरफ्तारशुदा अभियुक्त (हर एक का कार्ड)",
+        "field_type": "person_group",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"showIf\": \"h6\", \"hint\": \"हर अभियुक्त का अलग कार्ड — ऊपर \\\"📁 मुकदमे से भरें\\\" से चुनें या खुद लिखें (नाम, पिता/पति, पता)। गिनती (01 नफर) और अभियुक्त/अभियुक्तगण अपने आप बनते हैं।\"}",
+        "sort_order": 37
+      },
+      {
+        "key_name": "h6Extra",
+        "label": "और विवरण / कारण — वैकल्पिक (हल्के रंग वाला सिर्फ़ उदाहरण है, छपेगा नहीं)",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": null,
+        "dropdown_options": "{\"showIf\": \"h6\", \"placeholder\": \"जैसे: अभियुक्तगण का मेडिकल परीक्षण कराकर मा0 न्यायालय रवाना किया जायेगा।\", \"hint\": \"वैकल्पिक — इस हैडिंग वाले पैराग्राफ के आखिर में जोड़ने को कुछ और हो तो पूरा वाक्य लिखें; हल्के रंग वाला text सिर्फ़ उदाहरण है, छपता नहीं\"}",
+        "sort_order": 38
+      },
+      {
+        "key_name": "h7",
+        "label": "हैडिंग: अवमुक्त किये जाने आरोपी",
+        "field_type": "checkbox",
+        "is_required": 0,
+        "default_value": "",
+        "sort_order": 39,
+        "dropdown_options": "{\"hint\": \"आज किसी आरोपी को अवमुक्त किया है तो टिक करें\"}"
+      },
+      {
+        "key_name": "h7FIR",
+        "label": "मु0अ0सं0",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "@FIR.fir_number",
+        "dropdown_options": "{\"showIf\": \"h7\", \"placeholder\": \"जैसे: 106/2026\", \"hint\": \"मु0अ0सं0 / वर्ष, जैसे: 106/2026 — मुकदमा चुनने पर अपने आप भरता है\"}",
+        "sort_order": 40
+      },
+      {
+        "key_name": "h7Sec",
+        "label": "धारा",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": null,
+        "dropdown_options": "{\"showIf\": \"h7\", \"placeholder\": \"जैसे: 281/125(b)/106(1) BNS\", \"hint\": \"धाराएँ अधिनियम सहित, जैसे: 281/125(b)/106(1) BNS\"}",
+        "sort_order": 41
+      },
+      {
+        "key_name": "h7Names",
+        "label": "अवमुक्त आरोपी (हर एक का कार्ड)",
+        "field_type": "person_group",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"showIf\": \"h7\", \"hint\": \"हर आरोपी का अलग कार्ड — ऊपर \\\"📁 मुकदमे से भरें\\\" से चुनें या खुद लिखें (नाम, पिता/पति, पता)। गिनती (01 नफर) और आरोपी/आरोपीगण अपने आप बनते हैं।\"}",
+        "sort_order": 42
+      },
+      {
+        "key_name": "h7Extra",
+        "label": "और विवरण / कारण — वैकल्पिक (हल्के रंग वाला सिर्फ़ उदाहरण है, छपेगा नहीं)",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": null,
+        "dropdown_options": "{\"showIf\": \"h7\", \"placeholder\": \"जैसे: आरोपी को हिदायत दी गयी कि बुलाये जाने पर समय से उपस्थित होगा।\", \"hint\": \"वैकल्पिक — इस हैडिंग वाले पैराग्राफ के आखिर में जोड़ने को कुछ और हो तो पूरा वाक्य लिखें; हल्के रंग वाला text सिर्फ़ उदाहरण है, छपता नहीं\"}",
+        "sort_order": 43
+      },
+      {
+        "key_name": "h8",
+        "label": "हैडिंग: प्रकाश में लाये जाने अभियुक्त",
+        "field_type": "checkbox",
+        "is_required": 0,
+        "default_value": "",
+        "sort_order": 44,
+        "dropdown_options": "{\"hint\": \"विवेचना में किसी अभियुक्त का नाम प्रकाश में आया है तो टिक करें\"}"
+      },
+      {
+        "key_name": "h8FIR",
+        "label": "मु0अ0सं0",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "@FIR.fir_number",
+        "dropdown_options": "{\"showIf\": \"h8\", \"placeholder\": \"जैसे: 106/2026\", \"hint\": \"मु0अ0सं0 / वर्ष, जैसे: 106/2026 — मुकदमा चुनने पर अपने आप भरता है\"}",
+        "sort_order": 45
+      },
+      {
+        "key_name": "h8Sec",
+        "label": "धारा",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": null,
+        "dropdown_options": "{\"showIf\": \"h8\", \"placeholder\": \"जैसे: 281/125(b)/106(1) BNS\", \"hint\": \"धाराएँ अधिनियम सहित, जैसे: 281/125(b)/106(1) BNS\"}",
+        "sort_order": 46
+      },
+      {
+        "key_name": "h8Names",
+        "label": "प्रकाश में आये अभियुक्त (हर एक का कार्ड)",
+        "field_type": "person_group",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"showIf\": \"h8\", \"hint\": \"हर अभियुक्त का अलग कार्ड — ऊपर \\\"📁 मुकदमे से भरें\\\" से चुनें या खुद लिखें (नाम, पिता/पति, पता)। गिनती (01 नफर) और अभियुक्त/अभियुक्तगण अपने आप बनते हैं।\"}",
+        "sort_order": 47
+      },
+      {
+        "key_name": "h8Extra",
+        "label": "और विवरण / कारण — वैकल्पिक (हल्के रंग वाला सिर्फ़ उदाहरण है, छपेगा नहीं)",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": null,
+        "dropdown_options": "{\"showIf\": \"h8\", \"placeholder\": \"जैसे: वादी व गवाहों के बयान से अभियुक्त की घटना में संलिप्तता पायी गयी।\", \"hint\": \"वैकल्पिक — इस हैडिंग वाले पैराग्राफ के आखिर में जोड़ने को कुछ और हो तो पूरा वाक्य लिखें; हल्के रंग वाला text सिर्फ़ उदाहरण है, छपता नहीं\"}",
+        "sort_order": 48
+      },
+      {
+        "key_name": "h9",
+        "label": "हैडिंग: नामजदगी गलत",
+        "field_type": "checkbox",
+        "is_required": 0,
+        "default_value": "",
+        "sort_order": 49,
+        "dropdown_options": "{\"hint\": \"किसी की नामजदगी गलत पायी गयी है तो टिक करें\"}"
+      },
+      {
+        "key_name": "h9FIR",
+        "label": "मु0अ0सं0",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "@FIR.fir_number",
+        "dropdown_options": "{\"showIf\": \"h9\", \"placeholder\": \"जैसे: 106/2026\", \"hint\": \"मु0अ0सं0 / वर्ष, जैसे: 106/2026 — मुकदमा चुनने पर अपने आप भरता है\"}",
+        "sort_order": 50
+      },
+      {
+        "key_name": "h9Sec",
+        "label": "धारा",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": null,
+        "dropdown_options": "{\"showIf\": \"h9\", \"placeholder\": \"जैसे: 281/125(b)/106(1) BNS\", \"hint\": \"धाराएँ अधिनियम सहित, जैसे: 281/125(b)/106(1) BNS\"}",
+        "sort_order": 51
+      },
+      {
+        "key_name": "h9Names",
+        "label": "जिसकी नामजदगी गलत (कार्ड)",
+        "field_type": "person_group",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"showIf\": \"h9\", \"hint\": \"हर अभियुक्त का अलग कार्ड — ऊपर \\\"📁 मुकदमे से भरें\\\" से चुनें या खुद लिखें (नाम, पिता/पति, पता)। गिनती (01 नफर) और अभियुक्त/अभियुक्तगण अपने आप बनते हैं।\"}",
+        "sort_order": 52
+      },
+      {
+        "key_name": "h9Extra",
+        "label": "और विवरण / कारण — वैकल्पिक (हल्के रंग वाला सिर्फ़ उदाहरण है, छपेगा नहीं)",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": null,
+        "dropdown_options": "{\"showIf\": \"h9\", \"placeholder\": \"जैसे: घटना के समय अभियुक्त की अन्यत्र उपस्थिति के ठोस साक्ष्य मिले।\", \"hint\": \"वैकल्पिक — इस हैडिंग वाले पैराग्राफ के आखिर में जोड़ने को कुछ और हो तो पूरा वाक्य लिखें; हल्के रंग वाला text सिर्फ़ उदाहरण है, छपता नहीं\"}",
+        "sort_order": 53
+      },
+      {
+        "key_name": "doPP",
+        "label": "वापसी कार्य: प्रार्थना पत्र जांच (आईजीआरएस आदि)",
+        "field_type": "checkbox",
+        "is_required": 0,
+        "default_value": "",
+        "sort_order": 54,
+        "dropdown_options": "{\"showIf\": \"doWapsi\", \"hint\": \"आज यह काम भी किया है तो टिक करें — इसका पैराग्राफ GD में जुड़ेगा और नीचे उसका विवरण बॉक्स खुलेगा\"}"
+      },
+      {
+        "key_name": "PrarthnaPatraJanch",
+        "label": "प्रार्थना पत्र जांच (आईजीआरएस आदि) — विवरण (ज़रूरत हो तो बदलें)",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": "आईजीआरएस एवं थाने पर प्राप्त शिकायती प्रार्थना पत्रों की मौके पर जाकर निष्पक्ष जांच की गयी तथा उभय पक्षों को सुनकर वैधानिक निस्तारण हेतु आख्या प्रेषित की गयी।",
+        "sort_order": 55,
+        "dropdown_options": "{\"showIf\": \"doWapsi & doPP\", \"hint\": \"पहले से भरा text ठीक हो तो वैसा ही रहने दें; किसी प्रार्थना पत्र / IGRS की बात लिखनी हो तो उसका विवरण जोड़ें\"}"
+      },
+      {
+        "key_name": "doVivechana",
+        "label": "वापसी कार्य: विवेचना सम्बन्धी कार्यवाही",
+        "field_type": "checkbox",
+        "is_required": 0,
+        "default_value": "",
+        "sort_order": 56,
+        "dropdown_options": "{\"showIf\": \"doWapsi\", \"hint\": \"आज यह काम भी किया है तो टिक करें — इसका पैराग्राफ GD में जुड़ेगा और नीचे उसका विवरण बॉक्स खुलेगा\"}"
+      },
+      {
+        "key_name": "FIRNo",
+        "label": "विवेचना — मु0अ0सं0 (न हो तो खाली)",
+        "field_type": "text",
+        "is_required": 0,
+        "default_value": "@FIR.fir_number",
+        "sort_order": 57,
+        "dropdown_options": "{\"showIf\": \"doWapsi & doVivechana\", \"hint\": \"जिस मुकदमे की विवेचना में गये, उसका मु0अ0सं0, जैसे: 123/2026 — न हो तो खाली छोड़ें\"}"
+      },
+      {
+        "key_name": "Sections",
+        "label": "विवेचना — धारा",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": "@FIR.section",
+        "sort_order": 58,
+        "dropdown_options": "{\"showIf\": \"doWapsi & doVivechana\", \"hint\": \"उस मुकदमे की धाराएँ, जैसे: 115(2), 352 बीएनएस\"}"
+      },
+      {
+        "key_name": "VivechanaKaryawahi",
+        "label": "विवेचना सम्बन्धी कार्यवाही — विवरण (ज़रूरत हो तो बदलें)",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": "घटनास्थल का निरीक्षण, साक्ष्य संकलन व गवाहों के बयान अंकित किये गये।",
+        "sort_order": 59,
+        "dropdown_options": "{\"showIf\": \"doWapsi & doVivechana\", \"hint\": \"विवेचना में क्या-क्या किया — पहले से भरा text ठीक हो तो रहने दें, नहीं तो अपने शब्दों में बदलें\"}"
+      },
+      {
+        "key_name": "doGumshuda",
+        "label": "वापसी कार्य: गुमशुदा / अपहृत की पतारसी व तलाश",
+        "field_type": "checkbox",
+        "is_required": 0,
+        "default_value": "",
+        "sort_order": 60,
+        "dropdown_options": "{\"showIf\": \"doWapsi\", \"hint\": \"आज यह काम भी किया है तो टिक करें — इसका पैराग्राफ GD में जुड़ेगा और नीचे उसका विवरण बॉक्स खुलेगा\"}"
+      },
+      {
+        "key_name": "GumshudaTalash",
+        "label": "गुमशुदा / अपहृत की पतारसी व तलाश — विवरण (ज़रूरत हो तो बदलें)",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": "थाना स्थानीय पर दर्ज गुमशुदगी/अपहरण के सम्बन्ध में गुमशुदा/अपहृत व्यक्ति की पतारसी-सुरागरसी एवं सकुशल बरामदगी हेतु उसके परिजनों, रिश्तेदारों व परिचितों से विस्तृत पूछताछ कर क्षेत्र के सम्भावित स्थानों यथा- रेलवे स्टेशन, बस स्टैंड, टैक्सी स्टैंड, रैन बसेरा, धर्मशालाओं व अस्पतालों में सघन तलाश की गयी। दौरान पतारसी गुमशुदा के फोटोग्राफ/पम्फलेट आमजन, ऑटो चालकों व दुकानदारों को दिखाकर पूछताछ की गयी तथा घटनास्थल व मार्गों पर लगे सीसीटीवी कैमरों की फुटेज का अवलोकन किया गया। साथ ही गोपनीय जानकारी संकलित करने हेतु क्षेत्र के मुखबिरों (खास-व-आम) को सक्रिय कर आवश्यक दिशा-निर्देश दिये गये।",
+        "sort_order": 61,
+        "dropdown_options": "{\"showIf\": \"doWapsi & doGumshuda\", \"hint\": \"गुमशुदा / अपहृत की तलाश में क्या किया — पहले से भरा text ठीक हो तो रहने दें\"}"
+      },
+      {
+        "key_name": "doBeat",
+        "label": "वापसी कार्य: बीट भ्रमण व आसूचना संकलन",
+        "field_type": "checkbox",
+        "is_required": 0,
+        "default_value": "",
+        "sort_order": 62,
+        "dropdown_options": "{\"showIf\": \"doWapsi\", \"hint\": \"आज यह काम भी किया है तो टिक करें — इसका पैराग्राफ GD में जुड़ेगा और नीचे उसका विवरण बॉक्स खुलेगा\"}"
+      },
+      {
+        "key_name": "BeatSuchna",
+        "label": "बीट भ्रमण व आसूचना संकलन — विवरण (ज़रूरत हो तो बदलें)",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": "अपने बीट क्षेत्र में भ्रमण कर ग्राम प्रहरियों (चौकीदारों) व सम्भ्रान्त व्यक्तियों से वार्ता की गयी एवं क्षेत्र की गोपनीय बीट सूचना/आसूचना संकलित की गयी।",
+        "sort_order": 63,
+        "dropdown_options": "{\"showIf\": \"doWapsi & doBeat\", \"hint\": \"बीट भ्रमण में क्या किया — पहले से भरा text ठीक हो तो रहने दें\"}"
+      },
+      {
+        "key_name": "doHS",
+        "label": "वापसी कार्य: हिस्ट्रीशीटर व निगरानीशुदा की चेकिंग",
+        "field_type": "checkbox",
+        "is_required": 0,
+        "default_value": "",
+        "sort_order": 64,
+        "dropdown_options": "{\"showIf\": \"doWapsi\", \"hint\": \"आज यह काम भी किया है तो टिक करें — इसका पैराग्राफ GD में जुड़ेगा और नीचे उसका विवरण बॉक्स खुलेगा\"}"
+      },
+      {
+        "key_name": "HSNigrani",
+        "label": "हिस्ट्रीशीटर व निगरानीशुदा की चेकिंग — विवरण (ज़रूरत हो तो बदलें)",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": "क्षेत्र के सक्रिय हिस्ट्रीशीटरों व निगरानीशुदा व्यक्तियों की भौतिक तस्दीक हेतु उनके घरों पर चेकिंग की गयी। उपस्थित व्यक्तियों की वर्तमान आजीविका की जानकारी लेकर उन्हें सख्त हिदायत दी गयी तथा अनुपस्थित व्यक्तियों के परिजनों से पूछताछ कर उनके ठिकानों का सुराग लगाया गया। मुखबिरों व चौकीदारों को इन अपराधियों की गतिविधियों पर कड़ी नज़र रखने हेतु निर्देशित किया गया।",
+        "sort_order": 65,
+        "dropdown_options": "{\"showIf\": \"doWapsi & doHS\", \"hint\": \"हिस्ट्रीशीटर / निगरानीशुदा की चेकिंग में क्या पाया — पहले से भरा text ठीक हो तो रहने दें\"}"
+      },
+      {
+        "key_name": "doVishesh",
+        "label": "वापसी कार्य: विशेष अभियान (शराब / जुआ / वांछित)",
+        "field_type": "checkbox",
+        "is_required": 0,
+        "default_value": "",
+        "sort_order": 66,
+        "dropdown_options": "{\"showIf\": \"doWapsi\", \"hint\": \"आज यह काम भी किया है तो टिक करें — इसका पैराग्राफ GD में जुड़ेगा और नीचे उसका विवरण बॉक्स खुलेगा\"}"
+      },
+      {
+        "key_name": "VisheshAbhiyan",
+        "label": "विशेष अभियान (शराब / जुआ / वांछित) — विवरण (ज़रूरत हो तो बदलें)",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": "उच्चाधिकारियों के निर्देशानुसार चलाये जा रहे विशेष अभियान के तहत क्षेत्र में अवैध शराब के निर्माण, बिक्री एवं परिवहन की रोकथाम हेतु सम्भावित स्थानों एवं संदिग्ध वाहनों की सघन चेकिंग की गयी। सार्वजनिक स्थानों पर शराब पीने वाले व्यक्तियों की चेकिंग कर आवश्यक वैधानिक कार्यवाही/चेतावनी दी गयी। जुआ एवं सट्टेबाजी की रोकथाम हेतु सम्भावित स्थानों पर दबिश दी गयी तथा अवैध शराब, जुआ एवं अन्य असामाजिक गतिविधियों के सम्बन्ध में गोपनीय जानकारी संकलित की गयी।",
+        "sort_order": 67,
+        "dropdown_options": "{\"showIf\": \"doWapsi & doVishesh\", \"hint\": \"विशेष अभियान में क्या किया — पहले से भरा text ठीक हो तो रहने दें\"}"
+      },
+      {
+        "key_name": "doSuraksha",
+        "label": "वापसी कार्य: सुरक्षा चेकिंग (बैंक / एटीएम / प्रतिष्ठान)",
+        "field_type": "checkbox",
+        "is_required": 0,
+        "default_value": "",
+        "sort_order": 68,
+        "dropdown_options": "{\"showIf\": \"doWapsi\", \"hint\": \"आज यह काम भी किया है तो टिक करें — इसका पैराग्राफ GD में जुड़ेगा और नीचे उसका विवरण बॉक्स खुलेगा\"}"
+      },
+      {
+        "key_name": "SurakshaChecking",
+        "label": "सुरक्षा चेकिंग (बैंक / एटीएम / प्रतिष्ठान) — विवरण (ज़रूरत हो तो बदलें)",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": "क्षेत्र के बैंक, वित्तीय संस्थानों, एटीएम, सर्राफा दुकानों व अन्य महत्वपूर्ण प्रतिष्ठानों की सुरक्षा व्यवस्था की विधिवत चेकिंग की गयी।",
+        "sort_order": 69,
+        "dropdown_options": "{\"showIf\": \"doWapsi & doSuraksha\", \"hint\": \"बैंक / एटीएम / प्रतिष्ठान की चेकिंग का विवरण — पहले से भरा text ठीक हो तो रहने दें\"}"
+      },
+      {
+        "key_name": "doCourt",
+        "label": "वापसी कार्य: सम्मन / वारंट तामीली",
+        "field_type": "checkbox",
+        "is_required": 0,
+        "default_value": "",
+        "sort_order": 70,
+        "dropdown_options": "{\"showIf\": \"doWapsi\", \"hint\": \"आज यह काम भी किया है तो टिक करें — इसका पैराग्राफ GD में जुड़ेगा और नीचे उसका विवरण बॉक्स खुलेगा\"}"
+      },
+      {
+        "key_name": "CourtTamila",
+        "label": "सम्मन / वारंट तामीली — विवरण (ज़रूरत हो तो बदलें)",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": "माननीय न्यायालय से प्राप्त सम्मन, नोटिस, बी0डब्लू0 तथा एन0बी0डब्लू0 की तामीली हेतु सम्बन्धित व्यक्तियों के निवास स्थानों पर दबिश दी गयी/सम्पर्क किया गया तथा न्यायालय के आदेशों का विधिवत तामीला सुनिश्चित कराया गया।",
+        "sort_order": 71,
+        "dropdown_options": "{\"showIf\": \"doWapsi & doCourt\", \"hint\": \"सम्मन / वारंट की तामीली का विवरण — पहले से भरा text ठीक हो तो रहने दें\"}"
+      },
+      {
+        "key_name": "doVistrit",
+        "label": "वापसी कार्य: आमजन से वार्ता / ग्राम सुरक्षा समिति",
+        "field_type": "checkbox",
+        "is_required": 0,
+        "default_value": "",
+        "sort_order": 72,
+        "dropdown_options": "{\"showIf\": \"doWapsi\", \"hint\": \"आज यह काम भी किया है तो टिक करें — इसका पैराग्राफ GD में जुड़ेगा और नीचे उसका विवरण बॉक्स खुलेगा\"}"
+      },
+      {
+        "key_name": "VistritKaryawahi",
+        "label": "आमजन से वार्ता / ग्राम सुरक्षा समिति — विवरण (ज़रूरत हो तो बदलें)",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": "क्षेत्र भ्रमण के दौरान क्षेत्र के सम्भ्रान्त व्यक्तियों एवं आमजन से वार्ता कर कानून-व्यवस्था एवं अपराध सम्बन्धी जानकारी प्राप्त की गयी तथा चोरी की घटनाओं की रोकथाम हेतु ग्राम सुरक्षा समिति को क्रियाशील रहने हेतु उच्चाधिकारियों से प्राप्त आवश्यक दिशा-निर्देश साझा किये गये।",
+        "sort_order": 73,
+        "dropdown_options": "{\"showIf\": \"doWapsi & doVistrit\", \"hint\": \"आमजन / ग्राम सुरक्षा समिति से वार्ता का विवरण — पहले से भरा text ठीक हो तो रहने दें\"}"
+      }
+    ],
+    "last_updated": "2026-12-01"
+  }
+}

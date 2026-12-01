@@ -266,6 +266,14 @@ detailed working log. Keep the guide up to date when the architecture changes.
   {{h1Kita}} किता चालानी … दाखिल दफ्तर की गयी।". h1Extra removed (one box). `h1Kita` = number box (owner: user sets it, default 02) with key options `even`
   (templateValidation: only 2, 4, 6 … — "चालानी दोनों पक्षों की होती है …") and `pad2` (deriveFormatValues: "4" → "04"). formatDerived stays import-free.
   170/135 (h2) unchanged.
+- रवानगी रपट नं0 + दिनांक (owner, sample approved; backup docs/format-backups/gd_four_before_rawangi_rapat.json): the 4 GD formats with "रवानाशुदा
+  रो0आम तारीखी इमरोजा से बाद" (वापसी उ0नि0 v20, अभियुक्त दाखिला v10, विवेचना में परिवर्तन v8, वापसी व दाखिला वाहन v8) now print "रवानाशुदा रो0आम{ रपट नं0
+  {{RawangiNo}}} {{RawangiWord}} से बाद"; new keys right under Hamrah (same showIf): RawangiNo (number, optional) + RawangiDate (date, key option
+  {"roja": "RawangiWord"} → deriveFormatValues `rojaWord` (formatDerived.ts): same day as today → "तारीखी इमरोजा", a day before → "तारीखी द्विरोजा"
+  (owner's spelling), earlier → "तारीखी dd.mm.yyyy", empty → इमरोजा). Key option {"row": "rawangi"} → formats/fill draws neighbouring keys with the same
+  row id side by side (number | 📅 date). {"fromRawangi": "no" | "date"} → formats/fill fills them from the open रवानगी GD (getOpenRawangis: rapatNo /
+  date) with a green note "✓ खुली रवानगी GD से भरा — रपट नं0 12, 29/11/2026", else date = today. GD add screen: optional "रपट नं0" box (new column
+  gd_entries.rapat_no; every GD type). तस्करा / 170 letters' "तारीखी इमरोजा में …" untouched. Tests in scripts/test_rawangi_alert.ts.
 - रवानगी → वापसी अलर्ट (owner, sample approved): rules pure `src/lib/rawangiAlert.ts` (tests scripts/test_rawangi_alert.ts) — a GD of type
   "रवानगी" (type chosen by the officer, as before) is OPEN until a "वापसी" GD is saved after it (one वापसी closes every earlier रवानगी; `closedBy` →
   "✓ वापसी hh:mm"). While open: (1) the next NEW GD may only be a वापसी — add-gd save (and GD list "duplicate") → appAlert "⚠️ रवानगी चल रही है —

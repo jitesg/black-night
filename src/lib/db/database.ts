@@ -1100,6 +1100,8 @@ async function initializeSchema(database: SQLite.SQLiteDatabase): Promise<void> 
   await _ensureColumn(database, 'fir_karyvahi', 'sort_order',  'INTEGER DEFAULT 0');
   // रवानगी → वापसी अलर्ट (owner): 1 = रवानगी बाहर (हर 24 घंटे याद), 0 = क्षेत्र (हर 8 घंटे); NULL = guess from the text (rawangiAlert.ts)
   await _ensureColumn(database, 'gd_entries', 'rawangi_out', 'INTEGER');
+  // रोजनामचा आम रपट नं0 of a GD (owner, optional) — a रवानगी's number fills the वापसी formats' "रवानगी रपट नं0"
+  await _ensureColumn(database, 'gd_entries', 'rapat_no', 'TEXT');
   // FIR वादी card: पिता / पति, सम्बन्ध, पुरुष / महिला (fill formats from the FIR)
   await _ensureColumn(database, 'firs', 'complainant_father',   'TEXT');
   await _ensureColumn(database, 'firs', 'complainant_relation', 'TEXT');

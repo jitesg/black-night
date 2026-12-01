@@ -42,6 +42,18 @@ import { FormatKeyInput, keyHint } from '@/components/ui/input';
 import { LiveTemplateProvider } from '@/components/formats/LiveSentence';
 import { TickCards, TickGroupBox } from '@/components/formats/TickGroupBox';
 import { cardMemberOf, isTickGroup, tickMemberMap } from '@/lib/tickGroup';
+import { getOpenRawangis } from '@/lib/db/gdRepo';
+import { isoToDmy } from '@/lib/dateDisplay';
+
+/** key option {"row": "<id>"} → neighbouring keys with the same id sit side by side */
+function rowIdOf(raw: string | null | undefined): string {
+  try { const v = JSON.parse(String(raw ?? '')) as { row?: unknown }; return typeof v.row === 'string' ? v.row : ''; } catch { return ''; }
+}
+/** key option {"fromRawangi": "no" | "date"} → filled from the open रवानगी GD */
+function rawangiFromOf(raw: string | null | undefined): '' | 'no' | 'date' {
+  try { const v = JSON.parse(String(raw ?? '')) as { fromRawangi?: unknown }; return v.fromRawangi === 'no' || v.fromRawangi === 'date' ? v.fromRawangi : ''; } catch { return ''; }
+}
+const todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 import { AccusedGroupInput, initAccusedGroup, parseAccusedGroup } from '@/components/ui/AccusedGroupInput';
 import { PersonGroupInput, initPersonGroup, parsePersonGroup } from '@/components/ui/PersonGroupInput';
 // Button kept for other potential uses; generate CTA uses Pressable directly
@@ -106,6 +118,7 @@ export default function FillScreen() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [groupValid, setGroupValid] = useState<Record<string, boolean>>({});
   const [openBox, setOpenBox] = useState(''); // डिब्बे: only one open at a time
+  const [rawangiNote, setRawangiNote] = useState(''); // "✓ खुली रवानगी GD से भरा …" above the रवानगी रपट नं0 / दिनांक row
   const [bannerError, setBannerError] = useState('');
   const [generating, setGenerating] = useState(false);
 
@@ -198,8 +211,20 @@ export default function FillScreen() {
               setPendingDraft(await loadFillDraft(draftScope, formatId, firId));
             }
 
-            // Merge order: static defaults < context defaults < workspace auto < draft
-            const startValues = { ...mergeContextDefaults(defaults, contextDefaults), ...resolved, ...draft };
+            // वापसी GD (owner): {"fromRawangi": "no" | "date"} keys ← the open रवानगी GD (its रपट नं0 / date); no रवानगी → date = today
+            const rawangiFill: Record<string, string> = {};
+            const rawKeys = dynKeys.map((k) => ({ k, from: rawangiFromOf(k.dropdown_options) })).filter((x) => x.from);
+            if (rawKeys.length) {
+              const open = (await getOpenRawangis().catch(() => []))[0];
+              for (const { k, from } of rawKeys) {
+                const v = from === 'no' ? (open?.rapatNo ?? '') : (open?.date || todayIso());
+                if (v) rawangiFill[k.key_name] = v;
+              }
+              setRawangiNote(open ? `✓ खुली रवानगी GD से भरा${open.rapatNo ? ` — रपट नं0 ${open.rapatNo}` : ''}${open.date ? `, ${isoToDmy(open.date)}` : ''}` : '');
+            } else setRawangiNote('');
+
+            // Merge order: static defaults < context defaults < रवानगी GD < workspace auto < draft
+            const startValues = { ...mergeContextDefaults(defaults, contextDefaults), ...rawangiFill, ...resolved, ...draft };
             initialValuesRef.current = startValues;
             pickedValuesRef.current = {};
             setPickedFir(null);
@@ -614,7 +639,31 @@ export default function FillScreen() {
                 const groups = visible.filter(isTickGroup);
                 const lastGroup = groups[groups.length - 1];
                 const fieldsOf = (m: string) => visible.filter((k) => cardMemberOf(k, members) === m);
-                return visible.filter((k) => !members.has(k.key_name) && !cardMemberOf(k, members)).map((key) => !isTickGroup(key) ? renderKey(key) : (
+                const top = visible.filter((k) => !members.has(k.key_name) && !cardMemberOf(k, members));
+                // {"row": "<id>"} (owner): neighbouring keys with the same row id side by side (रवानगी रपट नं0 | रवानगी का दिनांक)
+                const done = new Set<string>();
+                return top.map((key, i) => {
+                  if (done.has(key.key_name)) return null;
+                  const row = rowIdOf(key.dropdown_options);
+                  if (row && !isTickGroup(key)) {
+                    const mates = [key];
+                    for (let j = i + 1; j < top.length && rowIdOf(top[j].dropdown_options) === row; j++) mates.push(top[j]);
+                    mates.forEach((m) => done.add(m.key_name));
+                    const note = rawangiNote && mates.some((m) => rawangiFromOf(m.dropdown_options)) ? rawangiNote : '';
+                    return (
+                      <View key={`row-${key.id}`} style={{ gap: 6 }}>
+                        {note ? (
+                          <View style={{ borderWidth: 1, borderColor: C.primary, backgroundColor: colorScheme === 'dark' ? '#4ADE8014' : '#16A34A12', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8 }}>
+                            <Text style={{ fontSize: 13, fontWeight: '600', color: C.primary }}>{note}</Text>
+                          </View>
+                        ) : null}
+                        <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
+                          {mates.map((m) => <View key={m.key_name} style={{ flex: 1, minWidth: 0 }}>{renderKey(m)}</View>)}
+                        </View>
+                      </View>
+                    );
+                  }
+                  return !isTickGroup(key) ? renderKey(key) : (
                   <View key={key.id} style={{ gap: 12 }}>
                     <TickGroupBox keyDef={key} values={values} onChange={setValue} open={openBox === key.key_name}
                       onToggle={(k) => setOpenBox((o) => (o === k ? '' : k))} />
@@ -622,7 +671,8 @@ export default function FillScreen() {
                       <TickCards groups={groups} values={values} onChange={setValue} fieldsOf={fieldsOf} renderField={renderKey} />
                     ) : null}
                   </View>
-                ));
+                  );
+                });
               })()}
             </LiveTemplateProvider>
           ) : null}

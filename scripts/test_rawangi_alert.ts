@@ -70,3 +70,28 @@ test('सूचनाएँ card: warn, red after the reminder time; route opens
   assert.equal(buildNoticeCards({ rawangi: o }, new Date(2026, 11, 1, 18, 30))[0].level, 'over');
   assert.doesNotMatch(c[0].body, /इस समय मैं/); // heading only, never the body
 });
+
+test('रवानगी रपट नं0 + दिनांक → इमरोजा / द्विरोजा / तारीखी dd.mm.yyyy in the 4 GD formats', async () => {
+  const { rojaWord } = await import('../src/lib/formatDerived.ts');
+  const { generateReport } = await import('../src/lib/templateEngine.ts');
+  const { readFileSync } = await import('node:fs');
+  const today = new Date(2026, 11, 1);
+  assert.equal(rojaWord('2026-12-01', today), 'तारीखी इमरोजा');
+  assert.equal(rojaWord('2026-11-30', today), 'तारीखी द्विरोजा');
+  assert.equal(rojaWord('2026-11-29', today), 'तारीखी 29.11.2026');
+  assert.equal(rojaWord('29/11/2026', today), 'तारीखी 29.11.2026');
+  assert.equal(rojaWord('', today), 'तारीखी इमरोजा');
+  const seed = JSON.parse(readFileSync('assets/seed/formats_seed.json', 'utf8')).formats;
+  const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const now = new Date(); const y = new Date(now); y.setDate(now.getDate() - 1);
+  for (const id of ['sys-gd-fmt-wapsi', 'sys-gd-fmt-abhiyukt-dakhila', 'sys-gd-fmt-vivechana-parivartan', 'sys-gd-fmt-vahan-dakhila']) {
+    const f = seed.find((x: { id: string }) => x.id === id);
+    const v = { pad: 'उपनिरीक्षक', OfficerName: 'क', doWapsi: 'हाँ', Mode: 'मैं वापस आकर दाखिल कर रहा (वापसी)' };
+    assert.match(String(generateReport(f.vivran, { ...v, RawangiNo: '12', RawangiDate: iso(now) }, f.keys)), /रवानाशुदा रो0आम रपट नं0 12 तारीखी इमरोजा से बाद/, id);
+    assert.match(String(generateReport(f.vivran, { ...v, RawangiNo: '12', RawangiDate: iso(y) }, f.keys)), /रवानाशुदा रो0आम रपट नं0 12 तारीखी द्विरोजा से बाद/, id);
+    assert.match(String(generateReport(f.vivran, { ...v, RawangiDate: '2026-01-05' }, f.keys)), /रवानाशुदा रो0आम तारीखी 05\.01\.2026 से बाद/, id);
+    assert.match(String(generateReport(f.vivran, v, f.keys)), /रवानाशुदा रो0आम तारीखी इमरोजा से बाद/, id);
+    const k = f.keys.findIndex((x: { key_name: string }) => x.key_name === 'Hamrah');
+    assert.deepEqual([f.keys[k + 1].key_name, f.keys[k + 2].key_name], ['RawangiNo', 'RawangiDate'], id);
+  }
+});
