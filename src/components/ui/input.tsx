@@ -51,6 +51,7 @@ import type { CaseHit } from '@/lib/db/peopleRegistryRepo';
 import { useLiveSentence, type LiveSentenceBinding } from '@/components/formats/LiveSentence';
 import { dateFormatOf, daysBetweenInclusive, daysSpecOf, formatDateValue, isDharaKey, toIsoDate } from '@/lib/formatDerived';
 import { keyShowIf } from '@/lib/formatShowIf';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 // ─── Input Type Definitions ───────────────────────────────────────────────────
 
@@ -773,7 +774,7 @@ const FormatKeyField = forwardRef<View, FormatKeyInputProps>(
     const multilineLines = fieldType === 'multiline' ? 5 : undefined;
     // growing box: धारा boxes start at one line (owner), the rest at two
     const growProps: { autoGrow?: boolean; autoGrowMinLines?: number; numberOfLines?: number } = multilineLines !== undefined
-      ? (autoGrow ? { autoGrow: true, ...(isDharaKey(keyDef) ? { autoGrowMinLines: 1 } : {}) } : { numberOfLines: multilineLines })
+      ? (autoGrow ? { autoGrow: true, ...(isDharaKey(keyDef) || quickOptionsOf(keyDef.dropdown_options).length ? { autoGrowMinLines: 1 } : {}) } : { numberOfLines: multilineLines })
       : {};
     // सेवा में (owner): {"sewa": true} boxes list the owner's officers / offices for the line being typed
     if (isSewaKey(keyDef.dropdown_options) && inputType !== 'date') {
@@ -877,30 +878,68 @@ export function quickOptionsOf(raw: string | null | undefined): string[] {
 function QuickFillChips({ options, value, onPick }: { options: string[]; value: string; onPick: (v: string) => void }) {
   const { colorScheme } = useColorScheme();
   const t = THEME[colorScheme === 'dark' ? 'dark' : 'light'];
+  // row width / content width / row height → the fade on the right shows only while more chips are hidden
+  const [rowW, setRowW] = useState(0);
+  const [contentW, setContentW] = useState(0);
+  const [rowH, setRowH] = useState(0);
+  const [atEnd, setAtEnd] = useState(false);
   if (!options.length) return null;
   const green = colorScheme === 'dark' ? '#4ADE80' : '#15803D';
-  const tint = colorScheme === 'dark' ? '#16261D' : '#F1F7F3';
   const cur = String(value ?? '').trim();
-  // owner, layout B: one full-width row per word (long phrases stay on one tidy line), "＋" → "✓" when it is the box text
+  const showFade = contentW > rowW + 1 && !atEnd && rowH > 0;
+  // owner (sample approved): small pills on ONE line that slide sideways; no "＋", "✓" + green on the one that is the box text
   return (
-    <View style={{ marginTop: 8, borderWidth: 1, borderColor: t.border, borderRadius: 12, overflow: 'hidden', backgroundColor: t.card }}>
-      {options.map((o, i) => {
-        const on = cur === o;
-        return (
-          <Pressable
-            key={o}
-            onPress={() => onPick(o)}
-            accessibilityLabel={`${o} भरें`}
-            style={{
-              flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 8,
-              borderTopWidth: i ? 1 : 0, borderTopColor: t.border, backgroundColor: on ? tint : t.card,
-            }}
-          >
-            <Text style={{ width: 14, fontSize: 14, fontWeight: '700', color: green }}>{on ? '✓' : '＋'}</Text>
-            <Text style={{ flex: 1, fontSize: 13.5, lineHeight: 20, color: on ? green : t.foreground, fontWeight: on ? '700' : '400' }}>{o}</Text>
-          </Pressable>
-        );
-      })}
+    <View
+      style={{ marginTop: 8 }}
+      onLayout={(e) => { setRowW(Math.round(e.nativeEvent.layout.width)); setRowH(Math.round(e.nativeEvent.layout.height)); }}
+    >
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        onContentSizeChange={(w) => setContentW(Math.ceil(w))}
+        onScroll={(e) => {
+          const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
+          setAtEnd(contentOffset.x + layoutMeasurement.width >= contentSize.width - 4);
+        }}
+        scrollEventThrottle={64}
+        contentContainerStyle={{ gap: 8, paddingRight: 24 }}
+      >
+        {options.map((o) => {
+          const on = cur === o;
+          return (
+            <Pressable
+              key={o}
+              onPress={() => onPick(o)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: on }}
+              accessibilityLabel={`${o} भरें`}
+              style={{
+                paddingHorizontal: on ? 12 : 13, paddingVertical: on ? 5 : 6, borderRadius: 999,
+                borderWidth: on ? 2 : 1, borderColor: on ? green : t.border, backgroundColor: on ? `${green}14` : t.card,
+              }}
+            >
+              <Text numberOfLines={1} style={{ fontSize: 13.5, lineHeight: 20, fontWeight: on ? '700' : '500', color: on ? green : t.foreground }}>
+                {on ? `✓ ${o}` : o}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+      {showFade ? (
+        // soft edge = "more to the right" (Svg drawn at the measured height — never "100%" on Android)
+        <View pointerEvents="none" style={{ position: 'absolute', right: 0, top: 0, width: 32, height: rowH }}>
+          <Svg width={32} height={rowH}>
+            <Defs>
+              <LinearGradient id="qfFade" x1="0" y1="0" x2="1" y2="0">
+                <Stop offset="0" stopColor={t.background} stopOpacity={0} />
+                <Stop offset="1" stopColor={t.background} stopOpacity={1} />
+              </LinearGradient>
+            </Defs>
+            <Rect x={0} y={0} width={32} height={rowH} fill="url(#qfFade)" />
+          </Svg>
+        </View>
+      ) : null}
     </View>
   );
 }

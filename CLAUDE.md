@@ -268,7 +268,9 @@ detailed working log. Keep the guide up to date when the architecture changes.
   "…के थाना हाजा से … मूल केस डायरी मय आरोप पत्र दाखिल करने हेतु माननीय न्यायालय <जनपद> रवाना हुए", 183 "मय हमराह X मय मु0अ0सं0 … पीड़िता …
   का अन्तर्गत धारा 183 बीएनएसएस बयान दर्ज कराने हेतु <साथ> को हमराह कर माननीय न्यायालय <जनपद> रवाना हुए", the rest "… मा0 न्यायालय जनपद X को
   रवाना हुआ"; heading unchanged. Purpose now only for उच्च न्यायालय / गैर प्रान्त. Tests in scripts/test_rawangi.ts.
-  QuickFillChips look = owner's layout B: one bordered list, full-width row per word, "＋" → green "✓" + tint when it is the box text.
+  QuickFillChips look NOW (owner, sample approved; was layout B = a full-width row per word): small pills on ONE line in a horizontal
+  ScrollView (slide sideways), no "＋", the pill equal to the box text = green border + tint + "✓ "; soft fade on the right (react-native-svg at the
+  measured row height) while more pills are hidden. A multiline box WITH a quick list starts at 1 line (growProps autoGrowMinLines 1, like धारा).
   वारंट अ0सं0 / धारा optional (owner, option क; seed_version 9, backup gd_rawangi_samanya_v8_before_fir_sec_optional.json): WFir / WSec
   is_required 0 + "(वैकल्पिक)"; empty → left out of the heading ("सम्बन्धित मु0अ0सं0 … धारा …" / "सम्बन्धित धारा …" / nothing) and the body
   ("अ0सं0 …", "धारा …"). न्यायालय का नाम + वाद सं0 stay required. Test in scripts/test_rawangi.ts.
