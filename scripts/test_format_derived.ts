@@ -156,3 +156,18 @@ test('सामान्य पत्र: किसको + जनपद box →
   ] as never);
   assert.equal(out.Addressee, 'श्रीमान पुलिस अधीक्षक महोदय,\nजनपद रायबरेली।');
 });
+
+test('धारा boxes start at one line (owner) — isDharaKey finds all 42 धारा keys of the seed, not सेवा में / हमराह / विवरण', async () => {
+  const { isDharaKey } = await import('../src/lib/formatDerived.ts');
+  const { readFileSync } = await import('node:fs');
+  for (const k of ['SECTION', 'Sections', 'Section', 'h4Dhara', 'h5Sec', 'BadhSection', 'GhatSection', 'NewSections']) {
+    assert.equal(isDharaKey({ key_name: k, label: '' }), true, k);
+  }
+  for (const k of ['Addressee', 'Hamrah', 'Matter', 'Facts', 'Subject']) assert.equal(isDharaKey({ key_name: k, label: 'किसको' }), false, k);
+  assert.equal(isDharaKey({ key_name: 'X', label: 'धारा (अभी तक की)' }), true);
+  assert.equal(isDharaKey({ key_name: 'WSec', label: 'धारा (वैकल्पिक)' }), true); // by its label
+  const seed = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8')) as
+    { formats: { keys?: { key_name: string; label?: string; field_type?: string }[] }[] };
+  const n = seed.formats.flatMap((f) => f.keys ?? []).filter((k) => k.field_type === 'multiline' && isDharaKey(k)).length;
+  assert.equal(n, 42);
+});

@@ -315,6 +315,12 @@ export function multilineModeOf(kd: { key_name: string; label?: string | null; d
   return LINES_KEY.test(kd.key_name) || LINES_LABEL.test(String(kd.label ?? '')) ? 'lines' : 'flow';
 }
 
+/** A धारा box (owner: its growing box starts at ONE line, not two — a धारा usually fits one line): the same key-name rule as the
+ *  'lines' mode (…SECTION / Section(s) / Sec / Dhara) or a label starting with धारा ("1. मौजूदगी — धारा" via its key). 42 keys in the seed. */
+export function isDharaKey(kd: { key_name: string; label?: string | null }): boolean {
+  return LINES_KEY.test(kd.key_name) || /^\s*(?:\d+\.\s*)?धारा/.test(String(kd.label ?? ''));
+}
+
 const squeeze = (l: string) => l.replace(/[ \t\u00A0]+/g, ' ').trim();
 
 /** Typed lines kept; extra spaces / 2+ blank lines / blank lines at the ends dropped. */

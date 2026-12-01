@@ -587,6 +587,9 @@ detailed working log. Keep the guide up to date when the architecture changes.
   instead of FIRNO/SECTION (seed_version 1).
 - Every धारा / Sections key in the predefined formats (SECTION / Sections / Section / hNSec / hNDhara / BadhSection / GhatSection /
   NewSections, 37 keys in 25 formats) is field_type "multiline" (owner; seed_version +1 each). New धारा keys: multiline too.
+  Their growing box starts at ONE line (owner, option क — was 2 like every autoGrow box): `isDharaKey` (formatDerived.ts: LINES_KEY name rule or a
+  label starting धारा; 42 keys in the seed, test in test_format_derived.ts) → FormatKeyField `growProps` adds `autoGrowMinLines: 1` (Input prop, default 2).
+  Other growing boxes (विवरण, हमराह, सेवा में …) still start at 2 lines; the केस डायरी कार्यवाही panel keeps its fixed height.
 - हमराह boxes (owner): all 13 हमराह text keys (Hamrah in 11 formats, 60(1) फर्द TeamMembers + LadyConstable) are field_type "multiline" (autoGrow
   box grows with the names) + key option `{"oneLine": true}` → deriveFormatValues `oneLineText` prints ONE clean line (lines joined ", ", extra
   spaces / blank lines / ",," dropped) and a grey `placeholder` example (seed_version +1 each; backup docs/format-backups/hamrah_before_multiline.json;

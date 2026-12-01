@@ -49,7 +49,7 @@ import { isCourtKey } from '@/lib/courtNames';
 import { changedLineIndex, isSewaKey, replaceLine } from '@/lib/sewaNames';
 import type { CaseHit } from '@/lib/db/peopleRegistryRepo';
 import { useLiveSentence, type LiveSentenceBinding } from '@/components/formats/LiveSentence';
-import { dateFormatOf, daysBetweenInclusive, daysSpecOf, formatDateValue, toIsoDate } from '@/lib/formatDerived';
+import { dateFormatOf, daysBetweenInclusive, daysSpecOf, formatDateValue, isDharaKey, toIsoDate } from '@/lib/formatDerived';
 
 // ─── Input Type Definitions ───────────────────────────────────────────────────
 
@@ -206,6 +206,8 @@ export interface InputProps {
    * with the text instead of a fixed numberOfLines height. Opt-in per screen (मुकदमा + केस डायरी keep the old fixed height).
    */
   autoGrow?: boolean;
+  /** autoGrow only: lines the empty box starts with (default 2; धारा boxes 1 — owner) */
+  autoGrowMinLines?: number;
   maxLength?: number;
 
   // Decorators
@@ -259,6 +261,7 @@ export const Input = memo(forwardRef<TextInput, InputProps>(function Input(
     multiline: multilineProp,
     numberOfLines = 3,   // single-line default; multiline type uses 5 via FormatKeyInput
     autoGrow = false,
+    autoGrowMinLines = 2,
     maxLength: maxLengthProp,
     leftIcon,
     rightIcon,
@@ -366,8 +369,8 @@ export const Input = memo(forwardRef<TextInput, InputProps>(function Input(
     paddingHorizontal: T.space.md,
     paddingVertical: 11,
     backgroundColor: isDisabled ? C.bgDisabled : C.bg,
-    // autoGrow: 2 lines minimum, then the box follows its text (no fixed number of lines)
-    minHeight: isMultiline ? (autoGrow ? 2 * 24 + 22 : numberOfLines * 24 + 22) : T.minTouchTarget,
+    // autoGrow: 2 lines minimum (धारा boxes 1 — autoGrowMinLines), then the box follows its text (no fixed number of lines)
+    minHeight: isMultiline ? (autoGrow ? Math.max(1, autoGrowMinLines) * 24 + 22 : numberOfLines * 24 + 22) : T.minTouchTarget,
     gap: T.space.xs,
     ...(Platform.OS !== 'web' ? { borderCurve: 'continuous' } as unknown as ViewStyle : {}),
   };
@@ -762,6 +765,10 @@ const FormatKeyField = forwardRef<View, FormatKeyInputProps>(
     const inputType = fieldTypeToInputType(fieldType);
     // multiline fields get 5 rows (~120 px) so police report text has breathing room
     const multilineLines = fieldType === 'multiline' ? 5 : undefined;
+    // growing box: धारा boxes start at one line (owner), the rest at two
+    const growProps: { autoGrow?: boolean; autoGrowMinLines?: number; numberOfLines?: number } = multilineLines !== undefined
+      ? (autoGrow ? { autoGrow: true, ...(isDharaKey(keyDef) ? { autoGrowMinLines: 1 } : {}) } : { numberOfLines: multilineLines })
+      : {};
     // सेवा में (owner): {"sewa": true} boxes list the owner's officers / offices for the line being typed
     if (isSewaKey(keyDef.dropdown_options) && inputType !== 'date') {
       return (
@@ -775,7 +782,7 @@ const FormatKeyField = forwardRef<View, FormatKeyInputProps>(
           hint={hint}
           required={required}
           inputType={inputType}
-          multilineProps={multilineLines !== undefined ? (autoGrow ? { autoGrow: true } : { numberOfLines: multilineLines }) : {}}
+          multilineProps={growProps}
           live={live}
         />
       );
@@ -793,7 +800,7 @@ const FormatKeyField = forwardRef<View, FormatKeyInputProps>(
           hint={hint}
           required={required}
           inputType={inputType}
-          multilineProps={multilineLines !== undefined ? (autoGrow ? { autoGrow: true } : { numberOfLines: multilineLines }) : {}}
+          multilineProps={growProps}
           live={live}
         />
       );
@@ -815,7 +822,7 @@ const FormatKeyField = forwardRef<View, FormatKeyInputProps>(
           hint={hint}
           required={required}
           inputType={inputType}
-          multilineProps={multilineLines !== undefined ? (autoGrow ? { autoGrow: true } : { numberOfLines: multilineLines }) : {}}
+          multilineProps={growProps}
           live={live}
         />
       );
@@ -837,7 +844,7 @@ const FormatKeyField = forwardRef<View, FormatKeyInputProps>(
           onFocus={live?.onFocus}
           onBlur={live?.onBlur}
           aboveBox={live?.aboveBox}
-          {...(multilineLines !== undefined ? (autoGrow ? { autoGrow: true } : { numberOfLines: multilineLines }) : {})}
+          {...growProps}
         />
         <QuickFillChips options={quickOptionsOf(keyDef.dropdown_options)} value={value} onPick={(v) => onChange(keyDef.key_name, v)} />
       </View>
@@ -903,7 +910,7 @@ function caseRoleOf(defaultValue: string | null | undefined): 'no' | 'sec' | nul
 const FormatCaseInput = forwardRef<View, {
   keyDef: FormatKeyDef; value: string; onChange: (keyName: string, value: string) => void; error?: string;
   role: 'no' | 'sec'; partnerKey?: string; displayLabel: string; hint?: string; required: boolean; inputType: InputType;
-  multilineProps: { autoGrow?: boolean; numberOfLines?: number };
+  multilineProps: { autoGrow?: boolean; autoGrowMinLines?: number; numberOfLines?: number };
   live?: LiveSentenceBinding | null;
 }>(({ keyDef, value, onChange, error, role, partnerKey, displayLabel, hint, required, inputType, multilineProps, live }, ref) => {
   const [focused, setFocused] = useState(false);
@@ -944,7 +951,7 @@ FormatCaseInput.displayName = 'FormatCaseInput';
 const FormatCourtInput = forwardRef<View, {
   keyDef: FormatKeyDef; value: string; onChange: (keyName: string, value: string) => void; error?: string;
   displayLabel: string; hint?: string; required: boolean; inputType: InputType;
-  multilineProps: { autoGrow?: boolean; numberOfLines?: number };
+  multilineProps: { autoGrow?: boolean; autoGrowMinLines?: number; numberOfLines?: number };
   live?: LiveSentenceBinding | null;
 }>(({ keyDef, value, onChange, error, displayLabel, hint, required, inputType, multilineProps, live }, ref) => {
   const [focused, setFocused] = useState(false);
@@ -981,7 +988,7 @@ FormatCourtInput.displayName = 'FormatCourtInput';
 const FormatSewaInput = forwardRef<View, {
   keyDef: FormatKeyDef; value: string; onChange: (keyName: string, value: string) => void; error?: string;
   displayLabel: string; hint?: string; required: boolean; inputType: InputType;
-  multilineProps: { autoGrow?: boolean; numberOfLines?: number };
+  multilineProps: { autoGrow?: boolean; autoGrowMinLines?: number; numberOfLines?: number };
   live?: LiveSentenceBinding | null;
 }>(({ keyDef, value, onChange, error, displayLabel, hint, required, inputType, multilineProps, live }, ref) => {
   const [focused, setFocused] = useState(false);
