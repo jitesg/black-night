@@ -26,8 +26,8 @@ test('क्षेत्र (default wording) and no हमराह', () => {
 
 test('मुकदमा, न्यायालय, गैर प्रान्त, अन्य', () => {
   assert.match(gen({ Kind: 'मुकदमा', FIRNo: '284/2025', Sections: '352 बीएनएस', GoPlace: 'क्षेत्र' }), /^रवानगी उ0नि0 मु0अ0सं0 284\/2025 धारा 352 बीएनएस\n\n.*अजय यादव के मु0अ0सं0 284\/2025 धारा 352 बीएनएस की विवेचना.* हेतु क्षेत्र में रवाना हुआ।$/);
-  assert.match(gen({ Kind: 'उच्च न्यायालय', HCourt: 'लखनऊ खंडपीठ', Purpose: 'जमानत पैरवी हेतु' }), /^रवानगी उ0नि0 मा0 उच्च न्यायालय खंडपीठ लखनऊ\n\n.*अजय यादव के जमानत पैरवी हेतु मा0 उच्च न्यायालय खंडपीठ लखनऊ को रवाना हुआ।$/);
-  assert.match(gen({ Kind: 'उच्च न्यायालय', HCourt: 'इलाहाबाद' }), /^रवानगी उ0नि0 मा0 उच्च न्यायालय इलाहाबाद\n\n.*यादव के मा0 उच्च न्यायालय इलाहाबाद को रवाना हुआ।$/);
+  assert.match(gen({ Kind: 'उच्च न्यायालय', HCourt: 'लखनऊ खंडपीठ', HWork: 'अन्य', HOther: 'जमानत पैरवी हेतु' }), /^रवानगी उ0नि0 मा0 उच्च न्यायालय खंडपीठ लखनऊ\n\n.*अजय यादव के जमानत पैरवी हेतु मा0 उच्च न्यायालय खंडपीठ लखनऊ को रवाना हुआ।$/);
+  assert.match(gen({ Kind: 'उच्च न्यायालय', HCourt: 'इलाहाबाद', HWork: 'अन्य' }), /^रवानगी उ0नि0 मा0 उच्च न्यायालय इलाहाबाद\n\n.*यादव के मा0 उच्च न्यायालय इलाहाबाद को रवाना हुआ।$/);
   assert.match(gen({ Kind: 'जनपद न्यायालय', CWork: 'अन्य', CourtDist: 'लखनऊ' }), /^रवानगी उ0नि0 मा0 न्यायालय जनपद लखनऊ\n\n.*यादव के मा0 न्यायालय जनपद लखनऊ को रवाना हुआ।$/);
   assert.match(gen({ Kind: 'गैर प्रान्त', DestState: 'बिहार' }), /^रवानगी उ0नि0 गैर प्रान्त \(बिहार\)\n\n.*यादव के गैर प्रान्त बिहार को रवाना हुआ।$/);
   assert.match(gen({ Kind: 'अन्य', Other: 'परेड हेतु पुलिस लाइन' }), /^रवानगी उ0नि0\n\n.*यादव के परेड हेतु पुलिस लाइन रवाना हुआ।$/);
@@ -117,7 +117,7 @@ test('मुकदमा: "के" only with हमराह, कहाँ र�
 });
 
 test('बिना हमराह: no "के"; किस काम से has the quick list (all 3 kinds)', () => {
-  assert.match(gen({ Kind: 'उच्च न्यायालय', HCourt: 'इलाहाबाद', Hamrah: '' }), /जीतेश सिंह मा0 उच्च न्यायालय इलाहाबाद को रवाना हुआ।$/);
+  assert.match(gen({ Kind: 'उच्च न्यायालय', HCourt: 'इलाहाबाद', HWork: 'अन्य', Hamrah: '' }), /जीतेश सिंह मा0 उच्च न्यायालय इलाहाबाद को रवाना हुआ।$/);
   assert.match(gen({ Kind: 'गैर प्रान्त', DestState: 'बिहार', Hamrah: '' }), /जीतेश सिंह गैर प्रान्त बिहार को रवाना हुआ।$/);
   // "मय हमराह X" without "के" only in the two न्यायालय works whose wording the owner gave that way (रिमाण्ड, 183 बयान)
   assert.equal(f.vivran.split('{{if:Hamrah| मय हमराह {{Hamrah}}}}').length - 1, 2);
@@ -142,11 +142,26 @@ test('जनपद न्यायालय — किस काम से (owne
   assert.equal(gen({ ...c, CWork: 'तामील आख्या', CTVad: '795/20', CTPerson: JSON.stringify([{ name: 'रामू', relationType: 'पुत्र', fatherOrHusbandName: 'श्याम', fullAddress: 'ग्राम अघौरा' }]) }),
     `${me} के वाद सं0 795/20 से सम्बन्धित रामू पुत्र श्याम निवासी ग्राम अघौरा के सम्मन / वारंट की तामील आख्या प्रस्तुत करने हेतु मा0 न्यायालय जनपद रायबरेली को रवाना हुआ।`);
   assert.equal(gen({ ...c, CWork: 'केस डायरी' }), `${me} के ${F} से सम्बन्धित केस डायरी सहित उपस्थित होने हेतु मा0 न्यायालय जनपद रायबरेली को रवाना हुआ।`);
-  // Purpose is now only for उच्च न्यायालय / गैर प्रान्त; CSec is a धारा box (grows from 1 line)
+  // Purpose is now only for गैर प्रान्त; CSec is a धारा box (grows from 1 line)
   const k = (n: string) => f.keys.find((x: { key_name: string }) => x.key_name === n);
-  assert.equal(JSON.parse(k('Purpose').dropdown_options).showIf, 'Kind=उच्च न्यायालय/गैर प्रान्त');
+  assert.equal(JSON.parse(k('Purpose').dropdown_options).showIf, 'Kind=गैर प्रान्त');
   assert.equal(k('CSec').field_type, 'multiline');
   assert.equal(k('CSec').default_value, '@FIR.section');
   // ▾ menu: every work carries its small line (what it asks for)
   assert.ok(JSON.parse(k('CWork').dropdown_options).options.every((o: { sub?: string }) => o.sub));
+});
+
+test('उच्च न्यायालय — किस काम से (owner, 5 works like जनपद न्यायालय)', () => {
+  const acc = JSON.stringify([{ name: 'गुलशन चौहान', relationType: 'पुत्र', fatherOrHusbandName: 'रामअवध चौहान', age: '23', fullAddress: 'ग्राम उत्तरगांवा' }]);
+  const c = { Kind: 'उच्च न्यायालय', HCourt: 'लखनऊ खंडपीठ', HFir: '227/2025', HSec: '64(1) BNS', HAcc: acc };
+  const me = 'रवानगी उ0नि0 मा0 उच्च न्यायालय खंडपीठ लखनऊ\n\nइस समय मैं उ0नि0 जीतेश सिंह मय हमराह का0 अजय यादव के';
+  const end = ' मा0 उच्च न्यायालय खंडपीठ लखनऊ को रवाना हुआ।';
+  assert.equal(gen({ ...c, HWork: 'जमानत' }), `${me} मु0अ0सं0 227/2025 धारा 64(1) BNS से सम्बन्धित अभियुक्त गुलशन चौहान पुत्र रामअवध चौहान उम्र करीब 23 वर्ष निवासी ग्राम उत्तरगांवा के जमानत प्रार्थना पत्र की पैरवी हेतु${end}`);
+  assert.equal(gen({ ...c, HWork: 'केस डायरी' }), `${me} मु0अ0सं0 227/2025 धारा 64(1) BNS से सम्बन्धित केस डायरी सहित उपस्थित होने हेतु${end}`);
+  assert.equal(gen({ ...c, HWork: 'आख्या' }), `${me} मु0अ0सं0 227/2025 धारा 64(1) BNS से सम्बन्धित शपथ पत्र / आख्या दाखिल करने हेतु${end}`);
+  assert.equal(gen({ ...c, HWork: 'रिट', HWrit: '1234/2025', HWritFir: '227/2025' }), `${me} रिट याचिका सं0 1234/2025 से सम्बन्धित मु0अ0सं0 227/2025 की पैरवी हेतु${end}`);
+  assert.equal(gen({ ...c, HWork: 'रिट', HWrit: '1234/2025' }), `${me} रिट याचिका सं0 1234/2025 की पैरवी हेतु${end}`);
+  const k = (n: string) => f.keys.find((x: { key_name: string }) => x.key_name === n);
+  assert.ok(JSON.parse(k('HWork').dropdown_options).options.every((o: { sub?: string }) => o.sub));
+  assert.equal(k('HSec').default_value, '@FIR.section');
 });

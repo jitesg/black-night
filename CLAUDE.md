@@ -268,6 +268,12 @@ detailed working log. Keep the guide up to date when the architecture changes.
   "…के थाना हाजा से … मूल केस डायरी मय आरोप पत्र दाखिल करने हेतु माननीय न्यायालय <जनपद> रवाना हुए", 183 "मय हमराह X मय मु0अ0सं0 … पीड़िता …
   का अन्तर्गत धारा 183 बीएनएसएस बयान दर्ज कराने हेतु <साथ> को हमराह कर माननीय न्यायालय <जनपद> रवाना हुए", the rest "… मा0 न्यायालय जनपद X को
   रवाना हुआ"; heading unchanged. Purpose now only for उच्च न्यायालय / गैर प्रान्त. Tests in scripts/test_rawangi.ts.
+  उच्च न्यायालय "किस काम से" = like जनपद न्यायालय (owner, sample approved; seed_version 17, backup gd_rawangi_samanya_v16_before_hc_work.json): ▾ dropdown
+  `HWork` (showIf Kind=उच्च न्यायालय; जमानत / केस डायरी / आख्या / रिट / अन्य, each option with a `sub` line; default जमानत) + HFir / HSec (@FIR, धारा
+  box from 1 line) for जमानत / केस डायरी / आख्या, HAcc person_group (जमानत), HWrit + optional HWritFir (रिट), HOther (अन्य). Lines (Claude drafted
+  on the जनपद pattern, owner approved): "…{ मय हमराह X के} मु0अ0सं0 … धारा … से सम्बन्धित अभियुक्त … के जमानत प्रार्थना पत्र की पैरवी हेतु / केस डायरी सहित
+  उपस्थित होने हेतु / शपथ पत्र / आख्या दाखिल करने हेतु", "रिट याचिका सं0 …{ से सम्बन्धित मु0अ0सं0 …} की पैरवी हेतु", अन्य = typed text; all end
+  "<मा0 उच्च न्यायालय खंडपीठ लखनऊ | इलाहाबाद> को रवाना हुआ।". Purpose now only for गैर प्रान्त. 44 धारा keys in the seed now.
   वारंट lines (owner, sample approved; seed_version 16, backup gd_rawangi_samanya_v15_before_warrant_lines.json): शा0 प्रति box `WVs` REMOVED.
   NBW: "…{ मय हमराह X के} थाना हाजा से {{WCourt}} द्वारा निर्गत NBW/Summon वाद सं0 … { अ0सं0 …}{ धारा …} से सम्बन्धित वारंटी <card> की गिरफ्तारी /
   तलाश / निष्पादन हेतु रवाना हुआ।"; सम्मन: heading "सम्मन के तामीला में{ सम्बन्धित मु0अ0सं0 …}", body the same but "द्वारा निर्गत समन" (owner kept "वारंटी"
@@ -611,7 +617,7 @@ detailed working log. Keep the guide up to date when the architecture changes.
 - Every धारा / Sections key in the predefined formats (SECTION / Sections / Section / hNSec / hNDhara / BadhSection / GhatSection /
   NewSections, 37 keys in 25 formats) is field_type "multiline" (owner; seed_version +1 each). New धारा keys: multiline too.
   Their growing box starts at ONE line (owner, option क — was 2 like every autoGrow box): `isDharaKey` (formatDerived.ts: LINES_KEY name rule or a
-  label starting धारा; 43 keys in the seed, test in test_format_derived.ts) → FormatKeyField `growProps` adds `autoGrowMinLines: 1` (Input prop, default 2).
+  label starting धारा; 44 keys in the seed, test in test_format_derived.ts) → FormatKeyField `growProps` adds `autoGrowMinLines: 1` (Input prop, default 2).
   Other growing boxes (विवरण, हमराह, सेवा में …) still start at 2 lines; the केस डायरी कार्यवाही panel keeps its fixed height.
 - हमराह boxes (owner): all 13 हमराह text keys (Hamrah in 11 formats, 60(1) फर्द TeamMembers + LadyConstable) are field_type "multiline" (autoGrow
   box grows with the names) + key option `{"oneLine": true}` → deriveFormatValues `oneLineText` prints ONE clean line (lines joined ", ", extra
