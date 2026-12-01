@@ -70,7 +70,7 @@ const CHANNELS: Record<ReminderSound, Notifications.NotificationChannelInput & {
 };
 
 /** Channel for app alerts (court dates, deadlines, daily summary). */
-const ALERTS_CHANNEL: Notifications.NotificationChannelInput & { id: string } = {
+export const ALERTS_CHANNEL: Notifications.NotificationChannelInput & { id: string } = {
   ...CHANNELS.default,
   id: 'app_alerts_v2',
   name: 'केस अलर्ट',

@@ -1,0 +1,72 @@
+/** रवानगी → वापसी अलर्ट. Run: node --experimental-strip-types --test scripts/test_rawangi_alert.ts */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { register } from 'node:module';
+register('data:text/javascript,' + encodeURIComponent(
+  "export async function resolve(s, c, next) { if (s === 'expo-sqlite/localStorage/install') return { url: 'data:text/javascript,', shortCircuit: true }; try { return await next(s, c); } catch (e) { if (s.startsWith('.') && !/\\.[a-z]+$/.test(s)) return next(s + '.ts', c); throw e; } }",
+));
+(globalThis as Record<string, unknown>).__DEV__ = false;
+const R = await import('../src/lib/rawangiAlert.ts');
+
+const t = (h: number, m = 0) => Math.floor(new Date(2026, 11, 1, h, m).getTime() / 1000);
+const gd = (id: string, gd_type: string, at: number, text = 'रवानगी उ0नि0\n\nइस समय मैं …', out: number | null = null) =>
+  ({ id, gd_type, vivran_content: text, created_at: at, rawangi_out: out });
+
+test('open until a later वापसी; one वापसी closes all before it', () => {
+  assert.equal(R.openRawangis([gd('a', 'रवानगी', t(10))]).length, 1);
+  assert.equal(R.openRawangis([gd('a', 'रवानगी', t(10)), gd('b', 'वापसी', t(14))]).length, 0);
+  assert.equal(R.openRawangis([gd('b', 'वापसी', t(9)), gd('a', 'रवानगी', t(10))]).length, 1);
+  assert.equal(R.openRawangis([gd('a', 'रवानगी', t(8)), gd('c', 'रवानगी', t(9)), gd('b', 'वापसी', t(14))]).length, 0);
+  assert.equal(R.openRawangis([gd('a', 'रवानगी', t(10)), gd('x', 'तस्करा', t(11))]).length, 1);
+  const c = R.closedBy([gd('a', 'रवानगी', t(10)), gd('b', 'वापसी', t(14, 45))]);
+  assert.equal(R.hhmm(c.get('a')!), '14:45');
+  // old ms rows
+  assert.equal(R.openRawangis([gd('a', 'रवानगी', t(10) * 1000), gd('b', 'वापसी', t(14))]).length, 0);
+});
+
+test('बाहर = गैर प्रान्त / गैर जनपद / उच्च न्यायालय; जनपद न्यायालय = क्षेत्र (owner); saved flag wins', () => {
+  assert.equal(R.isOutsideRawangi('रवानगी उ0नि0 गैर प्रान्त राज्य बिहार'), true);
+  assert.equal(R.isOutsideRawangi('मा0 उच्च न्यायालय खंडपीठ लखनऊ'), true);
+  assert.equal(R.isOutsideRawangi('मा0 न्यायालय जनपद रायबरेली (जनपद न्यायालय)'), false);
+  assert.equal(R.isOutsideRawangi('क्षेत्र देखभाल'), false);
+  assert.equal(R.openRawangis([gd('a', 'रवानगी', t(10), 'उच्च न्यायालय')])[0].out, true);
+  assert.equal(R.openRawangis([gd('a', 'रवानगी', t(10), 'उच्च न्यायालय', 0)])[0].out, false);
+  assert.equal(R.openRawangis([gd('a', 'रवानगी', t(10), 'क्षेत्र', 1)])[0].out, true);
+});
+
+test('reminders every 8 h (क्षेत्र) / 24 h (बाहर), future only', () => {
+  const o = R.openRawangis([gd('a', 'रवानगी', t(10))])[0];
+  const now = new Date(2026, 11, 1, 19, 0);
+  const r = R.reminderTimes(o, now, 3);
+  assert.deepEqual(r.map((d) => `${d.getDate()} ${R.hhmm(d)}`), ['2 02:00', '2 10:00', '2 18:00']);
+  assert.equal(R.reminderText(o, r[0]).title, '⏰ 16 घंटे हो गए — वापसी GD नहीं लिखी');
+  const out = { ...o, out: true };
+  const r2 = R.reminderTimes(out, new Date(2026, 11, 1, 11, 0), 2);
+  assert.deepEqual(r2.map((d) => `${d.getDate()} ${R.hhmm(d)}`), ['2 10:00', '3 10:00']);
+  assert.equal(R.reminderText(out, r2[0]).title, '⏰ 1 दिन हो गए — वापसी GD नहीं लिखी');
+});
+
+test('lock: only वापसी while open; heading only (no body)', () => {
+  const open = R.openRawangis([gd('a', 'रवानगी', t(10), 'रवानगी उ0नि0 (उच्च न्यायालय)\n\nइस समय मैं उ0नि0 राम …')]);
+  assert.equal(R.mayCreateGd('तस्करा', open), false);
+  assert.equal(R.mayCreateGd('रवानगी', open), false);
+  assert.equal(R.mayCreateGd('वापसी', open), true);
+  assert.equal(R.mayCreateGd('तस्करा', []), true);
+  assert.equal(open[0].heading, 'रवानगी उ0नि0 (उच्च न्यायालय)');
+  assert.equal(R.sinceLabel(new Date(2026, 11, 1, 10), new Date(2026, 11, 1, 13, 10)), '3 घंटे 10 मिनट');
+  assert.equal(R.sinceLabel(new Date(2026, 11, 1, 10), new Date(2026, 11, 3, 14)), '2 दिन 4 घंटे');
+});
+
+test('सूचनाएँ card: warn, red after the reminder time; route opens a वापसी GD', async () => {
+  const { buildNoticeCards, noticeBadgeCount } = await import('../src/lib/noticeCards.ts');
+  const o = R.openRawangis([gd('a', 'रवानगी', t(10))]);
+  const c = buildNoticeCards({ rawangi: o }, new Date(2026, 11, 1, 13, 10));
+  assert.equal(c.length, 1);
+  assert.equal(c[0].kind, 'rawangi');
+  assert.equal(c[0].level, 'warn');
+  assert.equal(c[0].when, '3 घंटे 10 मिनट');
+  assert.equal(c[0].route, '/(app)/gd/add-gd?type=वापसी');
+  assert.equal(noticeBadgeCount(c), 1);
+  assert.equal(buildNoticeCards({ rawangi: o }, new Date(2026, 11, 1, 18, 30))[0].level, 'over');
+  assert.doesNotMatch(c[0].body, /इस समय मैं/); // heading only, never the body
+});

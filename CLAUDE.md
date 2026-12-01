@@ -253,6 +253,17 @@ detailed working log. Keep the guide up to date when the architecture changes.
   ("रोजनामचा आम … सकुशल वापस थाना उपस्थित आया") and the vehicle "…वाहन एवं मु0अ0सं0 …" opening are gone (vehicle = a work paragraph like the rest).
   तस्करा (doWapsi off) unchanged, works not printed. Engine: `{{ticks:a,b,…|zero|one|many}}` (count of ticked keys, plain texts) and
   `{{seq:name!|first|other}}` (counts for first-or-not, does not advance the word list).
+- रवानगी → वापसी अलर्ट (owner, sample approved): rules pure `src/lib/rawangiAlert.ts` (tests scripts/test_rawangi_alert.ts) — a GD of type
+  "रवानगी" (type chosen by the officer, as before) is OPEN until a "वापसी" GD is saved after it (one वापसी closes every earlier रवानगी; `closedBy` →
+  "✓ वापसी hh:mm"). While open: (1) the next NEW GD may only be a वापसी — add-gd save (and GD list "duplicate") → appAlert "⚠️ रवानगी चल रही है —
+  पहले वापसी करें" (रद्द करें / वापसी लिखें); editing old GDs stays free; a new GD opens on type वापसी; deleting / re-typing the रवानगी frees it.
+  (2) phone: `src/lib/rawangiAlertService.ts` — one STICKY notification (identifier investsuite-rawangi-open, data.gdId; shown once per रवानगी,
+  dismissed when none is open) + reminders (kind 'rawangi', the next 12 / 7 kept scheduled) every 8 hours (क्षेत्र; जनपद न्यायालय counts as क्षेत्र,
+  owner) or 24 hours (बाहर = new column gd_entries.rawangi_out; add-gd switch "🌐 बाहर की रवानगी", NULL = guessed by `isOutsideRawangi`: गैर
+  प्रान्त / गैर जनपद / गैर राज्य / उच्च न्यायालय). Synced from gdRepo create / update / delete / duplicate (lazy import) + syncAppNotifications;
+  taps → GD list. Text = the GD heading (first line) only. (3) in-app: GD list amber strip "🚓 रवानगी जारी · <since>" + "वापसी लिखें ›"
+  (add-gd?type=वापसी), card badge "⏳ वापसी बाकी" / "✓ वापसी hh:mm"; सूचनाएँ card kind 'rawangi' (filter "रवानगी", red after the first
+  reminder time, counts in the bell).
 - (older) वापसी उ0नि0 v2 (seed_version 3): pad dropdown, OfficerName universal, optional हमराह via `{{if:}}` (रवानगी रपट नं0 /
   रवानगी समय / वापसी समय removed — owner),
   one checkbox per activity (do*) → its paragraph; order words by `{{seq|सर्वप्रथम|तत्पश्चात…|वहाँ से…|…}}` (`_applySeqTokens`, after if);

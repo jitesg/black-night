@@ -10,6 +10,7 @@
 import { syncNkChalaniAlerts } from '@/lib/nkChalaniService';
 import { syncPmBayanAlerts } from '@/lib/pmBayanService';
 import { syncSceneAlerts } from '@/lib/sceneAlertService';
+import { syncRawangiAlerts } from '@/lib/rawangiAlertService';
 import * as Notifications from 'expo-notifications';
 import { getDatabase } from '@/lib/db/database';
 import { getPersistedSettings } from '@/hooks/useSettingsStore';
@@ -162,6 +163,9 @@ export async function syncAppNotifications(): Promise<void> {
 
     // h) notifSceneGap — घटनास्थल की कार्यवाही लंबित (3+ days after the FIR, daily 9 AM summary)
     await syncSceneAlerts();
+
+    // i) रवानगी जारी — वापसी नहीं हुई (sticky alert + याद हर 8 / 24 घंटे, owner)
+    await syncRawangiAlerts();
 
     // App-icon badge = सूचनाएँ that need action (same number as the home bell).
     await refreshAppBadge();

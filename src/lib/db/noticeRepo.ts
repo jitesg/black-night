@@ -2,6 +2,8 @@
  * noticeRepo.ts — loads the data for the "सूचनाएँ" screen, the bell / app-icon badge
  * and the alert schedulers. Rules live in src/lib/noticeCards.ts (pure).
  */
+import { getOpenRawangis } from './gdRepo';
+import type { OpenRawangi } from '@/lib/rawangiAlert';
 import { getDatabase } from './database';
 import { getUpcomingReminders } from './reminderRepo';
 import type { CdFirRow } from '@/lib/caseDiaryGap';
@@ -12,7 +14,7 @@ import { isPmKaryvahi, isSceneKaryvahi } from '@/lib/karyvahiSubSteps';
 import { extractKaryvahiFacts } from '@/lib/nirodhatmak/extractKaryvahi';
 import { buildNoticeCards, noticeBadgeCount, type CourtDocRow, type NoticeCard, type OfficeNewRow, type PetitionRow, type ReminderRow } from '@/lib/noticeCards';
 
-export interface NoticeInput { firs: CdFirRow[]; courtDocs: CourtDocRow[]; petitions: PetitionRow[]; reminders: ReminderRow[]; nkPending: NkPendingRow[]; pmBayan: PmBayanRow[]; scene: SceneRow[]; officeNew: OfficeNewRow[] }
+export interface NoticeInput { firs: CdFirRow[]; courtDocs: CourtDocRow[]; petitions: PetitionRow[]; reminders: ReminderRow[]; nkPending: NkPendingRow[]; pmBayan: PmBayanRow[]; scene: SceneRow[]; officeNew: OfficeNewRow[]; rawangi: OpenRawangi[] }
 
 /** Pending FIRs with the date of their latest case diary. */
 export async function getPendingFirsWithLastDiary(): Promise<CdFirRow[]> {
@@ -135,7 +137,7 @@ export async function getOfficeNewRows(): Promise<OfficeNewRow[]> {
 }
 
 export async function loadNoticeInput(): Promise<NoticeInput> {
-  const [firs, courtDocs, petitions, reminders, nkPending, pmBayan, scene, officeNew] = await Promise.all([
+  const [firs, courtDocs, petitions, reminders, nkPending, pmBayan, scene, officeNew, rawangi] = await Promise.all([
     getPendingFirsWithLastDiary().catch(() => [] as CdFirRow[]),
     getPendingCourtDocs().catch(() => [] as CourtDocRow[]),
     getPendingPetitions().catch(() => [] as PetitionRow[]),
@@ -144,9 +146,10 @@ export async function loadNoticeInput(): Promise<NoticeInput> {
     getPmBayanRows().catch(() => [] as PmBayanRow[]),
     getSceneRows().catch(() => [] as SceneRow[]),
     getOfficeNewRows().catch(() => [] as OfficeNewRow[]),
+    getOpenRawangis().catch(() => [] as OpenRawangi[]),
   ]);
   return {
-    firs, courtDocs, petitions, nkPending, pmBayan, scene, officeNew,
+    firs, courtDocs, petitions, nkPending, pmBayan, scene, officeNew, rawangi,
     // A snoozed reminder counts from its snooze time.
     reminders: reminders.map((r) => ({
       id: r.id, title: r.title, fir_label: r.fir_label,

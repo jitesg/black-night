@@ -9,10 +9,11 @@
  */
 import { CD_ALERT_AFTER_DAYS, CD_MAX_GAP_DAYS, daysBetween, fmtDate, gapBase, parseLocalDate, type CdFirRow } from './caseDiaryGap';
 import { nkDate, nkPendingDays, nkPlace, type NkPendingRow } from './nkChalani';
+import { everyHours, hhmm, sinceLabel, type OpenRawangi } from './rawangiAlert';
 import { PM_BAYAN_OVER_DAYS, pmBayanDue, pmBayanRoute, type PmBayanRow } from './pmBayan';
 import { SCENE_OVER_DAYS, sceneDue, sceneRoute, type SceneRow } from './sceneAlert';
 
-export type NoticeKind = 'cd' | 'court' | 'petition' | 'reminder' | 'nk' | 'pm' | 'scene' | 'office';
+export type NoticeKind = 'cd' | 'court' | 'petition' | 'reminder' | 'nk' | 'pm' | 'scene' | 'office' | 'rawangi';
 export type NoticeLevel = 'over' | 'warn' | 'info';
 
 export interface NoticeCard {
@@ -112,9 +113,22 @@ function deadlineCard(
 
 export function buildNoticeCards(input: {
   firs?: CdFirRow[]; courtDocs?: CourtDocRow[]; petitions?: PetitionRow[]; reminders?: ReminderRow[];
-  nkPending?: NkPendingRow[]; pmBayan?: PmBayanRow[]; scene?: SceneRow[]; officeNew?: OfficeNewRow[];
+  nkPending?: NkPendingRow[]; pmBayan?: PmBayanRow[]; scene?: SceneRow[]; officeNew?: OfficeNewRow[]; rawangi?: OpenRawangi[];
 }, now: Date = new Date()): NoticeCard[] {
   const out: NoticeCard[] = [];
+
+  // रवानगी जारी — वापसी नहीं हुई (owner): until a वापसी GD is saved; red after the first reminder time (8 / 24 घंटे)
+  for (const o of input.rawangi ?? []) {
+    const hours = (now.getTime() - o.at.getTime()) / 3600_000;
+    out.push({
+      id: `rawangi-${o.id}`, kind: 'rawangi', level: hours >= everyHours(o) ? 'over' : 'warn',
+      title: '🚓 रवानगी जारी — वापसी नहीं हुई',
+      body: `${o.heading ? `${o.heading} · ` : ''}रवानगी ${hhmm(o.at)} बजे (${fmtDate(o.at)}) — वापसी GD लिखते ही यह हट जाएगा।`,
+      when: sinceLabel(o.at, now), route: '/(app)/gd/add-gd?type=वापसी', rank: -1e9 - hours,
+      meta: [o.out ? '🌐 बाहर · याद हर 24 घंटे' : 'क्षेत्र · याद हर 8 घंटे'],
+      action: 'वापसी लिखें',
+    });
+  }
 
   // कार्यालय से नया कागज़ — until the officer opens it (owner, चरण ग)
   for (const r of input.officeNew ?? []) {

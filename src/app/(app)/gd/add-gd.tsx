@@ -7,8 +7,12 @@ import { useFocusEffect } from '@react-navigation/native';
 import { Calendar, ChevronDown, Save, AlertCircle } from 'lucide-react-native';
 import { DatePickerModal, dateStrToObj } from '@/components/common/DatePickerModal';
 import {
-  createGdEntry, updateGdEntry, getGdById, GD_TYPES, type GdType,
+  createGdEntry, updateGdEntry, getGdById, getOpenRawangis, GD_TYPES, type GdType,
 } from '@/lib/db/gdRepo';
+import { hhmm, isOutsideRawangi, mayCreateGd } from '@/lib/rawangiAlert';
+import { appAlert } from '@/lib/appAlert';
+import { useColorScheme } from 'nativewind';
+import { THEME } from '@/lib/theme';
 import { DocumentEditor } from '@/components/common/DocumentEditor';
 import { gdFormatBridge } from '@/lib/gdFormatBridge';
 import {
@@ -50,14 +54,18 @@ function dateToString(d: Date): string {
 
 
 export default function AddGdScreen() {
-  const { editId } = useLocalSearchParams<{ editId?: string }>();
+  const { editId, type: typeParam } = useLocalSearchParams<{ editId?: string; type?: string }>();
   const isEdit = Boolean(editId);
   const { t } = useTranslation();
 
   // Form state
   const [prepDate, setPrepDate] = useState<Date>(todayDateObj());
   const [taDaFlag, setTaDaFlag] = useState(false);
-  const [gdType, setGdType] = useState<GdType>('रवानगी');
+  const [gdType, setGdType] = useState<GdType>(GD_TYPES.includes(typeParam as GdType) ? (typeParam as GdType) : 'रवानगी');
+  // रवानगी बाहर? (owner) — null = guessed from the text (गैर प्रान्त / गैर जनपद / उच्च न्यायालय), else the officer's switch
+  const [outFlag, setOutFlag] = useState<boolean | null>(null);
+  const { colorScheme } = useColorScheme();
+  const tc = THEME[colorScheme === 'dark' ? 'dark' : 'light'];
   const [vivran, setVivran] = useState('');
   const [formatId, setFormatId] = useState<string | undefined>(undefined);
 
@@ -75,7 +83,7 @@ export default function AddGdScreen() {
   const [showReplaceDialog, setShowReplaceDialog] = useState(false);
 
   // Track original values for dirty check
-  const originalRef = useRef({ prepDate: dateToString(todayDateObj()), taDaFlag: false, gdType: 'रवानगी' as GdType, vivran: '' });
+  const originalRef = useRef({ prepDate: dateToString(todayDateObj()), taDaFlag: false, gdType: (GD_TYPES.includes(typeParam as GdType) ? typeParam : 'रवानगी') as GdType, vivran: '' });
   const isDirty = useRef(false);
   // Ref that always holds the latest vivran value — avoids stale closure in useFocusEffect.
   const vivranRef = useRef('');
@@ -116,6 +124,12 @@ export default function AddGdScreen() {
     sessionIdRef.current = sid;
     isMountedRef.current = true;
     gdFormatBridge.beginSession(sid);
+    // नई GD while a रवानगी is open → start on "वापसी" (owner: रवानगी के बाद अगली GD वापसी की ही)
+    if (!isEdit && !typeParam) {
+      getOpenRawangis().then((o) => {
+        if (o.length && isMountedRef.current) { setGdType('वापसी'); originalRef.current = { ...originalRef.current, gdType: 'वापसी' }; }
+      }).catch(() => {});
+    }
     if (__DEV__) console.log('[AddGD] mounted — session:', sid, '| isEdit:', isEdit);
 
     return () => {
@@ -251,6 +265,7 @@ export default function AddGdScreen() {
           setGdType(entry.gd_type);
           setVivran(entry.vivran_content);
           setFormatId(entry.format_id);
+          setOutFlag(entry.rawangi_out == null ? null : entry.rawangi_out === 1);
           originalRef.current = {
             prepDate: entry.preparation_date,
             taDaFlag: entry.ta_da_flag === 1,
@@ -297,6 +312,22 @@ export default function AddGdScreen() {
       setError(t('gd.form.errorVivranRequired'));
       return;
     }
+    // रवानगी चल रही हो तो नई GD सिर्फ़ "वापसी" (owner) — editing an old GD stays free
+    if (!isEdit) {
+      const open = await getOpenRawangis().catch(() => []);
+      if (!mayCreateGd(gdType, open)) {
+        const o = open[0];
+        appAlert(
+          '⚠️ रवानगी चल रही है — पहले वापसी करें',
+          `${hhmm(o.at)} बजे की रवानगी${o.heading ? ` (${o.heading})` : ''} की वापसी GD अभी नहीं लिखी। रवानगी के बाद अगली GD सिर्फ़ "वापसी" ही सेव होगी।\n\nगलती से रवानगी बनी हो तो उस GD को हटाएँ या उसका प्रकार बदलें।`,
+          [
+            { text: 'रद्द करें', style: 'cancel' },
+            { text: 'वापसी लिखें', onPress: () => { setGdType('वापसी'); isDirty.current = true; } },
+          ],
+        );
+        return;
+      }
+    }
     setSaving(true);
 
     // Capture a save operation token before the first await.  If the screen
@@ -313,6 +344,7 @@ export default function AddGdScreen() {
         gd_type: gdType,
         vivran_content: vivran.trim(),
         format_id: formatId,
+        rawangi_out: gdType === 'रवानगी' ? ((outFlag ?? isOutsideRawangi(vivran)) ? 1 : 0) : null,
       };
       if (isEdit && editId) {
         await updateGdEntry(editId, data);
@@ -537,6 +569,30 @@ export default function AddGdScreen() {
               </View>
             )}
           </View>
+
+          {/* ── रवानगी बाहर? (owner) — याद हर 24 घंटे, बंद = हर 8 घंटे (जनपद न्यायालय = क्षेत्र) ── */}
+          {gdType === 'रवानगी' ? (() => {
+            const on = outFlag ?? isOutsideRawangi(vivran);
+            return (
+              <Pressable
+                onPress={() => { setOutFlag(!on); isDirty.current = true; }}
+                accessibilityRole="switch"
+                accessibilityState={{ checked: on }}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderColor: tc.border, backgroundColor: tc.card, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 11 }}
+              >
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={{ fontSize: 14, fontWeight: '600', color: tc.foreground }}>🌐 बाहर की रवानगी</Text>
+                  <Text style={{ fontSize: 12, lineHeight: 18, color: tc.mutedForeground, marginTop: 1 }}>
+                    {on ? 'गैर जनपद / गैर प्रान्त / उच्च न्यायालय — वापसी की याद हर 24 घंटे' : 'क्षेत्र / जनपद न्यायालय — वापसी की याद हर 8 घंटे'}
+                    {outFlag == null ? ' · अपने-आप' : ''}
+                  </Text>
+                </View>
+                <View style={{ width: 42, height: 25, borderRadius: 13, padding: 3, justifyContent: 'center', backgroundColor: on ? tc.primary : (colorScheme === 'dark' ? '#3A4A40' : '#D1D5DB') }}>
+                  <View style={{ width: 19, height: 19, borderRadius: 10, backgroundColor: '#FFFFFF', alignSelf: on ? 'flex-end' : 'flex-start' }} />
+                </View>
+              </Pressable>
+            );
+          })() : null}
 
           {/* ── Add From Format ──────────────────────────────────── */}
           <AddFromFormatCard

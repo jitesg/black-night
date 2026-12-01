@@ -44,6 +44,7 @@ import { DEADLINE_KIND } from '@/lib/deadlineAlertService';
 import { NK_CHALANI_KIND } from '@/lib/nkChalaniService';
 import { PM_BAYAN_KIND } from '@/lib/pmBayanService';
 import { SCENE_GAP_KIND } from '@/lib/sceneAlertService';
+import { RAWANGI_KIND, RAWANGI_STICKY_KIND } from '@/lib/rawangiAlertService';
 import { AIProviderManager } from '@/ai/level5/AIProviderManager';
 import { LearningEngine } from '@/ai/level5/LearningEngine';
 import { NAV_THEME } from '@/lib/theme';
@@ -280,7 +281,7 @@ function AppNavigator({
       const data = response.notification.request.content.data as Record<string, unknown> | undefined;
       if (data?.kind === CD_GAP_KIND && typeof data.firId === 'string') return `/(app)/mukadma/${data.firId}/case-diary`;
       // न्यायालय / प्रार्थना पत्र deadline alerts carry the screen to open.
-      if ((data?.kind === 'office' || data?.kind === DEADLINE_KIND || data?.kind === NK_CHALANI_KIND || data?.kind === PM_BAYAN_KIND || data?.kind === SCENE_GAP_KIND) && typeof data.route === 'string' && data.route.startsWith('/(app)/')) return data.route;
+      if ((data?.kind === 'office' || data?.kind === DEADLINE_KIND || data?.kind === NK_CHALANI_KIND || data?.kind === PM_BAYAN_KIND || data?.kind === SCENE_GAP_KIND || data?.kind === RAWANGI_KIND || data?.kind === RAWANGI_STICKY_KIND) && typeof data.route === 'string' && data.route.startsWith('/(app)/')) return data.route;
       return null;
     };
     const sub = Notifications.addNotificationResponseReceivedListener((response) => {

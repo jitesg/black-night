@@ -16,7 +16,7 @@ import { SearchBar } from '@/components/SearchBar';
 import { ActiveFilterChips, FilterSearchButton, FilterSheet, activeFilterCount, type FilterGroupDef, type FilterValues } from '@/components/common/FilterSheet';
 import {
   getAllGdEntries, searchGdEntries, toggleGdFavorite,
-  duplicateGdEntry, deleteGdEntry, type GdEntry,
+  duplicateGdEntry, deleteGdEntry, getRawangiRows, type GdEntry,
 } from '@/lib/db/gdRepo';
 import {
   AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle,
@@ -27,6 +27,8 @@ import { useListBottomPadding } from '@/hooks/useListBottomPadding';
 import { THEME } from '@/lib/theme';
 import { useGoHome } from '@/lib/goHome';
 import { isoToDmy as fmtDate, tsToDmy as fmtTs } from '@/lib/dateDisplay';
+import { closedBy, hhmm, mayCreateGd, openRawangis, sinceLabel, type RawangiGdRow } from '@/lib/rawangiAlert';
+import { appAlert } from '@/lib/appAlert';
 
 // ─── Design Tokens ────────────────────────────────────────────────────────
 const ACCENT = '#6366F1';
@@ -68,9 +70,11 @@ const FILTER_OPTIONS: { value: string; labelKey: string }[] = [
 
 // ─── GD Card ──────────────────────────────────────────────────────────────
 const GdCard = memo(function GdCard({
-  entry, query, highlight, typoTolerant, onPress, onFavorite, onEdit, onDuplicate, onShare, onDelete,
+  entry, query, highlight, typoTolerant, onPress, onFavorite, onEdit, onDuplicate, onShare, onDelete, rawangiNote,
 }: {
   entry: GdEntry;
+  /** रवानगी only (owner): "✓ वापसी 14:45" or "⏳ वापसी बाकी" */
+  rawangiNote?: { done: boolean; text: string } | null;
   query: string;
   highlight: boolean;
   typoTolerant?: boolean;
@@ -112,6 +116,13 @@ const GdCard = memo(function GdCard({
                 {GD_TYPE_KEYS[entry.gd_type] ? t('gd.type.' + GD_TYPE_KEYS[entry.gd_type]) : entry.gd_type}
               </Text>
             </View>
+            {rawangiNote ? (
+              <View className="rounded-full px-2.5 py-1" style={{ backgroundColor: rawangiNote.done ? '#16A34A1A' : '#D977061F' }}>
+                <Text textBreakStrategy="simple" className="text-xs font-semibold" style={{ color: rawangiNote.done ? (colorScheme === 'dark' ? '#4ADE80' : '#15803D') : (colorScheme === 'dark' ? '#FBBF24' : '#B45309') }}>
+                  {rawangiNote.text}
+                </Text>
+              </View>
+            ) : null}
             {entry.ta_da_flag === 1 && (
               <View className="rounded-full bg-amber-50 border border-amber-200 px-2.5 py-1 dark:bg-amber-500/15 dark:border-amber-500/30">
                 <Text textBreakStrategy="simple" className="text-xs font-medium text-amber-700 dark:text-amber-300">TA/DA</Text>
@@ -225,6 +236,11 @@ export default function GdScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<GdEntry | null>(null);
+  // रवानगी → वापसी (owner): open रवानगी strip + "✓ वापसी hh:mm" on रवानगी cards
+  const [rawRows, setRawRows] = useState<RawangiGdRow[]>([]);
+  const openRaw = useMemo(() => openRawangis(rawRows), [rawRows]);
+  const closedMap = useMemo(() => closedBy(rawRows), [rawRows]);
+  const openIds = useMemo(() => new Set(openRaw.map((o) => o.id)), [openRaw]);
 
   const searchTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -234,6 +250,7 @@ export default function GdScreen() {
         ? await searchGdEntries(q, filter, settings.typoTolerance ? { typoTolerance: true } : undefined)
         : await getAllGdEntries();
       setEntries(results);
+      setRawRows(await getRawangiRows().catch(() => []));
     } catch (e) {
       logger.warn('[GD] Load error:', e);
     } finally {
@@ -317,6 +334,14 @@ export default function GdScreen() {
   };
 
   const handleDuplicate = async (entry: GdEntry) => {
+    // रवानगी चल रही हो तो नई GD सिर्फ़ वापसी (owner) — a copy is a new GD too
+    if (!mayCreateGd(entry.gd_type, openRaw)) {
+      appAlert('⚠️ रवानगी चल रही है — पहले वापसी करें', `${hhmm(openRaw[0].at)} बजे की रवानगी की वापसी GD अभी नहीं लिखी। रवानगी के बाद अगली GD सिर्फ़ "वापसी" ही सेव होगी।`, [
+        { text: 'रद्द करें', style: 'cancel' },
+        { text: 'वापसी लिखें', onPress: () => router.push('/(app)/gd/add-gd?type=वापसी' as never) },
+      ]);
+      return;
+    }
     await duplicateGdEntry(entry.id);
     loadData(query, activeFilter);
   };
@@ -350,9 +375,12 @@ export default function GdScreen() {
       onDuplicate={() => handleDuplicate(item)}
       onShare={() => handleShare(item)}
       onDelete={() => setDeleteTarget(item)}
+      rawangiNote={item.gd_type !== 'रवानगी' ? null
+        : openIds.has(item.id) ? { done: false, text: '⏳ वापसी बाकी' }
+        : closedMap.get(item.id) ? { done: true, text: `✓ वापसी ${hhmm(closedMap.get(item.id)!)}` } : null}
     />
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  ), [query, settings.highlightMatches, settings.typoTolerance, handleFavorite, handleDuplicate, handleShare]);
+  ), [query, settings.highlightMatches, settings.typoTolerance, handleFavorite, handleDuplicate, handleShare, openIds, closedMap]);
 
   return (
     <View className="flex-1 bg-background">
@@ -385,6 +413,28 @@ export default function GdScreen() {
           trailing={<FilterSearchButton count={activeFilterCount(filterValues)} onPress={() => setShowFilters(true)} accent={GD_COLOR} />}
         />
         <ActiveFilterChips groups={filterGroups} values={filterValues} onRemove={() => handleFilter('All')} accent={GD_COLOR} />
+        {openRaw[0] ? (
+          <Pressable
+            onPress={() => router.push('/(app)/gd/add-gd?type=वापसी' as never)}
+            accessibilityRole="button"
+            accessibilityLabel="रवानगी जारी, वापसी लिखें"
+            style={{
+              flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 14, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10,
+              borderColor: colorScheme === 'dark' ? '#FBBF2499' : '#F59E0B', backgroundColor: colorScheme === 'dark' ? '#78350F55' : '#FEF3C7',
+            }}
+          >
+            <Text style={{ fontSize: 16 }}>🚓</Text>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={{ fontSize: 14, fontWeight: '700', color: colorScheme === 'dark' ? '#FBBF24' : '#B45309' }}>
+                {`रवानगी जारी · ${sinceLabel(openRaw[0].at, new Date())}`}
+              </Text>
+              {openRaw[0].heading ? (
+                <Text numberOfLines={1} style={{ fontSize: 12, color: palette.mutedForeground }}>{`${hhmm(openRaw[0].at)} बजे · ${openRaw[0].heading}`}</Text>
+              ) : null}
+            </View>
+            <Text style={{ fontSize: 13, fontWeight: '700', color: colorScheme === 'dark' ? '#60A5FA' : '#2563EB' }}>वापसी लिखें ›</Text>
+          </Pressable>
+        ) : null}
       </View>
 
       <FilterSheet

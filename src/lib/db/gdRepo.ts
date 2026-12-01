@@ -1,5 +1,6 @@
 import { getDatabase, generateUUID, nowTimestamp } from './database';
 import { isTypoTolerant, smartMatch, sqlWordFilter } from '@/lib/searchUtils';
+import { openRawangis, type OpenRawangi, type RawangiGdRow } from '@/lib/rawangiAlert';
 
 // ─── Types ────────────────────────────────────────────────────────────────
 export type GdType = 'रवानगी' | 'वापसी' | 'तस्करा' | 'अन्य';
@@ -17,6 +18,8 @@ export interface GdEntry {
   created_at: number;
   updated_at: number;
   deleted_at?: number;
+  /** रवानगी बाहर (1) / क्षेत्र (0) — reminder every 24 / 8 hours (rawangiAlert.ts); null = guessed from the text */
+  rawangi_out?: number | null;
   version: number;
   sync_status: string;
 }
@@ -40,7 +43,7 @@ function endOfDay(dateStr: string): number {
 
 // ─── Create ───────────────────────────────────────────────────────────────
 export async function createGdEntry(
-  data: Pick<GdEntry, 'preparation_date' | 'ta_da_flag' | 'gd_type' | 'vivran_content' | 'format_id'>
+  data: Pick<GdEntry, 'preparation_date' | 'ta_da_flag' | 'gd_type' | 'vivran_content' | 'format_id' | 'rawangi_out'>
 ): Promise<string> {
   const db = await getDatabase();
   const id = generateUUID();
@@ -48,30 +51,32 @@ export async function createGdEntry(
   await db.runAsync(
     `INSERT INTO gd_entries
       (id, preparation_date, ta_da_flag, gd_type, vivran_content, format_id,
-       is_favorite, created_at, updated_at, version, sync_status)
-     VALUES (?,?,?,?,?,?,0,?,?,1,'pending')`,
+       is_favorite, created_at, updated_at, version, sync_status, rawangi_out)
+     VALUES (?,?,?,?,?,?,0,?,?,1,'pending',?)`,
     [id, data.preparation_date, data.ta_da_flag, data.gd_type,
-     data.vivran_content, data.format_id ?? null, now, now]
+     data.vivran_content, data.format_id ?? null, now, now, data.rawangi_out ?? null]
   );
+  resyncRawangiSoon();
   return id;
 }
 
 // ─── Update ───────────────────────────────────────────────────────────────
 export async function updateGdEntry(
   id: string,
-  data: Pick<GdEntry, 'preparation_date' | 'ta_da_flag' | 'gd_type' | 'vivran_content' | 'format_id'>
+  data: Pick<GdEntry, 'preparation_date' | 'ta_da_flag' | 'gd_type' | 'vivran_content' | 'format_id' | 'rawangi_out'>
 ): Promise<void> {
   const db = await getDatabase();
   const now = nowTimestamp();
   await db.runAsync(
     `UPDATE gd_entries
        SET preparation_date=?, ta_da_flag=?, gd_type=?,
-           vivran_content=?, format_id=?,
+           vivran_content=?, format_id=?, rawangi_out=?,
            updated_at=?, version=version+1, sync_status='pending'
      WHERE id=? AND deleted_at IS NULL`,
     [data.preparation_date, data.ta_da_flag, data.gd_type,
-     data.vivran_content, data.format_id ?? null, now, id]
+     data.vivran_content, data.format_id ?? null, data.rawangi_out ?? null, now, id]
   );
+  resyncRawangiSoon();
 }
 
 // ─── Soft Delete ──────────────────────────────────────────────────────────
@@ -82,6 +87,30 @@ export async function deleteGdEntry(id: string): Promise<void> {
     `UPDATE gd_entries SET deleted_at=?, updated_at=? WHERE id=?`,
     [now, now, id]
   );
+  resyncRawangiSoon();
+}
+
+// ─── रवानगी → वापसी अलर्ट (owner) ─────────────────────────────────────────
+/** रवानगी / वापसी GDs of the last 60 days (enough to find the open रवानगी — rules in rawangiAlert.ts). */
+export async function getRawangiRows(): Promise<RawangiGdRow[]> {
+  const db = await getDatabase();
+  const since = nowTimestamp() - 60 * 86400;
+  return db.getAllAsync<RawangiGdRow>(
+    `SELECT id, gd_type, vivran_content, created_at, rawangi_out FROM gd_entries
+     WHERE deleted_at IS NULL AND gd_type IN ('रवानगी','वापसी') AND (created_at >= ? OR created_at >= ? * 1000)
+     ORDER BY created_at`,
+    [since, since],
+  );
+}
+
+/** The रवानगी still waiting for a वापसी, newest first. */
+export async function getOpenRawangis(): Promise<OpenRawangi[]> {
+  return openRawangis(await getRawangiRows());
+}
+
+/** Phone alert follows every GD change (lazy import: no notification code in the repo's import graph). */
+function resyncRawangiSoon(): void {
+  import('@/lib/rawangiAlertService').then((m) => m.resyncRawangiAlertSoon()).catch(() => {});
 }
 
 // ─── Get By ID ────────────────────────────────────────────────────────────
@@ -120,11 +149,12 @@ export async function duplicateGdEntry(id: string): Promise<string> {
   await db.runAsync(
     `INSERT INTO gd_entries
       (id, preparation_date, ta_da_flag, gd_type, vivran_content, format_id,
-       is_favorite, created_at, updated_at, version, sync_status)
-     VALUES (?,?,?,?,?,?,0,?,?,1,'pending')`,
+       is_favorite, created_at, updated_at, version, sync_status, rawangi_out)
+     VALUES (?,?,?,?,?,?,0,?,?,1,'pending',?)`,
     [newId, todayString(), original.ta_da_flag, original.gd_type,
-     original.vivran_content, original.format_id ?? null, now, now]
+     original.vivran_content, original.format_id ?? null, now, now, original.rawangi_out ?? null]
   );
+  resyncRawangiSoon();
   return newId;
 }
 
