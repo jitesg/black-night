@@ -24,6 +24,7 @@
 import { courtPickSpecOf } from '@/lib/courtPick';
 import { CourtPaperPick } from '@/components/formats/CourtPaperPick';
 import { NkChalaniPick } from '@/components/formats/NkChalaniPick';
+import { DharaCalcStrip } from '@/components/formats/DharaCalcStrip';
 import { isMarkerDefault } from '@/lib/firFill';
 import React, {
   forwardRef, memo, useEffect, useRef, useState, useCallback, useImperativeHandle,
@@ -694,6 +695,8 @@ const FormatKeyField = forwardRef<View, FormatKeyInputProps>(
     if (fieldType === 'tick_group') return null;
 
     // ── वापसी GD: निरोधात्मक से आज की चालानी (owner) — value JSON {ids, villages, text} ──
+    // ── धारा घटोत्तरी / बढ़ोत्तरी: अग्रिम विवेचना धारा shown as you type (display only) ──
+    if (fieldType === 'dhara_calc') return <DharaCalcStrip options={keyDef.dropdown_options} allValues={allValues} />;
     if (fieldType === 'nk_chalani') return <NkChalaniPick keyName={keyDef.key_name} value={value} onChange={onChange} options={keyDef.dropdown_options} allValues={allValues} />;
 
     // ── Checkbox — tick = "हाँ", empty = not ticked (format text uses {{if:Key|…}}) ──

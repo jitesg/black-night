@@ -5,6 +5,7 @@
  *   "Reason=मुकदमा"         value is मुकदमा   ("Reason=A/B" → A or B)
  *   "doPP"                  ticked / filled
  *   "!doPP"                 not ticked / empty
+ *   "doA || doB"            either (each side may hold its own "&" parts)
  * Hidden fields are not shown and not checked as required.
  * Pure — tests: scripts/test_template_adi.ts
  */
@@ -27,6 +28,8 @@ export function keyShowIf(key: ShowIfKey): string {
 /** Evaluate a showIf condition string against the form values. */
 export function evalShowIf(cond: string, values: Record<string, string>): boolean {
   if (!cond) return true;
+  // "A || B & C" (owner, धारा घटोत्तरी / बढ़ोत्तरी): any "||" part true → shown
+  if (cond.includes('||')) return cond.split('||').some((alt) => evalShowIf(alt, values));
   return cond.split('&').every((part) => {
     const c = part.trim();
     if (!c) return true;

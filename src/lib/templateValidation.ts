@@ -37,6 +37,13 @@ export function validateRequiredFields(
       if (!firstErrorKey) firstErrorKey = key.key_name;
       continue;
     }
+    // {"needOne": "<OtherKey>"} (owner, धारा घटोत्तरी / बढ़ोत्तरी): this box or the other one must be filled
+    const needOne = /"needOne"\s*:\s*"([A-Za-z0-9_]+)"/.exec(key.dropdown_options ?? '')?.[1];
+    if (needOne && isKeyVisible(key, values) && !values[key.key_name]?.trim() && !values[needOne]?.trim()) {
+      fieldErrors[key.key_name] = 'घटाई या बढ़ाई गई धारा में से कम से कम एक भरें';
+      if (!firstErrorKey) firstErrorKey = key.key_name;
+      continue;
+    }
     if (key.is_required !== 1) continue;
     if (!isKeyVisible(key, values)) continue; // hidden by its showIf
 

@@ -23,7 +23,7 @@ import { deriveFormatValues } from './formatDerived';
 import { KNOWN_RELATIONS, isFeminine } from './personCard';
 import { stripFormatMarkers } from './formatMarkers';
 import { composeSentence, parseSentenceConfig } from './sentenceField';
-import { joinDhara, minusDhara } from './dharaMath';
+import { dharaChange, joinDhara, minusDhara } from './dharaMath';
 
 // ─── Key detection ────────────────────────────────────────────────────────
 const KEY_REGEX = /\{\{([A-Za-z0-9_]+)\}\}/g;
@@ -701,6 +701,13 @@ function _applyItemTokens(template: string, values: Record<string, string>): str
  */
 function _applyDharaTokens(template: string, values: Record<string, string>): string {
   if (!template.includes('{{dhara')) return template;
+  // {{dhara~:Sec|Minus|Plus|before|after}} (owner, धारा घटोत्तरी व बढ़ोत्तरी एक साथ): पूर्व − घटी + बढ़ी; empty Minus / Plus = skipped;
+  // a removed धारा not found in Sec → '' (sentence left out, like dhara-)
+  template = template.replace(/\{\{dhara~:([A-Za-z0-9_]+)\|([A-Za-z0-9_]+)\|([A-Za-z0-9_]+)(?:\|([^|{}]*)\|([^|{}]*))?\}\}/g,
+    (_m, a: string, mi: string, pl: string, pre?: string, post?: string) => {
+      const r = dharaChange(values[a] ?? '', values[mi] ?? '', values[pl] ?? '');
+      return r ? `${pre ?? ''}${r}${post ?? ''}` : '';
+    });
   return template.replace(/\{\{dhara([+-]):([A-Za-z0-9_]+)\|([A-Za-z0-9_]+)(?:\|([^|{}]*)\|([^|{}]*))?\}\}/g,
     (_m, op: string, a: string, b: string, pre?: string, post?: string) => {
       const r = op === '+' ? joinDhara(values[a] ?? '', values[b] ?? '') : minusDhara(values[a] ?? '', values[b] ?? '');

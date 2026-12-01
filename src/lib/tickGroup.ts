@@ -47,3 +47,8 @@ export function cardMemberOf(key: KeyLike, members: Map<string, string>): string
 
 export const chosenMembers = (cfg: TickGroupConfig, values: Record<string, string>) =>
   cfg.members.filter((m) => isTicked(values[m.key]));
+
+/** key option {"row": "<id>"} → neighbouring keys with the same id sit side by side (formats/fill + the डिब्बे cards) */
+export function rowIdOf(raw: string | null | undefined): string {
+  try { const v = JSON.parse(String(raw ?? '')) as { row?: unknown }; return typeof v.row === 'string' ? v.row : ''; } catch { return ''; }
+}

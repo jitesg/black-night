@@ -13,7 +13,7 @@ import { useColorScheme } from 'nativewind';
 import { Text } from '@/components/ui/text';
 import { THEME } from '@/lib/theme';
 import { HintLink } from '@/components/ui/FieldHintLink';
-import { chosenMembers, tickGroupConfig, type TickMember } from '@/lib/tickGroup';
+import { chosenMembers, rowIdOf, tickGroupConfig, type TickMember } from '@/lib/tickGroup';
 import { isTicked } from '@/lib/templateEngine';
 import type { KeyDefForRender } from '@/lib/templateEngine';
 
@@ -201,7 +201,21 @@ export function TickCards<K extends Key>({ groups, values, onChange, fieldsOf, r
             </Pressable>
             {!folded && fields.length ? (
               <View style={{ paddingHorizontal: 12, paddingTop: 4, paddingBottom: 12, gap: 14 }}>
-                {fields.map((k) => <React.Fragment key={k.key_name}>{renderField(k)}</React.Fragment>)}
+                {fields.map((k, j) => {
+                  // {"row": id} neighbours side by side (घटाई गई धारा | बढ़ाई गई धारा)
+                  const row = rowIdOf(k.dropdown_options);
+                  if (row && j > 0 && rowIdOf(fields[j - 1].dropdown_options) === row) return null;
+                  if (row && rowIdOf(fields[j + 1]?.dropdown_options) === row) {
+                    const mates = [k];
+                    for (let n = j + 1; n < fields.length && rowIdOf(fields[n].dropdown_options) === row; n++) mates.push(fields[n]);
+                    return (
+                      <View key={k.key_name} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
+                        {mates.map((m) => <View key={m.key_name} style={{ flex: 1, minWidth: 0 }}>{renderField(m)}</View>)}
+                      </View>
+                    );
+                  }
+                  return <React.Fragment key={k.key_name}>{renderField(k)}</React.Fragment>;
+                })}
               </View>
             ) : null}
           </View>

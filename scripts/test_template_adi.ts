@@ -206,16 +206,16 @@ test('GD वापसी (owner): opening always, "कार्य विवर�
   assert.match(one, /मय हमराह का0 अजय यादव के रवानाशुदा .* के वापस थाना आया। कार्य विवरण इस प्रकार है – थाना स्थानीय पर पंजीकृत मु0अ0सं0 12\/26 की विवेचना/);
   assert.doesNotMatch(one, /सर्वप्रथम|बालाबाला|\n\nथाना/);
   // several → own paragraphs; order fixed (मुकदमा box, then वापसी box); धारा works "व …" and do not move the words on
-  const many = generateReport(f.vivran, { ...v, doBeat: 'हाँ', doVivechana: 'हाँ', FIRNo: '12/26', h1: 'हाँ', h5: 'हाँ', h5FIR: '12/26', h5Dhara: '118(1) BNS', doCourt: 'हाँ' }, f.keys);
+  const many = generateReport(f.vivran, { ...v, doBeat: 'हाँ', doVivechana: 'हाँ', FIRNo: '12/26', h1: 'हाँ', h4: 'हाँ', h4FIR: '12/26', h4PlusSec: '118(1) BNS', doCourt: 'हाँ' }, f.keys);
   assert.match(many, /के वापस थाना आया। कार्य विवरण इस प्रकार है –\n\nशान्ति व्यवस्था बनाये रखने हेतु 02 किता/);
-  assert.match(many, /\n\nव मु0अ0सं0 12\/26 की विवेचना में संकलित साक्ष्यों के आधार पर धारा 118\(1\) BNS की बढ़ोत्तरी/);
+  assert.match(many, /\n\nव मु0अ0सं0 12\/26 में की गयी तमामी विवेचना बयान वादी, बयान गवाहान एवं अन्य संकलित साक्ष्यों से अभियोग में धारा 118\(1\) BNS के अंतर्गत अपराध का घटित होना पाया गया। अतः विवेचना से धारा 118\(1\) BNS की बढ़ोत्तरी की जाती है। तस्करा अंकित किया गया।/);
   assert.match(many, /\n\nतत्पश्चात बालाबाला रवाना होकर थाना स्थानीय पर पंजीकृत मु0अ0सं0 12\/26 की विवेचना/);
   assert.match(many, /\n\nवहाँ से बालाबाला रवाना होकर अपने बीट क्षेत्र/);
   assert.match(many, /\n\nतदोपरान्त बालाबाला रवाना होकर माननीय न्यायालय/);
   assert.doesNotMatch(many, /\{\{|\}\}|\n{3,}|सर्वप्रथम/);
   // a धारा work first → no word in front of it
   const pf = generateReport(f.vivran, { ...v, h4: 'हाँ', h4FIR: '1/26', h4Dhara: '352 BNS', doBeat: 'हाँ' }, f.keys);
-  assert.match(pf, /–\n\nमु0अ0सं0 1\/26 की विवेचना में/);
+  assert.match(pf, /–\n\nमु0अ0सं0 1\/26 में की गयी तमामी विवेचना/);
   assert.match(pf, /\n\nतत्पश्चात बालाबाला रवाना होकर अपने बीट/);
   // वापसी off → works are not printed even if ticked earlier
   const t = generateReport(f.vivran, { ...v, doWapsi: '', doBeat: 'हाँ', h4: 'हाँ', h4FIR: '1/26', h4Dhara: '352 BNS' }, f.keys);
@@ -296,7 +296,7 @@ test('GD: विवेचना में परिवर्तन / वाह�
   const p = get('sys-gd-fmt-vivechana-parivartan');
   const all = generateReport(p.vivran, { ...def(p), doWapsi: 'हाँ', doShastra: 'हाँ', doBadh: 'हाँ', doGhat: 'हाँ', doNaamAdd: 'हाँ', doNaamHata: 'हाँ', NaamAdd: ppl, NaamHata: ppl }, p.keys);
   assert.doesNotMatch(all, /\{\{|\}\}/);
-  assert.match(all, /तस्करा बावत धारा बढ़ोत्तरी व धारा घटोत्तरी व अभियुक्त का नाम प्रकाश में लाये जाने व नामजदगी गलत पाये जाने सम्बन्धित/);
+  assert.match(all, /तस्करा बावत धारा घटोत्तरी व बढ़ोत्तरी व अभियुक्त का नाम प्रकाश में लाये जाने व नामजदगी गलत पाये जाने सम्बन्धित/);
   const v = get('sys-gd-fmt-vahan-dakhila');
   const two = generateReport(v.vivran, { ...def(v), Vehicles: JSON.stringify([{ role: 'दुर्घटनाकारक', vtype: 'कार', vno: 'UP1', chassis: '', engine: '' }, { role: 'दुर्घटनाग्रस्त', vtype: 'बाइक', vno: 'UP2', chassis: 'C', engine: '' }]) }, v.keys);
   assert.doesNotMatch(two, /\{\{|\}\}|\{[a-z#]/);
@@ -469,13 +469,15 @@ test('GD वापसी / तस्करा: heading joined with व, था�
   assert.match(none, /^वापसी उ0नि0\n/);
 });
 
-test('GD वापसी / तस्करा: optional "और विवरण / कारण" box joins its own paragraph', async () => {
+test('GD वापसी / तस्करा: धारा घटोत्तरी / बढ़ोत्तरी "आधार लिखें" box (default = owner wording; empty → old phrase)', async () => {
   const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
   const f = d.formats.find((x: { id: string }) => x.id === 'sys-gd-fmt-wapsi');
-  assert.equal(f.keys.filter((k: { key_name: string }) => /^h\dExtra$/.test(k.key_name)).length, 7); // h3 (वाहन) + h1 (चालानी: one विवरण box) have none (owner)
-  const v = { pad: 'उपनिरीक्षक', OfficerName: 'क', doWapsi: '', h5: 'हाँ', h5FIR: '1/26', h5Dhara: '118(1) BNS', h5Extra: 'मजरूब की मेडिकल रिपोर्ट में चोट गंभीर पायी गयी।' };
-  assert.match(generateReport(f.vivran, v, f.keys), /धारा 118\(1\) BNS की बढ़ोत्तरी की गयी। मजरूब की मेडिकल रिपोर्ट में चोट गंभीर पायी गयी।/);
-  assert.doesNotMatch(generateReport(f.vivran, { ...v, h5Extra: '' }, f.keys), /मेडिकल/);
+  assert.equal(f.keys.filter((k: { key_name: string }) => /^h\dExtra$/.test(k.key_name)).length, 6); // h1, h3 none; h5 merged into h4 (owner)
+  const aadhar = f.keys.find((k: { key_name: string }) => k.key_name === 'h4Extra');
+  assert.equal(aadhar.label, 'आधार लिखें');
+  const v = { pad: 'उपनिरीक्षक', OfficerName: 'क', doWapsi: '', h4: 'हाँ', h4FIR: '1/26', h4PlusSec: '118(1) BNS', h4Extra: aadhar.default_value };
+  assert.match(generateReport(f.vivran, v, f.keys), /मु0अ0सं0 1\/26 में की गयी तमामी विवेचना बयान वादी, बयान गवाहान एवं अन्य संकलित साक्ष्यों से अभियोग में/);
+  assert.match(generateReport(f.vivran, { ...v, h4Extra: '' }, f.keys), /मु0अ0सं0 1\/26 की विवेचना में संकलित साक्ष्यों के आधार पर अभियोग में/);
 });
 
 test('अग्रिम विवेचना धारा = पूर्व धारा + नई (बढ़ोत्तरी) / − हटाई (घटोत्तरी)', async () => {
@@ -487,9 +489,11 @@ test('अग्रिम विवेचना धारा = पूर्व �
   assert.equal(M.minusDhara('281/125(b) BNS', '304 BNS'), '');
   const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
   const f = d.formats.find((x: { id: string }) => x.id === 'sys-gd-fmt-wapsi');
-  const out = generateReport(f.vivran, { pad: 'उपनिरीक्षक', OfficerName: 'क', doWapsi: '', h5: 'हाँ', h5FIR: '106/2026', h5Sec: '281/125(b)/106(1) BNS', h5Dhara: '118(1) BNS', h4: 'हाँ', h4FIR: '106/2026', h4Sec: '281/125(b)/106(1) BNS', h4Dhara: '106(1) BNS' }, f.keys);
-  assert.match(out, /धारा 118\(1\) BNS की बढ़ोत्तरी की गयी। अग्रिम विवेचना धारा 281\/125\(b\)\/106\(1\)\/118\(1\) BNS में प्रचलित है।/);
-  assert.match(out, /धारा 106\(1\) BNS की घटोत्तरी की गयी। अग्रिम विवेचना धारा 281\/125\(b\) BNS में प्रचलित है।/);
+  const out = generateReport(f.vivran, { pad: 'उपनिरीक्षक', OfficerName: 'क', doWapsi: '', h4: 'हाँ', h4FIR: '106/2026', h4Sec: '281/125(b)/106(1) BNS', h4Dhara: '106(1) BNS', h4PlusSec: '118(1) BNS' }, f.keys);
+  assert.match(out, /^तस्करा बावत धारा घटोत्तरी व बढ़ोत्तरी सम्बन्धित मु0अ0सं0 106\/2026 धारा 281\/125\(b\)\/106\(1\) BNS/);
+  assert.match(out, /अभियोग में धारा 106\(1\) BNS के अंतर्गत अपराध का घटित होना नहीं पाया गया तथा धारा 118\(1\) BNS के अंतर्गत अपराध का घटित होना पाया गया। अतः विवेचना से धारा 106\(1\) BNS का लोप तथा धारा 118\(1\) BNS की बढ़ोत्तरी की जाती है। अभियोग की अग्रिम विवेचना अंतर्गत धारा 281\/125\(b\)\/118\(1\) BNS में संपादित की जाएगी। तस्करा अंकित किया गया।$/m);
+  const ghat = generateReport(f.vivran, { pad: 'उपनिरीक्षक', OfficerName: 'क', doWapsi: '', h4: 'हाँ', h4FIR: '1/26', h4Sec: '303(2)/109(1) BNS', h4Dhara: '303(2) BNS' }, f.keys);
+  assert.match(ghat, /अभियोग में धारा 303\(2\) BNS के अंतर्गत अपराध का घटित होना नहीं पाया गया। अतः विवेचना से धारा 303\(2\) BNS का लोप किया जाता है। अभियोग की अग्रिम विवेचना अंतर्गत धारा 109\(1\) BNS में संपादित की जाएगी। तस्करा अंकित किया गया।/);
   assert.doesNotMatch(out, /\{\{|\}\}/);
 });
 
@@ -497,7 +501,7 @@ test('घटोत्तरी: when the removed धारा is not in the प�
   const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
   const f = d.formats.find((x: { id: string }) => x.id === 'sys-gd-fmt-wapsi');
   const out = generateReport(f.vivran, { pad: 'उपनिरीक्षक', OfficerName: 'क', doWapsi: '', h4: 'हाँ', h4FIR: '1/26', h4Sec: '281 BNS', h4Dhara: '304 BNS' }, f.keys);
-  assert.match(out, /धारा 304 BNS की घटोत्तरी की गयी।$/m);
+  assert.match(out, /अतः विवेचना से धारा 304 BNS का लोप किया जाता है। तस्करा अंकित किया गया।$/m);
   assert.doesNotMatch(out, /अग्रिम विवेचना/);
 });
 

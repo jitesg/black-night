@@ -269,6 +269,18 @@ detailed working log. Keep the guide up to date when the architecture changes.
 - वापसी उ0नि0 काम की लाइन (owner's own words; seed_version 21, backup docs/format-backups/gd_wapsi_v20_before_kaam_line.json): "…से बाद देखभाल क्षेत्र,
   चेकिंग संदिग्ध व्यक्ति व वाहन, रोकथाम जुर्म जरायम, जाँच पेण्डिंग विवेचना, तलाश वांछित वारण्टी व अन्य दीगर कार्य सरकार के वापस थाना आया।" (was "देखभाल
   क्षेत्र, रोकथाम जुर्म जरायम, चेकिंग संदिग्ध व्यक्ति/वाहन"). Only this format — the 170 / फर्द lines keep their own words.
+- धारा घटोत्तरी / बढ़ोत्तरी एक साथ (owner, sample approved; backup docs/format-backups/dhara_change_before_combined.json): वापसी उ0नि0 v22 — h5 (बढ़ोत्तरी)
+  merged into h4 "⚖️ धारा घटोत्तरी / बढ़ोत्तरी" (keys h5 / h5FIR / h5Sec / h5Dhara / h5Extra gone, BoxCase 17 members): h4Dhara "घटाई गई धारा (वैकल्पिक)" +
+  new h4PlusSec "बढ़ाई गई धारा (वैकल्पिक)" side by side (row dh; key option `needOne` → templateValidation "घटाई या बढ़ाई गई धारा में से कम से कम एक भरें"),
+  new h4Calc field_type "dhara_calc" (`components/formats/DharaCalcStrip.tsx`, display only: green "✓ अपने-आप — अग्रिम विवेचना धारा: …", red when none filled /
+  पूर्व धारा empty / removed धारा not in it; options {from, minus, plus, minusIf, plusIf, override}), h4Extra = "आधार लिखें" default "में की गयी तमामी विवेचना बयान
+  वादी, बयान गवाहान एवं अन्य संकलित साक्ष्यों से" (empty → "की विवेचना में संकलित साक्ष्यों के आधार पर"). Owner's wording: "अभियोग में धारा X के अंतर्गत अपराध का
+  घटित होना नहीं पाया गया{ तथा धारा Y … पाया गया}। अतः विवेचना से धारा X का लोप{ तथा धारा Y की बढ़ोत्तरी} की जाती है / किया जाता है। अभियोग की अग्रिम विवेचना
+  अंतर्गत धारा Z में संपादित की जाएगी। तस्करा अंकित किया गया।" — Z = token `{{dhara~:Sec|Minus|Plus|pre|post}}` (dharaMath `dharaChange` = पूर्व − घटी + बढ़ी;
+  removed धारा not found / nothing left / no change → sentence left out). Heading "धारा घटोत्तरी{ व बढ़ोत्तरी}" / "धारा बढ़ोत्तरी". तस्करा — विवेचना में परिवर्तन v9:
+  BadhReason / GhatReason → one "आधार लिखें" box `Aadhar` (showIf "doGhat || doBadh" — showIf now takes `||` = OR of `&` groups, formatShowIf.ts), DharaCalc
+  strip (override NewSections), same wording ("मुकदमा उपरोक्त …"), ending "… संपादित की जाएगी। विवरण विवेचना जरिये सीडी प्रेषित है। तस्करा अंकित किया गया।".
+  TickCards draws neighbouring keys with the same `row` side by side. Tests in test_template_adi / test_tick_group (धारा keys now 43).
 - रवानगी रपट नं0 + दिनांक (owner, sample approved; backup docs/format-backups/gd_four_before_rawangi_rapat.json): the 4 GD formats with "रवानाशुदा
   रो0आम तारीखी इमरोजा से बाद" (वापसी उ0नि0 v20, अभियुक्त दाखिला v10, विवेचना में परिवर्तन v8, वापसी व दाखिला वाहन v8) now print "रवानाशुदा रो0आम{ रपट नं0
   {{RawangiNo}}} {{RawangiWord}} से बाद"; new keys right under Hamrah (same showIf): RawangiNo (number, optional) + RawangiDate (date, key option
@@ -683,7 +695,7 @@ detailed working log. Keep the guide up to date when the architecture changes.
   `multilineModeOf` (formatDerived.ts): 'lines' when key option {"lines": true}, key name ends SECTION/Section(s)/Sec/Dhara, or label has
   सेवा में / किसको / संलग्नक / starts with धारा → `tidyLines` (typed lines kept; extra spaces, 2+ blank lines, top/bottom blanks dropped);
   else 'flow' ({"flow": true} forces) → `tidyFlow` (same + a single Enter joined with a space → one running paragraph wrapping by A4; blank
-  line = new paragraph). Seed: 50 lines (42 धारा + 6 सेवा में + 2 संलग्नक), 92 flow. KeyDefForRender has `label`. Tests test_format_derived.ts.
+  line = new paragraph). Seed: 50 lines (42 धारा + 6 सेवा में + 2 संलग्नक; धारा keys now 43 after the h5 merge), 92 flow. KeyDefForRender has `label`. Tests test_format_derived.ts.
 - अक्षांश / देशान्तर (owner): the 3 PP जांच formats (janta-darshan, jaanch-aakhya, samadhan-diwas) Lat / Long = field_type decimal, default
   "21." / "81." (seed_version +1; backup docs/format-backups/pp_lat_long_before_decimal.json). The केस डायरी निरीक्षण घटना स्थल LAT / LONG keep 26. / 81.
 - Format field type "decimal" (FormatKeyInput → Input type 'decimal': digits + one "."; for अक्षांश / देशान्तर). "number" strips the "." — never use

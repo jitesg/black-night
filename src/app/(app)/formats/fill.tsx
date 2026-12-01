@@ -41,14 +41,10 @@ import { validateRequiredFields, clearFieldError } from '@/lib/templateValidatio
 import { FormatKeyInput, keyHint } from '@/components/ui/input';
 import { LiveTemplateProvider } from '@/components/formats/LiveSentence';
 import { TickCards, TickGroupBox } from '@/components/formats/TickGroupBox';
-import { cardMemberOf, isTickGroup, tickMemberMap } from '@/lib/tickGroup';
+import { cardMemberOf, isTickGroup, rowIdOf, tickMemberMap } from '@/lib/tickGroup';
 import { getOpenRawangis } from '@/lib/db/gdRepo';
 import { isoToDmy } from '@/lib/dateDisplay';
 
-/** key option {"row": "<id>"} → neighbouring keys with the same id sit side by side */
-function rowIdOf(raw: string | null | undefined): string {
-  try { const v = JSON.parse(String(raw ?? '')) as { row?: unknown }; return typeof v.row === 'string' ? v.row : ''; } catch { return ''; }
-}
 /** key option {"fromRawangi": "no" | "date"} → filled from the open रवानगी GD */
 function rawangiFromOf(raw: string | null | undefined): '' | 'no' | 'date' {
   try { const v = JSON.parse(String(raw ?? '')) as { fromRawangi?: unknown }; return v.fromRawangi === 'no' || v.fromRawangi === 'date' ? v.fromRawangi : ''; } catch { return ''; }

@@ -41,3 +41,12 @@ export function minusDhara(oldSec: string, removed: string): string {
   if (!left.length || left.length === a.nums.length) return '';
   return `${left.join('/')}${a.act ? ` ${a.act}` : ''}`;
 }
+
+/** पूर्व − घटी + बढ़ी (owner: one मुकदमा, both changes); '' when a removed धारा is not in the old list or nothing changes. */
+export function dharaChange(oldSec: string, removed: string, added: string): string {
+  let r = String(oldSec ?? '').trim();
+  if (!r) return '';
+  if (String(removed ?? '').trim()) { r = minusDhara(r, removed); if (!r) return ''; }
+  if (String(added ?? '').trim()) r = joinDhara(r, added);
+  return r === String(oldSec ?? '').trim() ? '' : r;
+}

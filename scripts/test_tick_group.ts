@@ -10,11 +10,11 @@ register('data:text/javascript,' + encodeURIComponent(
 const T = await import('../src/lib/tickGroup.ts');
 const f = JSON.parse(readFileSync('assets/seed/formats_seed.json', 'utf8')).formats.find((x: { id: string }) => x.id === 'sys-gd-fmt-wapsi');
 
-test('वापसी: 2 boxes hold all 18 ticks; every member is a checkbox key', () => {
+test('वापसी: 2 boxes hold all 17 ticks (h5 merged into h4); every member is a checkbox key', () => {
   const boxes = f.keys.filter(T.isTickGroup);
   assert.deepEqual(boxes.map((b: { label: string }) => b.label), ['मुकदमा सम्बन्धी वापसी', 'वापसी में किये काम']);
   const m = T.tickMemberMap(f.keys);
-  assert.equal(m.size, 18);
+  assert.equal(m.size, 17);
   for (const k of m.keys()) assert.equal(f.keys.find((x: { key_name: string }) => x.key_name === k)?.field_type, 'checkbox', k);
 });
 
@@ -22,7 +22,8 @@ test('fields go into their member card', () => {
   const m = T.tickMemberMap(f.keys);
   const of = (n: string) => T.cardMemberOf(f.keys.find((x: { key_name: string }) => x.key_name === n), m);
   assert.equal(of('h3Detail'), 'h3');
-  assert.equal(of('h5Dhara'), 'h5');
+  assert.equal(of('h4PlusSec'), 'h4');
+  assert.equal(of('h4Calc'), 'h4');
   assert.equal(of('VivechanaKaryawahi'), 'doVivechana');
   assert.equal(of('Hamrah'), '');
   assert.equal(of('h3'), '');
@@ -33,6 +34,6 @@ test('fields go into their member card', () => {
 
 test('chosen members in box order', () => {
   const cfg = T.tickGroupConfig(f.keys.find((k: { key_name: string }) => k.key_name === 'BoxCase').dropdown_options);
-  assert.deepEqual(T.chosenMembers(cfg, { h5: 'हाँ', h1: 'हाँ', h2: '' }).map((x) => x.key), ['h1', 'h5']);
+  assert.deepEqual(T.chosenMembers(cfg, { h4: 'हाँ', h1: 'हाँ', h2: '' }).map((x) => x.key), ['h1', 'h4']);
   assert.equal(T.tickGroupConfig('x').members.length, 0);
 });
