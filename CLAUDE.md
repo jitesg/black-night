@@ -266,6 +266,9 @@ detailed working log. Keep the guide up to date when the architecture changes.
   {{h1Kita}} किता चालानी … दाखिल दफ्तर की गयी।". h1Extra removed (one box). `h1Kita` = number box (owner: user sets it, default 02) with key options `even`
   (templateValidation: only 2, 4, 6 … — "चालानी दोनों पक्षों की होती है …") and `pad2` (deriveFormatValues: "4" → "04"). formatDerived stays import-free.
   170/135 (h2) unchanged.
+- वापसी उ0नि0 काम की लाइन (owner's own words; seed_version 21, backup docs/format-backups/gd_wapsi_v20_before_kaam_line.json): "…से बाद देखभाल क्षेत्र,
+  चेकिंग संदिग्ध व्यक्ति व वाहन, रोकथाम जुर्म जरायम, जाँच पेण्डिंग विवेचना, तलाश वांछित वारण्टी व अन्य दीगर कार्य सरकार के वापस थाना आया।" (was "देखभाल
+  क्षेत्र, रोकथाम जुर्म जरायम, चेकिंग संदिग्ध व्यक्ति/वाहन"). Only this format — the 170 / फर्द lines keep their own words.
 - रवानगी रपट नं0 + दिनांक (owner, sample approved; backup docs/format-backups/gd_four_before_rawangi_rapat.json): the 4 GD formats with "रवानाशुदा
   रो0आम तारीखी इमरोजा से बाद" (वापसी उ0नि0 v20, अभियुक्त दाखिला v10, विवेचना में परिवर्तन v8, वापसी व दाखिला वाहन v8) now print "रवानाशुदा रो0आम{ रपट नं0
   {{RawangiNo}}} {{RawangiWord}} से बाद"; new keys right under Hamrah (same showIf): RawangiNo (number, optional) + RawangiDate (date, key option
