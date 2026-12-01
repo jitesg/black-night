@@ -232,6 +232,14 @@ detailed working log. Keep the guide up to date when the architecture changes.
   सर्वप्रथम/तत्पश्चात); counts are 01–08 dropdowns (01 = singular); each tick has an optional `hNExtra` box appended to its
   paragraph, with a grey example (`{"placeholder":"जैसे: …"}` in dropdown_options → `keyPlaceholder` in input.tsx; never printed; also on the मु0अ0सं0 / धारा / नाम boxes) (seed_version 8). अग्रिम विवेचना धारा is worked out, not typed: `{{dhara+:h5Sec|h5Dhara|before|after}}` (पूर्व + नई) /
   `{{dhara-:h4Sec|h4Dhara|…}}` (पूर्व − हटाई) via `src/lib/dharaMath.ts` (same Act suffix → one list; unsure → sentence left out). Backup `docs/format-backups/gd_wapsi_v2_before_heading.json`.
+  दाखिला वाहन h3 (owner, samples approved; seed_version 16, backup docs/format-backups/gd_wapsi_v15_before_vahan_kinds.json): dropdown `h3Why` मुकदमा /
+  लावारिस / सुरक्षार्थ (default मुकदमा) → heading "दाखिला n अदद वाहन सम्बन्धित मु0अ0सं0 … धारा …" / "दाखिला n अदद लावारिस वाहन" / "दाखिला n अदद वाहन सुरक्षार्थ".
+  With वापसी ticked the vehicle text REPLACES the usual वापसी opening: "इस समय मैं उ0नि0 X{ मय हमराह Y के} रवानाशुदा रो0आम तारीखी इमरोजा से बाद देखभाल क्षेत्र,
+  रोकथाम जुर्म जरायम, चेकिंग संदिग्ध व्यक्ति/वाहन" + मुकदमा " एवं मु0अ0सं0 h3FIR धारा h3Sec से सम्बन्धित {{h3Detail}} को {{h3How}}।" / लावारिस + सुरक्षार्थ
+  " के वापस थाना आया। कार्य विवरण इस प्रकार है – {{h3LText}} / {{h3SText}}" (one whole-sentence box each, owner's defaults) + " {{h3Place}} वाहन(ों) के दाखिला के
+  सम्बन्ध में हे0मो0 को अवगत कराया गया। विस्तृत विवरण जरिये सीडी प्रेषित किया जाएगा।"; other ticked वापसी works follow as before. तस्करा (वापसी off) = the same
+  kind text as the paragraph. Boxes are multiline + oneLine with defaults (h3Detail "दुर्घटनाकारक वाहन 01 अदद स्कार्पियो …", h3How "घटनास्थल से उचित व्यवस्था कर
+  थाना हाजा लाया", h3Place "उक्त वाहन को … सन्तरी पहरा की निगरानी में रखा गया।"); no quick chips, no h3Extra (removed). Tests in scripts/test_template_adi.ts.
 - (older) वापसी उ0नि0 v2 (seed_version 3): pad dropdown, OfficerName universal, optional हमराह via `{{if:}}` (रवानगी रपट नं0 /
   रवानगी समय / वापसी समय removed — owner),
   one checkbox per activity (do*) → its paragraph; order words by `{{seq|सर्वप्रथम|तत्पश्चात…|वहाँ से…|…}}` (`_applySeqTokens`, after if);

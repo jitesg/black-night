@@ -430,11 +430,12 @@ test('GD वापसी / तस्करा: heading joined with व, था�
   const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
   const f = d.formats.find((x: { id: string }) => x.id === 'sys-gd-fmt-wapsi');
   const base = { pad: 'उपनिरीक्षक', OfficerName: 'क' };
-  const a = generateReport(f.vivran, { ...base, doWapsi: 'हाँ', h1: 'हाँ', h1Kita: '02', h3: 'हाँ', h3Count: '01', h3FIR: '104/26', h3Detail: 'बाइक', doBeat: 'हाँ', BeatSuchna: 'बीट।' }, f.keys);
+  const a = generateReport(f.vivran, { ...base, doWapsi: 'हाँ', h1: 'हाँ', h1Kita: '02', h3: 'हाँ', h3Why: 'मुकदमा', h3Count: '01', h3FIR: '104/26', h3Detail: 'बाइक', h3How: 'घटनास्थल से उचित व्यवस्था कर थाना हाजा लाया', h3Place: 'उक्त वाहन को थाना परिसर में खड़ा कराया गया।', doBeat: 'हाँ', BeatSuchna: 'बीट।' }, f.keys);
   assert.doesNotMatch(a, /\{\{|\}\}/);
   assert.match(a, /^वापसी उ0नि0 व दाखिला 02 किता चालानी अंतर्गत धारा 126\/135 BNSS व दाखिला 01 अदद वाहन सम्बन्धित मु0अ0सं0 104\/26\n/);
   assert.match(a, /सर्वप्रथम बीट।/);
-  assert.match(a, /01 अदद वाहन बाइक को थाना परिसर में दाखिल कर सुरक्षार्थ खड़ा कराया गया।/);
+  // दाखिला वाहन + वापसी (owner): the vehicle line replaces the usual वापसी opening; other ticked works follow
+  assert.match(a, /चेकिंग संदिग्ध व्यक्ति\/वाहन एवं मु0अ0सं0 104\/26 से सम्बन्धित बाइक को घटनास्थल से उचित व्यवस्था कर थाना हाजा लाया। उक्त वाहन को थाना परिसर में खड़ा कराया गया। वाहन के दाखिला के सम्बन्ध में हे0मो0 को अवगत कराया गया। विस्तृत विवरण जरिये सीडी प्रेषित किया जाएगा।/);
   const b = generateReport(f.vivran, { ...base, doWapsi: '', h4: 'हाँ', h4FIR: '1/26', h4Dhara: '106 BNS', h6: 'हाँ', h6FIR: '1/26', h6Names: JSON.stringify(['क', 'ख', 'ग'].map((name) => ({ name, fatherOrHusbandName: '', fullAddress: 'ग्राम अ', relationType: 'पुत्र', gender: 'पुरुष' }))) }, f.keys);
   assert.match(b, /^तस्करा बावत धारा घटोत्तरी सम्बन्धित मु0अ0सं0 1\/26 व तस्करा बावत दाखिला गिरफ्तारशुदा 03 नफर अभियुक्तगण/);
   assert.match(b, /तस्करा अंकित किया जाता है कि –/);
@@ -446,7 +447,7 @@ test('GD वापसी / तस्करा: heading joined with व, था�
 test('GD वापसी / तस्करा: optional "और विवरण / कारण" box joins its own paragraph', async () => {
   const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
   const f = d.formats.find((x: { id: string }) => x.id === 'sys-gd-fmt-wapsi');
-  assert.equal(f.keys.filter((k: { key_name: string }) => /^h\dExtra$/.test(k.key_name)).length, 9);
+  assert.equal(f.keys.filter((k: { key_name: string }) => /^h\dExtra$/.test(k.key_name)).length, 8); // h3 (वाहन) has none (owner)
   const v = { pad: 'उपनिरीक्षक', OfficerName: 'क', doWapsi: '', h5: 'हाँ', h5FIR: '1/26', h5Dhara: '118(1) BNS', h5Extra: 'मजरूब की मेडिकल रिपोर्ट में चोट गंभीर पायी गयी।' };
   assert.match(generateReport(f.vivran, v, f.keys), /धारा 118\(1\) BNS की बढ़ोत्तरी की गयी। मजरूब की मेडिकल रिपोर्ट में चोट गंभीर पायी गयी।/);
   assert.doesNotMatch(generateReport(f.vivran, { ...v, h5Extra: '' }, f.keys), /मेडिकल/);
@@ -540,4 +541,31 @@ test('126/135: typed repeats tidied — ग्राम ग्राम, मध�
   assert.match(out, /व द्वितीय पक्ष के 1\.सोहन/);
   assert.match(out, /के मध्य जमीन के विवाद को लेकर तनाव है । जो किसी/);
   assert.doesNotMatch(out, /ग्राम ग्राम|।\s*।|द्वित्तीय/);
+});
+
+test('GD वापसी — दाखिला वाहन: मुकदमा / लावारिस / सुरक्षार्थ (owner, sample approved)', async () => {
+  const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
+  const f = d.formats.find((x: { id: string }) => x.id === 'sys-gd-fmt-wapsi');
+  const defs: Record<string, string> = {};
+  for (const k of f.keys) if (k.default_value && !/^(@|__)/.test(k.default_value) && k.field_type !== 'checkbox') defs[k.key_name] = k.default_value;
+  const base = { ...defs, pad: 'उपनिरीक्षक', OfficerName: 'जीतेश सिंह', Hamrah: 'का0 अजय यादव', h3: 'हाँ', h3FIR: '123/24', h3Sec: '223 BNS' };
+  const me = 'इस समय मैं उ0नि0 जीतेश सिंह मय हमराह का0 अजय यादव के रवानाशुदा रो0आम तारीखी इमरोजा से बाद देखभाल क्षेत्र, रोकथाम जुर्म जरायम, चेकिंग संदिग्ध व्यक्ति/वाहन';
+  const tail = ' उक्त वाहन को थाना परिसर में सुरक्षित स्थान पर खड़ा कराकर सन्तरी पहरा की निगरानी में रखा गया। वाहन के दाखिला के सम्बन्ध में हे0मो0 को अवगत कराया गया। विस्तृत विवरण जरिये सीडी प्रेषित किया जाएगा।';
+  assert.equal(generateReport(f.vivran, { ...base, doWapsi: 'हाँ', h3Why: 'मुकदमा' }, f.keys),
+    `वापसी उ0नि0 व दाखिला 01 अदद वाहन सम्बन्धित मु0अ0सं0 123/24 धारा 223 BNS\n\n${me} एवं मु0अ0सं0 123/24 धारा 223 BNS से सम्बन्धित दुर्घटनाकारक वाहन 01 अदद स्कार्पियो रंग सफेद, रजिस्ट्रेशन संख्या UP-___ को घटनास्थल से उचित व्यवस्था कर थाना हाजा लाया।${tail}`);
+  const l = generateReport(f.vivran, { ...base, doWapsi: 'हाँ', h3Why: 'लावारिस' }, f.keys);
+  assert.match(l, /^वापसी उ0नि0 व दाखिला 01 अदद लावारिस वाहन\n\n/);
+  assert.ok(l.includes(`${me} के वापस थाना आया। कार्य विवरण इस प्रकार है – दौराने क्षेत्र भ्रमण ग्राम रामपुर के पास नहर पटरी पर 01 अदद मोटरसाइकिल रंग काला, रजिस्ट्रेशन संख्या UP-___ लावारिस हालत में खड़ा मिला, जिसके स्वामी के सम्बन्ध में आस-पास पूछताछ करने पर कोई जानकारी नहीं हो सकी, जिसे घटनास्थल से उचित व्यवस्था कर थाना हाजा लाया।${tail}`));
+  const s2 = generateReport(f.vivran, { ...base, doWapsi: 'हाँ', h3Why: 'सुरक्षार्थ' }, f.keys);
+  assert.match(s2, /^वापसी उ0नि0 व दाखिला 01 अदद वाहन सुरक्षार्थ\n\n/);
+  assert.match(s2, /के वापस थाना आया। कार्य विवरण इस प्रकार है – दौराने क्षेत्र भ्रमण ग्राम ___ के पास ___ मार्ग पर हुई सड़क दुर्घटना/);
+  // तस्करा (वापसी off): the same kind text after the तस्करा opening, no रवानाशुदा line
+  const t = generateReport(f.vivran, { ...base, doWapsi: '', h3Why: 'मुकदमा' }, f.keys);
+  assert.match(t, /^दाखिला 01 अदद वाहन सम्बन्धित मु0अ0सं0 123\/24 धारा 223 BNS\n\nइस समय मुझ .* द्वारा तस्करा अंकित किया जाता है कि –\n\nमु0अ0सं0 123\/24 धारा 223 BNS से सम्बन्धित दुर्घटनाकारक वाहन/);
+  assert.doesNotMatch(t, /रवानाशुदा/);
+  // 2 vehicles → वाहनों
+  assert.match(generateReport(f.vivran, { ...base, doWapsi: 'हाँ', h3Why: 'मुकदमा', h3Count: '02' }, f.keys), /वाहनों के दाखिला के सम्बन्ध में/);
+  const k = (n: string) => f.keys.find((x: { key_name: string }) => x.key_name === n);
+  assert.equal(k('h3Extra'), undefined);
+  assert.equal(k('h3How').field_type, 'multiline');
 });
