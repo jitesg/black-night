@@ -7,6 +7,7 @@
 import type { FormatKey } from '@/lib/db/predefinedFormatRepo';
 import { isKeyVisible } from '@/lib/formatShowIf';
 import { findCard, parseSentenceConfig, parseSentenceValue, pendingSlots } from '@/lib/sentenceField';
+import { isEvenCount } from '@/lib/nkGdFetch';
 
 export interface ValidationResult {
   /** keyed by key_name → error message; empty if field is valid */
@@ -30,6 +31,12 @@ export function validateRequiredFields(
   let firstErrorKey: string | null = null;
 
   for (const key of keys) {
+    // "कितनी किता चालानी" (owner): {"even": true} → only 2, 4, 6 … (both parties' चालानी)
+    if (/"even"\s*:\s*true/.test(key.dropdown_options ?? '') && values[key.key_name]?.trim() && isKeyVisible(key, values) && !isEvenCount(values[key.key_name])) {
+      fieldErrors[key.key_name] = 'चालानी दोनों पक्षों की होती है — संख्या सम (2, 4, 6 …) होनी चाहिए';
+      if (!firstErrorKey) firstErrorKey = key.key_name;
+      continue;
+    }
     if (key.is_required !== 1) continue;
     if (!isKeyVisible(key, values)) continue; // hidden by its showIf
 

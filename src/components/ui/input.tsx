@@ -23,6 +23,7 @@
 
 import { courtPickSpecOf } from '@/lib/courtPick';
 import { CourtPaperPick } from '@/components/formats/CourtPaperPick';
+import { NkChalaniPick } from '@/components/formats/NkChalaniPick';
 import { isMarkerDefault } from '@/lib/firFill';
 import React, {
   forwardRef, memo, useEffect, useRef, useState, useCallback, useImperativeHandle,
@@ -691,6 +692,9 @@ const FormatKeyField = forwardRef<View, FormatKeyInputProps>(
 
     // ── डिब्बा (tick_group) — drawn by the fill screen (TickGroupBox); nothing to type here ──
     if (fieldType === 'tick_group') return null;
+
+    // ── वापसी GD: निरोधात्मक से आज की चालानी (owner) — value JSON {ids, villages, text} ──
+    if (fieldType === 'nk_chalani') return <NkChalaniPick keyName={keyDef.key_name} value={value} onChange={onChange} />;
 
     // ── Checkbox — tick = "हाँ", empty = not ticked (format text uses {{if:Key|…}}) ──
     if (fieldType === 'checkbox') {

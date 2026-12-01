@@ -253,6 +253,18 @@ detailed working log. Keep the guide up to date when the architecture changes.
   ("रोजनामचा आम … सकुशल वापस थाना उपस्थित आया") and the vehicle "…वाहन एवं मु0अ0सं0 …" opening are gone (vehicle = a work paragraph like the rest).
   तस्करा (doWapsi off) unchanged, works not printed. Engine: `{{ticks:a,b,…|zero|one|many}}` (count of ticked keys, plain texts) and
   `{{seq:name!|first|other}}` (counts for first-or-not, does not advance the word list).
+  दाखिला चालानी 126/135 ← निरोधात्मक (owner, samples approved; seed_version 18, backup docs/format-backups/gd_wapsi_v17_before_nk_fetch.json): new
+  field_type "nk_chalani" key `h1Nk` (first in the h1 card) → `components/formats/NkChalaniPick.tsx`: red dashed strip "निरोधात्मक से आज की चालानी (n)"
+  (hidden when no 126/135 कार्यवाही in the last 7 days) → AppSheet (day chips आज / कल / dd/mm, tick several) → value JSON {ids, villages, text}; green
+  strip "✓ … चालानी भरी — ग्राम … · बदलें · हटाएँ". Data nirodhatmakRepo `getNkChalaniForGd(7)` (format_id sys-fmt-bnss126-*, by proceeding_date): the
+  "चालानी का GD प्रारूप" sentence from editor_content, else report_text, else regenerated from values_json. Rules pure `src/lib/nkGdFetch.ts` (tests
+  scripts/test_nk_gd_fetch.ts): `gdBodyFromText` (text after the sheet heading, marks dropped, cut before "चालानी रिपोर्ट दाखिल दफ्तर है"), `mergeNkBodies`
+  (ONE paragraph, next ones "तत्पश्चात …"), `isEvenCount`, `pad2`. Print: picked → "<sentences> {{h1Kita}} किता चालानी रिपोर्ट दाखिल दफ्तर है । एचएम/सीएम
+  को हिदायत … रवाना करे ।{ h1Extra}"; not picked → typed `h1Detail` as the WHOLE sentence (multiline, empty box with the owner's sentence as grey
+  placeholder), empty → "शान्ति व्यवस्था बनाये रखने हेतु {{h1Kita}} किता चालानी … दाखिल दफ्तर की गयी।". One box at a time: h1Detail "विवरण" (showIf h1 &
+  !h1Nk), h1Extra "और विवरण (वैकल्पिक)" (showIf h1 & h1Nk). `h1Kita` = number box (owner: user sets it, default 02) with key options `even` (templateValidation:
+  only 2, 4, 6 … — "चालानी दोनों पक्षों की होती है …") and `pad2` (deriveFormatValues: "4" → "04"). deriveFormatValues turns an nk_chalani value into its
+  text (formatDerived stays import-free). 170/135 (h2) unchanged.
 - रवानगी → वापसी अलर्ट (owner, sample approved): rules pure `src/lib/rawangiAlert.ts` (tests scripts/test_rawangi_alert.ts) — a GD of type
   "रवानगी" (type chosen by the officer, as before) is OPEN until a "वापसी" GD is saved after it (one वापसी closes every earlier रवानगी; `closedBy` →
   "✓ वापसी hh:mm"). While open: (1) the next NEW GD may only be a वापसी — add-gd save (and GD list "duplicate") → appAlert "⚠️ रवानगी चल रही है —

@@ -227,3 +227,46 @@ export async function deleteNirodhatmakKaryvahi(id: string): Promise<void> {
   );
   resyncNkAlerts();
 }
+
+// ─── वापसी GD "दाखिला चालानी 126/135" ← निरोधात्मक (owner) ──────────────────
+export interface NkGdRow {
+  id: string;
+  proceeding_date: string;
+  village_name: string;
+  title: string;
+  /** the "चालानी का GD प्रारूप" sentence (nkGdFetch.gdBodyFromText); '' when it could not be found */
+  body: string;
+}
+
+/**
+ * The 126/135 कार्यवाहियाँ of the last `days` days (newest first) with their GD sentence: from the saved report (the officer's
+ * edits win), else rebuilt from the saved values with the format (old rows / a report edited without the GD sheet).
+ */
+export async function getNkChalaniForGd(days = 7): Promise<NkGdRow[]> {
+  const db = await getDatabase();
+  const since = new Date(Date.now() - days * 86400_000);
+  const sinceIso = `${since.getFullYear()}-${String(since.getMonth() + 1).padStart(2, '0')}-${String(since.getDate()).padStart(2, '0')}`;
+  const rows = await db.getAllAsync<NirodhatmakKaryvahi>(
+    `SELECT * FROM nirodhatmak_karyvahi
+     WHERE deleted_at IS NULL AND format_id LIKE 'sys-fmt-bnss126-%' AND proceeding_date >= ?
+     ORDER BY proceeding_date DESC, created_at DESC`,
+    [sinceIso],
+  );
+  const { gdBodyFromText } = await import('@/lib/nkGdFetch');
+  const { htmlToPlainText } = await import('@/lib/stringUtils');
+  const out: NkGdRow[] = [];
+  for (const r of rows) {
+    let body = gdBodyFromText(htmlToPlainText(r.editor_content ?? '')) || gdBodyFromText(htmlToPlainText(r.report_text ?? ''));
+    if (!body) {
+      try {
+        const [{ getFormatById, getFormatKeys }, { generateReport }] = await Promise.all([
+          import('./predefinedFormatRepo'), import('@/lib/templateEngine'),
+        ]);
+        const f = await getFormatById(r.format_id);
+        if (f) body = gdBodyFromText(String(generateReport(f.vivran, JSON.parse(r.values_json || '{}'), await getFormatKeys(r.format_id))));
+      } catch { /* no GD sentence for this one */ }
+    }
+    out.push({ id: r.id, proceeding_date: r.proceeding_date, village_name: r.village_name, title: r.format_title || r.proceeding_type, body });
+  }
+  return out;
+}

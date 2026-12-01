@@ -107,6 +107,19 @@ export function deriveFormatValues(values: Record<string, string>, keyDefs?: Der
     if (fmt && v) { const f = formatDateValue(v, fmt); if (f !== v) set(kd.key_name, f); }
   }
 
+  // वापसी GD (owner): "निरोधात्मक से चालानी" pick (field_type nk_chalani, JSON) → its GD paragraph; {"pad2": true} → "2" prints "02"
+  for (const kd of keyDefs) {
+    const v = values[kd.key_name];
+    // (kept free of imports: tests load this file without the app's resolver — same rules as nkGdFetch.nkPickText / pad2)
+    if (kd.field_type === 'nk_chalani') {
+      const j = parseJson(v) as { text?: unknown } | null;
+      const tx = j && typeof j.text === 'string' ? j.text : '';
+      if (tx !== (v ?? '')) set(kd.key_name, tx);
+      continue;
+    }
+    if (v && (parseJson(kd.dropdown_options) as { pad2?: boolean } | null)?.pad2 && /^\s*\d\s*$/.test(v)) set(kd.key_name, `0${v.trim()}`);
+  }
+
   // Person card → the format's old single keys (owner: person details as cards; template text unchanged). Done first,
   // so a group's "copy" can use a value a card fills (e.g. DName). dropdown_options {"expand": {"VName": "name",
   //   "Rel": "relationType||पुत्र", "VFather": "fatherOrHusbandName", "VAddr": "fullAddress", "VAge": "age|वर्ष"}} —

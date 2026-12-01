@@ -207,7 +207,7 @@ test('GD वापसी (owner): opening always, "कार्य विवर�
   assert.doesNotMatch(one, /सर्वप्रथम|बालाबाला|\n\nथाना/);
   // several → own paragraphs; order fixed (मुकदमा box, then वापसी box); धारा works "व …" and do not move the words on
   const many = generateReport(f.vivran, { ...v, doBeat: 'हाँ', doVivechana: 'हाँ', FIRNo: '12/26', h1: 'हाँ', h5: 'हाँ', h5FIR: '12/26', h5Dhara: '118(1) BNS', doCourt: 'हाँ' }, f.keys);
-  assert.match(many, /के वापस थाना आया। कार्य विवरण इस प्रकार है –\n\nशान्ति व्यवस्था बनाये रखने हेतु 01 किता/);
+  assert.match(many, /के वापस थाना आया। कार्य विवरण इस प्रकार है –\n\nशान्ति व्यवस्था बनाये रखने हेतु 02 किता/);
   assert.match(many, /\n\nव मु0अ0सं0 12\/26 की विवेचना में संकलित साक्ष्यों के आधार पर धारा 118\(1\) BNS की बढ़ोत्तरी/);
   assert.match(many, /\n\nतत्पश्चात बालाबाला रवाना होकर थाना स्थानीय पर पंजीकृत मु0अ0सं0 12\/26 की विवेचना/);
   assert.match(many, /\n\nवहाँ से बालाबाला रवाना होकर अपने बीट क्षेत्र/);
