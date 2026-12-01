@@ -48,19 +48,21 @@ test('वापसी GD: h1 with / without निरोधात्मक, even
   const typed = String(generateReport(f.vivran, { ...base, h1Detail: 'ग्राम रामपुर में 02 किता चालानी दाखिल दफ्तर की गयी।' }, f.keys));
   assert.match(typed, /– ग्राम रामपुर में 02 किता चालानी दाखिल दफ्तर की गयी।$/);
   assert.doesNotMatch(typed, /शान्ति व्यवस्था बनाये रखने हेतु/);
-  const nk = JSON.stringify({ ids: ['a', 'b'], villages: ['अघौरा', 'रामपुर'], text: 'जांच A । तत्पश्चात जांच B ।' });
-  const fetched = String(generateReport(f.vivran, { ...base, h1Nk: nk, h1Detail: 'छिपा हुआ', h1Extra: 'हिदायत दी गयी।' }, f.keys));
-  assert.match(fetched, /– जांच A । तत्पश्चात जांच B । 04 किता चालानी रिपोर्ट दाखिल दफ्तर है । एचएम\/सीएम को हिदायत किया गया कि चालानी रिपोर्ट समय से माननीय न्यायालय रवाना करे । हिदायत दी गयी।$/);
-  assert.doesNotMatch(fetched, /छिपा हुआ|\{|"ids"/);
+  // picked from निरोधात्मक → the paragraph sits in the विवरण box and prints as is (owner)
+  const para = N.nkParagraph(['जांच A ।', 'जांच B ।'], '4');
+  assert.equal(para, 'जांच A । तत्पश्चात जांच B । 04 किता चालानी रिपोर्ट दाखिल दफ्तर है । एचएम/सीएम को हिदायत किया गया कि चालानी रिपोर्ट समय से माननीय न्यायालय रवाना करे ।');
+  const nk = JSON.stringify({ ids: ['a', 'b'], villages: ['अघौरा', 'रामपुर'], text: para, before: '' });
+  const fetched = String(generateReport(f.vivran, { ...base, h1Nk: nk, h1Detail: para }, f.keys));
+  assert.ok(fetched.endsWith(`– ${para}`));
+  assert.doesNotMatch(fetched, /\{|"ids"/);
   // even only
   const keys = f.keys;
   assert.ok(validateRequiredFields(keys, { ...base, h1Kita: '3' }).fieldErrors.h1Kita);
   assert.equal(validateRequiredFields(keys, { ...base, h1Kita: '2' }).fieldErrors.h1Kita, undefined);
-  // one box at a time
+  // the विवरण box is always there (h1Extra gone)
   const { isKeyVisible } = await_vis;
   const k = (n: string) => keys.find((x: { key_name: string }) => x.key_name === n);
-  assert.equal(isKeyVisible(k('h1Detail'), base), true);
-  assert.equal(isKeyVisible(k('h1Extra'), base), false);
-  assert.equal(isKeyVisible(k('h1Detail'), { ...base, h1Nk: nk }), false);
-  assert.equal(isKeyVisible(k('h1Extra'), { ...base, h1Nk: nk }), true);
+  assert.equal(isKeyVisible(k('h1Detail'), { ...base, h1Nk: nk }), true);
+  assert.equal(k('h1Extra'), undefined);
+  assert.deepEqual(N.nkPickOptions(k('h1Nk').dropdown_options), { target: 'h1Detail', countKey: 'h1Kita' });
 });

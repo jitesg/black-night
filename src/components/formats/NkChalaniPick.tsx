@@ -1,9 +1,10 @@
 /**
  * "🛡️ निरोधात्मक से आज की चालानी" (owner, sample approved) — field_type "nk_chalani" in the वापसी GD "दाखिला चालानी 126/135" card.
  * Red dashed strip with today's count → AppSheet with day chips (आज / कल / dd/mm) and the 126/135 कार्यवाहियाँ (tick several) →
- * "✓ n चालानी GD में भरें" = value JSON {ids, villages, text} (text = their "चालानी का GD प्रारूप" sentences as ONE paragraph,
- * nkGdFetch.mergeNkBodies). Picked → green strip "✓ निरोधात्मक से n चालानी भरी — ग्राम … · बदलें · हटाएँ" (हटाएँ = value '' → the
- * GD prints the old line again). The count ("कितनी किता") stays the officer's own box. No कार्यवाही in the last 7 days → no strip.
+ * "✓ n चालानी GD में भरें" → their "चालानी का GD प्रारूप" sentences as ONE paragraph + one closing line with the officer's
+ * "कितनी किता" are written INTO the target box ("विवरण", key option target / countKey) — shown there, editable, printed as is
+ * (owner). This key's own value = JSON {ids, villages, text, before}; "हटाएँ" puts the box's old text back.
+ * Picked → green strip "✓ निरोधात्मक से n चालानी भरी — ग्राम … · बदलें · हटाएँ". No कार्यवाही in the last 7 days → no strip.
  * THEME colours (light + dark); NK red accent like the निरोधात्मक module.
  */
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
@@ -12,7 +13,7 @@ import { ChevronRight, ShieldCheck } from 'lucide-react-native';
 import { useColorScheme } from 'nativewind';
 import { THEME } from '@/lib/theme';
 import { AppSheet } from '@/components/common/AppSheet';
-import { mergeNkBodies, parseNkPick } from '@/lib/nkGdFetch';
+import { nkParagraph, nkPickOptions, parseNkPick } from '@/lib/nkGdFetch';
 import { isoToDmy as dmy } from '@/lib/dateDisplay';
 import type { NkGdRow } from '@/lib/db/nirodhatmakRepo';
 
@@ -27,10 +28,13 @@ function dayWord(iso: string): string {
   return dmy(iso);
 }
 
-export const NkChalaniPick = memo(function NkChalaniPick({ keyName, value, onChange }: {
+export const NkChalaniPick = memo(function NkChalaniPick({ keyName, value, onChange, options, allValues }: {
   keyName: string;
   value: string;
   onChange: (keyName: string, value: string) => void;
+  /** key dropdown_options: {"target": "<विवरण box>", "countKey": "<कितनी किता box>"} */
+  options?: string | null;
+  allValues?: Record<string, string>;
 }) {
   const { colorScheme } = useColorScheme();
   const dark = colorScheme === 'dark';
@@ -41,6 +45,7 @@ export const NkChalaniPick = memo(function NkChalaniPick({ keyName, value, onCha
   const [day, setDay] = useState('');
   const [tick, setTick] = useState<Set<string>>(new Set());
   const picked = useMemo(() => parseNkPick(value), [value]);
+  const opt = useMemo(() => nkPickOptions(options), [options]);
 
   useEffect(() => {
     let alive = true;
@@ -72,11 +77,23 @@ export const NkChalaniPick = memo(function NkChalaniPick({ keyName, value, onCha
   const apply = useCallback(() => {
     // keep the order of the list (newest day first, then as saved)
     const list = rows.filter((r) => tick.has(r.id));
-    onChange(keyName, list.length ? JSON.stringify({
-      ids: list.map((r) => r.id), villages: list.map((r) => r.village_name).filter(Boolean), text: mergeNkBodies(list.map((r) => r.body)),
-    }) : '');
+    // the box's text before the first pick — "हटाएँ" puts it back
+    const before = picked.text ? (picked.before ?? '') : (opt.target ? allValues?.[opt.target] ?? '' : '');
+    if (!list.length) {
+      if (opt.target) onChange(opt.target, before);
+      onChange(keyName, '');
+    } else {
+      const text = nkParagraph(list.map((r) => r.body), opt.countKey ? allValues?.[opt.countKey] : '');
+      if (opt.target) onChange(opt.target, text);
+      onChange(keyName, JSON.stringify({ ids: list.map((r) => r.id), villages: list.map((r) => r.village_name).filter(Boolean), text, before }));
+    }
     setOpen(false);
-  }, [rows, tick, keyName, onChange]);
+  }, [rows, tick, keyName, onChange, opt, allValues, picked]);
+
+  const remove = useCallback(() => {
+    if (opt.target) onChange(opt.target, picked.before ?? '');
+    onChange(keyName, '');
+  }, [opt.target, picked.before, keyName, onChange]);
 
   if (!rows.length && !picked.text) return null;
 
@@ -92,7 +109,7 @@ export const NkChalaniPick = memo(function NkChalaniPick({ keyName, value, onCha
               <Text style={{ fontSize: 13, fontWeight: '700', color: C.mutedForeground }}>बदलें</Text>
             </Pressable>
           ) : null}
-          <Pressable onPress={() => onChange(keyName, '')} hitSlop={6} accessibilityRole="button" accessibilityLabel="निरोधात्मक चालानी हटाएँ">
+          <Pressable onPress={remove} hitSlop={6} accessibilityRole="button" accessibilityLabel="निरोधात्मक चालानी हटाएँ">
             <Text style={{ fontSize: 13, fontWeight: '700', color: C.mutedForeground }}>हटाएँ</Text>
           </Pressable>
         </View>

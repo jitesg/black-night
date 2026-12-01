@@ -5,13 +5,14 @@
  *    (the officer's edits win), cut before the closing "चालानी रिपोर्ट दाखिल दफ्तर है …" (the GD format adds that once, with
  *    the officer's own count).
  *  • Several picked → ONE paragraph: the first as is, the next ones joined with "तत्पश्चात …".
- *  • Field value (field_type "nk_chalani") = JSON {ids, villages, text}; deriveFormatValues turns it into `text`.
+ *  • The picked paragraph goes INTO the format's "विवरण" box (owner: shown there, editable, and that is what prints) — key option
+ *    {"target": "h1Detail", "countKey": "h1Kita"}; the nk_chalani value only remembers ids / villages / the box's old text (हटाएँ).
  */
 
 export const GD_SHEET_HEAD = 'चालानी का GD प्रारूप';
 const CLOSING = /चालानी\s+रिपोर्ट\s+दाखिल\s+दफ्तर\s+है/;
 
-export interface NkPickValue { ids: string[]; villages: string[]; text: string }
+export interface NkPickValue { ids: string[]; villages: string[]; text: string; before?: string }
 
 /** The GD sentence of a 126/135 report text ('' when the report has no "चालानी का GD प्रारूप" sheet). */
 export function gdBodyFromText(text: string | null | undefined): string {
@@ -37,7 +38,8 @@ export function parseNkPick(raw: string | null | undefined): NkPickValue {
   try {
     const v = JSON.parse(String(raw ?? '')) as Partial<NkPickValue>;
     if (v && typeof v === 'object' && typeof v.text === 'string') {
-      return { ids: Array.isArray(v.ids) ? v.ids.map(String) : [], villages: Array.isArray(v.villages) ? v.villages.map(String) : [], text: v.text };
+      return { ids: Array.isArray(v.ids) ? v.ids.map(String) : [], villages: Array.isArray(v.villages) ? v.villages.map(String) : [], text: v.text,
+        ...(typeof v.before === 'string' ? { before: v.before } : {}) };
     }
   } catch { /* plain / empty */ }
   return { ids: [], villages: [], text: '' };
@@ -54,4 +56,20 @@ export function isEvenCount(v: string | null | undefined): boolean {
 export function pad2(v: string | null | undefined): string {
   const s = String(v ?? '').trim();
   return /^\d$/.test(s) ? `0${s}` : s;
+}
+
+/** The whole paragraph put into the "विवरण" box: the sentences + ONE closing line with the officer's count (owner). */
+export function nkParagraph(bodies: string[], count: string | null | undefined): string {
+  const m = mergeNkBodies(bodies);
+  if (!m) return '';
+  const n = pad2(count) || '02';
+  return `${m} ${n} किता चालानी रिपोर्ट दाखिल दफ्तर है । एचएम/सीएम को हिदायत किया गया कि चालानी रिपोर्ट समय से माननीय न्यायालय रवाना करे ।`;
+}
+
+export interface NkPickOptions { target: string; countKey: string }
+export function nkPickOptions(raw: string | null | undefined): NkPickOptions {
+  try {
+    const v = JSON.parse(String(raw ?? '')) as { target?: unknown; countKey?: unknown };
+    return { target: typeof v.target === 'string' ? v.target : '', countKey: typeof v.countKey === 'string' ? v.countKey : '' };
+  } catch { return { target: '', countKey: '' }; }
 }
