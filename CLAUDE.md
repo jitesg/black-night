@@ -268,6 +268,12 @@ detailed working log. Keep the guide up to date when the architecture changes.
   "…के थाना हाजा से … मूल केस डायरी मय आरोप पत्र दाखिल करने हेतु माननीय न्यायालय <जनपद> रवाना हुए", 183 "मय हमराह X मय मु0अ0सं0 … पीड़िता …
   का अन्तर्गत धारा 183 बीएनएसएस बयान दर्ज कराने हेतु <साथ> को हमराह कर माननीय न्यायालय <जनपद> रवाना हुए", the rest "… मा0 न्यायालय जनपद X को
   रवाना हुआ"; heading unchanged. Purpose now only for उच्च न्यायालय / गैर प्रान्त. Tests in scripts/test_rawangi.ts.
+  वारंट lines (owner, sample approved; seed_version 16, backup gd_rawangi_samanya_v15_before_warrant_lines.json): शा0 प्रति box `WVs` REMOVED.
+  NBW: "…{ मय हमराह X के} थाना हाजा से {{WCourt}} द्वारा निर्गत NBW/Summon वाद सं0 … { अ0सं0 …}{ धारा …} से सम्बन्धित वारंटी <card> की गिरफ्तारी /
+  तलाश / निष्पादन हेतु रवाना हुआ।"; सम्मन: heading "सम्मन के तामीला में{ सम्बन्धित मु0अ0सं0 …}", body the same but "द्वारा निर्गत समन" (owner kept "वारंटी"
+  + "गिरफ्तारी" here); मृत्यु आख्या: heading "मृत्यु आख्या जाँच" (no मु0अ0सं0), body "…थाना हाजा से {{WCourt}} महोदय द्वारा निर्गत वाद सं0 …{, अ0सं0 …}{, धारा …}
+  से सम्बन्धित मृतक <card> की मृत्यु के सम्बन्ध में मृत्यु जांच आख्या तैयार किये जाने हेतु जारी आदेश/निर्देश के अनुपालन में आवश्यक जांच एवं कार्यवाही किये
+  जाने हेतु रवाना हुआ।". Spelling from the owner's text fixed: तमिला → तामीला, हाज़ा → हाजा, कि → की. Tests in scripts/test_rawangi.ts.
   QuickFillChips look NOW (owner, sample approved; was layout B = a full-width row per word): small pills on ONE line in a horizontal
   ScrollView (slide sideways), no "＋", the pill equal to the box text = green border + tint + "✓ "; soft fade on the right (react-native-svg at the
   measured row height) while more pills are hidden. A multiline box WITH a quick list starts at 1 line (growProps autoGrowMinLines 1, like धारा).
