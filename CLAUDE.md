@@ -258,6 +258,16 @@ detailed working log. Keep the guide up to date when the architecture changes.
   "{{if:Hamrah| मय हमराह {{Hamrah}} के}}"; उच्च न्यायालय / जनपद न्यायालय / गैर प्रान्त end "… को रवाना हुआ" (अन्य / वारंट keep their own ending);
   HCourt prints "मा0 उच्च न्यायालय खंडपीठ लखनऊ" / "मा0 उच्च न्यायालय इलाहाबाद" (heading + body; was "…जनपद लखनऊ / जनपद प्रयागराज"); Purpose
   quick list (जमानत प्रार्थना पत्र की पैरवी हेतु / शपथ पत्र / आख्या दाखिल करने हेतु / केस डायरी सहित उपस्थित होने हेतु / रिट याचिका की पैरवी हेतु).
+  जनपद न्यायालय "किस काम से" (owner, sample approved; seed_version 14, backup gd_rawangi_samanya_v13_before_court_work.json): dropdown `CWork`
+  (showIf Kind=जनपद न्यायालय; values रिमाण्ड / आरोप पत्र / 183 बयान / जमानत / गवाही / तामील आख्या / केस डायरी / अन्य, default रिमाण्ड) → its own boxes:
+  CFir + CSec (@FIR defaults, separate full-width, CSec = धारा box from 1 line; FormatCaseInput partner = the other box with the SAME showIf,
+  else the first — Sections / FIRNo belong to मुकदमा), CAcc person_group (रिमाण्ड / जमानत, "{{CAcc#n|अभियुक्त|अभियुक्तगण}} {{CAcc#prose}}" →
+  "उम्र करीब n वर्ष"), CVictim single card (expand CVName… → निवासिनी unless पुत्र), CSaath "पीड़िता के साथ कौन" (default उनके परिजनो, quick
+  उनकी माता / पिता / पति / भाई, empty → no "… को हमराह कर"), CVad (गवाही, optional), CTVad + CTPerson (तामील), COther (अन्य). Owner's wording:
+  रिमाण्ड "मय हमराह X वास्ते … का रिमाण्ड लेने हेतु मय प्रपत्रो के माननीय न्यायालय रवाना हुए" (no जनपद, option क; हुआ without हमराह), आरोप पत्र
+  "…के थाना हाजा से … मूल केस डायरी मय आरोप पत्र दाखिल करने हेतु माननीय न्यायालय <जनपद> रवाना हुए", 183 "मय हमराह X मय मु0अ0सं0 … पीड़िता …
+  का अन्तर्गत धारा 183 बीएनएसएस बयान दर्ज कराने हेतु <साथ> को हमराह कर माननीय न्यायालय <जनपद> रवाना हुए", the rest "… मा0 न्यायालय जनपद X को
+  रवाना हुआ"; heading unchanged. Purpose now only for उच्च न्यायालय / गैर प्रान्त. Tests in scripts/test_rawangi.ts.
   QuickFillChips look = owner's layout B: one bordered list, full-width row per word, "＋" → green "✓" + tint when it is the box text.
   वारंट अ0सं0 / धारा optional (owner, option क; seed_version 9, backup gd_rawangi_samanya_v8_before_fir_sec_optional.json): WFir / WSec
   is_required 0 + "(वैकल्पिक)"; empty → left out of the heading ("सम्बन्धित मु0अ0सं0 … धारा …" / "सम्बन्धित धारा …" / nothing) and the body
@@ -588,7 +598,7 @@ detailed working log. Keep the guide up to date when the architecture changes.
 - Every धारा / Sections key in the predefined formats (SECTION / Sections / Section / hNSec / hNDhara / BadhSection / GhatSection /
   NewSections, 37 keys in 25 formats) is field_type "multiline" (owner; seed_version +1 each). New धारा keys: multiline too.
   Their growing box starts at ONE line (owner, option क — was 2 like every autoGrow box): `isDharaKey` (formatDerived.ts: LINES_KEY name rule or a
-  label starting धारा; 42 keys in the seed, test in test_format_derived.ts) → FormatKeyField `growProps` adds `autoGrowMinLines: 1` (Input prop, default 2).
+  label starting धारा; 43 keys in the seed, test in test_format_derived.ts) → FormatKeyField `growProps` adds `autoGrowMinLines: 1` (Input prop, default 2).
   Other growing boxes (विवरण, हमराह, सेवा में …) still start at 2 lines; the केस डायरी कार्यवाही panel keeps its fixed height.
 - हमराह boxes (owner): all 13 हमराह text keys (Hamrah in 11 formats, 60(1) फर्द TeamMembers + LadyConstable) are field_type "multiline" (autoGrow
   box grows with the names) + key option `{"oneLine": true}` → deriveFormatValues `oneLineText` prints ONE clean line (lines joined ", ", extra

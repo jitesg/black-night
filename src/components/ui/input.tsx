@@ -50,6 +50,7 @@ import { changedLineIndex, isSewaKey, replaceLine } from '@/lib/sewaNames';
 import type { CaseHit } from '@/lib/db/peopleRegistryRepo';
 import { useLiveSentence, type LiveSentenceBinding } from '@/components/formats/LiveSentence';
 import { dateFormatOf, daysBetweenInclusive, daysSpecOf, formatDateValue, isDharaKey, toIsoDate } from '@/lib/formatDerived';
+import { keyShowIf } from '@/lib/formatShowIf';
 
 // ─── Input Type Definitions ───────────────────────────────────────────────────
 
@@ -808,7 +809,9 @@ const FormatKeyField = forwardRef<View, FormatKeyInputProps>(
     // मु0अ0सं0 / धारा boxes (owner, "पूरे app से सुझाव" step 2): cases listed while typing; a pick fills both boxes
     const caseRole = caseRoleOf(keyDef.default_value);
     if (caseRole && inputType !== 'date') {
-      const partner = allKeys?.find((k) => caseRoleOf(k.default_value) === (caseRole === 'no' ? 'sec' : 'no'))?.key_name;
+      // partner = the other box shown under the same condition (रवानगी has one pair for मुकदमा and one for जनपद न्यायालय), else the first one
+      const others = (allKeys ?? []).filter((k) => caseRoleOf(k.default_value) === (caseRole === 'no' ? 'sec' : 'no'));
+      const partner = (others.find((k) => keyShowIf(k) === keyShowIf(keyDef)) ?? others[0])?.key_name;
       return (
         <FormatCaseInput
           ref={ref}
