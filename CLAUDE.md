@@ -240,6 +240,19 @@ detailed working log. Keep the guide up to date when the architecture changes.
   सम्बन्ध में हे0मो0 को अवगत कराया गया। विस्तृत विवरण जरिये सीडी प्रेषित किया जाएगा।"; other ticked वापसी works follow as before. तस्करा (वापसी off) = the same
   kind text as the paragraph. Boxes are multiline + oneLine with defaults (h3Detail "दुर्घटनाकारक वाहन 01 अदद स्कार्पियो …", h3How "घटनास्थल से उचित व्यवस्था कर
   थाना हाजा लाया", h3Place "उक्त वाहन को … सन्तरी पहरा की निगरानी में रखा गया।"); no quick chips, no h3Extra (removed). Tests in scripts/test_template_adi.ts.
+  डिब्बे + GD नियम (owner, design D + samples approved; seed_version 17, backup docs/format-backups/gd_wapsi_v16_before_boxes.json): the 18 ticks
+  are no longer shown one by one — new field_type "tick_group" keys BoxCase "मुकदमा सम्बन्धी वापसी" (h1–h9) + BoxWork "वापसी में किये काम" (doPP…doVistrit,
+  showIf doWapsi), options {icon, sub, tag, members:[{key, icon, label, sub, short}]}. `components/formats/TickGroupBox.tsx`: box = icon, title, count circle,
+  small names of the chosen works when closed; open = rows with switch, "सब हटाएँ" / "✓ हो गया (n)", one box open at a time; `TickCards` "✍️ भरें (n)" =
+  one card per chosen work (number, name, tag, fold, ✕ = untick) holding the fields whose showIf names that member. Rules pure `src/lib/tickGroup.ts`
+  (tests scripts/test_tick_group.ts). Only formats/fill draws boxes (FormatKeyInput returns null for tick_group; other screens show members as ticks).
+  Print (owner): वापसी = "इस समय मैं उ0नि0 X{ मय हमराह Y के} रवानाशुदा रो0आम तारीखी इमरोजा से बाद देखभाल क्षेत्र, रोकथाम जुर्म जरायम, चेकिंग संदिग्ध
+  व्यक्ति/वाहन के वापस थाना आया।" + " कार्य विवरण इस प्रकार है –" whenever a work is chosen (1 or many); 1 work → its text on the same line; 2+ → each its
+  own paragraph, fixed order h1…h9 then doPP…doVistrit; 2nd on "तत्पश्चात / वहाँ से / तदोपरान्त / पुनः बालाबाला रवाना होकर"; धारा घटोत्तरी / बढ़ोत्तरी /
+  अवमुक्त / प्रकाश में / नामजदगी गलत (h4 h5 h7 h8 h9) start "व …" and don't move the words on; the old "सर्वप्रथम", the old non-vehicle opening
+  ("रोजनामचा आम … सकुशल वापस थाना उपस्थित आया") and the vehicle "…वाहन एवं मु0अ0सं0 …" opening are gone (vehicle = a work paragraph like the rest).
+  तस्करा (doWapsi off) unchanged, works not printed. Engine: `{{ticks:a,b,…|zero|one|many}}` (count of ticked keys, plain texts) and
+  `{{seq:name!|first|other}}` (counts for first-or-not, does not advance the word list).
 - (older) वापसी उ0नि0 v2 (seed_version 3): pad dropdown, OfficerName universal, optional हमराह via `{{if:}}` (रवानगी रपट नं0 /
   रवानगी समय / वापसी समय removed — owner),
   one checkbox per activity (do*) → its paragraph; order words by `{{seq|सर्वप्रथम|तत्पश्चात…|वहाँ से…|…}}` (`_applySeqTokens`, after if);

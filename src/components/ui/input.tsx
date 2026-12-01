@@ -689,6 +689,9 @@ const FormatKeyField = forwardRef<View, FormatKeyInputProps>(
       );
     }
 
+    // ── डिब्बा (tick_group) — drawn by the fill screen (TickGroupBox); nothing to type here ──
+    if (fieldType === 'tick_group') return null;
+
     // ── Checkbox — tick = "हाँ", empty = not ticked (format text uses {{if:Key|…}}) ──
     if (fieldType === 'checkbox') {
       return (

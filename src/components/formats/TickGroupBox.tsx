@@ -1,0 +1,212 @@
+/**
+ * TickGroupBox — "डिब्बे" for many tick boxes (owner, वापसी GD, design D sample approved).
+ *  • TickGroupBox: closed = icon, title, count circle, small names of the chosen works; open = one row per work
+ *    (icon, name, small line, switch), "सब हटाएँ" / "✓ हो गया (n)". Only one box is open at a time (parent holds it).
+ *  • TickCards: "✍️ भरें (n)" — one card per chosen work (number, name, box tag, fold ▸, ✕ = untick) with
+ *    that work's own fields inside (rendered by the screen, so they behave exactly as before).
+ * Values stay the member checkbox keys ("हाँ" / '') — print unchanged. Rules: src/lib/tickGroup.ts
+ */
+import React, { memo, useState } from 'react';
+import { Pressable, View } from 'react-native';
+import { ChevronRight, X } from 'lucide-react-native';
+import { useColorScheme } from 'nativewind';
+import { Text } from '@/components/ui/text';
+import { THEME } from '@/lib/theme';
+import { HintLink } from '@/components/ui/FieldHintLink';
+import { chosenMembers, tickGroupConfig, type TickMember } from '@/lib/tickGroup';
+import { isTicked } from '@/lib/templateEngine';
+import type { KeyDefForRender } from '@/lib/templateEngine';
+
+type Key = KeyDefForRender & { id?: string; label?: string | null };
+
+function useColors() {
+  const { colorScheme } = useColorScheme();
+  const dark = colorScheme === 'dark';
+  const c = THEME[dark ? 'dark' : 'light'];
+  return { c, dark, green: c.primary, tint: dark ? '#4ADE8014' : '#16A34A12', tint2: dark ? '#4ADE8028' : '#16A34A24', off: dark ? '#3A4A40' : '#D1D5DB' };
+}
+
+function Switch({ on }: { on: boolean }) {
+  const { green, off } = useColors();
+  return (
+    <View style={{ width: 42, height: 25, borderRadius: 13, padding: 3, justifyContent: 'center', backgroundColor: on ? green : off }}>
+      <View style={{
+        width: 19, height: 19, borderRadius: 10, backgroundColor: '#FFFFFF', alignSelf: on ? 'flex-end' : 'flex-start',
+        shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 2, shadowOffset: { width: 0, height: 1 }, elevation: 2,
+      }} />
+    </View>
+  );
+}
+
+function hintOf(raw: string | null | undefined): string | undefined {
+  try { const v = JSON.parse(String(raw ?? '')) as { hint?: unknown }; return typeof v.hint === 'string' ? v.hint : undefined; } catch { return undefined; }
+}
+
+export const TickGroupBox = memo(function TickGroupBox({ keyDef, values, onChange, open, onToggle }: {
+  keyDef: Key;
+  values: Record<string, string>;
+  onChange: (key: string, value: string) => void;
+  open: boolean;
+  onToggle: (key: string) => void;
+}) {
+  const { c, green, tint, tint2 } = useColors();
+  const cfg = tickGroupConfig(keyDef.dropdown_options);
+  const chosen = chosenMembers(cfg, values);
+  const n = chosen.length;
+  const title = keyDef.label || keyDef.key_name;
+  return (
+    <View style={{ backgroundColor: c.card, borderWidth: 1, borderColor: c.border, borderRadius: 16, overflow: 'hidden' }}>
+      <Pressable
+        onPress={() => onToggle(keyDef.key_name)}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        accessibilityLabel={`${title}, ${n}`}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12 }}
+      >
+        <View style={{ width: 38, height: 38, borderRadius: 11, backgroundColor: tint2, alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ fontSize: 18 }}>{cfg.icon || '☑'}</Text>
+        </View>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <Text style={{ flexShrink: 1, fontSize: 15, fontWeight: '700', color: c.foreground }}>{title}</Text>
+            <HintLink text={hintOf(keyDef.dropdown_options)} title={title} iconOnly />
+          </View>
+          {n === 0 && cfg.sub ? <Text style={{ fontSize: 12, color: c.mutedForeground, marginTop: 1 }}>{cfg.sub}</Text> : null}
+        </View>
+        <View style={{ minWidth: 24, height: 24, borderRadius: 12, paddingHorizontal: 7, alignItems: 'center', justifyContent: 'center', backgroundColor: n ? green : c.secondary }}>
+          <Text style={{ fontSize: 12.5, fontWeight: '700', color: n ? c.primaryForeground : c.mutedForeground }}>{n}</Text>
+        </View>
+        <View style={{ transform: [{ rotate: open ? '90deg' : '0deg' }] }}>
+          <ChevronRight size={18} color={c.mutedForeground} />
+        </View>
+      </Pressable>
+
+      {/* closed: small names of the chosen works */}
+      {!open && n > 0 ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5, paddingLeft: 64, paddingRight: 14, paddingBottom: 12, marginTop: -4 }}>
+          {chosen.map((m) => (
+            <View key={m.key} style={{ backgroundColor: tint, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 2 }}>
+              <Text style={{ fontSize: 11.5, fontWeight: '600', color: green }}>{`${m.icon} ${m.short}`}</Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
+
+      {open ? (
+        <View style={{ borderTopWidth: 1, borderTopColor: c.border }}>
+          {cfg.members.map((m, i) => {
+            const on = isTicked(values[m.key]);
+            return (
+              <Pressable
+                key={m.key}
+                onPress={() => onChange(m.key, on ? '' : 'हाँ')}
+                accessibilityRole="switch"
+                accessibilityState={{ checked: on }}
+                accessibilityLabel={m.label}
+                style={{
+                  flexDirection: 'row', alignItems: 'center', gap: 11, paddingHorizontal: 14, paddingVertical: 11,
+                  borderTopWidth: i ? 1 : 0, borderTopColor: c.border, backgroundColor: on ? tint : 'transparent',
+                }}
+              >
+                <View style={{ width: 30, height: 30, borderRadius: 9, backgroundColor: on ? tint2 : c.secondary, alignItems: 'center', justifyContent: 'center' }}>
+                  <Text style={{ fontSize: 15 }}>{m.icon}</Text>
+                </View>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={{ fontSize: 14, fontWeight: '600', color: on ? green : c.foreground }}>{m.label}</Text>
+                  {m.sub ? <Text style={{ fontSize: 12, color: c.mutedForeground }}>{m.sub}</Text> : null}
+                </View>
+                <Switch on={on} />
+              </Pressable>
+            );
+          })}
+          <View style={{ flexDirection: 'row', gap: 8, padding: 10, borderTopWidth: 1, borderTopColor: c.border, backgroundColor: c.secondary }}>
+            <Pressable
+              onPress={() => cfg.members.forEach((m) => { if (isTicked(values[m.key])) onChange(m.key, ''); })}
+              style={{ borderWidth: 1, borderColor: c.border, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10, alignItems: 'center', justifyContent: 'center' }}
+            >
+              <Text style={{ fontSize: 13.5, fontWeight: '700', color: c.mutedForeground }}>सब हटाएँ</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => onToggle(keyDef.key_name)}
+              style={{ flex: 1, backgroundColor: green, borderRadius: 10, paddingVertical: 10, alignItems: 'center', justifyContent: 'center' }}
+            >
+              <Text style={{ fontSize: 13.5, fontWeight: '700', color: c.primaryForeground }}>{`✓ हो गया (${n})`}</Text>
+            </Pressable>
+          </View>
+        </View>
+      ) : null}
+    </View>
+  );
+});
+
+/** "✍️ भरें (n)" — one card per chosen work with its own fields inside. */
+export function TickCards<K extends Key>({ groups, values, onChange, fieldsOf, renderField }: {
+  groups: K[];
+  values: Record<string, string>;
+  onChange: (key: string, value: string) => void;
+  fieldsOf: (member: string) => K[];
+  renderField: (key: K) => React.ReactNode;
+}) {
+  const { c, green } = useColors();
+  const [fold, setFold] = useState<Record<string, boolean>>({});
+  const items: { m: TickMember; tag: string }[] = [];
+  for (const g of groups) {
+    const cfg = tickGroupConfig(g.dropdown_options);
+    for (const m of chosenMembers(cfg, values)) items.push({ m, tag: cfg.tag });
+  }
+  return (
+    <View style={{ gap: 10 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 }}>
+        <Text style={{ fontSize: 13, fontWeight: '700', color: c.mutedForeground }}>{`✍️ भरें (${items.length})`}</Text>
+        <View style={{ flex: 1, height: 1, backgroundColor: c.border }} />
+      </View>
+      {items.length === 0 ? (
+        <View style={{ borderWidth: 1.5, borderStyle: 'dashed', borderColor: c.border, borderRadius: 14, padding: 16, alignItems: 'center' }}>
+          <Text style={{ fontSize: 13, color: c.mutedForeground, textAlign: 'center' }}>ऊपर डिब्बा खोलकर काम चुनें</Text>
+        </View>
+      ) : items.map(({ m, tag }, i) => {
+        const folded = !!fold[m.key];
+        const fields = fieldsOf(m.key);
+        return (
+          <View key={m.key} style={{ backgroundColor: c.card, borderWidth: 1, borderColor: c.border, borderRadius: 14, overflow: 'hidden' }}>
+            <Pressable
+              onPress={() => setFold((p) => ({ ...p, [m.key]: !p[m.key] }))}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: !folded }}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: folded || !fields.length ? 0 : 1, borderBottomColor: c.border }}
+            >
+              <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: green, alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ fontSize: 12, fontWeight: '700', color: c.primaryForeground }}>{i + 1}</Text>
+              </View>
+              <Text style={{ flex: 1, fontSize: 14.5, fontWeight: '700', color: c.foreground }}>{`${m.icon} ${m.label}`}</Text>
+              {tag ? (
+                <View style={{ backgroundColor: c.secondary, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}>
+                  <Text style={{ fontSize: 11, color: c.mutedForeground }}>{tag}</Text>
+                </View>
+              ) : null}
+              {fields.length ? (
+                <View style={{ transform: [{ rotate: folded ? '0deg' : '90deg' }] }}>
+                  <ChevronRight size={16} color={c.mutedForeground} />
+                </View>
+              ) : null}
+              <Pressable
+                onPress={() => onChange(m.key, '')}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel={`${m.label} हटाएँ`}
+                style={{ width: 28, height: 28, borderRadius: 14, borderWidth: 1, borderColor: c.border, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center' }}
+              >
+                <X size={14} color={c.mutedForeground} />
+              </Pressable>
+            </Pressable>
+            {!folded && fields.length ? (
+              <View style={{ paddingHorizontal: 12, paddingTop: 4, paddingBottom: 12, gap: 14 }}>
+                {fields.map((k) => <React.Fragment key={k.key_name}>{renderField(k)}</React.Fragment>)}
+              </View>
+            ) : null}
+          </View>
+        );
+      })}
+    </View>
+  );
+}

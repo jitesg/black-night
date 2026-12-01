@@ -40,6 +40,8 @@ import {
 import { validateRequiredFields, clearFieldError } from '@/lib/templateValidation';
 import { FormatKeyInput, keyHint } from '@/components/ui/input';
 import { LiveTemplateProvider } from '@/components/formats/LiveSentence';
+import { TickCards, TickGroupBox } from '@/components/formats/TickGroupBox';
+import { cardMemberOf, isTickGroup, tickMemberMap } from '@/lib/tickGroup';
 import { AccusedGroupInput, initAccusedGroup, parseAccusedGroup } from '@/components/ui/AccusedGroupInput';
 import { PersonGroupInput, initPersonGroup, parsePersonGroup } from '@/components/ui/PersonGroupInput';
 // Button kept for other potential uses; generate CTA uses Pressable directly
@@ -103,6 +105,7 @@ export default function FillScreen() {
   const [missingWorkspaceFields, setMissingWorkspaceFields] = useState<string[]>([]);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [groupValid, setGroupValid] = useState<Record<string, boolean>>({});
+  const [openBox, setOpenBox] = useState(''); // डिब्बे: only one open at a time
   const [bannerError, setBannerError] = useState('');
   const [generating, setGenerating] = useState(false);
 
@@ -424,6 +427,50 @@ export default function FillScreen() {
     setPickedFir(fir);
   };
 
+  // one form field (also used inside the डिब्बे cards)
+  const renderKey = (key: FormatKey) => (
+    key.field_type === 'accused_group' ? (
+      <View key={key.id} ref={(r) => { fieldRefs.current[key.key_name] = r; }}>
+        <AccusedGroupInput
+          hint={keyHint(key.dropdown_options)}
+          showStatus={format.vivran.includes(`{{${key.key_name}#`)}
+          keyName={key.key_name}
+          label={key.label || key.key_name}
+          value={values[key.key_name] ?? initAccusedGroup()}
+          onChange={setValue}
+          onValidChange={handleGroupValidChange}
+          error={fieldErrors[key.key_name]}
+        />
+      </View>
+    ) : key.field_type === 'person_group' ? (
+      <View key={key.id} ref={(r) => { fieldRefs.current[key.key_name] = r; }}>
+        <PersonGroupInput
+          hint={keyHint(key.dropdown_options)}
+          role={roleConfigOf(key.key_name, key.dropdown_options)?.role}
+          keyName={key.key_name}
+          single={/"single"\s*:\s*true/.test(key.dropdown_options ?? '')}
+          addressOptional={/"addressOptional"\s*:\s*true/.test(key.dropdown_options ?? '')}
+          label={key.label || key.key_name}
+          value={values[key.key_name] ?? initPersonGroup()}
+          onChange={setValue}
+          onValidChange={handleGroupValidChange}
+          error={fieldErrors[key.key_name]}
+        />
+      </View>
+    ) : (
+      <FormatKeyInput autoGrow
+        key={key.id}
+        ref={(r) => { fieldRefs.current[key.key_name] = r; }}
+        keyDef={key}
+        value={values[key.key_name] ?? ''}
+        onChange={setValue}
+        error={fieldErrors[key.key_name]}
+        allValues={values}
+        allKeys={dynamicKeys}
+      />
+    )
+  );
+
   return (
     <FirPeopleContext.Provider value={{ firId: firId ?? pickedFir?.id ?? null, onPickFir: firId ? undefined : (fir) => { void pickFir(fir); } }}>
     <View className="flex-1 bg-background">
@@ -560,48 +607,23 @@ export default function FillScreen() {
             // टाइप करते समय वाक्य (owner): fields show their report sentence while typed in
             <LiveTemplateProvider template={format?.vivran ?? ''} title={format?.title} extra={autoValues}>
               {/* (the "नीचे दिए क्षेत्र भरें" heading was removed — owner: it said nothing the boxes don't) */}
-              {dynamicKeys.filter((key) => isKeyVisible(key, values)).map((key) =>
-                key.field_type === 'accused_group' ? (
-                  <View key={key.id} ref={(r) => { fieldRefs.current[key.key_name] = r; }}>
-                    <AccusedGroupInput
-                      hint={keyHint(key.dropdown_options)}
-                      showStatus={format.vivran.includes(`{{${key.key_name}#`)}
-                      keyName={key.key_name}
-                      label={key.label || key.key_name}
-                      value={values[key.key_name] ?? initAccusedGroup()}
-                      onChange={setValue}
-                      onValidChange={handleGroupValidChange}
-                      error={fieldErrors[key.key_name]}
-                    />
+              {(() => {
+                // डिब्बे (owner, वापसी GD): tick_group keys draw their member ticks; each chosen work's fields go in its card
+                const visible = dynamicKeys.filter((key) => isKeyVisible(key, values));
+                const members = tickMemberMap(dynamicKeys);
+                const groups = visible.filter(isTickGroup);
+                const lastGroup = groups[groups.length - 1];
+                const fieldsOf = (m: string) => visible.filter((k) => cardMemberOf(k, members) === m);
+                return visible.filter((k) => !members.has(k.key_name) && !cardMemberOf(k, members)).map((key) => !isTickGroup(key) ? renderKey(key) : (
+                  <View key={key.id} style={{ gap: 12 }}>
+                    <TickGroupBox keyDef={key} values={values} onChange={setValue} open={openBox === key.key_name}
+                      onToggle={(k) => setOpenBox((o) => (o === k ? '' : k))} />
+                    {key === lastGroup ? (
+                      <TickCards groups={groups} values={values} onChange={setValue} fieldsOf={fieldsOf} renderField={renderKey} />
+                    ) : null}
                   </View>
-                ) : key.field_type === 'person_group' ? (
-                  <View key={key.id} ref={(r) => { fieldRefs.current[key.key_name] = r; }}>
-                    <PersonGroupInput
-                      hint={keyHint(key.dropdown_options)}
-                      role={roleConfigOf(key.key_name, key.dropdown_options)?.role}
-                      keyName={key.key_name}
-                      single={/"single"\s*:\s*true/.test(key.dropdown_options ?? '')}
-                      addressOptional={/"addressOptional"\s*:\s*true/.test(key.dropdown_options ?? '')}
-                      label={key.label || key.key_name}
-                      value={values[key.key_name] ?? initPersonGroup()}
-                      onChange={setValue}
-                      onValidChange={handleGroupValidChange}
-                      error={fieldErrors[key.key_name]}
-                    />
-                  </View>
-                ) : (
-                  <FormatKeyInput autoGrow
-                    key={key.id}
-                    ref={(r) => { fieldRefs.current[key.key_name] = r; }}
-                    keyDef={key}
-                    value={values[key.key_name] ?? ''}
-                    onChange={setValue}
-                    error={fieldErrors[key.key_name]}
-                    allValues={values}
-                    allKeys={dynamicKeys}
-                  />
-                )
-              )}
+                ));
+              })()}
             </LiveTemplateProvider>
           ) : null}
 

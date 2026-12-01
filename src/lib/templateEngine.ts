@@ -712,15 +712,34 @@ function _applySeqTokens(template: string): string {
   if (!template.includes('{{seq')) return template;
   // {{seq|a|b|c}} = one shared counter; {{seq:name|…}} = its own counter (e.g. a heading joined with "व"
   // next to a body that numbers its paragraphs सर्वप्रथम / तत्पश्चात).
-  const counters = new Map<string, number>();
-  return template.replace(/\{\{seq(?::([A-Za-z0-9_]+))?\|([^{}]*)\}\}/g, (_m, name: string | undefined, list: string) => {
+  // {{seq:name!|first|other}} (owner, वापसी GD): counts for "first or not" but does NOT move the word list on —
+  // "व …" paragraphs (धारा घटोत्तरी …) between "तत्पश्चात / वहाँ से बालाबाला रवाना होकर …" ones.
+  const counters = new Map<string, { n: number; m: number }>();
+  return template.replace(/\{\{seq(?::([A-Za-z0-9_]+)(!)?)?\|([^{}]*)\}\}/g, (_m, name: string | undefined, fixed: string | undefined, list: string) => {
     const k = name ?? '';
-    const n = counters.get(k) ?? 0;
+    const c = counters.get(k) ?? { n: 0, m: 0 };
     const w = list.split('|');
-    const pick = n === 0 || w.length < 2 ? w[0] : w[1 + ((n - 1) % (w.length - 1))];
-    counters.set(k, n + 1);
+    let pick: string | undefined;
+    if (c.n === 0 || w.length < 2) pick = w[0];
+    else if (fixed) pick = w[1];
+    else { pick = w[1 + (c.m % (w.length - 1))]; c.m += 1; }
+    c.n += 1;
+    counters.set(k, c);
     return pick ?? '';
   });
+}
+
+/**
+ * {{ticks:a,b,c|zero|one|many}} (owner, वापसी GD) — how many of the listed tick boxes are on:
+ * none → zero, one → one, two or more → many. The three texts are plain (no tokens inside).
+ */
+function _applyTickCount(template: string, values: Record<string, string>): string {
+  if (!template.includes('{{ticks:')) return template;
+  return template.replace(/\{\{ticks:([A-Za-z0-9_,]+)\|([^{}|]*)\|([^{}|]*)\|([^{}|]*)\}\}/g,
+    (_m, list: string, zero: string, one: string, many: string) => {
+      const n = list.split(',').filter((k) => isTicked(values[k.trim()])).length;
+      return n === 0 ? zero : n === 1 ? one : many;
+    });
 }
 
 function _applyIfTokens(template: string, values: Record<string, string>): string {
@@ -1110,7 +1129,7 @@ export function generateReport(
   // Layout marks ([[शीर्षक]] …) are only for the print pipeline (formats/fill).
   if (!opts?.keepMarkers) return stripFormatMarkers(generateReport(template, values, keyDefs, { keepMarkers: true }));
   values = deriveFormatValues(values, keyDefs); // पहर from a time, picked-person fields (src/lib/formatDerived.ts)
-  let processed = _applySeqTokens(_applyDharaTokens(_applyIfTokens(_applyItemTokens(_applySentenceFields(template, values, keyDefs), values), values), values)); // Step -3/-2 (item lists, {{if:Key|…}}, {{seq|…}})
+  let processed = _applySeqTokens(_applyDharaTokens(_applyIfTokens(_applyTickCount(_applyItemTokens(_applySentenceFields(template, values, keyDefs), values), values), values), values)); // Step -3/-2 (item lists, {{if:Key|…}}, {{seq|…}})
   if (keyDefs && keyDefs.length > 0) {
     processed = _applyGroupStatus(processed, values, keyDefs);            // Step -1 (accused status)
     processed = _applyFieldProjection(processed, values, keyDefs);        // Step 0

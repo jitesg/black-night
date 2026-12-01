@@ -48,7 +48,7 @@ test('converted formats print the card people (वापसी, तस्कर�
     for (const t of f.vivran.matchAll(/\{\{(?:if:|ifnot:)?([A-Za-z0-9_]+)/g)) {
       const k = t[1];
       const derived = f.keys.some((kd: { dropdown_options?: string }) => (kd.dropdown_options ?? '').includes(`"${k}"`));
-      if (!names.has(k) && !derived && !['each', 'count', 'any', 'none', 'sum', 'seq', 'dhara', 'uniq', 'cnt'].includes(k)) {
+      if (!names.has(k) && !derived && !['each', 'count', 'any', 'none', 'sum', 'seq', 'dhara', 'uniq', 'cnt', 'ticks'].includes(k)) {
         assert.fail(`${f.id}: {{${k}}} has no field`);
       }
     }

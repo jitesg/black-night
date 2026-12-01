@@ -192,19 +192,44 @@ test('{{seq|…}} order words follow the paragraphs left in; nested {{if:}} work
   assert.equal(generateReport(T5, { a: 'हाँ', b: 'हाँ', c: 'हाँ' }, []), '[पहले A][फिर B][बाद में C]');
 });
 
-test('GD वापसी: nothing ticked → only the opening; ticks → paragraphs with order words, no tokens / blank runs', () => {
+test('GD वापसी (owner): opening always, "कार्य विवरण इस प्रकार है –" when a work is chosen; 2nd work on "तत्पश्चात बालाबाला …", धारा works "व …"', () => {
   const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
   const f = d.formats.find((x: { id: string }) => x.id === 'sys-gd-fmt-wapsi');
   const v: Record<string, string> = {};
   for (const k of f.keys) v[k.key_name] = k.default_value && !/^(__|@)/.test(k.default_value) ? k.default_value : '';
-  v.OfficerName = 'क';
+  v.OfficerName = 'जीतेश सिंह';
+  const me = 'इस समय मैं उ0नि0 जीतेश सिंह रवानाशुदा रो0आम तारीखी इमरोजा से बाद देखभाल क्षेत्र, रोकथाम जुर्म जरायम, चेकिंग संदिग्ध व्यक्ति/वाहन के वापस थाना आया।';
   const none = generateReport(f.vivran, v, f.keys);
-  assert.match(none, /सकुशल वापस थाना उपस्थित आया। कार्य विवरण इस प्रकार है:$/);
-  assert.doesNotMatch(none, /मय हमराह|रपट नं0/);
-  const two = generateReport(f.vivran, { ...v, doBeat: 'हाँ', doVivechana: 'हाँ', FIRNo: '12/26' }, f.keys);
-  assert.match(two, /\n\nसर्वप्रथम थाना स्थानीय पर पंजीकृत मु0अ0सं0 12\/26 की विवेचना/);
-  assert.match(two, /\n\nतत्पश्चात बालाबाला रवाना होकर अपने बीट क्षेत्र/);
-  assert.doesNotMatch(two, /\{\{|\}\}|\n{3,}/);
+  assert.equal(none, `वापसी उ0नि0\n\n${me}`);
+  // one work → on the same line after "–", no order word
+  const one = generateReport(f.vivran, { ...v, doVivechana: 'हाँ', FIRNo: '12/26', Hamrah: 'का0 अजय यादव' }, f.keys);
+  assert.match(one, /मय हमराह का0 अजय यादव के रवानाशुदा .* के वापस थाना आया। कार्य विवरण इस प्रकार है – थाना स्थानीय पर पंजीकृत मु0अ0सं0 12\/26 की विवेचना/);
+  assert.doesNotMatch(one, /सर्वप्रथम|बालाबाला|\n\nथाना/);
+  // several → own paragraphs; order fixed (मुकदमा box, then वापसी box); धारा works "व …" and do not move the words on
+  const many = generateReport(f.vivran, { ...v, doBeat: 'हाँ', doVivechana: 'हाँ', FIRNo: '12/26', h1: 'हाँ', h5: 'हाँ', h5FIR: '12/26', h5Dhara: '118(1) BNS', doCourt: 'हाँ' }, f.keys);
+  assert.match(many, /के वापस थाना आया। कार्य विवरण इस प्रकार है –\n\nशान्ति व्यवस्था बनाये रखने हेतु 01 किता/);
+  assert.match(many, /\n\nव मु0अ0सं0 12\/26 की विवेचना में संकलित साक्ष्यों के आधार पर धारा 118\(1\) BNS की बढ़ोत्तरी/);
+  assert.match(many, /\n\nतत्पश्चात बालाबाला रवाना होकर थाना स्थानीय पर पंजीकृत मु0अ0सं0 12\/26 की विवेचना/);
+  assert.match(many, /\n\nवहाँ से बालाबाला रवाना होकर अपने बीट क्षेत्र/);
+  assert.match(many, /\n\nतदोपरान्त बालाबाला रवाना होकर माननीय न्यायालय/);
+  assert.doesNotMatch(many, /\{\{|\}\}|\n{3,}|सर्वप्रथम/);
+  // a धारा work first → no word in front of it
+  const pf = generateReport(f.vivran, { ...v, h4: 'हाँ', h4FIR: '1/26', h4Dhara: '352 BNS', doBeat: 'हाँ' }, f.keys);
+  assert.match(pf, /–\n\nमु0अ0सं0 1\/26 की विवेचना में/);
+  assert.match(pf, /\n\nतत्पश्चात बालाबाला रवाना होकर अपने बीट/);
+  // वापसी off → works are not printed even if ticked earlier
+  const t = generateReport(f.vivran, { ...v, doWapsi: '', doBeat: 'हाँ', h4: 'हाँ', h4FIR: '1/26', h4Dhara: '352 BNS' }, f.keys);
+  assert.doesNotMatch(t, /बीट|बालाबाला|रवानाशुदा/);
+  assert.match(t, /तस्करा अंकित किया जाता है कि –\n\nमु0अ0सं0 1\/26/);
+});
+
+test('{{seq:name!|…}} keeps the word list; {{ticks:…}} counts ticks', () => {
+  const T = '{{if:a|[{{seq:w|1|त|व2|त3}}A]}}{{if:b|[{{seq:w!|1|व}}B]}}{{if:c|[{{seq:w|1|त|व2|त3}}C]}}';
+  assert.equal(generateReport(T, { a: 'हाँ', b: 'हाँ', c: 'हाँ' }, []), '[1A][वB][तC]');
+  assert.equal(generateReport(T, { b: 'हाँ', c: 'हाँ' }, []), '[1B][तC]');
+  assert.equal(generateReport('{{ticks:a,b|0|1|2}}', { a: 'हाँ' }, []), '1');
+  assert.equal(generateReport('{{ticks:a,b|0|1|2}}', { a: 'हाँ', b: 'हाँ' }, []), '2');
+  assert.equal(generateReport('{{ticks:a,b|0|1|2}}', {}, []), '0');
 });
 
 test('{{if:Key=A/B|…}} and showIf (fields that appear only when needed)', async () => {
@@ -433,9 +458,9 @@ test('GD वापसी / तस्करा: heading joined with व, था�
   const a = generateReport(f.vivran, { ...base, doWapsi: 'हाँ', h1: 'हाँ', h1Kita: '02', h3: 'हाँ', h3Why: 'मुकदमा', h3Count: '01', h3FIR: '104/26', h3Detail: 'बाइक', h3How: 'घटनास्थल से उचित व्यवस्था कर थाना हाजा लाया', h3Place: 'उक्त वाहन को थाना परिसर में खड़ा कराया गया।', doBeat: 'हाँ', BeatSuchna: 'बीट।' }, f.keys);
   assert.doesNotMatch(a, /\{\{|\}\}/);
   assert.match(a, /^वापसी उ0नि0 व दाखिला 02 किता चालानी अंतर्गत धारा 126\/135 BNSS व दाखिला 01 अदद वाहन सम्बन्धित मु0अ0सं0 104\/26\n/);
-  assert.match(a, /सर्वप्रथम बीट।/);
-  // दाखिला वाहन + वापसी (owner): the vehicle line replaces the usual वापसी opening; other ticked works follow
-  assert.match(a, /चेकिंग संदिग्ध व्यक्ति\/वाहन एवं मु0अ0सं0 104\/26 से सम्बन्धित बाइक को घटनास्थल से उचित व्यवस्था कर थाना हाजा लाया। उक्त वाहन को थाना परिसर में खड़ा कराया गया। वाहन के दाखिला के सम्बन्ध में हे0मो0 को अवगत कराया गया। विस्तृत विवरण जरिये सीडी प्रेषित किया जाएगा।/);
+  assert.match(a, /\n\nवहाँ से बालाबाला रवाना होकर बीट।/);
+  // दाखिला वाहन = one work paragraph like the others (owner, "कार्य विवरण इस प्रकार है –" always)
+  assert.match(a, /\n\nतत्पश्चात बालाबाला रवाना होकर मु0अ0सं0 104\/26 से सम्बन्धित बाइक को घटनास्थल से उचित व्यवस्था कर थाना हाजा लाया। उक्त वाहन को थाना परिसर में खड़ा कराया गया। वाहन के दाखिला के सम्बन्ध में हे0मो0 को अवगत कराया गया। विस्तृत विवरण जरिये सीडी प्रेषित किया जाएगा।/);
   const b = generateReport(f.vivran, { ...base, doWapsi: '', h4: 'हाँ', h4FIR: '1/26', h4Dhara: '106 BNS', h6: 'हाँ', h6FIR: '1/26', h6Names: JSON.stringify(['क', 'ख', 'ग'].map((name) => ({ name, fatherOrHusbandName: '', fullAddress: 'ग्राम अ', relationType: 'पुत्र', gender: 'पुरुष' }))) }, f.keys);
   assert.match(b, /^तस्करा बावत धारा घटोत्तरी सम्बन्धित मु0अ0सं0 1\/26 व तस्करा बावत दाखिला गिरफ्तारशुदा 03 नफर अभियुक्तगण/);
   assert.match(b, /तस्करा अंकित किया जाता है कि –/);
@@ -552,7 +577,7 @@ test('GD वापसी — दाखिला वाहन: मुकदमा
   const me = 'इस समय मैं उ0नि0 जीतेश सिंह मय हमराह का0 अजय यादव के रवानाशुदा रो0आम तारीखी इमरोजा से बाद देखभाल क्षेत्र, रोकथाम जुर्म जरायम, चेकिंग संदिग्ध व्यक्ति/वाहन';
   const tail = ' उक्त वाहन को थाना परिसर में सुरक्षित स्थान पर खड़ा कराकर सन्तरी पहरा की निगरानी में रखा गया। वाहन के दाखिला के सम्बन्ध में हे0मो0 को अवगत कराया गया। विस्तृत विवरण जरिये सीडी प्रेषित किया जाएगा।';
   assert.equal(generateReport(f.vivran, { ...base, doWapsi: 'हाँ', h3Why: 'मुकदमा' }, f.keys),
-    `वापसी उ0नि0 व दाखिला 01 अदद वाहन सम्बन्धित मु0अ0सं0 123/24 धारा 223 BNS\n\n${me} एवं मु0अ0सं0 123/24 धारा 223 BNS से सम्बन्धित दुर्घटनाकारक वाहन 01 अदद स्कार्पियो रंग सफेद, रजिस्ट्रेशन संख्या UP-___ को घटनास्थल से उचित व्यवस्था कर थाना हाजा लाया।${tail}`);
+    `वापसी उ0नि0 व दाखिला 01 अदद वाहन सम्बन्धित मु0अ0सं0 123/24 धारा 223 BNS\n\n${me} के वापस थाना आया। कार्य विवरण इस प्रकार है – मु0अ0सं0 123/24 धारा 223 BNS से सम्बन्धित दुर्घटनाकारक वाहन 01 अदद स्कार्पियो रंग सफेद, रजिस्ट्रेशन संख्या UP-___ को घटनास्थल से उचित व्यवस्था कर थाना हाजा लाया।${tail}`);
   const l = generateReport(f.vivran, { ...base, doWapsi: 'हाँ', h3Why: 'लावारिस' }, f.keys);
   assert.match(l, /^वापसी उ0नि0 व दाखिला 01 अदद लावारिस वाहन\n\n/);
   assert.ok(l.includes(`${me} के वापस थाना आया। कार्य विवरण इस प्रकार है – दौराने क्षेत्र भ्रमण ग्राम रामपुर के पास नहर पटरी पर 01 अदद मोटरसाइकिल रंग काला, रजिस्ट्रेशन संख्या UP-___ लावारिस हालत में खड़ा मिला, जिसके स्वामी के सम्बन्ध में आस-पास पूछताछ करने पर कोई जानकारी नहीं हो सकी, जिसे घटनास्थल से उचित व्यवस्था कर थाना हाजा लाया।${tail}`));
