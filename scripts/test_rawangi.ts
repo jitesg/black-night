@@ -143,4 +143,6 @@ test('जनपद न्यायालय — किस काम से (owne
   assert.equal(JSON.parse(k('Purpose').dropdown_options).showIf, 'Kind=उच्च न्यायालय/गैर प्रान्त');
   assert.equal(k('CSec').field_type, 'multiline');
   assert.equal(k('CSec').default_value, '@FIR.section');
+  // ▾ menu: every work carries its small line (what it asks for)
+  assert.ok(JSON.parse(k('CWork').dropdown_options).options.every((o: { sub?: string }) => o.sub));
 });

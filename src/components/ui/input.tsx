@@ -28,7 +28,7 @@ import React, {
   forwardRef, memo, useEffect, useRef, useState, useCallback, useImperativeHandle,
 } from 'react';
 import {
-  Platform, Pressable, Text, TextInput, View,
+  Platform, Pressable, ScrollView, Text, TextInput, View,
   type KeyboardTypeOptions, type ReturnKeyTypeOptions, type TextStyle, type ViewStyle,
 } from 'react-native';
 import { Calendar, ChevronDown, Eye, EyeOff, Lock, X } from 'lucide-react-native';
@@ -551,7 +551,7 @@ export function keyPlaceholder(raw: string | null | undefined): string | undefin
 }
 
 /** Parse dropdown_options → [{ value, label }]. */
-export function parseDropdownOptions(raw: string | null | undefined): { value: string; label: string }[] {
+export function parseDropdownOptions(raw: string | null | undefined): { value: string; label: string; sub?: string }[] {
   const t = String(raw ?? '').trim();
   if (!t) return [];
   try {
@@ -562,7 +562,12 @@ export function parseDropdownOptions(raw: string | null | undefined): { value: s
       return arr
         .map((o) => (typeof o === 'string'
           ? { value: o, label: o }
-          : { value: String((o as { value?: unknown }).value ?? ''), label: String((o as { label?: unknown }).label ?? (o as { value?: unknown }).value ?? '') }))
+          : {
+            value: String((o as { value?: unknown }).value ?? ''),
+            label: String((o as { label?: unknown }).label ?? (o as { value?: unknown }).value ?? ''),
+            // optional small line under the option in the ▾ menu (what this choice asks for)
+            ...((o as { sub?: unknown }).sub ? { sub: String((o as { sub?: unknown }).sub) } : {}),
+          }))
         .filter((o) => o.value.trim());
     }
   } catch { /* not JSON → comma list */ }
@@ -1065,11 +1070,16 @@ const FormatKeyDaysBox = forwardRef<View, { displayLabel: string; days: string; 
 );
 FormatKeyDaysBox.displayName = 'FormatKeyDaysBox';
 
-// ── FormatKeyDropdownInput — option chips for field_type=dropdown ────────────
+// ── FormatKeyDropdownInput — field_type=dropdown ────────────
+// Owner (sample क): the chips stay when ALL of them fit on ONE line of the field; else the field becomes a ▾ menu (box with the chosen
+// option; tap → the list opens right under it, one row per option with a round mark and its optional `sub` line; a pick closes it).
+// The rule is measured on the phone itself (a tablet's wider field keeps more chips). The value is the same either way.
+
+const CHIP_GAP = 8;
 
 const FormatKeyDropdownInput = forwardRef<View, {
   keyName: string;
-  options: { value: string; label: string }[];
+  options: { value: string; label: string; sub?: string }[];
   value: string;
   onChange: (keyName: string, value: string) => void;
   error?: string;
@@ -1080,6 +1090,13 @@ const FormatKeyDropdownInput = forwardRef<View, {
   const { colorScheme } = useColorScheme();
   const c = THEME[colorScheme === 'dark' ? 'dark' : 'light'];
   const green = colorScheme === 'dark' ? '#4ADE80' : '#15803D';
+  // field width and the width all chips need on one line (0 = not measured yet → chips, as before)
+  const [fieldW, setFieldW] = useState(0);
+  const [chipsW, setChipsW] = useState(0);
+  const [open, setOpen] = useState(false);
+  const menu = fieldW > 0 && chipsW > fieldW + 0.5;
+  const current = options.find((o) => o.value === value);
+  const pick = (v: string) => { onChange(keyName, v); setOpen(false); };
   return (
     <View ref={ref} style={{ gap: T.space.xs }}>
       <LabelWithHint hint={hint} title={displayLabel}>
@@ -1088,27 +1105,96 @@ const FormatKeyDropdownInput = forwardRef<View, {
           {required ? <Text style={{ color: c.destructive }}> *</Text> : null}
         </Text>
       </LabelWithHint>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {options.map((o) => {
-          const on = value === o.value;
-          return (
+      <View onLayout={(e) => { const w = Math.round(e.nativeEvent.layout.width); if (w !== fieldW) setFieldW(w); }}>
+        {/* hidden one-line copy of the chips (bold = the widest look) — only to measure them */}
+        <ScrollView
+          horizontal
+          scrollEnabled={false}
+          pointerEvents="none"
+          importantForAccessibility="no-hide-descendants"
+          style={{ position: 'absolute', height: 0, opacity: 0 }}
+          onContentSizeChange={(w) => { const r = Math.ceil(w); if (r !== chipsW) setChipsW(r); }}
+        >
+          <View style={{ flexDirection: 'row', gap: CHIP_GAP }}>
+            {options.map((o) => (
+              <View key={o.value} style={{ paddingHorizontal: 14, paddingVertical: 7, borderWidth: 2, borderRadius: 999 }}>
+                <Text numberOfLines={1} style={{ fontSize: 14, fontWeight: '700' }}>{o.label}</Text>
+              </View>
+            ))}
+          </View>
+        </ScrollView>
+
+        {menu ? (
+          <View>
             <Pressable
-              key={o.value}
-              onPress={() => onChange(keyName, o.value)}
-              accessibilityRole="radio"
-              accessibilityState={{ selected: on }}
-              accessibilityLabel={o.label}
+              onPress={() => setOpen((x) => !x)}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: open }}
+              accessibilityLabel={`${String(displayLabel).replace(/\s*\*+\s*$/, '')}: ${current?.label ?? 'चुनें'}`}
               style={{
-                // compact chip, a little bigger than a pill (owner: the old 96px-wide boxes were too big)
-                paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, alignItems: 'center',
-                borderWidth: on ? 2 : 1, borderColor: on ? green : (error ? c.destructive : c.border),
-                backgroundColor: on ? `${green}14` : c.card,
+                flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 46, borderRadius: 12, backgroundColor: c.card,
+                paddingHorizontal: open ? 12 : 13, paddingVertical: open ? 9 : 10,
+                borderWidth: open ? 2 : 1, borderColor: open ? green : (error ? c.destructive : c.border),
               }}
             >
-              <Text style={{ fontSize: 14, fontWeight: on ? '700' : '500', color: on ? green : c.foreground }}>{o.label}</Text>
+              <Text style={{ flex: 1, fontSize: 15, fontWeight: current ? '600' : '400', color: current ? c.foreground : c.mutedForeground }}>
+                {current?.label ?? 'चुनें'}
+              </Text>
+              <View style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}>
+                <ChevronDown size={18} color={c.mutedForeground} />
+              </View>
             </Pressable>
-          );
-        })}
+            {open ? (
+              <View style={{ marginTop: 6, borderWidth: 1, borderColor: c.border, borderRadius: 12, overflow: 'hidden', backgroundColor: c.card }}>
+                {options.map((o, i) => {
+                  const on = value === o.value;
+                  return (
+                    <Pressable
+                      key={o.value}
+                      onPress={() => pick(o.value)}
+                      accessibilityRole="radio"
+                      accessibilityState={{ selected: on }}
+                      accessibilityLabel={o.sub ? `${o.label}, ${o.sub}` : o.label}
+                      style={{
+                        flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingHorizontal: 12, paddingVertical: 10,
+                        borderTopWidth: i ? 1 : 0, borderTopColor: c.border, backgroundColor: on ? `${green}14` : c.card,
+                      }}
+                    >
+                      <View style={{ width: 18, height: 18, borderRadius: 9, marginTop: 3, borderWidth: on ? 5 : 1.5, borderColor: on ? green : c.mutedForeground }} />
+                      <View style={{ flex: 1 }}>
+                        <Text style={{ fontSize: 14.5, fontWeight: on ? '700' : '500', color: on ? green : c.foreground }}>{o.label}</Text>
+                        {o.sub ? <Text style={{ fontSize: 12, color: c.mutedForeground, marginTop: 1 }}>{o.sub}</Text> : null}
+                      </View>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            ) : null}
+          </View>
+        ) : (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: CHIP_GAP }}>
+            {options.map((o) => {
+              const on = value === o.value;
+              return (
+                <Pressable
+                  key={o.value}
+                  onPress={() => onChange(keyName, o.value)}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: on }}
+                  accessibilityLabel={o.label}
+                  style={{
+                    // compact chip, a little bigger than a pill (owner: the old 96px-wide boxes were too big)
+                    paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, alignItems: 'center',
+                    borderWidth: on ? 2 : 1, borderColor: on ? green : (error ? c.destructive : c.border),
+                    backgroundColor: on ? `${green}14` : c.card,
+                  }}
+                >
+                  <Text style={{ fontSize: 14, fontWeight: on ? '700' : '500', color: on ? green : c.foreground }}>{o.label}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        )}
       </View>
       {error ? <Text style={{ ...T.caption1, color: c.destructive } as TextStyle}>{error}</Text> : null}
     </View>

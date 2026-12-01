@@ -288,6 +288,11 @@ detailed working log. Keep the guide up to date when the architecture changes.
   section in every GD note (like रवानगी; test checks it).
 - Format dropdown chips (`FormatKeyDropdownInput`, every format): compact pills (paddingHorizontal 14, paddingVertical 7, radius 999, no minWidth) —
   owner: the old 96px boxes were too big.
+  Chips or ▾ menu (owner, option क, sample approved): the chips stay when ALL of them fit on ONE line of the field; else the field is a ▾ menu
+  (box with the chosen label, ChevronDown; tap → list right under it, one row per option with a round mark, green tint when chosen, optional
+  `sub` line from the option JSON {value,label,sub}; a pick closes it). Measured on the phone: field width (onLayout) vs a hidden one-line
+  horizontal ScrollView of bold chips (onContentSizeChange) — so tablets keep more chips. Value / print unchanged; choice only, no typing (owner
+  asked; most dropdown values drive {{if:Key=…}} / showIf). `sub` used by रवानगी CWork (seed_version 15).
 - GD `sys-gd-fmt-taskara` "तस्करा — पूछताछ / सुपुर्दगी" (replaced 5 old taskara formats; backup docs/format-backups/taskara_old_removed.json):
   dropdowns Stage (बैठाया / सुपुर्दगी) × Reason (मुकदमा / प्रार्थना पत्र / PRV / अन्य) → `{{if:Key=value|…}}`; fields shown only when
   needed via showIf; सुपुर्दगी: GiveMode one receiver (relation incl. दोस्त/पड़ोसी/गाँव के व्यक्ति) or item_group `Givers` per person.
