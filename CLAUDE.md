@@ -243,6 +243,8 @@ detailed working log. Keep the guide up to date when the architecture changes.
   वाहन गिनती (owner, sample approved; seed_version 24, backup docs/format-backups/gd_wapsi_v23_before_vahan_count_box.json): `h3Count` "कितने अदद वाहन" = number
   box (was 01–08 chips), key options `pad2` (1 → 01) + `min` 1 (templateValidation: "संख्या 1 या उससे ज़्यादा लिखें"); 1 = वाहन, 2+ = वाहनों as before. `h3Place`
   key option `countWords` {from: h3Count, one "उक्त वाहन को", many "उक्त वाहनों को"} → deriveFormatValues prints the plural when the count is 2+ (box text unchanged).
+  वाहन टिक → वापसी लाइन (owner, sample approved; seed_version 25, backup docs/format-backups/gd_wapsi_v24_before_may_vahan.json): "…दीगर कार्य सरकार{ मय
+  {{h3Count}} अदद वाहन (01) / वाहनों (2+)} के वापस थाना आया।" — only while h3 is ticked; otherwise unchanged.
   डिब्बे + GD नियम (owner, design D + samples approved; seed_version 17, backup docs/format-backups/gd_wapsi_v16_before_boxes.json): the 18 ticks
   are no longer shown one by one — new field_type "tick_group" keys BoxCase "मुकदमा सम्बन्धी वापसी" (h1–h9) + BoxWork "वापसी में किये काम" (doPP…doVistrit,
   showIf doWapsi), options {icon, sub, tag, members:[{key, icon, label, sub, short}]}. `components/formats/TickGroupBox.tsx`: box = icon, title, count circle,
