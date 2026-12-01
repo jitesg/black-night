@@ -37,6 +37,13 @@ export function validateRequiredFields(
       if (!firstErrorKey) firstErrorKey = key.key_name;
       continue;
     }
+    // {"min": 1} (owner, "कितने अदद वाहन" number box): a typed count must be at least that much (0 is not a count)
+    const minN = /"min"\s*:\s*(\d+)/.exec(key.dropdown_options ?? '')?.[1];
+    if (minN && values[key.key_name]?.trim() && isKeyVisible(key, values) && !(Number(values[key.key_name].trim()) >= Number(minN))) {
+      fieldErrors[key.key_name] = `संख्या ${minN} या उससे ज़्यादा लिखें`;
+      if (!firstErrorKey) firstErrorKey = key.key_name;
+      continue;
+    }
     // {"needOne": "<OtherKey>"} (owner, धारा घटोत्तरी / बढ़ोत्तरी): this box or the other one must be filled
     const needOne = /"needOne"\s*:\s*"([A-Za-z0-9_]+)"/.exec(key.dropdown_options ?? '')?.[1];
     if (needOne && isKeyVisible(key, values) && !values[key.key_name]?.trim() && !values[needOne]?.trim()) {

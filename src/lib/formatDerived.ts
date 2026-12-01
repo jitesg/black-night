@@ -127,6 +127,15 @@ export function deriveFormatValues(values: Record<string, string>, keyDefs?: Der
     if (v && (parseJson(kd.dropdown_options) as { pad2?: boolean } | null)?.pad2 && /^\s*\d\s*$/.test(v)) set(kd.key_name, `0${v.trim()}`);
   }
 
+  // {"countWords": {"from": "<count key>", "one": "उक्त वाहन को", "many": "उक्त वाहनों को"}} (owner, दाखिला वाहन "कहाँ खड़ा किया"):
+  // count 2 or more → the singular words in this box print plural (box text itself unchanged)
+  for (const kd of keyDefs) {
+    const cw = (parseJson(kd.dropdown_options) as { countWords?: { from?: string; one?: string; many?: string } } | null)?.countWords;
+    const v = values[kd.key_name];
+    if (!cw?.from || !cw.one || cw.many == null || !v) continue;
+    if (Number(String(values[cw.from] ?? '').trim()) >= 2 && v.includes(cw.one)) set(kd.key_name, v.split(cw.one).join(cw.many));
+  }
+
   // Person card → the format's old single keys (owner: person details as cards; template text unchanged). Done first,
   // so a group's "copy" can use a value a card fills (e.g. DName). dropdown_options {"expand": {"VName": "name",
   //   "Rel": "relationType||पुत्र", "VFather": "fatherOrHusbandName", "VAddr": "fullAddress", "VAge": "age|वर्ष"}} —

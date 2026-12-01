@@ -66,3 +66,10 @@ test('वापसी GD: h1 with / without निरोधात्मक, even
   assert.equal(k('h1Extra'), undefined);
   assert.deepEqual(N.nkPickOptions(k('h1Nk').dropdown_options), { target: 'h1Detail', countKey: 'h1Kita' });
 });
+
+test('दाखिला वाहन गिनती (owner): number box, 0 is rejected, 2 ok', () => {
+  const f = fmt('sys-gd-fmt-wapsi');
+  const base = { pad: 'उपनिरीक्षक', OfficerName: 'क', h3: 'हाँ', h3Why: 'मुकदमा' };
+  assert.match(validateRequiredFields(f.keys, { ...base, h3Count: '0' }).fieldErrors.h3Count ?? '', /1 या उससे ज़्यादा/);
+  assert.equal(validateRequiredFields(f.keys, { ...base, h3Count: '2' }).fieldErrors.h3Count, undefined);
+});

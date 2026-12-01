@@ -596,5 +596,13 @@ test('GD वापसी — दाखिला वाहन: मुकदमा
   assert.match(generateReport(f.vivran, { ...base, doWapsi: 'हाँ', h3Why: 'मुकदमा', h3Count: '02' }, f.keys), /वाहनों के दाखिला के सम्बन्ध में/);
   const k = (n: string) => f.keys.find((x: { key_name: string }) => x.key_name === n);
   assert.equal(k('h3Extra'), undefined);
-  assert.equal(k('h3How').field_type, 'multiline');
+  // गिनती = number box (owner): "3" → 03 + वाहनों; 2+ → "उक्त वाहनों को" in कहाँ खड़ा किया; 1 → एकवचन; 0 rejected
+  assert.equal(k('h3Count').field_type, 'number');
+  const three = generateReport(f.vivran, { ...base, doWapsi: 'हाँ', h3Why: 'मुकदमा', h3Count: '3' }, f.keys);
+  assert.match(three, /^वापसी उ0नि0 व दाखिला 03 अदद वाहन सम्बन्धित/);
+  assert.match(three, /उक्त वाहनों को थाना परिसर में सुरक्षित स्थान पर खड़ा कराकर सन्तरी पहरा की निगरानी में रखा गया। वाहनों के दाखिला/);
+  const one = generateReport(f.vivran, { ...base, doWapsi: 'हाँ', h3Why: 'मुकदमा', h3Count: '1' }, f.keys);
+  assert.match(one, /दाखिला 01 अदद वाहन/);
+  assert.match(one, /उक्त वाहन को थाना परिसर .* वाहन के दाखिला/);
+  assert.match(generateReport(f.vivran, { ...base, doWapsi: 'हाँ', h3Why: 'लावारिस', h3Count: '12' }, f.keys), /दाखिला 12 अदद लावारिस वाहन[\s\S]*उक्त वाहनों को/);
 });
