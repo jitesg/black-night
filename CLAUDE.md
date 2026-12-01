@@ -279,7 +279,7 @@ detailed working log. Keep the guide up to date when the architecture changes.
   अंतर्गत धारा Z में संपादित की जाएगी। तस्करा अंकित किया गया।" — Z = token `{{dhara~:Sec|Minus|Plus|pre|post}}` (dharaMath `dharaChange` = पूर्व − घटी + बढ़ी;
   removed धारा not found / nothing left / no change → sentence left out). Heading "धारा घटोत्तरी{ व बढ़ोत्तरी}" / "धारा बढ़ोत्तरी". तस्करा — विवेचना में परिवर्तन v9:
   BadhReason / GhatReason → one "आधार लिखें" box `Aadhar` (showIf "doGhat || doBadh" — showIf now takes `||` = OR of `&` groups, formatShowIf.ts), DharaCalc
-  strip (override NewSections), same wording ("मुकदमा उपरोक्त …"), ending "… संपादित की जाएगी। विवरण विवेचना जरिये सीडी प्रेषित है। तस्करा अंकित किया गया।".
+  strip (override NewSections), same wording ("मुकदमा उपरोक्त …"; "अंतर्गत" spelling like वापसी, v10), ending "… संपादित की जाएगी। विवरण विवेचना जरिये सीडी प्रेषित है। तस्करा अंकित किया गया।".
   TickCards draws neighbouring keys with the same `row` side by side. Tests in test_template_adi / test_tick_group (धारा keys now 43).
 - रवानगी रपट नं0 + दिनांक (owner, sample approved; backup docs/format-backups/gd_four_before_rawangi_rapat.json): the 4 GD formats with "रवानाशुदा
   रो0आम तारीखी इमरोजा से बाद" (वापसी उ0नि0 v20, अभियुक्त दाखिला v10, विवेचना में परिवर्तन v8, वापसी व दाखिला वाहन v8) now print "रवानाशुदा रो0आम{ रपट नं0
