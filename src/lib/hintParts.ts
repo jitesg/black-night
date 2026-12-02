@@ -36,3 +36,9 @@ export function tipRepeatsTitle(main: string, title: string): boolean {
   const n = (s: string) => String(s ?? '').replace(/[\s*:।.,()—–-]+/g, '').trim();
   return !!n(main) && n(main) === n(title);
 }
+
+/** "इस दिशा में क्या है (जैसे: साहू रेस्टारेंट)" → label "इस दिशा में क्या है" + grey example "जैसे: साहू रेस्टारेंट" (owner: not twice). Pure. */
+export function splitCellLabel(label: string): { label: string; placeholder: string } {
+  const m = /^(.*?)\s*\((जैसे\s*[:：-][^()]*)\)\s*$/.exec(String(label ?? ''));
+  return m && m[1].trim() ? { label: m[1].trim(), placeholder: m[2].trim() } : { label, placeholder: label };
+}

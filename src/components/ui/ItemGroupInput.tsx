@@ -9,7 +9,7 @@
  * "startEmpty": no card until "+" is pressed (optional lists).
  */
 import { LabelWithHint } from './FieldHintLink';
-import React, { forwardRef, useMemo } from 'react';
+import React, { forwardRef, useMemo, useState } from 'react';
 import { Pressable, Text, TextInput, View, type TextStyle } from 'react-native';
 import { Plus, Trash2 } from 'lucide-react-native';
 import { useColorScheme } from 'nativewind';
@@ -17,6 +17,10 @@ import { T } from '@/lib/typography';
 import { useClearCopy } from '@/components/common/ClearCopyTools';
 import { THEME } from '@/lib/theme';
 import { evalShowIf } from '@/lib/formatShowIf';
+import { useLiveSentence } from '@/components/formats/LiveSentence';
+import type { KeyDefForRender } from '@/lib/templateEngine';
+import { splitCellLabel } from '@/lib/hintParts';
+
 
 export interface ItemColumn {
   key: string;
@@ -97,7 +101,12 @@ export const ItemGroupInput = forwardRef<View, {
   error?: string;
   /** The whole form — 'ref' columns list the rows of another list from it. */
   allValues?: Record<string, string>;
-}>(({ keyName, config, value, onChange, displayLabel, required, error, allValues, hint }, ref) => {
+  /** The form's keys — a typed cell shows its report sentence while focused (टाइप करते समय वाक्य, owner) */
+  allKeys?: KeyDefForRender[];
+  /** Draws a 'choice' column like every other format choice (chips, or a ▾ menu when they don't fit one line) —
+   *  given by input.tsx (FormatKeyDropdownInput), so this file needs no import back into input.tsx */
+  renderChoice?: (p: { label: string; options: string[]; value: string; onPick: (v: string) => void }) => React.ReactNode;
+}>(({ keyName, config, value, onChange, displayLabel, required, error, allValues, hint, allKeys, renderChoice }, ref) => {
   const { colorScheme } = useColorScheme();
   const c = THEME[colorScheme === 'dark' ? 'dark' : 'light'];
   const green = colorScheme === 'dark' ? '#4ADE80' : '#15803D';
@@ -150,6 +159,9 @@ export const ItemGroupInput = forwardRef<View, {
                 </Pressable>
               );
             }
+            if (col.type === 'choice' && col.options?.length && renderChoice) {
+              return <View key={col.key}>{renderChoice({ label: col.label, options: col.options, value: v, onPick: (o) => setCell(i, col.key, o) })}</View>;
+            }
             if (col.type === 'choice' && col.options?.length) {
               return (
                 <View key={col.key} style={{ gap: 6 }}>
@@ -192,7 +204,7 @@ export const ItemGroupInput = forwardRef<View, {
                             accessibilityRole="radio"
                             accessibilityState={{ selected: on }}
                             style={{
-                              paddingHorizontal: 14, paddingVertical: 8, borderRadius: 10,
+                              paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999,
                               borderWidth: on ? 2 : 1, borderColor: on ? green : c.border, backgroundColor: on ? `${green}14` : c.card,
                             }}
                           >
@@ -212,7 +224,12 @@ export const ItemGroupInput = forwardRef<View, {
                 </View>
               );
             }
-            return <ItemTextCell key={col.key} label={col.label} value={v} multiline={col.type === 'multiline'} onChange={(t) => setCell(i, col.key, t)} />;
+            return (
+              <ItemTextCell
+                key={col.key} label={col.label} value={v} multiline={col.type === 'multiline'} onChange={(t) => setCell(i, col.key, t)}
+                keyName={keyName} listJson={value} row={i} col={col.key} allValues={allValues} allKeys={allKeys}
+              />
+            );
           })}
         </View>
       ))}
@@ -235,22 +252,43 @@ export const ItemGroupInput = forwardRef<View, {
 
 ItemGroupInput.displayName = 'ItemGroupInput';
 
-/** One typed cell of a row — with ✕ / 📋 like the other format boxes (owner). */
-function ItemTextCell({ label, value, onChange, multiline }: { label: string; value: string; onChange: (v: string) => void; multiline?: boolean }) {
+/** One typed cell of a row — with ✕ / 📋 like the other format boxes (owner); green border while typing, the "(जैसे: …)" part of
+ *  the label shown only inside the box, and the report sentence above the box while it has focus (owner, sample approved). */
+function ItemTextCell({ label, value, onChange, multiline, keyName, listJson, row, col, allValues, allKeys }: {
+  label: string; value: string; onChange: (v: string) => void; multiline?: boolean;
+  keyName: string; listJson: string; row: number; col: string; allValues?: Record<string, string>; allKeys?: KeyDefForRender[];
+}) {
   const { colorScheme } = useColorScheme();
   const c = THEME[colorScheme === 'dark' ? 'dark' : 'light'];
   const tools = useClearCopy(value, onChange);
+  const [focused, setFocused] = useState(false);
+  const parts = splitCellLabel(label);
+  // the list's JSON with THIS cell's text (the typed value may be one render ahead of listJson)
+  const liveJson = useMemo(() => {
+    try {
+      const rows = JSON.parse(listJson || '[]');
+      if (Array.isArray(rows) && rows[row]) { rows[row] = { ...rows[row], [col]: value }; return JSON.stringify(rows); }
+    } catch { /* keep as is */ }
+    return listJson;
+  }, [listJson, row, col, value]);
+  const cell = useMemo(() => ({ row, col }), [row, col]);
+  const live = useLiveSentence({ key_name: keyName, field_type: 'item_group' }, liveJson, allValues, allKeys, cell);
   return (
     <View style={{ gap: 4 }}>
-      <Text style={{ ...T.caption1, color: c.mutedForeground } as TextStyle}>{label}</Text>
+      <Text style={{ ...T.caption1, color: c.mutedForeground } as TextStyle}>{parts.label}</Text>
+      {live?.aboveBox}
       <View style={{
-        flexDirection: 'row', alignItems: multiline ? 'flex-start' : 'center', borderWidth: 1, borderColor: c.border, borderRadius: 10,
-        paddingLeft: 12, paddingRight: 6, backgroundColor: c.background,
+        flexDirection: 'row', alignItems: multiline ? 'flex-start' : 'center', borderWidth: focused ? 1.5 : 1,
+        borderColor: focused ? c.primary : c.border, borderRadius: 10,
+        paddingLeft: focused ? 11.5 : 12, paddingRight: 6, backgroundColor: c.background,
       }}>
         <TextInput
+          ref={live?.inputRef}
           value={value}
           onChangeText={onChange}
-          placeholder={label}
+          onFocus={() => { setFocused(true); live?.onFocus(); }}
+          onBlur={() => { setFocused(false); live?.onBlur(); }}
+          placeholder={parts.placeholder}
           placeholderTextColor={c.mutedForeground}
           multiline={multiline}
           textAlignVertical={multiline ? 'top' : undefined}

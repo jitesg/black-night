@@ -66,3 +66,25 @@ test('every predefined format: most typed boxes show a sentence', () => {
   assert.ok(found / all > 0.6, `${found}/${all}`);
   console.log(`typed boxes with a sentence on an empty form: ${found}/${all}`);
 });
+
+test('पंक्ति वाली field (owner): a typed cell shows its sentence — निरीक्षण घटना स्थल "दिशा … में …"', async () => {
+  const f = fmt('sys-fmt-cd-nirikshan-ghatnasthal');
+  const keys = f.keys as never[];
+  const vals: Record<string, string> = { Mark: 'A', PLACEOFINCIDENT: 'ग्राम अ', Dirs: JSON.stringify([{ dir: 'उत्तर', what: 'साहू रेस्टारेंट' }, { dir: 'पूर्व', what: '' }]) };
+  const gen = (v: Record<string, string>) => generateReport(f.vivran, v, keys);
+  const r1 = L.buildLivePreview(gen, vals, keys, 'Dirs', { row: 0, col: 'what' });
+  const s1 = L.sentenceSegments(r1!)!.map((s: { t: string; kind: string }) => (s.kind === 'cur' ? `[${s.t}]` : s.t)).join('');
+  assert.match(s1, /घटना स्थल के दिशा उत्तर में \[साहू रेस्टारेंट\], दिशा पूर्व में  स्थित है।/);
+  const r2 = L.buildLivePreview(gen, vals, keys, 'Dirs', { row: 1, col: 'what' });
+  const s2 = L.sentenceSegments(r2!)!.map((s: { t: string; kind: string }) => (s.kind === 'cur' ? `[${s.t}]` : s.t)).join('');
+  assert.match(s2, /दिशा पूर्व में \[______\] स्थित है।/);
+  // bad JSON / missing row → unchanged, no crash
+  assert.equal(L.wrapCell('x', { row: 0, col: 'a' }), 'x');
+  assert.equal(L.wrapCell('[]', { row: 3, col: 'a' }), '[]');
+});
+
+test('cell label: "(जैसे: …)" goes into the box only', async () => {
+  const { splitCellLabel } = await import('../src/lib/hintParts.ts');
+  assert.deepEqual(splitCellLabel('इस दिशा में क्या है (जैसे: साहू रेस्टारेंट)'), { label: 'इस दिशा में क्या है', placeholder: 'जैसे: साहू रेस्टारेंट' });
+  assert.deepEqual(splitCellLabel('मोबाइल (वैकल्पिक)'), { label: 'मोबाइल (वैकल्पिक)', placeholder: 'मोबाइल (वैकल्पिक)' });
+});

@@ -28,12 +28,29 @@ export function isLiveKey(k: LiveKeyDef | null | undefined): boolean {
 const MARKS = /[-]/g;
 const UNIVERSAL = /__FROM_APP_UNIVERSAL_KEYS__/g;
 
-/** Values for the preview run: the current box wrapped (empty → BLANK); other filled typed boxes wrapped too when `others`. */
+/** One typed cell of a row list (item_group): row index + column key. */
+export interface LiveCell { row: number; col: string }
+
+/** The item_group JSON with ONE cell wrapped in the current-box marks (empty → BLANK); bad JSON / no such row → as is. */
+export function wrapCell(json: string, cell: LiveCell): string {
+  try {
+    const rows = JSON.parse(json || '[]');
+    if (!Array.isArray(rows) || !rows[cell.row] || typeof rows[cell.row] !== 'object') return json;
+    const v = String(rows[cell.row][cell.col] ?? '');
+    const next = rows.map((r: Record<string, unknown>, i: number) => (i === cell.row ? { ...r, [cell.col]: CUR_OPEN + (v.trim() ? v : BLANK) + CUR_CLOSE } : r));
+    return JSON.stringify(next);
+  } catch { return json; }
+}
+
+/** Values for the preview run: the current box wrapped (empty → BLANK); other filled typed boxes wrapped too when `others`.
+ *  `cell` = the current box is one cell of the row list `current` (owner: पंक्ति वाली field). */
 export function wrapValues(
-  values: Record<string, string>, keys: LiveKeyDef[], current: string, others: boolean,
+  values: Record<string, string>, keys: LiveKeyDef[], current: string, others: boolean, cell?: LiveCell,
 ): Record<string, string> {
   const out: Record<string, string> = { ...values };
+  if (cell) out[current] = wrapCell(String(values[current] ?? ''), cell);
   for (const k of keys) {
+    if (cell && k.key_name === current) continue;
     if (!isLiveKey(k)) continue;
     const v = String(values[k.key_name] ?? '');
     if (k.key_name === current) out[k.key_name] = CUR_OPEN + (v.trim() ? v : BLANK) + CUR_CLOSE;
@@ -111,11 +128,11 @@ function clean(report: string): string {
  */
 export function buildLivePreview(
   generate: (vals: Record<string, string>) => string,
-  values: Record<string, string>, keys: LiveKeyDef[], current: string,
+  values: Record<string, string>, keys: LiveKeyDef[], current: string, cell?: LiveCell,
 ): string | null {
   for (const others of [true, false]) {
     try {
-      const r = generate(wrapValues(values, keys, current, others));
+      const r = generate(wrapValues(values, keys, current, others, cell));
       if (r.includes(CUR_OPEN)) return r;
     } catch { /* try the plainer run */ }
   }

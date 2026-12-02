@@ -19,7 +19,7 @@ import { NAV_BAR_INSET } from '@/lib/navBarInset';
 import { generateReport, type KeyDefForRender } from '@/lib/templateEngine';
 import { htmlToPlainText } from '@/lib/stringUtils';
 import {
-  BLANK, buildLivePreview, fullSegments, isLiveKey, sentenceSegments, type LiveKeyDef, type Seg,
+  BLANK, buildLivePreview, fullSegments, isLiveKey, sentenceSegments, type LiveCell, type LiveKeyDef, type Seg,
 } from '@/lib/liveSentence';
 
 // ── context: the format being filled ─────────────────────────────────────────────────────────────
@@ -45,12 +45,14 @@ const DARK = { stripBg: '#16261D', stripBd: '#2F4A3A', green: '#4ADE80', hl: '#8
 const PAPER = { hl: '#FEF08A', blank: '#B45309', fill: '#DCFCE7', text: '#111111' };
 
 /** Report text for the preview (user formats are editor HTML). */
-function previewReport(lt: LiveTemplate, values: Record<string, string>, keys: KeyDefForRender[], current: string): string | null {
+function previewReport(
+  lt: LiveTemplate, values: Record<string, string>, keys: KeyDefForRender[], current: string, cell?: LiveCell,
+): string | null {
   const merged = { ...values, ...(lt.extra ?? {}) };
   return buildLivePreview((v) => {
     const r = generateReport(lt.template, v, keys);
     return /<[a-z][^>]*>/i.test(r) ? htmlToPlainText(r) : r;
-  }, merged, keys as LiveKeyDef[], current);
+  }, merged, keys as LiveKeyDef[], current, cell);
 }
 
 // ── hook used by FormatKeyField ──────────────────────────────────────────────────────────────────
@@ -67,9 +69,13 @@ export interface LiveSentenceBinding {
 
 export function useLiveSentence(
   keyDef: LiveKeyDef, value: string, allValues?: Record<string, string>, allKeys?: KeyDefForRender[],
+  /** a typed cell of a row list (item_group): `value` = the whole list JSON, this cell is the one shown */
+  cell?: LiveCell,
 ): LiveSentenceBinding | null {
   const lt = useContext(LiveTemplateContext);
-  const enabled = !!lt && !!allValues && !!allKeys && isLiveKey(keyDef);
+  const enabled = !!lt && !!allValues && !!allKeys && (cell ? keyDef.field_type === 'item_group' : isLiveKey(keyDef));
+  const cellRow = cell?.row ?? -1;
+  const cellCol = cell?.col ?? '';
   const [focused, setFocused] = useState(false);
   const [full, setFull] = useState(false);
   const [report, setReport] = useState<string | null | undefined>(undefined);
@@ -83,11 +89,12 @@ export function useLiveSentence(
     if (!active || !lt || !allKeys) return;
     const vals = { ...(allValues ?? {}), [keyDef.key_name]: value };
     const t = setTimeout(() => {
-      try { setReport(previewReport(lt, vals, allKeys, keyDef.key_name)); } catch { setReport(null); }
+      const c = cellRow >= 0 ? { row: cellRow, col: cellCol } : undefined;
+      try { setReport(previewReport(lt, vals, allKeys, keyDef.key_name, c)); } catch { setReport(null); }
     }, report === undefined ? 0 : 150);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `report` only picks the first delay
-  }, [active, lt, allKeys, allValues, keyDef.key_name, value]);
+  }, [active, lt, allKeys, allValues, keyDef.key_name, value, cellRow, cellCol]);
 
   const onFocus = useCallback(() => {
     if (blurTimer.current) clearTimeout(blurTimer.current);

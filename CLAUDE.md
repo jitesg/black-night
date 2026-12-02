@@ -819,6 +819,11 @@ detailed working log. Keep the guide up to date when the architecture changes.
   (template, title, extra = workspace pills) in formats/fill, प्रार्थना पत्र + न्यायालय fill-format and the केस डायरी कार्यवाही panel; `useLiveSentence`
   in FormatKeyField (input.tsx) → Input `aboveBox` slot + ref / onFocus / onBlur (wrappers FormatCase/Court/SewaInput get `live`). Report rebuilt
   150 ms after typing stops. Box not in the report yet (a choice / list hides it) → muted note instead of a sentence.
+- पंक्ति वाली field (item_group) cells (owner, sample approved; every format): a 'choice' column = the usual format choice (input.tsx passes
+  `renderChoice` → FormatKeyDropdownInput: compact pills, or the ▾ menu when they don't fit one line — e.g. निरीक्षण घटना स्थल's 8 दिशाएँ; was big
+  10-radius boxes on 3 lines); 'ref' chips = pills; text cells (`ItemTextCell`): label without "(जैसे: …)" — that part is the grey placeholder only
+  (`splitCellLabel`, hintParts.ts), green THEME primary border while focused, and the live report sentence above the box — `useLiveSentence(…, cell)`
+  with `{row, col}` (liveSentence.ts `wrapCell` / `wrapValues(…, cell)` wrap just that cell; ItemGroupInput gets `allKeys`). Tests in test_live_sentence.ts.
 - Format tick look (owner, design B): `FormatKeyCheckboxInput` = a row with title + small ⓘ (`HintLink iconOnly`) and a muted note under it
   (`splitTickLabel`: text before the first ":" / "—" / "(…)" = title, never inside a quote), on / off switch on the right; no bold green label /
   thick border any more. Value unchanged.

@@ -708,6 +708,17 @@ const FormatKeyField = forwardRef<View, FormatKeyInputProps>(
           required={required}
           error={error}
           allValues={allValues}
+          allKeys={allKeys}
+          renderChoice={({ label, options, value: cv, onPick }) => (
+            <FormatKeyDropdownInput
+              keyName={`${keyDef.key_name}.cell`}
+              options={options.map((o) => ({ value: o, label: o }))}
+              value={cv}
+              onChange={(_k, v) => onPick(v)}
+              displayLabel={label}
+              required={false}
+            />
+          )}
         />
       );
     }
