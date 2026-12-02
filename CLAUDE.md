@@ -111,6 +111,13 @@ detailed working log. Keep the guide up to date when the architecture changes.
   हफ़्ते · आज n, आज की GD) in SummaryBento. No number is shown twice.
   Gradient tiles (owner's build 47 bug): never size an Svg with "100%" inside a tile on Android — it drew a fixed default box (colour only
   top-left, white text lost). Tile measures itself (onLayout) and draws the Svg at that pixel size, with backgroundColor = the first colour meanwhile.
+- Home "स्मरणपत्र" (owner, sample approved): `components/home/ReminderCard.tsx` (both home layouts; old ReminderRow gone) — groups "⚠ समय निकला · n"
+  (EVERY overdue न्यायालय / प्रार्थना पत्र paper, oldest first — dashboardRepo was `days >= -1`, so a paper 2+ days late vanished from home) and
+  "📅 आने वाले · n" (today … 14 days); row = module tile न्या / प्रा (PP blue), type bold · reference · "अंतिम तिथि dd/mm/yyyy", chip red "n दिन ऊपर" /
+  amber "आज" / blue "n दिन बाकी"; max 6 rows, "सब देखें ›" + "+n और …" → सूचनाएँ. ReminderItem got kind / ref / deadline; court reference =
+  `courtRef` (court name → वाद सं0 → मु0अ0सं0 → title; none → no "— —", title = type only — also in the overdue list). PendingTaskTool takes
+  only daysLeft ≥ 0 from reminders (overdue come from dash.overdue). i18n home.daysOver / daysLeftShort / lastDate / seeAllShort /
+  reminderOverdue / reminderUpcoming / moreRemindersSeeAll.
 - Home bell → `(app)/notifications.tsx` (सूचनाएँ): cards `components/notifications/NoticeItem.tsx` (icon tile, title + time, body, extras: progress / meta / action from the card) built live from `src/lib/noticeCards.ts` (pure; केस डायरी लंबित,
   न्यायालय/प्रार्थना पत्र overdue or due in 3 days, reminders due today/missed; tests `scripts/test_notice_cards.ts`),
   data via `src/lib/db/noticeRepo.ts`; bell badge = `noticeBadgeCount`.

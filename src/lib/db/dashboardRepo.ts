@@ -124,6 +124,10 @@ export interface ReminderItem {
   daysLeft: number;     // 0 = due today, >0 = upcoming, <0 = overdue
   route: string;
   color: string;
+  /** home स्मरणपत्र row (owner): type word (bold line), the paper's own reference ('' = none) and the deadline YYYY-MM-DD */
+  kind?: string;
+  ref?: string;
+  deadline?: string;
 }
 
 export interface OverdueItem {
@@ -310,19 +314,31 @@ export async function loadDashboardData(opts?: { home?: boolean }): Promise<Dash
     const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(v ?? '');
     return m ? `${m[3]}/${m[2]}/${m[1]}` : (v || '—');
   };
+  /** a court paper's reference (owner: no "— —"): court name → वाद सं0 → मु0अ0सं0 → title, else '' */
+  const courtRef = (d: { court_name?: string | null; vad_sankhya?: string | null; fir_number?: string | null; fir_year?: string | number | null; document_title?: string | null }) =>
+    String(d.court_name || '').trim()
+    || (d.vad_sankhya ? i18n.t('home.activity.vad', { no: d.vad_sankhya }) : '')
+    || (d.fir_number ? i18n.t('home.activity.fir', { no: `${d.fir_number}${d.fir_year ? `/${d.fir_year}` : ''}` }) : '')
+    || String(d.document_title || '').trim();
+  const withRef = (kind: string, ref: string) => (ref ? `${kind} — ${ref}` : kind);
+  const ppRef = (m: string | null | undefined) => htmlToPlainText(m).replace(/\s+/g, ' ').trim();
   const reminders: ReminderItem[] = [];
 
   for (const doc of nyayalayDocs) {
     if (doc.status === 'Finished') continue;
     const days = nylDaysUntilDeadline(doc.deadline_date, doc.status);
-    if (days >= -1 && days <= 14) {
+    // every overdue paper too (owner: one 2+ days late vanished from home — was days >= -1)
+    if (days <= 14) {
+      const kind = courtTypeHi(doc.doc_type);
+      const ref = courtRef(doc);
       reminders.push({
         id: doc.id,
         module: 'Nyayalay',
-        title: `${courtTypeHi(doc.doc_type)} — ${doc.court_name || doc.vad_sankhya || doc.document_title || '—'}`,
+        title: withRef(kind, ref),
         daysLeft: days,
         route: `/(app)/nyayalay/${doc.id}`,
         color: MODULE_COLORS.Nyayalay,
+        kind, ref, deadline: doc.deadline_date ?? '',
       });
     }
   }
@@ -331,14 +347,16 @@ export async function loadDashboardData(opts?: { home?: boolean }): Promise<Dash
     if (pp.status !== 'Pending') continue;
     // every प्रार्थना पत्र type (owner; was only बीट सूचना / NCR — the 🔔 list already had all)
     const days = ppDaysUntilDeadline(pp.deadline_date, pp.status);
-    if (days >= -1 && days <= 14) {
+    if (days <= 14) {
+      const ref = ppRef(pp.matter);
       reminders.push({
         id: pp.id,
         module: 'Prarthna Patra',
-        title: `${pp.petition_type} — ${matterLine(pp.matter)}`,
+        title: withRef(pp.petition_type, ref),
         daysLeft: days,
         route: `/(app)/prarthna-patra/${pp.id}`,
         color: MODULE_COLORS['Prarthna Patra'],
+        kind: pp.petition_type, ref, deadline: pp.deadline_date ?? '',
       });
     }
   }
@@ -355,7 +373,7 @@ export async function loadDashboardData(opts?: { home?: boolean }): Promise<Dash
       overdue.push({
         id: doc.id,
         module: 'Nyayalay',
-        title: `${courtTypeHi(doc.doc_type)} — ${doc.court_name || doc.vad_sankhya || doc.document_title || '—'}`,
+        title: withRef(courtTypeHi(doc.doc_type), courtRef(doc)),
         daysOverdue: Math.abs(days),
         route: `/(app)/nyayalay/${doc.id}`,
         color: MODULE_COLORS.Nyayalay,
@@ -371,7 +389,7 @@ export async function loadDashboardData(opts?: { home?: boolean }): Promise<Dash
       overdue.push({
         id: pp.id,
         module: 'Prarthna Patra',
-        title: `${pp.petition_type} — ${matterLine(pp.matter)}`,
+        title: withRef(pp.petition_type, ppRef(pp.matter)),
         daysOverdue: Math.abs(days),
         route: `/(app)/prarthna-patra/${pp.id}`,
         color: MODULE_COLORS['Prarthna Patra'],

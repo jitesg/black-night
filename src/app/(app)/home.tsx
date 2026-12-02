@@ -16,14 +16,14 @@ import { useTranslation } from 'react-i18next';
 import {
   BookOpen, FileText,
   BookMarked, ShieldAlert, Scroll, Scale,
-  Bell, Clock,
+  Clock,
   CalendarDays, Zap,
   ChevronRight,
 } from 'lucide-react-native';
 import { useWorkspace } from '@/context/WorkspaceContext';
 import {
   loadDashboardData, universalSearch, SEARCH_MAX_PER_MODULE,
-  type DashboardData, type ReminderItem,
+  type DashboardData,
   type RecentActivity, type UniversalSearchItem,
 } from '@/lib/db/dashboardRepo';
 import { AppDrawer } from '@/components/common/AppDrawer';
@@ -34,10 +34,11 @@ import { warmKnowledgeSearch } from '@/lib/db/knowledgeRepo';
 import { perfMarkOnce, perfSet } from '@/lib/perfLog';
 import { SearchBar } from '@/components/SearchBar';
 import { HighlightText } from '@/components/HighlightText';
-import { SectionHeader, StatusChip, EmptyState, SkeletonList } from '@/components/ui/ds';
+import { SectionHeader, EmptyState, SkeletonList } from '@/components/ui/ds';
 import { Pill } from '@/components/ui/ds/Pill';
 import { SummaryBento } from '@/components/home/SummaryBento';
 import { ProductivityCard } from '@/components/home/ProductivityCard';
+import { ReminderCard } from '@/components/home/ReminderCard';
 
 // ── Semantic colour aliases — Trust Green palette ─────────────────────────────
 const C_FIXED = {
@@ -118,38 +119,6 @@ const HI_MONTHS = ['जनवरी', 'फ़रवरी', 'मार्च', '
 function heroDate(d: Date, en: boolean): string {
   if (en) return d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   return `${HI_DAYS[d.getDay()]}, ${d.getDate()} ${HI_MONTHS[d.getMonth()]} ${d.getFullYear()}`;
-}
-
-// ── ReminderRow ──────────────────────────────────────────────────────────────
-
-function ReminderRow({ item }: { item: ReminderItem }) {
-  const { t } = useTranslation();
-  const C = usePalette();
-  const isOverdue = item.daysLeft < 0;
-  const isToday   = item.daysLeft === 0;
-  const variant   = isOverdue ? 'error' : isToday ? 'warning' : 'neutral';
-  const badge     = isOverdue
-    // the texts say "{{days}} दिन …" — pass `days` (was `count`, so "{{days}}" showed on screen — owner)
-    ? t('home.daysLate', { days: Math.abs(item.daysLeft) })
-    : isToday
-    ? t('home.today')
-    : t('home.daysRemaining', { days: item.daysLeft });
-  return (
-    <Pressable
-      onPress={() => router.push(item.route as never)}
-      className="flex-row items-center gap-3 py-3 active:opacity-70"
-      style={{ borderBottomWidth: 1, borderBottomColor: C.divider }}
-    >
-      <View style={{ flex: 1 }}>
-        <Text style={{ ...T.footnote, fontWeight: '600', color: C.text }} numberOfLines={1}>
-          {item.title}
-        </Text>
-        <Text style={{ ...T.caption1, color: C.textMuted, marginTop: 2 }}>{/* module key stays English (colours / grouping); the word follows the app language (owner) */}
-          {t(`home.reminderModule.${item.module}`, { defaultValue: item.module })}</Text>
-      </View>
-      <StatusChip label={badge} variant={variant} />
-    </Pressable>
-  );
 }
 
 // ── ContinueRow ──────────────────────────────────────────────────────────────
@@ -631,28 +600,8 @@ export default function HomeScreen() {
             </View>
           )}
 
-          {/* ── Upcoming Reminders ── */}
-          {reminders.length > 0 && (
-            <View style={{ gap: 10 }}>
-              <SectionHeader title={t('home.reminders')} icon={<Bell size={13} color={C.textMuted} />} />
-              <View
-                className="shadow-sm shadow-black/5"
-                style={{
-                  backgroundColor: C.surface, borderRadius: 20,
-                  paddingHorizontal: 16, borderCurve: 'continuous',
-                } as object}
-              >
-                {reminders.slice(0, 6).map((r) => <ReminderRow key={r.id} item={r} />)}
-                {reminders.length > 6 ? (
-                  <View style={{ paddingVertical: 12, alignItems: 'center' }}>
-                    <Text style={{ ...T.caption1, fontWeight: '600', color: C.action }}>
-                      {t('home.moreReminders', { count: reminders.length - 6 })}
-                    </Text>
-                  </View>
-                ) : null}
-              </View>
-            </View>
-          )}
+          {/* ── Upcoming Reminders (owner: groups समय निकला / आने वाले — components/home/ReminderCard) ── */}
+          <ReminderCard reminders={reminders} />
 
               </View>
             </View>
@@ -721,28 +670,8 @@ export default function HomeScreen() {
             </View>
           )}
 
-          {/* ── Upcoming Reminders ── */}
-          {reminders.length > 0 && (
-            <View style={{ gap: 10 }}>
-              <SectionHeader title={t('home.reminders')} icon={<Bell size={13} color={C.textMuted} />} />
-              <View
-                className="shadow-sm shadow-black/5"
-                style={{
-                  backgroundColor: C.surface, borderRadius: 20,
-                  paddingHorizontal: 16, borderCurve: 'continuous',
-                } as object}
-              >
-                {reminders.slice(0, 6).map((r) => <ReminderRow key={r.id} item={r} />)}
-                {reminders.length > 6 ? (
-                  <View style={{ paddingVertical: 12, alignItems: 'center' }}>
-                    <Text style={{ ...T.caption1, fontWeight: '600', color: C.action }}>
-                      {t('home.moreReminders', { count: reminders.length - 6 })}
-                    </Text>
-                  </View>
-                ) : null}
-              </View>
-            </View>
-          )}
+          {/* ── Upcoming Reminders (owner: groups समय निकला / आने वाले — components/home/ReminderCard) ── */}
+          <ReminderCard reminders={reminders} />
 
             </>
           )}

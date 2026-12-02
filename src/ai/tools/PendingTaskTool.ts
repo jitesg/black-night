@@ -53,7 +53,7 @@ export const PendingTaskTool: AITool<PendingTaskInput, PendingTaskOutput> = {
         })
       );
       // ReminderItem: { id, module, title, daysLeft, route, color } — no .detail
-      (dash.reminders ?? []).slice(0, 5).forEach((item) =>
+      (dash.reminders ?? []).filter((r) => r.daysLeft >= 0).slice(0, 5).forEach((item) =>
         tasks.push({
           module: item.module,
           title: item.title,
