@@ -1166,6 +1166,13 @@ detailed working log. Keep the guide up to date when the architecture changes.
     (timeline). Item card crime types (owner's bug: raw ids "culpable_homicide:" + "(कोई भी उप-प्रकार)" on 20+ lines; design B approved): "🔗 NN अपराध
     प्रकारों में" + short-name pills (`CRIME_SHORT` / `crimeShortName` in crimeTypeGrid.ts, full name as fallback) in 2 equal columns (width 49%, emoji +
     one-line name), first 6 + "+n और ▾" / "कम दिखाएँ ▴" (`itemCrimePills`), every type → "🌐 सभी अपराध प्रकार"; links unchanged. Tests in test_knowledge_visits.ts.
+    NOW (owner, sample of 8 ideas approved): the 30-tile grid is gone → a ▾ dropdown "🔎 अपराध प्रकार: <type> · n" (AppSheet with search, rows
+    grouped शरीर सम्बन्धी / महिला व बच्चे / सम्पत्ति / विशेष अधिनियम व अन्य / अन्य — `CRIME_GROUPS`, `groupCrimes`) + priority pills सभी / 🔴 अनिवार्य /
+    🟠 परिस्थिति अनुसार / 🔵 सुझाव with counts (filter), both fixed under the search box. A chosen type → phase heads ① प्रारम्भिक कार्यवाही ② विवेचना
+    ③ समापन ④ अन्य काम (no phase = old library items, अनिवार्य first) with their own step numbers (`checklistRows`; playbook order = sort_order).
+    Card: left strip + badge by priority (red / amber / blue, dark shades), "⚖️ <legal_basis>" chip, "⚠ कब: <condition_note>", description 2 lines +
+    "और पढ़ें ▾" (> 80 letters), "📄 प्रारूप भरें · <name>" (`stepFormatOf`: own auto_generate_format_id, else `STEP_FORMATS` by step_code → formats/fill),
+    crime pills only while no type is chosen. Rules pure `src/lib/knowledge/checklistView.ts` (tests scripts/test_checklist_view.ts).
     जाँच गाइड home: the 4 section cards = 2×2 tiles + a "अपराध प्रकार से चेकलिस्ट" row. फर्द ज्ञान list unchanged (already this card style).
   8 परिपत्र / पुलिस प्रारूप (`knowledge/list.tsx`): FlatList rows = `GroupRow` (`src/lib/knowledge/knowledgeGroups.ts`): परिपत्र newest first in month
     groups (`circularRows`; date = seed last_updated = the circular's date, user rows → created_at; "तारीख नहीं" last), card line "📅 13 जन0 2013" +

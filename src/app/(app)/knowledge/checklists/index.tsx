@@ -1,11 +1,11 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import {
-  ActivityIndicator, FlatList, Pressable, Text, View,
+  ActivityIndicator, FlatList, Pressable, ScrollView, Text, TextInput, View,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
-import { ClipboardList, Edit2, Plus, Trash2 } from 'lucide-react-native';
+import { ChevronDown, ClipboardList, Edit2, Plus, Trash2, X } from 'lucide-react-native';
 import { useColorScheme } from 'nativewind';
 import { THEME } from '@/lib/theme';
 import { SearchBar } from '@/components/SearchBar';
@@ -25,25 +25,48 @@ import { matchesQuery } from '@/lib/searchUtils';
 import { crimeTypeLabel, getFlatCrimeTypes } from '@/lib/db/checklistRepo';
 import { crimeEmoji, crimeShortName, crimeTypeCounts, itemCrimePills, itemsOfCrime } from '@/lib/knowledge/crimeTypeGrid';
 import { tsToDmy } from '@/lib/dateDisplay';
+import { AppSheet } from '@/components/common/AppSheet';
+import {
+  PRIORITY_KINDS, PRIORITY_LABEL, checklistRows, groupCrimes, priorityCounts, priorityOf, stepFormatOf,
+  type ChecklistRow, type PriorityKind,
+} from '@/lib/knowledge/checklistView';
 
 const COLOR = '#0891B2';
+// Priority colours (strip, badge, pills) — light / dark.
+const PRIORITY_LIGHT: Record<PriorityKind, string> = { MANDATORY: '#DC2626', CONDITIONAL: '#D97706', RECOMMENDED: '#2563EB' };
+const PRIORITY_DARK: Record<PriorityKind, string> = { MANDATORY: '#F87171', CONDITIONAL: '#FBBF24', RECOMMENDED: '#60A5FA' };
+const PRIORITY_EMOJI: Record<PriorityKind, string> = { MANDATORY: '🔴', CONDITIONAL: '🟠', RECOMMENDED: '🔵' };
+/** description longer than this gets "और पढ़ें" (2 lines ≈ 80 letters on a phone) */
+const DESC_MORE_AT = 80;
 
 const SOURCE_FILTERS = ['All', 'System', 'User'] as const;
 type SourceFilter = (typeof SOURCE_FILTERS)[number];
 
 // ─── Item card ─────────────────────────────────────────────────────────────────
+// Owner (sample of 8 ideas approved): priority strip on the left + badge, ⚖️ धारा chip, "⚠ कब:" line, 2-line description with
+// "और पढ़ें ▾", "📄 प्रारूप भरें" when the step has a format; crime-type pills only while no crime type is chosen.
 function ItemCard({
-  item, query, onEdit, onDelete,
+  item, query, hideCrimes, onEdit, onDelete,
 }: {
   item: ChecklistItemM2M;
   query: string;
+  hideCrimes: boolean;
   onEdit: () => void;
   onDelete: () => void;
 }) {
   const { colorScheme } = useColorScheme();
-  const C = colorScheme === 'dark' ? THEME.dark : THEME.light;
-  const COLOR = colorScheme === 'dark' ? '#22D3EE' : '#0891B2';
+  const dark = colorScheme === 'dark';
+  const C = dark ? THEME.dark : THEME.light;
+  const COLOR = dark ? '#22D3EE' : '#0891B2';
+  const P = dark ? PRIORITY_DARK : PRIORITY_LIGHT;
   const isSystem = item.source === 'system';
+  const pri = priorityOf(item.priority);
+  const priColor = pri ? P[pri] : C.border;
+  const cond = String(item.condition_note ?? '').trim();
+  const law = String(item.legal_basis ?? '').trim();
+  const desc = String(item.brief_description ?? '').trim();
+  const fmt = stepFormatOf(item);
+  const [descOpen, setDescOpen] = useState(false);
   // Group pairs by crime_type for compact display
   const grouped = item.pairs.reduce<Record<string, string[]>>((acc, p) => {
     if (!acc[p.crimeType]) acc[p.crimeType] = [];
@@ -58,22 +81,25 @@ function ItemCard({
 
   return (
     <View
-      className="bg-card border border-border rounded-2xl p-4 gap-3"
-      style={{ borderCurve: 'continuous' }}
+      className="bg-card border border-border rounded-2xl"
+      style={{ borderCurve: 'continuous', borderLeftWidth: 4, borderLeftColor: priColor, paddingVertical: 12, paddingRight: 14, paddingLeft: 12, gap: 8 }}
     >
       <View className="flex-row items-start gap-3">
-        <View
-          className="w-9 h-9 rounded-xl items-center justify-center mt-0.5"
-          style={{ backgroundColor: `${COLOR}15` }}
-        >
-          <ClipboardList size={16} color={COLOR} />
-        </View>
-        <View className="flex-1" style={{ minWidth: 0 }}>
-          <HighlightText text={item.task_name} query={query} style={{ fontSize: 14, fontWeight: '600', lineHeight: 20 }} numberOfLines={2} />
-          {item.brief_description ? (
-            <Text className="text-xs text-muted-foreground leading-4 mt-0.5" numberOfLines={2}>
-              {item.brief_description}
-            </Text>
+        <View className="flex-1" style={{ minWidth: 0, gap: 5 }}>
+          <HighlightText text={item.task_name} query={query} style={{ fontSize: 14.5, fontWeight: '700', lineHeight: 21 }} numberOfLines={2} />
+          {(pri || law) ? (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+              {pri ? (
+                <View style={{ borderRadius: 999, paddingHorizontal: 8, paddingVertical: 1, backgroundColor: `${P[pri]}22` }}>
+                  <Text style={{ fontSize: 11, fontWeight: '800', color: P[pri] }}>{PRIORITY_LABEL[pri]}</Text>
+                </View>
+              ) : null}
+              {law ? (
+                <View style={{ borderRadius: 999, paddingHorizontal: 8, paddingVertical: 1, borderWidth: 1, borderColor: C.border }}>
+                  <Text style={{ fontSize: 11, fontWeight: '700', color: C.mutedForeground }}>{`⚖️ ${law}`}</Text>
+                </View>
+              ) : null}
+            </View>
           ) : null}
         </View>
         {!isSystem && (
@@ -98,8 +124,35 @@ function ItemCard({
         )}
       </View>
 
-      {/* Linked crime types (owner, design B): short names in 2 equal columns, first 6 + "+n और ▾" */}
-      {crimeTypes.length > 0 && (
+      {cond ? (
+        <View style={{ borderRadius: 8, paddingHorizontal: 9, paddingVertical: 5, backgroundColor: `${P.CONDITIONAL}22` }}>
+          <Text style={{ fontSize: 12.5, fontWeight: '700', color: P.CONDITIONAL }}>{`⚠ कब: ${cond}`}</Text>
+        </View>
+      ) : null}
+
+      {desc ? (
+        <View>
+          <Text className="text-muted-foreground" style={{ fontSize: 13, lineHeight: 20 }} numberOfLines={descOpen ? undefined : 2}>{desc}</Text>
+          {desc.length > DESC_MORE_AT ? (
+            <Pressable onPress={() => setDescOpen((v) => !v)} hitSlop={{ top: 6, bottom: 6 }} style={{ alignSelf: 'flex-start', marginTop: 2 }}>
+              <Text style={{ fontSize: 12, fontWeight: '800', color: COLOR }}>{descOpen ? 'कम दिखाएँ ▴' : 'और पढ़ें ▾'}</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
+
+      {fmt ? (
+        <Pressable
+          onPress={() => router.push(`/(app)/formats/fill?formatId=${encodeURIComponent(fmt.id)}` as never)}
+          accessibilityRole="button"
+          style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: C.primary, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6 }}
+        >
+          <Text style={{ fontSize: 12.5, fontWeight: '800', color: C.primary }}>{fmt.label ? `📄 प्रारूप भरें · ${fmt.label}` : '📄 प्रारूप भरें'}</Text>
+        </Pressable>
+      ) : null}
+
+      {/* Linked crime types (owner, design B): short names in 2 equal columns, first 6 + "+n और ▾" — hidden while one type is chosen */}
+      {!hideCrimes && crimeTypes.length > 0 && (
         <View style={{ gap: 6 }}>
           <Text className="text-muted-foreground" style={{ fontSize: 11.5, fontWeight: '700' }}>
             {`🔗 ${String(crimeTypes.length).padStart(2, '0')} अपराध प्रकारों में`}
@@ -165,6 +218,9 @@ export default function ChecklistsIndexScreen() {
   const [deleteTarget, setDeleteTarget] = useState<ChecklistItemM2M | null>(null);
   // अपराध प्रकार grid (owner, ज्ञानकोष new layout part 7): one type → only its items, shown as numbered steps
   const [crime, setCrime] = useState<string | null>(null);
+  const [prioFilter, setPrioFilter] = useState<PriorityKind | ''>('');
+  const [crimeSheet, setCrimeSheet] = useState(false);
+  const [crimeQuery, setCrimeQuery] = useState('');
   const crimes = useMemo(() => crimeTypeCounts(allItems), [allItems]);
   const shown = useMemo(() => itemsOfCrime(filtered, crime), [filtered, crime]);
 
@@ -223,23 +279,41 @@ export default function ChecklistsIndexScreen() {
     setDeleteTarget(null);
   };
 
+  // Rows: a chosen crime → phase heads ① ② ③ ④ + numbered steps; priority pill filter on top (owner's sample).
+  const rows = useMemo(() => checklistRows(shown, crime, prioFilter), [shown, crime, prioFilter]);
+  const prioCounts = useMemo(() => priorityCounts(shown), [shown]);
+  const crimeTotal = (id: string | null) => (id ? crimes.find((c) => c.id === id)?.count ?? 0 : allItems.length);
+
   const renderItem = useCallback(
-    ({ item, index }: { item: ChecklistItemM2M; index: number }) => {
+    ({ item: row }: { item: ChecklistRow<ChecklistItemM2M> }) => {
+      if (row.kind === 'head') {
+        return (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 }}>
+            <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: COLOR, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ fontSize: 13, fontWeight: '800', color: '#FFFFFF' }}>{row.num}</Text>
+            </View>
+            <Text style={{ flex: 1, fontSize: 14.5, fontWeight: '800', color: C.foreground }}>{row.title}</Text>
+            <Text style={{ fontSize: 12, fontWeight: '600', color: C.mutedForeground }}>{`${row.count} काम`}</Text>
+          </View>
+        );
+      }
+      const item = row.item;
       const card = (
         <ItemCard
           item={item}
           query={query}
+          hideCrimes={!!crime}
           onEdit={() => router.push(`/(app)/knowledge/checklists/add-checklist?editId=${item.id}` as never)}
           onDelete={() => setDeleteTarget(item)}
         />
       );
-      if (!crime) return card;
-      // timeline: step number + line down to the next step
+      if (!row.step) return card;
+      // timeline: step number (inside its phase) + line down to the next step
       return (
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <View style={{ alignItems: 'center', width: 28 }}>
-            <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: COLOR, alignItems: 'center', justifyContent: 'center', marginTop: 12 }}>
-              <Text style={{ fontSize: 12, fontWeight: '800', color: '#FFFFFF' }}>{index + 1}</Text>
+            <View style={{ width: 26, height: 26, borderRadius: 13, borderWidth: 2, borderColor: COLOR, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center', marginTop: 12 }}>
+              <Text style={{ fontSize: 11.5, fontWeight: '800', color: COLOR }}>{row.step}</Text>
             </View>
             <View style={{ flex: 1, width: 2, backgroundColor: C.border, marginTop: 4, marginBottom: -16 }} />
           </View>
@@ -247,38 +321,78 @@ export default function ChecklistsIndexScreen() {
         </View>
       );
     },
-    [query, crime, COLOR, C.border]
+    [query, crime, COLOR, C.border, C.card, C.foreground, C.mutedForeground]
   );
 
-  const crimeGrid = crimes.length ? (
-    <View style={{ gap: 8, marginBottom: 4 }}>
-      <Text style={{ fontSize: 12, fontWeight: '800', letterSpacing: 0.4, color: C.mutedForeground }}>🔎 अपराध प्रकार चुनें</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {[{ id: '', count: allItems.length }, ...crimes].map((c) => {
-          const on = (crime ?? '') === c.id;
-          const label = c.id ? crimeTypeLabel(c.id) : 'सभी';
-          return (
-            <Pressable
-              key={c.id || 'all'}
-              onPress={() => setCrime(c.id || null)}
-              accessibilityRole="button"
-              accessibilityState={{ selected: on }}
-              accessibilityLabel={label}
-              style={{ width: '31.5%', alignItems: 'center', gap: 2, paddingVertical: 9, paddingHorizontal: 4, borderRadius: 14, borderWidth: 1,
-                borderColor: on ? COLOR : C.border, backgroundColor: on ? `${COLOR}1A` : C.card }}
-            >
-              <Text style={{ fontSize: 18 }}>{c.id ? crimeEmoji(c.id) : '📋'}</Text>
-              <Text numberOfLines={2} style={{ fontSize: 11.5, fontWeight: '700', textAlign: 'center', color: on ? COLOR : C.foreground }}>{label}</Text>
-              <Text style={{ fontSize: 10.5, color: C.mutedForeground }}>{c.count}</Text>
+  const P = colorScheme === 'dark' ? PRIORITY_DARK : PRIORITY_LIGHT;
+  const pill = (key: string, label: string, n: number, on: boolean, color: string, onPress: () => void) => (
+    <Pressable
+      key={key}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected: on }}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, borderWidth: 1, paddingHorizontal: 11, paddingVertical: 5,
+        borderColor: on ? color : C.border, backgroundColor: on ? `${color}1F` : C.card }}
+    >
+      <Text numberOfLines={1} style={{ fontSize: 12.5, fontWeight: '700', color: on ? color : C.foreground }}>{label}</Text>
+      <Text style={{ fontSize: 12.5, fontWeight: '800', color: on ? color : C.mutedForeground }}>{n}</Text>
+    </Pressable>
+  );
+
+  // Sticky part under the search box: crime dropdown (owner chose C) + priority pills.
+  const stickyControls = (
+    <View style={{ gap: 8 }}>
+      {crimes.length ? (
+        <Pressable
+          onPress={() => { setCrimeQuery(''); setCrimeSheet(true); }}
+          accessibilityRole="button"
+          accessibilityLabel="अपराध प्रकार चुनें"
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: crime ? COLOR : C.border, backgroundColor: C.card, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10 }}
+        >
+          <Text style={{ fontSize: 12.5, fontWeight: '600', color: C.mutedForeground }}>🔎 अपराध प्रकार:</Text>
+          <Text numberOfLines={1} style={{ flex: 1, fontSize: 14, fontWeight: '700', color: C.foreground }}>
+            {`${crime ? crimeEmoji(crime) : '📋'} ${crime ? crimeTypeLabel(crime) : 'सभी'} · ${crimeTotal(crime)}`}
+          </Text>
+          {crime ? (
+            <Pressable onPress={() => setCrime(null)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel="अपराध प्रकार हटाएँ">
+              <X size={16} color={C.mutedForeground} />
             </Pressable>
-          );
-        })}
-      </View>
-      {crime ? (
-        <Text style={{ fontSize: 13, fontWeight: '800', color: C.foreground, marginTop: 4 }}>{`${crimeTypeLabel(crime)} — ${shown.length} काम (क्रम से)`}</Text>
+          ) : null}
+          <ChevronDown size={18} color={C.mutedForeground} />
+        </Pressable>
+      ) : null}
+      {shown.length ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 6 }}>
+          {pill('all', 'सभी', shown.length, !prioFilter, COLOR, () => setPrioFilter(''))}
+          {PRIORITY_KINDS.map((k) => pill(k, `${PRIORITY_EMOJI[k]} ${PRIORITY_LABEL[k]}`, prioCounts[k], prioFilter === k, P[k], () => setPrioFilter(prioFilter === k ? '' : k)))}
+        </ScrollView>
       ) : null}
     </View>
-  ) : null;
+  );
+
+  const crimeGroups = useMemo(() => {
+    const q = crimeQuery.trim();
+    const list = q ? crimes.filter((c) => matchesQuery(q, crimeTypeLabel(c.id), crimeShortName(c.id))) : crimes;
+    return groupCrimes(list);
+  }, [crimes, crimeQuery]);
+  const crimeRow = (id: string, count: number) => {
+    const on = (crime ?? '') === id;
+    return (
+      <Pressable
+        key={id || 'all'}
+        onPress={() => { setCrime(id || null); setCrimeSheet(false); }}
+        accessibilityRole="button"
+        accessibilityState={{ selected: on }}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, paddingHorizontal: 10, borderRadius: 10, backgroundColor: on ? `${COLOR}1A` : 'transparent' }}
+      >
+        <Text style={{ fontSize: 16 }}>{id ? crimeEmoji(id) : '📋'}</Text>
+        <Text style={{ flex: 1, fontSize: 14, fontWeight: on ? '700' : '500', color: on ? COLOR : C.foreground }}>{id ? crimeTypeLabel(id) : 'सभी'}</Text>
+        <View style={{ borderRadius: 999, paddingHorizontal: 8, paddingVertical: 1, backgroundColor: C.muted }}>
+          <Text style={{ fontSize: 12, color: C.mutedForeground }}>{count}</Text>
+        </View>
+      </Pressable>
+    );
+  };
 
   return (
     <View className="flex-1 bg-background">
@@ -307,7 +421,28 @@ export default function ChecklistsIndexScreen() {
           trailing={<FilterSearchButton count={activeFilterCount(filterValues)} onPress={() => setShowFilterSheet(true)} accent={COLOR} />}
         />
         <ActiveFilterChips groups={filterGroups} values={filterValues} onRemove={() => handleSourceFilter('All')} accent={COLOR} />
+        {stickyControls}
       </View>
+
+      <AppSheet visible={crimeSheet} onClose={() => setCrimeSheet(false)} title="अपराध प्रकार चुनें" height={0.8}>
+        <TextInput
+          value={crimeQuery}
+          onChangeText={setCrimeQuery}
+          placeholder="खोजें… जैसे दहेज"
+          placeholderTextColor={C.mutedForeground}
+          style={{ borderWidth: 1, borderColor: C.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, fontSize: 14, color: C.foreground, backgroundColor: C.background, marginBottom: 6 }}
+        />
+        {crimeQuery.trim() ? null : crimeRow('', allItems.length)}
+        {crimeGroups.map((g) => (
+          <View key={g.title}>
+            <Text style={{ fontSize: 11.5, fontWeight: '800', color: C.mutedForeground, paddingHorizontal: 10, paddingTop: 10, paddingBottom: 4 }}>{g.title}</Text>
+            {g.items.map((c) => crimeRow(c.id, c.count))}
+          </View>
+        ))}
+        {crimeGroups.length === 0 ? (
+          <Text style={{ textAlign: 'center', color: C.mutedForeground, paddingVertical: 20 }}>कुछ नहीं मिला</Text>
+        ) : null}
+      </AppSheet>
 
       <FilterSheet
         visible={showFilterSheet}
@@ -341,9 +476,9 @@ export default function ChecklistsIndexScreen() {
         </View>
       ) : (
         <FlatList keyboardShouldPersistTaps="handled"
-          data={shown}
-          ListHeaderComponent={query.trim() ? null : crimeGrid}
-          keyExtractor={(item) => item.id}
+          data={rows}
+          keyExtractor={(row) => row.key}
+          ListEmptyComponent={<Text style={{ textAlign: 'center', color: C.mutedForeground, paddingVertical: 30 }}>इस छाँट में कोई काम नहीं</Text>}
           renderItem={renderItem}
           contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 48, gap: 12 }}
           showsVerticalScrollIndicator={false}
