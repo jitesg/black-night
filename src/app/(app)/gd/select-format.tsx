@@ -152,6 +152,8 @@ export default function GdSelectFormatScreen() {
               query={query}
               onPress={() => openFill(item)}
               onPreview={() => setPreviewFormat(item)}
+              // ⓘ "✍️ ये भरें" (owner): the sample goes to this GD's विवरण the same way a generated report does
+              onUseSample={(text) => { gdFormatBridge.set(text, item.id); router.back(); }}
             />
           )}
           ListEmptyComponent={

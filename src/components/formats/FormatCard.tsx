@@ -51,7 +51,7 @@ export function getFormatTypeLabel(type: string, t: (k: string) => string): stri
 
 // ─── Format Card ──────────────────────────────────────────────────────────
 export const FormatCard = memo(function FormatCard({
-  format, query, onPress, onFavorite, onPreview, onEdit, onDelete,
+  format, query, onPress, onFavorite, onPreview, onEdit, onDelete, onUseSample,
 }: {
   format: FormatWithMeta;
   query: string;
@@ -62,6 +62,8 @@ export const FormatCard = memo(function FormatCard({
   /** Edit/Delete appear only on user formats when both are given. */
   onEdit?: () => void;
   onDelete?: () => void;
+  /** GD info note "✍️ ये भरें" (owner): sample text + its title */
+  onUseSample?: (text: string, title: string) => void;
 }) {
   const isSystem = format.source === 'system';
   const { colorScheme } = useColorScheme();
@@ -187,7 +189,7 @@ export const FormatCard = memo(function FormatCard({
       </View>
     </Pressable>
     {showInfo ? (
-      <FormatInfoSheet formatId={format.id} visible={infoOpen} onClose={() => setInfoOpen(false)} onFill={onPress} />
+      <FormatInfoSheet formatId={format.id} visible={infoOpen} onClose={() => setInfoOpen(false)} onFill={onPress} onUseSample={onUseSample} />
     ) : null}
     </>
   );

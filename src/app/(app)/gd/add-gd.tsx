@@ -11,6 +11,8 @@ import {
 } from '@/lib/db/gdRepo';
 import { hhmm, isOutsideRawangi, mayCreateGd } from '@/lib/rawangiAlert';
 import { appAlert } from '@/lib/appAlert';
+import { countBlanks } from '@/lib/infoCopy';
+import { htmlToPlainText } from '@/lib/stringUtils';
 import { useColorScheme } from 'nativewind';
 import { THEME } from '@/lib/theme';
 import { DocumentEditor } from '@/components/common/DocumentEditor';
@@ -308,6 +310,8 @@ export default function AddGdScreen() {
     }
   };
 
+  /** set by "फिर भी सहेजें" in the ……… question — the next save skips it once */
+  const blankOkRef = useRef(false);
   const handleSave = async () => {
     // `saving` state is the double-tap guard — the Save button is disabled while true.
     setError('');
@@ -331,6 +335,20 @@ export default function AddGdScreen() {
         return;
       }
     }
+    // "………" still in the विवरण (owner — a sample from ⓘ "ये भरें"): ask once; "फिर भी सहेजें" saves it as it is
+    const blanks = countBlanks(htmlToPlainText(vivran));
+    if (blanks > 0 && !blankOkRef.current) {
+      appAlert(
+        '⚠️ ……… अभी भरा नहीं',
+        `विवरण में ${blanks} जगह "………" बची है — GD में यही छप जाएगा।`,
+        [
+          { text: 'वापस भरें', style: 'cancel' },
+          { text: 'फिर भी सहेजें', onPress: () => { blankOkRef.current = true; void handleSave(); } },
+        ],
+      );
+      return;
+    }
+    blankOkRef.current = false;
     setSaving(true);
 
     // Capture a save operation token before the first await.  If the screen
@@ -634,6 +652,7 @@ export default function AddGdScreen() {
               title={t('gd.form.vivranEditorTitle')}
               placeholder={t('gd.form.vivranPlaceholder')}
               accessibilityLabel={t('gd.form.vivranAccessibility')}
+              blankFill
             />
           </View>
 

@@ -586,6 +586,15 @@ detailed working log. Keep the guide up to date when the architecture changes.
   pill "📋 कॉपी" (info blue; green "✓ कॉपी हुआ" 2 s + Android toast "कॉपी हुआ — अब GD में चिपकाएँ") copying the text under that h2 up to the next
   h / h2 / head (`sampleTextAfter` in pure `src/lib/infoCopy.ts`: "**" dropped, "………" kept, lists as • / 1.; tests scripts/test_info_copy.ts).
   Works on 🔍 results too (an h2 part keeps its blocks).
+  "✍️ ये भरें" (owner, sample approved): with `onUseSample` (FormatCard → FormatInfoSheet → InfoBlocksView) each GD sample shows a green
+  "✍️ ये भरें" + a round 📋 (icon only). gd/select-format → `gdFormatBridge.set(text, id)` + back → add-gd puts it into विवरण like a generated
+  report (its replace / append choice); प्रारूप list (formats/index) → set + push add-gd?type=`gdTypeForSample` (title starts वापसी / has
+  रवानगी / तस्करा, else रवानगी note → रवानगी, others तस्करा). GD विवरण `DocumentEditor blankFill` (only add-gd): `countBlanks` ("………" 2+ … or
+  4+ dots) → strip "⚠ n जगह ……… भरनी बाकी" + "भरें ›" above the card (opens the editor on the first blank) and under the full-screen header
+  ("अगली ›"); the editor WebView gets `BLANK_FILL_SCRIPT` (infoCopy.ts) on load: a tap inside a blank selects the WHOLE blank (owner: no deleting
+  dot by dot — typing replaces it), blanks painted yellow via the CSS Highlight API (saved HTML unchanged; no paint on old WebViews),
+  `window.__isBlankNext()` selects the next one. add-gd save with blanks left → appAlert "⚠️ ……… अभी भरा नहीं" वापस भरें / फिर भी सहेजें
+  (`blankOkRef`). Script checked in Chromium (tap → "………" selected, typing replaces, next, highlight count).
 - 🔍 inside long info notes (owner): `src/lib/infoSearch.ts` (pure; tests `scripts/test_info_search.ts`) — `isLongInfo` (text ≥ 8000 chars:
   रवानगी samples, BNSS 35 / 194; not 179 / 35(3)), `filterInfoBlocks` (parts = h / h2 + blocks under them, kept when smartMatch matches;
   an h2 part brings its h section heading; count = parts). UI `components/common/InfoSearch.tsx` (`useInfoSearch`, `InfoSearchBox` with

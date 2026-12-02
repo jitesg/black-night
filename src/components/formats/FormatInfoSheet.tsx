@@ -14,8 +14,10 @@ import { InfoBlocksView, INFO_DARK, INFO_LIGHT } from '@/components/common/InfoB
 import { infoCopyAllowed } from '@/lib/infoCopy';
 import { InfoSearchBox, useInfoSearch } from '@/components/common/InfoSearch';
 
-export function FormatInfoSheet({ formatId, visible, onClose, onFill }: {
+export function FormatInfoSheet({ formatId, visible, onClose, onFill, onUseSample }: {
   formatId: string; visible: boolean; onClose: () => void; onFill?: () => void;
+  /** GD notes (owner): "✍️ ये भरें" on each sample — the sheet closes first */
+  onUseSample?: (text: string, title: string) => void;
 }) {
   const { colorScheme } = useColorScheme();
   const dark = colorScheme === 'dark';
@@ -71,7 +73,8 @@ export function FormatInfoSheet({ formatId, visible, onClose, onFill }: {
                   <Text style={{ fontSize: 14.5, fontWeight: '700', color: C.navyText }}>खोज हटाएँ</Text>
                 </Pressable>
               </View>
-            ) : info ? <InfoBlocksView blocks={search.shown} highlight={search.active ? search.q : ''} copySamples={infoCopyAllowed(formatId)} /> : (
+            ) : info ? <InfoBlocksView blocks={search.shown} highlight={search.active ? search.q : ''} copySamples={infoCopyAllowed(formatId)}
+              onUseSample={onUseSample ? (text, title) => { onClose(); onUseSample(text, title); } : undefined} /> : (
               <Text style={{ ...txt, color: th.mutedForeground }}>इस प्रारूप की जानकारी अभी उपलब्ध नहीं है।</Text>
             )}
           </ScrollView>

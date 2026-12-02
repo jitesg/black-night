@@ -41,7 +41,7 @@
  *  call from the same session always gets null (idempotent).
  *
  * ── Ownership rules ──────────────────────────────────────────────────────
- *  • ONLY producer : formats/preview.tsx  (calls set)
+ *  • Producers     : formats/preview.tsx (calls set) + the GD ⓘ note "✍️ ये भरें" (gd/select-format, formats/index — owner)
  *  • ONLY consumer : gd/add-gd.tsx        (calls beginSession / consume / endSession)
  *  • No other module may read or write this bridge.
  *

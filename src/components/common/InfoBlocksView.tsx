@@ -17,8 +17,18 @@ import { buildHighlightSegments } from '@/lib/searchUtils';
 /** Words being searched (🔍 in a long note, src/lib/infoSearch.ts) — marked yellow in every text of the note. */
 const HighlightCtx = createContext<{ q: string; dark: boolean }>({ q: '', dark: false });
 
+/** "✍️ ये भरें" (owner): puts the sample straight into the GD विवरण (the screen decides where — onUseSample). */
+function UseSampleBtn({ onPress, dark }: { onPress: () => void; dark: boolean }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel="यह नमूना GD में भरें" hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
+      style={{ borderRadius: 999, paddingHorizontal: 11, paddingVertical: 5, backgroundColor: dark ? '#22C55E' : '#16A34A' }}>
+      <Text numberOfLines={1} style={{ fontSize: 12.5, fontWeight: '800', color: dark ? '#052E16' : '#FFFFFF' }}>✍️ ये भरें</Text>
+    </Pressable>
+  );
+}
+
 /** "📋 कॉपी" on each h2 sample (owner: only GD formats' ⓘ notes) — the text under it, plain; the button turns green "✓ कॉपी हुआ" for 2 s. */
-function CopySampleBtn({ text, C }: { text: string; C: typeof INFO_LIGHT }) {
+function CopySampleBtn({ text, C, iconOnly }: { text: string; C: typeof INFO_LIGHT; iconOnly?: boolean }) {
   const [done, setDone] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
@@ -32,8 +42,10 @@ function CopySampleBtn({ text, C }: { text: string; C: typeof INFO_LIGHT }) {
   };
   return (
     <Pressable onPress={copy} accessibilityRole="button" accessibilityLabel="यह नमूना कॉपी करें" hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-      style={{ borderRadius: 999, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 4, borderColor: done ? green.fg : C.cellLine, backgroundColor: done ? green.bg : C.infoBg }}>
-      <Text numberOfLines={1} style={{ fontSize: 12.5, fontWeight: '700', color: done ? green.fg : C.infoText }}>{done ? '✓ कॉपी हुआ' : '📋 कॉपी'}</Text>
+      style={iconOnly
+        ? { width: 32, height: 32, borderRadius: 16, borderWidth: 1, alignItems: 'center', justifyContent: 'center', borderColor: done ? green.fg : C.cellLine, backgroundColor: done ? green.bg : C.infoBg }
+        : { borderRadius: 999, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 4, borderColor: done ? green.fg : C.cellLine, backgroundColor: done ? green.bg : C.infoBg }}>
+      <Text numberOfLines={1} style={{ fontSize: iconOnly ? 13 : 12.5, fontWeight: '700', color: done ? green.fg : C.infoText }}>{iconOnly ? (done ? '✓' : '📋') : (done ? '✓ कॉपी हुआ' : '📋 कॉपी')}</Text>
     </Pressable>
   );
 }
@@ -108,19 +120,23 @@ function Rich({ s, style }: { s: string; style: object }) {
 }
 
 /** highlight = the 🔍 search words (yellow marks); nested cards inherit it. */
-export function InfoBlocksView({ blocks, highlight, copySamples }: { blocks: InfoBlock[]; highlight?: string; copySamples?: boolean }) {
+export function InfoBlocksView({ blocks, highlight, copySamples, onUseSample }: {
+  blocks: InfoBlock[]; highlight?: string; copySamples?: boolean;
+  /** with copySamples: "✍️ ये भरें" on each sample (text under the h2, the h2 title) */
+  onUseSample?: (text: string, title: string) => void;
+}) {
   const { colorScheme } = useColorScheme();
   const dark = colorScheme === 'dark';
   const outer = useContext(HighlightCtx);
   const q = highlight ?? outer.q;
   return (
     <HighlightCtx.Provider value={{ q, dark }}>
-      <InfoBlocksInner blocks={blocks} copySamples={copySamples} />
+      <InfoBlocksInner blocks={blocks} copySamples={copySamples} onUseSample={onUseSample} />
     </HighlightCtx.Provider>
   );
 }
 
-function InfoBlocksInner({ blocks, copySamples }: { blocks: InfoBlock[]; copySamples?: boolean }) {
+function InfoBlocksInner({ blocks, copySamples, onUseSample }: { blocks: InfoBlock[]; copySamples?: boolean; onUseSample?: (text: string, title: string) => void }) {
   const { colorScheme } = useColorScheme();
   const dark = colorScheme === 'dark';
   const hl = useHl();
@@ -166,7 +182,8 @@ function InfoBlocksInner({ blocks, copySamples }: { blocks: InfoBlock[]; copySam
         return (
           <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10, marginBottom: 2 }}>
             <Text style={{ flex: 1, fontSize: 15, lineHeight: 24, fontWeight: '700', color: C.navyText }}>{hl(b.x)}</Text>
-            <CopySampleBtn text={sample} C={C} />
+            {onUseSample ? <UseSampleBtn dark={dark} onPress={() => onUseSample(sample, b.x)} /> : null}
+            <CopySampleBtn text={sample} C={C} iconOnly={!!onUseSample} />
           </View>
         );
       }

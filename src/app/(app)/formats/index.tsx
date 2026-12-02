@@ -6,6 +6,8 @@ import {
   ActivityIndicator, BackHandler, FlatList, ScrollView,
   Text, View,
 } from 'react-native';
+import { gdFormatBridge } from '@/lib/gdFormatBridge';
+import { gdTypeForSample } from '@/lib/infoCopy';
 import { router } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -292,6 +294,11 @@ export default function FormatsScreen() {
       onPreview={() => setPreviewFormat(item)}
       onEdit={() => router.push(`/(app)/formats/add-format?editId=${item.id}` as never)}
       onDelete={() => setDeleteTarget(item)}
+      // GD ⓘ "✍️ ये भरें" (owner): no GD is open here → a new GD with the sample in its विवरण
+      onUseSample={(text, title) => {
+        gdFormatBridge.set(text, item.id);
+        router.push(`/(app)/gd/add-gd?type=${encodeURIComponent(gdTypeForSample(item.id, title))}` as never);
+      }}
     />
   // eslint-disable-next-line react-hooks/exhaustive-deps
   ), [query, handleFavorite]);

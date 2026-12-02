@@ -66,6 +66,28 @@ import { useSettingsStore } from '@/hooks/useSettingsStore';
 import { useTranslation } from 'react-i18next';
 import { NAV_BAR_INSET } from '@/lib/navBarInset';
 import { suspendKeyboardInset } from './KeyboardInsetView';
+import { BLANK_FILL_SCRIPT, countBlanks } from '@/lib/infoCopy';
+
+/** "……… भरनी बाकी" strip colours (GD विवरण, owner) */
+const BLANK_STRIP = {
+  light: { bg: '#FEF3C7', fg: '#92400E', bd: '#F59E0B', btn: '#D97706', btnText: '#FFFFFF' },
+  dark: { bg: '#3A2E0B', fg: '#FDE68A', bd: '#D6A000', btn: '#FBBF24', btnText: '#1F2937' },
+} as const;
+
+function BlankStrip({ count, dark, hint, action, onAction }: { count: number; dark: boolean; hint?: string; action: string; onAction: () => void }) {
+  const c = dark ? BLANK_STRIP.dark : BLANK_STRIP.light;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: c.bg, borderWidth: 1, borderColor: c.bd, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 7 }}>
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontSize: 13, fontWeight: '700', color: c.fg }}>{`⚠ ${count} जगह ……… भरनी बाकी`}</Text>
+        {hint ? <Text style={{ fontSize: 11.5, color: c.fg, marginTop: 1 }}>{hint}</Text> : null}
+      </View>
+      <Pressable onPress={onAction} accessibilityRole="button" hitSlop={6} style={{ borderRadius: 999, paddingHorizontal: 11, paddingVertical: 4, backgroundColor: c.btn }}>
+        <Text numberOfLines={1} style={{ fontSize: 12.5, fontWeight: '800', color: c.btnText }}>{action}</Text>
+      </Pressable>
+    </View>
+  );
+}
 
 /**
  * Keyboard room for the full-screen editor on Android (owner: it flickered when the keyboard opened / closed).
@@ -424,6 +446,10 @@ interface FullScreenProps {
   title: string;
   placeholder: string;
   noIndent?: boolean;
+  /** GD विवरण (owner): tap on a "………" selects all of it, blanks painted yellow, "अगली ›" strip */
+  blankFill?: boolean;
+  /** open with the cursor on the first blank ("भरें ›" on the compact card) */
+  openAtBlank?: boolean;
 }
 
 // Stable objects per theme: a new one each render made the editor re-apply its style.
@@ -446,7 +472,7 @@ const RICH_EDITOR_STYLE = {
   dark: { backgroundColor: '#1E293B', color: '#F1F5F9', placeholderColor: '#64748B', caretColor: '#93C5FD', contentCSSText: `${EDITOR_CSS} color: #F1F5F9;`, cssText: PAGE_SCROLL_CSS },
 } as const;
 
-function FullScreenModal({ visible, onClose, value, onChange, title, placeholder, noIndent }: FullScreenProps) {
+function FullScreenModal({ visible, onClose, value, onChange, title, placeholder, noIndent, blankFill, openAtBlank }: FullScreenProps) {
   const { t } = useTranslation();
   const { settings } = useSettingsStore();
 
@@ -581,10 +607,29 @@ function FullScreenModal({ visible, onClose, value, onChange, title, placeholder
     // onLoad but possible on fast devices), don't clobber their content.
     const seqAtStart = changeSeqRef.current;
     if (editorHtmlRef.current && editorRef.current) {
-      if (changeSeqRef.current !== seqAtStart) return;
+      if (changeSeqRef.current !== seqAtStart) {
+        blankSetupRef.current();
+        return;
+      }
       if (pushContent(editorHtmlRef.current)) logger.warn('[DocEditor] onLoad called setContentHTML');
     }
+    blankSetupRef.current();
   }, []);
+
+  // ── "………" blanks (GD विवरण, owner) ─────────────────────────────────────
+  const goNextBlank = useCallback(() => {
+    editorRef.current?.focusContentEditor?.();
+    setTimeout(() => { try { editorRef.current?.injectJavascript?.('window.__isBlankNext && window.__isBlankNext(); true;'); } catch { /* ignore */ } }, 180);
+  }, []);
+  const blankSetupRef = useRef<() => void>(() => {});
+  blankSetupRef.current = () => {
+    if (!blankFill) return;
+    setTimeout(() => {
+      try { editorRef.current?.injectJavascript?.(BLANK_FILL_SCRIPT); } catch { /* ignore */ }
+      if (openAtBlank) setTimeout(goNextBlank, 250);
+    }, 300);
+  };
+  const blankCount = blankFill ? countBlanks(stripHtml(value)) : 0;
 
   // ── onChange handler ─────────────────────────────────────────────────────
   const handleChange = useCallback((html: string) => {
@@ -818,6 +863,12 @@ function FullScreenModal({ visible, onClose, value, onChange, title, placeholder
               <Text style={{ ...T.footnote, color: '#fff', fontWeight: T.weight.bold }}>{t('common.save')}</Text>
             </Pressable>
           </View>
+
+          {!isWeb && blankCount > 0 ? (
+            <View style={{ paddingHorizontal: T.space.md, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+              <BlankStrip count={blankCount} dark={colorScheme === 'dark'} hint="……… पर दबाएँ — पूरा हिस्सा चुना जाएगा, फिर लिखें" action="अगली ›" onAction={goNextBlank} />
+            </View>
+          ) : null}
 
           {/* ── Status indicators ── */}
           {expanding && (
@@ -1129,6 +1180,8 @@ export interface DocumentEditorProps {
   accessibilityLabel?: string;
   /** Print preview without the first-line paragraph indent (केस डायरी entries — owner). */
   noIndent?: boolean;
+  /** GD विवरण (owner): "⚠ n जगह ……… भरनी बाकी" strip + tap on a blank selects all of it */
+  blankFill?: boolean;
 }
 
 // ─── Main component ───────────────────────────────────────────────────────────
@@ -1141,19 +1194,27 @@ export function DocumentEditor({
   error = false,
   accessibilityLabel,
   noIndent,
+  blankFill,
 }: DocumentEditorProps) {
   const { t } = useTranslation();
   const [fullScreen, setFullScreen] = useState(false);
+  const [openAtBlank, setOpenAtBlank] = useState(false);
   const [printPreview, setPrintPreview] = useState(false);
   const { colorScheme } = useColorScheme();
   const colors = THEME[colorScheme ?? 'light'];
 
   const wordCount  = useMemo(() => countWords(value), [value]);
   const previewText = useMemo(() => stripHtml(value), [value]);
+  const blankCount = blankFill ? countBlanks(previewText) : 0;
 
   return (
     <>
       {/* ── Compact Preview Card ── */}
+      {blankCount > 0 ? (
+        <View style={{ marginBottom: 6 }}>
+          <BlankStrip count={blankCount} dark={colorScheme === 'dark'} action="भरें ›" onAction={() => { setOpenAtBlank(true); setFullScreen(true); }} />
+        </View>
+      ) : null}
       <View style={{ gap: 0 }}>
         {/* Mini toolbar bar */}
         <View style={{
@@ -1205,7 +1266,7 @@ export function DocumentEditor({
 
         {/* Read-only text preview */}
         <Pressable
-          onPress={() => setFullScreen(true)}
+          onPress={() => { setOpenAtBlank(blankCount > 0); setFullScreen(true); }}
           accessibilityLabel={accessibilityLabel ?? t('editor.editorTapToEdit', { title })}
           style={{
             minHeight,
@@ -1231,12 +1292,14 @@ export function DocumentEditor({
       {/* Full Screen WYSIWYG Editor */}
       <FullScreenModal
         visible={fullScreen}
-        onClose={() => setFullScreen(false)}
+        onClose={() => { setFullScreen(false); setOpenAtBlank(false); }}
         value={value}
         onChange={onChangeText}
         title={title}
         placeholder={placeholder}
         noIndent={noIndent}
+        blankFill={blankFill}
+        openAtBlank={openAtBlank}
       />
 
       {/* Print Preview (from compact card) */}
