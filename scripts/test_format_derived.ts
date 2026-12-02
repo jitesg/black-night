@@ -198,13 +198,18 @@ test('170 उभय formats: "विवाद" box comes after द्वित�
   }
 });
 
-test('BNSS कार्यवाही: तहसील box is the first box (owner)', async () => {
+test('BNSS कार्यवाही: मजिस्ट्रेट box first, तहसील second (owner); no fixed "उप जिला मजिस्ट्रेट" left in the text', async () => {
   const { readFileSync } = await import('node:fs');
   const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8')) as { formats: { id: string; format_type: string; keys: { key_name: string; sort_order: number }[] }[] };
   const fs = d.formats.filter((f) => f.format_type === 'BNSS Karyavahi' && f.keys.some((k) => k.key_name === 'Tehsil'));
   assert.equal(fs.length, 13);
   for (const f of fs) {
-    const first = [...f.keys].sort((a, b) => a.sort_order - b.sort_order)[0];
-    assert.equal(first.key_name, 'Tehsil', f.id);
+    const order = [...f.keys].sort((a, b) => a.sort_order - b.sort_order).map((k) => k.key_name);
+    assert.deepEqual(order.slice(0, 2), ['Magistrate', 'Tehsil'], f.id);
+    const m = f.keys.find((k) => k.key_name === 'Magistrate') as unknown as { default_value: string; is_required: number };
+    assert.equal(m.default_value, 'उप जिला मजिस्ट्रेट', f.id);
+    assert.equal(m.is_required, 1, f.id);
+    const v = (f as unknown as { vivran: string }).vivran;
+    assert.ok(v.includes('{{Magistrate}}') && !v.includes('उप जिला मजिस्ट्रेट'), f.id);
   }
 });

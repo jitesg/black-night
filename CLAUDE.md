@@ -170,6 +170,9 @@ detailed working log. Keep the guide up to date when the architecture changes.
   "सिपाही के लिए बीट सूचना"; originals in
   `docs/format-backups/bnss126_before_marks.json`). Owner approves each batch with an A4 preview. Tests
   `scripts/test_format_markers.ts`.
+- मजिस्ट्रेट box (owner, sample approved; all 13 BNSS कार्यवाही formats, seed_version +1 each; backup docs/format-backups/bnss_before_magistrate_box.json):
+  new required text key `Magistrate` "मजिस्ट्रेट (किसे भेजना है)", default "उप जिला मजिस्ट्रेट", sort_order -2 = the TOP box (तहसील -1 right under it); every
+  "उप जिला मजिस्ट्रेट" in the text (सेवा में, धारा 130 notice heading / signature line, "अतः मैं …") → {{Magistrate}}. Test in test_format_derived.ts.
 - 126/135 formats "उप जिला मजिस्ट्रेट" (owner; all six, seed_version +1: beat/yaksh 25, thanabhraman 28, mukadma 26, ncr 22, prarthna 13; backup
   docs/format-backups/bnss126_before_up_jila_majistret.json): "उपजिलामजिस्ट्रेट" (4 per format) and "उपजिला मजिस्ट्रेट" → "उप जिला मजिस्ट्रेट". Test in test_format_markers.ts.
 - 126/135 formats: "धारा 126/135 बीएनएस में चालानी" → "बीएनएसएस" in all six (owner; seed_version +1: beat/yaksh/mukadma 16, thanabhraman 15, ncr 13, prarthna 3).
