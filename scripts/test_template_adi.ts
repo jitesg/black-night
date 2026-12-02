@@ -775,7 +775,7 @@ test('183 बयान (owner): "… का बयान अन्तर्ग�
   const f = d.formats.find((x: { id: string }) => x.id === 'sys-fmt-bayan-183-patra');
   assert.ok(!JSON.stringify(f).includes('doMedical'));
   assert.ok(!f.vivran.includes('मेडिकल परीक्षण व'));
-  assert.ok(f.vivran.includes('{{if:VAge| उम्र {{VAge}}}} का बयान अन्तर्गत धारा {{if:Law=बीएनएसएस|180 बीएनएसएस}}'));
+  assert.ok(f.vivran.includes('{{if:VAge| उम्र {{VAge}}}}** का बयान अन्तर्गत धारा {{if:Law=बीएनएसएस|180 बीएनएसएस}}'));
 });
 
 test('183 बयान v12 (owner): the "प्रथम बयान" line and its box are gone', () => {
@@ -783,7 +783,7 @@ test('183 बयान v12 (owner): the "प्रथम बयान" line and 
   const f = d.formats.find((x: { id: string }) => x.id === 'sys-fmt-bayan-183-patra');
   const all = JSON.stringify(f);
   assert.ok(!all.includes('FirstLine') && !all.includes('doFirst') && !f.vivran.includes('प्रथम बयान'));
-  assert.ok(f.vivran.includes('दर्ज कराने हेतु अनुमति प्रदान करने की कृपा करें।\n[[समापन]]'));
+  assert.ok(f.vivran.includes('दर्ज कराने हेतु अनुमति** प्रदान करने की कृपा करें।\n[[समापन]]'));
 });
 
 test('183 बयान v14 (owner): all 3 letters close "अतः प्रार्थना-पत्र सादर सेवा में प्रेषित है।" (CWC was "सादर।")', () => {
