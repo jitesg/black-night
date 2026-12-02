@@ -712,13 +712,6 @@ test('PRV उभय / एकपक्षीय: क्या करने लग
   }
 });
 
-test('170 प्रार्थना पत्र उभय: "इसी दौरान दोनों पक्ष एक-दूसरे पर आरोप-प्रत्यारोप …" (owner) in both letters', () => {
-  const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
-  const f = d.formats.find((x: { id: string }) => x.id === 'sys-fmt-bnss170-prarthna-ubhay');
-  assert.equal(f.vivran.split('इसी दौरान दोनों पक्ष एक-दूसरे पर आरोप-प्रत्यारोप लगाते हुए लड़ाई-झगड़ा करने पर आमादा फसाद होने लगे।').length - 1, 2);
-  assert.ok(!f.vivran.includes('झूठा प्रार्थना पत्र प्रेषित करने का आरोप'));
-});
-
 test('170 formats: "… बजे हिरासत पुलिस में लिया गया।" everywhere — no धारा in that line (owner)', () => {
   const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
   let n = 0;
@@ -729,9 +722,34 @@ test('170 formats: "… बजे हिरासत पुलिस में �
   assert.equal(n, 10);
 });
 
-test('170 प्रार्थना पत्र उभय: "मुझ … द्वारा दोनों पक्षों से वार्ता करते हुए आरोपों की जाँच की जा रही थी।" in both letters (owner)', () => {
+test('170 प्रार्थना पत्र उभय (owner): वार्ता line + boxes क्या करने लगे / आपने क्या किया / गिरफ्तारी की सूचना किसे दी', () => {
   const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
   const f = d.formats.find((x: { id: string }) => x.id === 'sys-fmt-bnss170-prarthna-ubhay');
-  assert.equal(f.vivran.split('। मुझ {{pad}} द्वारा दोनों पक्षों से वार्ता करते हुए आरोपों की जाँच की जा रही थी। इसी दौरान').length - 1, 2);
-  assert.ok(!f.vivran.includes('उभय पक्षों को समझाया-बुझाया जा रहा था'));
+  const v: Record<string, string> = { pad: 'उपनिरीक्षक', OfficerName: 'जीतेश', ArrestTime: '13.30', Avedak: 'आवेदिका', Applicant: 'रचना देवी', Matter: 'जमीन को लेकर विवाद है' };
+  for (const k of f.keys) if (k.field_type === 'person_group') v[k.key_name] = JSON.stringify([P(k.key_name.startsWith('first') ? 'राम' : 'श्याम', 'मोहन', '40')]);
+  else if (k.default_value && !(k.key_name in v)) v[k.key_name] = k.default_value;
+  const out = generateReport(f.vivran, v, f.keys);
+  const re = /के मध्य जमीन को लेकर विवाद है । मुझ उपनिरीक्षक द्वारा दोनों पक्षों से वार्ता करते हुए आरोपों की जाँच की जा रही थी। इसी दौरान दोनों पक्ष एक-दूसरे पर आरोप-प्रत्यारोप लगाते हुए लड़ाई-झगड़ा करने पर आमादा फसाद होने लगे। मुझ उपनिरीक्षक जीतेश द्वारा उभय पक्षों को पुनः समझाया-बुझाया गया कि .* धमकी देने लगे। क्षेत्र में परिशान्ति/g;
+  assert.equal(out.match(re)?.length, 2);
+  assert.equal(out.split('पालन किया गया। गिरफ्तारी की सूचना अभियुक्तगण के परिजनों को दी गयी।').length - 1, 2);
+  assert.ok(!out.includes('झूठा प्रार्थना पत्र') && !out.includes('{{'));
+  const empty = generateReport(f.vivran, { ...v, Behaviour: '', OurAction: '', InformLine: '' }, f.keys);
+  assert.doesNotMatch(empty, /आमादा फसाद|समझाया-बुझाया|सूचना अभियुक्तगण/);
+  assert.match(empty, /की जा रही थी। क्षेत्र में परिशान्ति/);
+  assert.equal(f.keys.find((k: { key_name: string }) => k.key_name === 'InformedTo'), undefined);
+  const order = [...f.keys].sort((a: { sort_order: number }, b: { sort_order: number }) => a.sort_order - b.sort_order).map((k: { key_name: string }) => k.key_name);
+  assert.deepEqual(order.slice(order.indexOf('Matter'), order.indexOf('Matter') + 5), ['Matter', 'Behaviour', 'OurAction', 'InformLine', 'Remand']);
+});
+
+test('170 उभय formats (owner): each 170 letter takes into custody ONLY its own पक्ष', () => {
+  const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
+  for (const id of ['sys-fmt-bnss170-prv-ubhay', 'sys-fmt-bnss170-prarthna-ubhay', 'sys-fmt-bnss170-kshetra']) {
+    const f = d.formats.find((x: { id: string }) => x.id === id);
+    assert.ok(!/उपरोक्त व द्वितीय पक्ष के \{\{secondpartyDetail#short\}\} उपरोक्त को समय/.test(f.vivran), id);
+    const letters = f.vivran.split('[[पत्र]]');
+    const one = letters.find((l: string) => l.includes('( बनाम- प्रथम पक्ष )'));
+    const two = letters.find((l: string) => l.includes('( बनाम- द्वितीय पक्ष )'));
+    assert.ok(one.includes('चारा न देख प्रथम पक्ष के {{firstpartyDetails#short}} उपरोक्त को समय करीब {{ArrestTime}} बजे हिरासत पुलिस में लिया गया।'), id);
+    assert.ok(two.includes('चारा न देख द्वितीय पक्ष के {{secondpartyDetail#short}} उपरोक्त को समय करीब {{ArrestTime}} बजे हिरासत पुलिस में लिया गया।'), id);
+  }
 });

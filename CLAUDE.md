@@ -236,6 +236,13 @@ detailed working log. Keep the guide up to date when the architecture changes.
   प्रार्थना पत्र उभय "वार्ता" (owner; seed_version 11, backup docs/format-backups/bnss170_prarthna_ubhay_before_varta.json): both letters "… {{Matter}} । मुझ
   {{pad}} द्वारा दोनों पक्षों से वार्ता करते हुए आरोपों की जाँच की जा रही थी। इसी दौरान …" (was "इस पर मुझ … द्वारा उभय पक्षों को समझाया-बुझाया जा रहा था।";
   owner typed "रकते" / "पक्षो" → करते / पक्षों; उपनिरीक्षक stays {{pad}}). Test in test_template_adi.ts.
+  प्रार्थना पत्र उभय boxes (owner, sample approved; seed_version 12, backup docs/format-backups/bnss170_ubhay_before_own_party_hirasat_pp_boxes.json): like PRV
+  उभय — after Matter: Behaviour "क्या करने लगे" (default "इसी दौरान दोनों पक्ष एक-दूसरे पर आरोप-प्रत्यारोप लगाते हुए लड़ाई-झगड़ा करने पर आमादा फसाद होने लगे।"),
+  OurAction "आपने क्या किया" (prefix "मुझ {{pad}} {{OfficerName}} द्वारा", default "उभय पक्षों को पुनः समझाया-बुझाया गया कि प्रकरण की जांच अभी प्रचलित है …"),
+  InformLine "गिरफ्तारी की सूचना किसे दी" (whole sentence; old InformedTo box REMOVED); then Remand, ArrestTime … Empty box → sentence left out.
+  Own पक्ष only (owner; PRV उभय v10, प्रार्थना पत्र उभय v12, क्षेत्र भ्रमण उभय v10): the "बनाम- प्रथम पक्ष" 170 letter says "…चारा न देख प्रथम पक्ष के
+  {{firstpartyDetails#short}} उपरोक्त को समय करीब … बजे हिरासत पुलिस में लिया गया।", the "बनाम- द्वितीय पक्ष" letter only द्वितीय पक्ष (both letters named both
+  before). Tests in test_template_adi.ts.
   हिरासत line (owner; all 7, seed_version +1 each twice, backups docs/format-backups/bnss170_before_hirasat_170_only.json +
   bnss170_before_hirasat_no_dhara.json): "… समय करीब {{ArrestTime}} बजे हिरासत पुलिस में लिया गया।" — NO धारा in that line (was "अन्तर्गत धारा 170/126/135
   BNSS", then briefly "अन्तर्गत धारा 170 BNSS"; 10 places — उभय letters have it twice; mukadma 10, prv 8, prv-ubhay 9, prarthna 8, prarthna-ubhay 10,
