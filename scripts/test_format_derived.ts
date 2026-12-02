@@ -187,3 +187,13 @@ test('every मु0अ0सं0 box has its धारा box (same showIf) so a p
   }
   assert.deepEqual(bad, []);
 });
+
+test('170 उभय formats: "विवाद" box comes after द्वितीय पक्ष (owner) — keys are shown by sort_order', async () => {
+  const { readFileSync } = await import('node:fs');
+  const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8')) as { formats: { id: string; keys: { key_name: string; sort_order: number }[] }[] };
+  for (const id of ['sys-fmt-bnss170-prv-ubhay', 'sys-fmt-bnss170-prarthna-ubhay', 'sys-fmt-bnss170-kshetra']) {
+    const f = d.formats.find((x) => x.id === id)!;
+    const so = (n: string) => f.keys.find((k) => k.key_name === n)!.sort_order;
+    assert.ok(so('Matter') > so('secondpartyDetail'), id);
+  }
+});
