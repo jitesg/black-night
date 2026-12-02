@@ -1,0 +1,36 @@
+{
+  "id": "sys-gd-fmt-vivechana-parivartan",
+  "removed_keys": [
+    {
+      "key_name": "NaamAddReason",
+      "label": "कैसे प्रकाश में आये — पूरा वाक्य (जैसे: यह तथ्य प्रकाश में आया है कि … ने अपराध कारित किया है।)",
+      "field_type": "multiline",
+      "is_required": 1,
+      "default_value": null,
+      "dropdown_options": "{\"showIf\": \"doNaamAdd\", \"hint\": \"नाम कैसे सामने आया — पूरा वाक्य, जैसे: गवाहों के बयान से यह तथ्य प्रकाश में आया है कि … ने अपराध कारित किया है।\"}",
+      "sort_order": 18
+    },
+    {
+      "key_name": "NaamHataReason",
+      "label": "पृथक करने का कारण — पूरा वाक्य (जैसे: अब तक की विवेचना से … द्वारा अपराध कारित किया जाना नहीं पाया गया।)",
+      "field_type": "multiline",
+      "is_required": 1,
+      "default_value": null,
+      "dropdown_options": "{\"showIf\": \"doNaamHata\", \"hint\": \"नाम क्यों हटाया — पूरा वाक्य, जैसे: अब तक की विवेचना से … द्वारा अपराध कारित किया जाना नहीं पाया गया।\"}",
+      "sort_order": 21
+    }
+  ],
+  "seed_version": 11,
+  "vivran": "{{if:doWapsi|वापसी {{if:pad=उपनिरीक्षक|उ0नि0}}{{if:pad=निरीक्षक|निरीक्षक}}{{if:pad=प्रभारी निरीक्षक|प्रभारी निरीक्षक}}{{if:pad=थानाध्यक्ष|थानाध्यक्ष}} व }}तस्करा बावत {{if:doGhat|{{seq||व }}धारा घटोत्तरी{{if:doBadh| व बढ़ोत्तरी}} }}{{ifnot:doGhat|{{if:doBadh|{{seq||व }}धारा बढ़ोत्तरी }}}}{{if:doNaamAdd|{{seq||व }}अभियुक्त का नाम प्रकाश में लाये जाने }}{{if:doNaamHata|{{seq||व }}नामजदगी गलत पाये जाने }}सम्बन्धित मु0अ0सं0 {{FIRNo}}{{if:Sections| धारा {{Sections}}}}\n{{if:doWapsi|इस समय मैं {{pad}} {{OfficerName}}{{if:Hamrah| मय हमराह {{Hamrah}} के}} रवानाशुदा रो0आम{{if:RawangiNo| रपट नं0 {{RawangiNo}}}} {{RawangiWord}} से बाद {{WapsiKaam}} से वापस थाना हाजा आया।{{if:doShastra| हमराह के रवानाशुदा शस्त्र-कारतूस अन्दर मालखाना रखाकर ताला मालखाना बन्द ठीक सन्तरी पहरा को दिखाया गया, चाबी पूर्ववत रही।}} }}{{ifnot:doWapsi|इस समय }}मु0अ0सं0 {{FIRNo}}{{if:Sections| धारा {{Sections}}}} की विवेचना मुझ {{pad}}{{ifnot:doWapsi| {{OfficerName}}}} द्वारा सम्पादित की जा रही है।{{if:doGhat| मुकदमा उपरोक्त {{if:Aadhar|{{Aadhar}}}}{{ifnot:Aadhar|की विवेचना में संकलित साक्ष्यों के आधार पर}} अभियोग में {{if:doGhat|धारा {{GhatSection}} के अंतर्गत अपराध का घटित होना नहीं पाया गया}}{{if:doGhat|{{if:doBadh| तथा }}}}{{if:doBadh|धारा {{BadhSection}} के अंतर्गत अपराध का घटित होना पाया गया}}। अतः विवेचना से {{if:doGhat|धारा {{GhatSection}} का लोप}}{{if:doGhat|{{if:doBadh| तथा }}}}{{if:doBadh|धारा {{BadhSection}} की बढ़ोत्तरी}} {{if:doBadh|की जाती है}}{{ifnot:doBadh|किया जाता है}}।}}{{ifnot:doGhat|{{if:doBadh| मुकदमा उपरोक्त {{if:Aadhar|{{Aadhar}}}}{{ifnot:Aadhar|की विवेचना में संकलित साक्ष्यों के आधार पर}} अभियोग में {{if:doGhat|धारा {{GhatSection}} के अंतर्गत अपराध का घटित होना नहीं पाया गया}}{{if:doGhat|{{if:doBadh| तथा }}}}{{if:doBadh|धारा {{BadhSection}} के अंतर्गत अपराध का घटित होना पाया गया}}। अतः विवेचना से {{if:doGhat|धारा {{GhatSection}} का लोप}}{{if:doGhat|{{if:doBadh| तथा }}}}{{if:doBadh|धारा {{BadhSection}} की बढ़ोत्तरी}} {{if:doBadh|की जाती है}}{{ifnot:doBadh|किया जाता है}}।}}}}{{if:doNaamAdd| विवेचना से {{NaamAddReason}} अतः {{NaamAdd#inline}} {{NaamAdd#n|का नाम प्रकाश में लाया जाता है।|के नाम प्रकाश में लाये जाते हैं।}}}}{{if:doNaamHata| {{NaamHataReason}} अतः {{NaamHata#n|नामित आरोपी|नामित आरोपीगण}} {{NaamHata#inline}} की नामजदगी गलत पाये जाने पर {{NaamHata#n|उसका नाम विवेचना से पृथक किया जाता है।|उनके नाम विवेचना से पृथक किये जाते हैं।}}}} अभियोग की अग्रिम विवेचना{{if:NewSections| अंतर्गत धारा {{NewSections}}}}{{ifnot:NewSections|{{if:doGhat|{{if:doBadh|{{dhara~:Sections|GhatSection|BadhSection| अंतर्गत धारा |}}}}{{ifnot:doBadh|{{dhara-:Sections|GhatSection| अंतर्गत धारा |}}}}}}{{ifnot:doGhat|{{if:doBadh|{{dhara+:Sections|BadhSection| अंतर्गत धारा |}}}}}}}}{{if:FurtherAgainst| बनाम {{FurtherAgainst}}}}{{if:NewSections| में}}{{ifnot:NewSections|{{if:doGhat| में}}{{ifnot:doGhat|{{if:doBadh| में}}{{ifnot:doBadh|{{if:FurtherAgainst| में}}}}}}}} संपादित की जाएगी। विवरण विवेचना जरिये सीडी प्रेषित है। तस्करा अंकित किया गया।",
+  "Aadhar": [
+    {
+      "key_name": "Aadhar",
+      "label": "आधार लिखें",
+      "field_type": "multiline",
+      "is_required": 0,
+      "default_value": "में विवेचना के दौरान की गयी तमामी विवेचनात्मक कार्यवाही, वादी मुकदमा एवं स्वतंत्र गवाहों के बयान तथा संकलित अन्य साक्ष्यों के अवलोकन से",
+      "dropdown_options": "{\"showIf\": \"doGhat || doBadh\", \"hint\": \"पूर्व धारा के बाद छपता है — पहले से भरा, ज़रूरत हो तो बदलें; खाली छोड़ें तो \\\"की विवेचना में संकलित साक्ष्यों के आधार पर\\\" छपेगा\"}",
+      "sort_order": 15
+    }
+  ]
+}

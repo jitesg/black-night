@@ -294,6 +294,12 @@ detailed working log. Keep the guide up to date when the architecture changes.
   अभियुक्त(गण) {{h9Names#shortp}} का नाम पृथक किया जाता है। / के नाम पृथक किये जाते हैं। तस्करा अंकित किया जाता है।". New group tokens (templateEngine _groupPeople):
   `#shortp` = #short but one person without "1."; `#nimo` = "A पुत्र X नि0 <address> मो0 <mobile>" each (one person no "1.", empty parts left out).
   Headings unchanged. Tests in scripts/test_template_adi.ts.
+  विवेचना में परिवर्तन v12 (owner, sample approved; backup docs/format-backups/gd_parivartan_v11_before_naam_like_wapsi.json): नाम प्रकाश में / नामजदगी गलत
+  like वापसी — NaamAddReason / NaamHataReason REMOVED; `Aadhar` shows for any tick (doGhat || doBadh || doNaamAdd || doNaamHata) and starts the first
+  sentence ("मुकदमा उपरोक्त <आधार> …", empty → "की विवेचना से"), later parts "विवेचना से …"; प्रकाश में = "… अभियुक्त(गण) {{NaamAdd#prose}} का नाम प्रकाश में आया है।";
+  नामजदगी गलत = "… नामजद {{NaamHata#prose}} की नामजदगी गलत पायी गयी है। अतः मुकदमा उपरोक्त से अभियुक्त(गण) {{NaamHata#shortp}} का नाम पृथक किया जाता है।"; ending
+  "अभियोग की अग्रिम विवेचना{ अंतर्गत धारा Z}{ बनाम …} …संपादित की जाएगी।" only with NewSections / doGhat / doBadh / doNaamAdd / FurtherAgainst (owner: not for
+  नामजदगी गलत alone); FurtherAgainst empty + doNaamAdd → " बनाम अभियुक्त(गण) {{NaamAdd#nimo}} के विरुद्ध" (no " में"). Built by a one-off script; test in test_template_adi.ts.
   Engine: `{{if:A,B,C|…}}` = ANY of the keys filled / ticked, `{{ifnot:A,B|…}}` = none of them (_applyIfTokens; test in test_template_adi.ts).
 - रवानगी रपट नं0 + दिनांक (owner, sample approved; backup docs/format-backups/gd_four_before_rawangi_rapat.json): the 4 GD formats with "रवानाशुदा
   रो0आम तारीखी इमरोजा से बाद" (वापसी उ0नि0 v20, अभियुक्त दाखिला v10, विवेचना में परिवर्तन v8, वापसी व दाखिला वाहन v8) now print "रवानाशुदा रो0आम{ रपट नं0

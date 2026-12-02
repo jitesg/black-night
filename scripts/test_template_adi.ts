@@ -637,3 +637,23 @@ test('{{if:A,B|…}} = any of the keys filled / ticked; {{ifnot:A,B|…}} = none
   assert.equal(generateReport('{{if:a,b|X}}{{ifnot:a,b|Y}}', { a: '', b: '' }), 'Y');
   assert.equal(generateReport('{{if:a|X}}', { a: 'क' }), 'X');
 });
+
+test('विवेचना में परिवर्तन v12 (owner): नाम प्रकाश में / नामजदगी गलत like वापसी; no bare "अग्रिम विवेचना" line for नामजदगी गलत alone', () => {
+  const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
+  const f = d.formats.find((x: { id: string }) => x.id === 'sys-gd-fmt-vivechana-parivartan');
+  assert.ok(!f.keys.some((k: { key_name: string }) => /Reason$/.test(k.key_name)));
+  const AAD = f.keys.find((k: { key_name: string }) => k.key_name === 'Aadhar').default_value;
+  const raj = { name: 'राज', relationType: 'पुत्र', fatherOrHusbandName: 'राम सेवक', fullAddress: 'बछरावां', mobile: '7380849580' };
+  const mohan = { name: 'मोहन', relationType: 'पुत्र', fatherOrHusbandName: 'श्याम', fullAddress: 'अघौरा' };
+  const base = { pad: 'उपनिरीक्षक', OfficerName: 'क', FIRNo: '1/26', Sections: '303(2)/352 BNS', Aadhar: AAD };
+  const hata = generateReport(f.vivran, { ...base, doNaamHata: 'हाँ', NaamHata: JSON.stringify([mohan]) }, f.keys);
+  assert.ok(hata.includes(`मुकदमा उपरोक्त ${AAD} नामजद मोहन पुत्र श्याम निवासी अघौरा की नामजदगी गलत पायी गयी है। अतः मुकदमा उपरोक्त से अभियुक्त मोहन पुत्र श्याम का नाम पृथक किया जाता है। विवरण विवेचना जरिये सीडी प्रेषित है। तस्करा अंकित किया गया।`), hata);
+  assert.doesNotMatch(hata, /अग्रिम विवेचना/);
+  const add = generateReport(f.vivran, { ...base, doNaamAdd: 'हाँ', NaamAdd: JSON.stringify([raj]) }, f.keys);
+  assert.match(add, /अवलोकन से अभियुक्त राज पुत्र राम सेवक निवासी बछरावां का नाम प्रकाश में आया है। अभियोग की अग्रिम विवेचना बनाम अभियुक्त राज पुत्र राम सेवक नि0 बछरावां मो0 7380849580 के विरुद्ध संपादित की जाएगी।/);
+  const all = generateReport(f.vivran, { ...base, doGhat: 'हाँ', GhatSection: '303(2) BNS', doNaamAdd: 'हाँ', NaamAdd: JSON.stringify([raj]), doNaamHata: 'हाँ', NaamHata: JSON.stringify([mohan]) }, f.keys);
+  assert.match(all, /लोप किया जाता है। विवेचना से अभियुक्त राज .* प्रकाश में आया है। विवेचना से नामजद मोहन .* पृथक किया जाता है। अभियोग की अग्रिम विवेचना अंतर्गत धारा 352 BNS बनाम अभियुक्त राज .* के विरुद्ध संपादित की जाएगी।/);
+  const typed = generateReport(f.vivran, { ...base, doNaamAdd: 'हाँ', NaamAdd: JSON.stringify([raj]), FurtherAgainst: 'अभियुक्त राज' }, f.keys);
+  assert.match(typed, /अग्रिम विवेचना बनाम अभियुक्त राज में संपादित/);
+  assert.doesNotMatch(hata + add + all + typed, /\{\{|\}\}/);
+});
