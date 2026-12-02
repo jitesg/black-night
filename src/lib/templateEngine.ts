@@ -790,6 +790,9 @@ function _applyIfTokens(template: string, values: Record<string, string>): strin
  *   {{Key#short}}         → name + father only ("1.A पुत्र X 2.B पुत्र Y"), for "… उपरोक्त"
  *   {{Key#prose}}         → like #inline, but ONE person has no "1." ("रामू पुत्र श्याम निवासी …")
  *   {{Key#name}}          → names only ("अंकिता", "क व ख")
+ *   {{Key#shortp}}        → like #short, but ONE person has no "1." (GD नामजदगी गलत: "…से अभियुक्त A पुत्र X का नाम पृथक…")
+ *   {{Key#nimo}}          → each "A पुत्र X नि0 <address> मो0 <mobile>" (one person no "1."; empty parts left out) — GD प्रकाश में,
+ *                            "अग्रिम विवेचना … बनाम अभियुक्त … के विरुद्ध" (owner)
  *   {{Key#num}}           → the usual prose ({{Key}}), but one person also gets "1." (126/135 formats)
  *   All of these number a single person "1." too (owner's choice for 126/135 and 170).
  *   {{Key#count}}         → number of people in words (एक, दो, तीन …)
@@ -851,11 +854,21 @@ function _personWords(e: StatusEntry, i: number, nameOnly = false): string {
 }
 
 /** {{Key#block}} / {{Key#inline}} / {{Key#short}} (see above). */
-function _groupPeople(entries: StatusEntry[], kind: 'block' | 'inline' | 'short' | 'prose'): string {
+function _groupPeople(entries: StatusEntry[], kind: 'block' | 'inline' | 'short' | 'prose' | 'shortp' | 'nimo'): string {
   const people = entries.filter((e) => String(e?.name ?? '').trim());
   if (!people.length) return '';
   const many = people.length > 1;
   if (kind === 'short') return people.map((e, i) => _personWords(e, i, true)).join(' ');
+  if (kind === 'shortp') return people.map((e, i) => (many ? _personWords(e, i, true) : _personWords(e, i, true).replace(/^1\./, ''))).join(' ');
+  if (kind === 'nimo') {
+    return people.map((e, i) => {
+      const s = (v: unknown) => String(v ?? '').trim();
+      const w = _personWords(e, i, true);
+      const a = s(e.fullAddress) || s(e.address);
+      const m = s((e as { mobile?: unknown }).mobile);
+      return `${many ? w : w.replace(/^1\./, '')}${a ? ` नि0 ${a}` : ''}${m ? ` मो0 ${m}` : ''}`;
+    }).join(' ');
+  }
   // #prose = #inline, but one person without "1." (GD वापसी / तस्करा — owner)
   const words = people.map((e, i) => (kind === 'prose' && !many ? _personWords(e, i).replace(/^1\./, '') : _personWords(e, i)));
   const addr = (e: StatusEntry) => String(e.fullAddress ?? '').trim() || String(e.address ?? '').trim();
@@ -907,14 +920,14 @@ function _applyGroupStatus(template: string, values: Record<string, string>, key
     (isGroup(key) ? (count(key) > 1 ? many : one) : match));
 
   // 3) {{Key#summary}} / {{Key#wanted}} / {{Key#list|block|inline|short}}
-  return out.replace(/\{\{([A-Za-z0-9_]+)#(summary|wanted|list|block|inline|short|prose|num)\}\}/g, (match, key: string, kind: string) => {
+  return out.replace(/\{\{([A-Za-z0-9_]+)#(summary|wanted|list|block|inline|short|prose|num|shortp|nimo)\}\}/g, (match, key: string, kind: string) => {
     if (!isGroup(key)) return match;
     if (kind === 'num') {
       const list = _parseGroupEntries<StatusEntry>(values[key] ?? '').filter((e) => String(e?.name ?? '').trim());
       const prose = _buildGroupProse(list as never, (typeMap.get(key) ?? 'person_group') as 'accused_group' | 'person_group');
       return list.length === 1 && prose && !/^\d+\./.test(prose) ? `1.${prose}` : prose;
     }
-    if (kind === 'block' || kind === 'inline' || kind === 'short' || kind === 'prose') {
+    if (kind === 'block' || kind === 'inline' || kind === 'short' || kind === 'prose' || kind === 'shortp' || kind === 'nimo') {
       return _groupPeople(_parseGroupEntries<StatusEntry>(values[key] ?? ''), kind);
     }
     if (kind === 'list') return _groupListLines(_parseGroupEntries<StatusEntry>(values[key] ?? ''));

@@ -286,6 +286,14 @@ detailed working log. Keep the guide up to date when the architecture changes.
   BadhReason / GhatReason → one "आधार लिखें" box `Aadhar` (showIf "doGhat || doBadh" — showIf now takes `||` = OR of `&` groups, formatShowIf.ts), DharaCalc
   strip (override NewSections), same wording ("मुकदमा उपरोक्त …"; "अंतर्गत" spelling like वापसी, v10), ending "… संपादित की जाएगी। विवरण विवेचना जरिये सीडी प्रेषित है। तस्करा अंकित किया गया।".
   TickCards draws neighbouring keys with the same `row` side by side. Tests in test_template_adi / test_tick_group (धारा keys now 43).
+- आधार के नए शब्द + प्रकाश में / नामजदगी गलत (owner, samples approved; वापसी v26, विवेचना में परिवर्तन v11; backup
+  docs/format-backups/gd_wapsi_v25_parivartan_v10_before_aadhar_words.json): every "आधार लिखें" default (h4Extra, h8Extra, h9Extra, Aadhar) = "में विवेचना के
+  दौरान की गयी तमामी विवेचनात्मक कार्यवाही, वादी मुकदमा एवं स्वतंत्र गवाहों के बयान तथा संकलित अन्य साक्ष्यों के अवलोकन से". h8Extra / h9Extra = "आधार लिखें"
+  (was "और विवरण / कारण — वैकल्पिक"), printed INSIDE the sentence after मु0अ0सं0 / धारा (empty → "की विवेचना से"). प्रकाश में ends " मुकदमा उपरोक्त की अग्रिम
+  विवेचना{ अन्तर्गत धारा {{h8Sec}}} बनाम अभियुक्त(गण) {{h8Names#nimo}} के विरुद्ध सम्पादित की जायेगी ।" (owner's words as sent); नामजदगी गलत ends " अतः मुकदमा उपरोक्त से
+  अभियुक्त(गण) {{h9Names#shortp}} का नाम पृथक किया जाता है। / के नाम पृथक किये जाते हैं। तस्करा अंकित किया जाता है।". New group tokens (templateEngine _groupPeople):
+  `#shortp` = #short but one person without "1."; `#nimo` = "A पुत्र X नि0 <address> मो0 <mobile>" each (one person no "1.", empty parts left out).
+  Headings unchanged. Tests in scripts/test_template_adi.ts.
 - रवानगी रपट नं0 + दिनांक (owner, sample approved; backup docs/format-backups/gd_four_before_rawangi_rapat.json): the 4 GD formats with "रवानाशुदा
   रो0आम तारीखी इमरोजा से बाद" (वापसी उ0नि0 v20, अभियुक्त दाखिला v10, विवेचना में परिवर्तन v8, वापसी व दाखिला वाहन v8) now print "रवानाशुदा रो0आम{ रपट नं0
   {{RawangiNo}}} {{RawangiWord}} से बाद"; new keys right under Hamrah (same showIf): RawangiNo (number, optional) + RawangiDate (date, key option

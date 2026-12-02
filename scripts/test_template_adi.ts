@@ -208,14 +208,14 @@ test('GD वापसी (owner): opening always, "कार्य विवर�
   // several → own paragraphs; order fixed (मुकदमा box, then वापसी box); धारा works "व …" and do not move the words on
   const many = generateReport(f.vivran, { ...v, doBeat: 'हाँ', doVivechana: 'हाँ', FIRNo: '12/26', h1: 'हाँ', h4: 'हाँ', h4FIR: '12/26', h4PlusSec: '118(1) BNS', doCourt: 'हाँ' }, f.keys);
   assert.match(many, /के वापस थाना आया। कार्य विवरण इस प्रकार है –\n\nशान्ति व्यवस्था बनाये रखने हेतु 02 किता/);
-  assert.match(many, /\n\nव मु0अ0सं0 12\/26 में की गयी तमामी विवेचना बयान वादी, बयान गवाहान एवं अन्य संकलित साक्ष्यों से अभियोग में धारा 118\(1\) BNS के अंतर्गत अपराध का घटित होना पाया गया। अतः विवेचना से धारा 118\(1\) BNS की बढ़ोत्तरी की जाती है। तस्करा अंकित किया गया।/);
+  assert.match(many, /\n\nव मु0अ0सं0 12\/26 में विवेचना के दौरान की गयी तमामी विवेचनात्मक कार्यवाही, वादी मुकदमा एवं स्वतंत्र गवाहों के बयान तथा संकलित अन्य साक्ष्यों के अवलोकन से अभियोग में धारा 118\(1\) BNS के अंतर्गत अपराध का घटित होना पाया गया। अतः विवेचना से धारा 118\(1\) BNS की बढ़ोत्तरी की जाती है। तस्करा अंकित किया गया।/);
   assert.match(many, /\n\nतत्पश्चात बालाबाला रवाना होकर थाना स्थानीय पर पंजीकृत मु0अ0सं0 12\/26 की विवेचना/);
   assert.match(many, /\n\nवहाँ से बालाबाला रवाना होकर अपने बीट क्षेत्र/);
   assert.match(many, /\n\nतदोपरान्त बालाबाला रवाना होकर माननीय न्यायालय/);
   assert.doesNotMatch(many, /\{\{|\}\}|\n{3,}|सर्वप्रथम/);
   // a धारा work first → no word in front of it
   const pf = generateReport(f.vivran, { ...v, h4: 'हाँ', h4FIR: '1/26', h4Dhara: '352 BNS', doBeat: 'हाँ' }, f.keys);
-  assert.match(pf, /–\n\nमु0अ0सं0 1\/26 में की गयी तमामी विवेचना/);
+  assert.match(pf, /–\n\nमु0अ0सं0 1\/26 में विवेचना के दौरान की गयी तमामी/);
   assert.match(pf, /\n\nतत्पश्चात बालाबाला रवाना होकर अपने बीट/);
   // वापसी off → works are not printed even if ticked earlier
   const t = generateReport(f.vivran, { ...v, doWapsi: '', doBeat: 'हाँ', h4: 'हाँ', h4FIR: '1/26', h4Dhara: '352 BNS' }, f.keys);
@@ -476,8 +476,30 @@ test('GD वापसी / तस्करा: धारा घटोत्त�
   const aadhar = f.keys.find((k: { key_name: string }) => k.key_name === 'h4Extra');
   assert.equal(aadhar.label, 'आधार लिखें');
   const v = { pad: 'उपनिरीक्षक', OfficerName: 'क', doWapsi: '', h4: 'हाँ', h4FIR: '1/26', h4PlusSec: '118(1) BNS', h4Extra: aadhar.default_value };
-  assert.match(generateReport(f.vivran, v, f.keys), /मु0अ0सं0 1\/26 में की गयी तमामी विवेचना बयान वादी, बयान गवाहान एवं अन्य संकलित साक्ष्यों से अभियोग में/);
+  assert.match(generateReport(f.vivran, v, f.keys), /मु0अ0सं0 1\/26 में विवेचना के दौरान की गयी तमामी विवेचनात्मक कार्यवाही, वादी मुकदमा एवं स्वतंत्र गवाहों के बयान तथा संकलित अन्य साक्ष्यों के अवलोकन से अभियोग में/);
   assert.match(generateReport(f.vivran, { ...v, h4Extra: '' }, f.keys), /मु0अ0सं0 1\/26 की विवेचना में संकलित साक्ष्यों के आधार पर अभियोग में/);
+});
+
+test('GD प्रकाश में / नामजदगी गलत (owner): "आधार लिखें" in the sentence, अग्रिम विवेचना बनाम line, नाम पृथक line', () => {
+  const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
+  const f = d.formats.find((x: { id: string }) => x.id === 'sys-gd-fmt-wapsi');
+  const k = (n: string) => f.keys.find((x: { key_name: string }) => x.key_name === n);
+  const AAD = 'में विवेचना के दौरान की गयी तमामी विवेचनात्मक कार्यवाही, वादी मुकदमा एवं स्वतंत्र गवाहों के बयान तथा संकलित अन्य साक्ष्यों के अवलोकन से';
+  for (const n of ['h4Extra', 'h8Extra', 'h9Extra']) { assert.equal(k(n).default_value, AAD, n); }
+  assert.equal(k('h8Extra').label, 'आधार लिखें');
+  const raj = { name: 'राज', relationType: 'पुत्र', fatherOrHusbandName: 'राम सेवक', fullAddress: 'कुटी मोहल्ला वार्ड 4 बछरावां', mobile: '7380849580' };
+  const sun = { name: 'सुनीता', relationType: 'पत्नी', fatherOrHusbandName: 'मोहन', fullAddress: 'ग्राम अघौरा' };
+  const base = { pad: 'उपनिरीक्षक', OfficerName: 'क', doWapsi: '', h8Extra: AAD, h9Extra: AAD };
+  const a = generateReport(f.vivran, { ...base, h8: 'हाँ', h8FIR: '106/2026', h8Sec: '281/106(1) BNS', h8Names: JSON.stringify([raj]) }, f.keys);
+  assert.ok(a.includes(`मु0अ0सं0 106/2026 धारा 281/106(1) BNS ${AAD} अभियुक्त राज पुत्र राम सेवक निवासी कुटी मोहल्ला वार्ड 4 बछरावां का नाम प्रकाश में आया है। मुकदमा उपरोक्त की अग्रिम विवेचना अन्तर्गत धारा 281/106(1) BNS बनाम अभियुक्त राज पुत्र राम सेवक नि0 कुटी मोहल्ला वार्ड 4 बछरावां मो0 7380849580 के विरुद्ध सम्पादित की जायेगी ।`), a);
+  const a2 = generateReport(f.vivran, { ...base, h8: 'हाँ', h8FIR: '1/26', h8Extra: '', h8Names: JSON.stringify([raj, sun]) }, f.keys);
+  assert.match(a2, /मु0अ0सं0 1\/26 की विवेचना से अभियुक्तगण 1\.राज/);
+  assert.match(a2, /अग्रिम विवेचना बनाम अभियुक्तगण 1\.राज पुत्र राम सेवक नि0 कुटी मोहल्ला वार्ड 4 बछरावां मो0 7380849580 2\.सुनीता पत्नी मोहन नि0 ग्राम अघौरा के विरुद्ध/);
+  const b = generateReport(f.vivran, { ...base, h9: 'हाँ', h9FIR: '1/26', h9Names: JSON.stringify([sun]) }, f.keys);
+  assert.match(b, new RegExp(`मु0अ0सं0 1/26 ${AAD} नामजद सुनीता पत्नी मोहन निवासी ग्राम अघौरा की नामजदगी गलत पायी गयी है। अतः मुकदमा उपरोक्त से अभियुक्त सुनीता पत्नी मोहन का नाम पृथक किया जाता है। तस्करा अंकित किया जाता है।`));
+  const b2 = generateReport(f.vivran, { ...base, h9: 'हाँ', h9FIR: '1/26', h9Names: JSON.stringify([raj, sun]) }, f.keys);
+  assert.match(b2, /अतः मुकदमा उपरोक्त से अभियुक्तगण 1\.राज पुत्र राम सेवक 2\.सुनीता पत्नी मोहन के नाम पृथक किये जाते हैं। तस्करा अंकित किया जाता है।/);
+  assert.doesNotMatch(a + a2 + b + b2, /\{\{|\}\}/);
 });
 
 test('अग्रिम विवेचना धारा = पूर्व धारा + नई (बढ़ोत्तरी) / − हटाई (घटोत्तरी)', async () => {
