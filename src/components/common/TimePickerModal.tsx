@@ -1,6 +1,8 @@
 /**
  * TimePickerModal — wheel-style time picker: slide hour and minute up/down,
  * tap AM/PM. value / onConfirm use 24-hour "HH:MM".
+ * `hour24` (owner, गिरफ्तारी का समय): hour wheel 00–23, no AM / PM, big "13:30" + small "दोपहर 1:30", quick chips अभी / 10:00 / 14:00 / 18:00 / 22:00;
+ * `onClear` adds "समय हटाएँ" (optional boxes).
  */
 import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -10,6 +12,7 @@ import {
 import { useColorScheme } from 'nativewind';
 import { THEME } from '@/lib/theme';
 import { AppSheet } from '@/components/common/AppSheet';
+import { timeWordHi } from '@/lib/time24';
 
 interface Props {
   visible: boolean;
@@ -18,6 +21,17 @@ interface Props {
   accentColor?: string;
   onConfirm: (hhmm: string) => void;
   onClose: () => void;
+  /** 24-hour wheels, no AM / PM (owner) */
+  hour24?: boolean;
+  /** shows "समय हटाएँ" — the caller empties its box */
+  onClear?: () => void;
+}
+
+const HOURS24 = Array.from({ length: 24 }, (_, i) => i); // 0..23
+const QUICK24 = ['10:00', '14:00', '18:00', '22:00'];
+function parse24(v: string): { h: number; m: number } {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(v || '');
+  return match ? { h: Math.min(23, Number(match[1])), m: Math.min(59, Number(match[2])) } : { h: 10, m: 0 };
 }
 
 const ITEM_H = 48;
@@ -122,7 +136,77 @@ const Wheel = memo(function Wheel({ items, index, onChange, format, color, muted
   );
 });
 
-export function TimePickerModal({ visible, value, title = 'समय चुनें', accentColor = '#2563EB', onConfirm, onClose }: Props) {
+export function TimePickerModal(props: Props) {
+  return props.hour24 ? <TimePicker24 {...props} /> : <TimePicker12 {...props} />;
+}
+
+/** 24-hour version (owner) — same wheels and sheet, hour 00–23, no AM / PM. */
+function TimePicker24({ visible, value, title = 'समय चुनें', accentColor = '#16A34A', onConfirm, onClose, onClear }: Props) {
+  const { colorScheme } = useColorScheme();
+  const c = THEME[colorScheme ?? 'light'];
+  const [sel, setSel] = useState(() => parse24(value));
+  const [start, setStart] = useState(() => parse24(value));
+  useEffect(() => {
+    if (visible) { const p = parse24(value); setSel(p); setStart(p); }
+  }, [visible, value]);
+  const onHour = useCallback((i: number) => setSel((s) => ({ ...s, h: HOURS24[i] })), []);
+  const onMinute = useCallback((i: number) => setSel((s) => ({ ...s, m: MINUTES[i] })), []);
+  const pad2 = useCallback((n: number) => String(n).padStart(2, '0'), []);
+  // a quick chip moves both wheels (start drives their index)
+  // remount the wheels on a chip tap, so they move even when the chip equals where they started
+  const [jumpKey, setJumpKey] = useState(0);
+  const jump = (h: number, m: number) => { const p = { h, m }; setSel(p); setStart(p); setJumpKey((k) => k + 1); };
+  const hhmm = `${pad2(sel.h)}:${pad2(sel.m)}`;
+  const chip = (label: string, on: boolean, onPress: () => void) => (
+    <Pressable key={label} onPress={onPress} hitSlop={4}
+      style={{ paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, borderWidth: 1, borderColor: on ? accentColor : c.border, backgroundColor: on ? `${accentColor}1A` : c.background }}>
+      <Text style={{ fontSize: 13, fontWeight: '700', color: on ? accentColor : c.foreground }}>{label}</Text>
+    </Pressable>
+  );
+  return (
+    <AppSheet
+      visible={visible}
+      onClose={onClose}
+      title={title}
+      scroll={false}
+      footer={
+        <View style={{ gap: 8 }}>
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <Pressable onPress={onClose}
+              style={{ flex: 1, height: 48, borderRadius: 12, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ color: c.foreground, fontWeight: '600' }}>रद्द करें</Text>
+            </Pressable>
+            <Pressable onPress={() => onConfirm(hhmm)}
+              style={{ flex: 1, height: 48, borderRadius: 12, backgroundColor: accentColor, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ color: '#fff', fontWeight: '700' }}>ठीक है</Text>
+            </Pressable>
+          </View>
+          {onClear ? (
+            <Pressable onPress={onClear} style={{ alignItems: 'center', paddingVertical: 4 }}>
+              <Text style={{ color: c.mutedForeground, fontWeight: '600', fontSize: 13 }}>समय हटाएँ</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      }
+    >
+      <Text style={{ color: accentColor, fontSize: 32, fontWeight: '800', textAlign: 'center', fontVariant: ['tabular-nums'] }}>{hhmm}</Text>
+      <Text style={{ color: c.mutedForeground, fontSize: 12.5, fontWeight: '600', textAlign: 'center' }}>{timeWordHi(sel)}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: 8 }}>
+        <View pointerEvents="none"
+          style={{ position: 'absolute', left: 40, right: 40, top: PAD * ITEM_H, height: ITEM_H, borderRadius: 14, backgroundColor: `${accentColor}1A`, borderWidth: 1, borderColor: `${accentColor}55` }} />
+        <Wheel key={`h${jumpKey}`} items={HOURS24} index={start.h} onChange={onHour} format={pad2} color={c.foreground} mutedColor={c.mutedForeground} width={84} />
+        <Text style={{ color: c.foreground, fontSize: 30, fontWeight: '800', marginHorizontal: 4, marginTop: -4 }}>:</Text>
+        <Wheel key={`m${jumpKey}`} items={MINUTES} index={start.m} onChange={onMinute} format={pad2} color={c.foreground} mutedColor={c.mutedForeground} width={84} />
+      </View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6, marginTop: 10 }}>
+        {chip('अभी', false, () => { const d = new Date(); jump(d.getHours(), d.getMinutes()); })}
+        {QUICK24.map((q) => chip(q, q === hhmm, () => { const [h, m] = q.split(':').map(Number); jump(h, m); }))}
+      </View>
+    </AppSheet>
+  );
+}
+
+function TimePicker12({ visible, value, title = 'समय चुनें', accentColor = '#2563EB', onConfirm, onClose }: Props) {
   const { colorScheme } = useColorScheme();
   const c = THEME[colorScheme ?? 'light'];
   const [sel, setSel] = useState(() => parse(value));

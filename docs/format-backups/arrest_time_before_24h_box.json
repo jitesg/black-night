@@ -1,0 +1,2016 @@
+[
+  {
+    "id": "sys-fmt-fard-60-1-daru",
+    "title": "60(1) आबकारी अधिनियम फर्द बरामदगी व गिरफ्तारी (एक या अधिक अभियुक्त / अभियुक्ता)",
+    "format_type": "Fard",
+    "is_favorite": 0,
+    "created_by": "system",
+    "source": "system",
+    "editable": 1,
+    "content_type": "format",
+    "seed_version": 10,
+    "app_version": "1.0.0",
+    "tags": [
+      "60(1)",
+      "आबकारी",
+      "फर्द",
+      "बरामदगी",
+      "कच्ची शराब",
+      "गिरफ्तारी"
+    ],
+    "last_updated": "2026-11-04",
+    "vivran": "[[पत्र]]\n[[सूची]] **फर्द बरामदगी {{each:Accused|{cqty} {ctype}| व }} में {{count:Accused|करीब|कुल}} {{sum:Accused|litre}} लीटर {{LiquorType}} व गिरफ्तारी {{cnt:Accused|}} नफर {{count:Accused|{{any:Accused?mahila|अभियुक्ता}}{{none:Accused?mahila|अभियुक्त}}|अभियुक्तगण}} अन्तर्गत धारा 60(1) आबकारी अधिनियम थाना {{PoliceStation}} जनपद {{District}}**\n[[विवरण]] आज दिनांक {{RecoveryDate}} को मैं {{if:pad=उपनिरीक्षक|उ0नि0}}{{if:pad=निरीक्षक|निरीक्षक}} {{OfficerName}}{{any:Accused?mahila| मय हमराह महिला आरक्षी {{LadyConstable}}}}{{if:TeamMembers| मय तलविदा हमराहियान {{TeamMembers}}}} थाना हाजा से रवाना होकर देखभाल क्षेत्र, रोकथाम जुर्म जरायम, शान्ति व्यवस्था, जांच अहकामात प्रार्थना पत्र, पेण्डिंग विवेचना{{if:doFestival| व आगामी त्यौहार के दृष्टिगत अवैध शराब की रोकथाम}} में मामूर होकर {{PatrolVillage}} में मौजूद था।\n\nतभी मुखबिर खास ने आकर सूचना दी कि {{IncidentVillage}} में {{count:Accused|{{any:Accused?mahila|एक महिला}}{{none:Accused?mahila|एक व्यक्ति}}|{{cnt:Accused|}} व्यक्ति}} अवैध शराब लिये {{count:Accused|{{any:Accused?mahila|खड़ी है}}{{none:Accused?mahila|खड़ा है}}|खड़े हैं}}, जो कहीं बेचने जाने की फिराक में {{count:Accused|{{any:Accused?mahila|है}}{{none:Accused?mahila|है}}|हैं}}, यदि जल्दी किया जाये तो {{count:Accused|{{any:Accused?mahila|पकड़ी जा सकती है}}{{none:Accused?mahila|पकड़ा जा सकता है}}|पकड़े जा सकते हैं}}।\n\nमुखबिर की इस सूचना पर विश्वास करके हम पुलिस वालों द्वारा गवाह तलाश किये गये तो लोग भलाई-बुराई का बहाना बनाकर मौके से हट-बढ़ गये तथा नाम पता नहीं बताये। मजबूरीवश हम पुलिस वालों द्वारा एक-दूसरे की जामा तलाशी ले-देकर इत्मीनान किया गया कि किसी के पास अपराध से सम्बन्धित कोई वस्तु नहीं है। तत्पश्चात हम पुलिस वाले मय मुखबिर के, मुखबिर द्वारा बताये गये स्थान की ओर {{GoBy}} चल दिये।\n\nजैसे ही हम लोग {{IncidentVillage}} में मुखबिर द्वारा बताये गये स्थान से कुछ दूर पहले पहुँचे तो मुखबिर रुक गया।\n\nमुखबिर ने {{if:ArrestPahar=रात|टार्च की रोशनी में }}{{SpotPlace}} {{count:Accused|{{any:Accused?mahila|खड़ी एक महिला}}{{none:Accused?mahila|खड़े एक व्यक्ति}}|खड़े {{cnt:Accused|}} व्यक्तियों}} की ओर इशारा करके बताया कि {{count:Accused|{{any:Accused?mahila|वही महिला है}}{{none:Accused?mahila|वही व्यक्ति है}}|वही लोग हैं}} और पीछे मुड़कर चला गया।\n\nहम पुलिस वाले छिपते-छिपाते {{count:Accused|{{any:Accused?mahila|उस महिला}}{{none:Accused?mahila|उस व्यक्ति}}|उन व्यक्तियों}} के पास पहुँचे तो {{count:Accused|{{any:Accused?mahila|वह महिला}}{{none:Accused?mahila|वह व्यक्ति}}|वे लोग}} हम पुलिस वालों को देखकर {{count:Accused|{{any:Accused?mahila|सकपका गयी}}{{none:Accused?mahila|सकपका गया}}|सकपका गये}} और भागने का प्रयास किया कि {{count:Accused|{{any:Accused?mahila|महिला आरक्षी {{LadyConstable}}}}{{none:Accused?mahila|हम पुलिस वालों}}|हम पुलिस वालों{{any:Accused?mahila| व महिला आरक्षी {{LadyConstable}}}}}} द्वारा {{if:ArrestPahar=रात|टार्च की रोशनी में }}घेरकर मौके पर ही पकड़ लिया गया।\n\n{{count:Accused|{{any:Accused?mahila|पकड़ी गयी महिला}}{{none:Accused?mahila|पकड़े गये व्यक्ति}}|पकड़े गये व्यक्तियों}} से नाम पता पूछा गया तो {{count:Accused|{{any:Accused?mahila|उसने}}{{none:Accused?mahila|उसने}}|उन्होंने क्रमशः}} अपना नाम {{count:Accused|{{each:Accused|{name} {rel} {father} निवासी {addr}{ उम्र करीब ~age~ वर्ष}|}}|{{each:Accused|{#}. {name} {rel} {father} निवासी {addr}{ उम्र करीब ~age~ वर्ष}| }}}} बताया।\n\n{{any:JamaTalashi|{{each:JamaTalashi|{?who_mahila|अभियुक्ता|अभियुक्त}{ ~who~} की जामा तलाशी{ ~by~ द्वारा} ली गयी{ तो ~how~}| }}}}{{none:JamaTalashi|{{count:Accused|{{any:Accused?mahila|अभियुक्ता की जामा तलाशी महिला आरक्षी {{LadyConstable}} द्वारा ली गयी।}}{{none:Accused?mahila|अभियुक्त की जामा तलाशी ली गयी।}}|अभियुक्तगण की जामा तलाशी ली गयी{{any:Accused?mahila| (अभियुक्ता की जामा तलाशी महिला आरक्षी {{LadyConstable}} द्वारा ली गयी)}}।}}}} {{count:Accused|जामा तलाशी में {{each:Accused|{carry} से {cqty} {ctype}|}} बरामद हुयी। बरामद {{each:Accused|{cqty} {ctype}|}} का ढक्कन खोलकर सूंघा व देखा गया तो उसमें करीब {{each:Accused|{litre}|}} लीटर तरल पदार्थ भरा है|{{each:Accused|{?mahila|अभियुक्ता|अभियुक्त} {name} की जामा तलाशी में {carry} से {cqty} {ctype} में करीब {litre} लीटर| तथा }} तरल पदार्थ बरामद हुआ (कुल {{sum:Accused|litre}} लीटर)। बरामद पात्रों का ढक्कन खोलकर सूंघा व देखा गया}} तथा हमराहियान को सुंघाया गया तो {{LiquorType}} की तीक्ष्ण गन्ध आ रही है।\n\n{{count:Accused|{{any:Accused?mahila|पकड़ी गयी महिला}}{{none:Accused?mahila|पकड़े गये व्यक्ति}}|पकड़े गये व्यक्तियों}} से लाइसेन्स तलब किया गया तो दिखाने से {{count:Accused|{{any:Accused?mahila|कासिर रही}}{{none:Accused?mahila|कासिर रहा}}|कासिर रहे}} और गलती की माफी माँगने {{count:Accused|{{any:Accused?mahila|लगी}}{{none:Accused?mahila|लगा}}|लगे}}।\n\n{{count:Accused|{{any:Accused?mahila|अभियुक्ता}}{{none:Accused?mahila|अभियुक्त}}|अभियुक्तगण}} को {{count:Accused|{{any:Accused?mahila|उसके}}{{none:Accused?mahila|उसके}}|उनके}} जुर्म धारा 60(1) आबकारी अधिनियम से अवगत कराते हुए समय करीब {{ArrestTime}} बजे{{if:ArrestPahar| {{ArrestPahar}} में}} हिरासत पुलिस में लिया गया। बरामद {{count:Accused|पात्र|पात्रों}} को कब्जे पुलिस में लेकर ढक्कन बन्द कर मुँह पर कपड़ा बाँधकर मौके पर सील सर्व मुहर कर नमूना मुहर बनाया गया। गिरफ्तारी मेमो मौके पर तैयार किया गया। गिरफ्तारी / बरामदगी के समय जनता के कुछ लोग एकत्र हो गये, जिनसे गवाही हेतु कहा गया तो आपसी भलाई-बुराई का डर बताते हुए बिना नाम पता बताये चले गये। दौराने गिरफ्तारी माननीय सर्वोच्च न्यायालय व राष्ट्रीय मानवाधिकार आयोग के आदेश-निर्देशों का अक्षरशः पालन किया गया।\n\nगिरफ्तारी की सूचना {{if:InformHow=मौके पर|मौके पर }}{{if:InformHow=फोन द्वारा|फोन द्वारा }}{{count:Accused|{{count:Accused|{{any:Accused?mahila|अभियुक्ता}}{{none:Accused?mahila|अभियुक्त}}|अभियुक्तगण}} के {{each:Accused|{inform}|}}|{{each:Accused|{?mahila|अभियुक्ता|अभियुक्त} {name} के {inform}|, }}}} को {{if:InformHow=थाने पहुँचकर दी जायेगी|थाने पहुँचकर दी जायेगी।}}{{ifnot:InformHow=थाने पहुँचकर दी जायेगी|दी गयी।}}\n\nफर्द मुझ {{if:pad=उपनिरीक्षक|उपनिरीक्षक}}{{if:pad=निरीक्षक|निरीक्षक}} द्वारा अपने मोबाइल पर गूगल डॉक्स एप्प पर बोल-बोलकर टाइप कर का0 {{Typist}} को भेजकर प्रिन्ट मंगवाकर सर्व सम्बन्धित के अलामात बनवाये जा रहे हैं। फर्द की {{count:Accused|एक प्रति {{count:Accused|{{any:Accused?mahila|अभियुक्ता}}{{none:Accused?mahila|अभियुक्त}}|अभियुक्तगण}} को|एक-एक प्रति प्रत्येक अभियुक्त को}} दी जा रही है।\n[[हस्ताक्षर]] ({{OfficerName}})\n{{if:pad=उपनिरीक्षक|उपनिरीक्षक}}{{if:pad=निरीक्षक|निरीक्षक}}\nथाना {{PoliceStation}}\nजनपद {{District}}",
+    "keys": [
+      {
+        "key_name": "RecoveryDate",
+        "label": "1. मौजूदगी — दिनांक",
+        "field_type": "date",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"hint\": \"बरामदगी की तारीख कैलेंडर से चुनें, जैसे: 05.03.2025\", \"dateFormat\": \"dd.mm.yyyy\"}",
+        "sort_order": 0
+      },
+      {
+        "key_name": "pad",
+        "label": "1. मौजूदगी — पद/रैंक",
+        "field_type": "dropdown",
+        "is_required": 1,
+        "default_value": "उपनिरीक्षक",
+        "dropdown_options": "{\"options\": [\"उपनिरीक्षक\", \"निरीक्षक\"]}",
+        "sort_order": 1
+      },
+      {
+        "key_name": "OfficerName",
+        "label": "1. मौजूदगी — अधिकारी का नाम",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "__FROM_APP_UNIVERSAL_KEYS__",
+        "sort_order": 2,
+        "dropdown_options": "{\"hint\": \"सिर्फ़ अपना नाम, जैसे: राम सिंह (पद अलग से चुना / लिखा है)\"}"
+      },
+      {
+        "key_name": "TeamMembers",
+        "label": "1. मौजूदगी — हमराहियान (वैकल्पिक)",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": null,
+        "dropdown_options": "{\"placeholder\": \"जैसे: हे0का0 योगेन्द्र सिंह, का0 मनोज कुमार सोनकर\", \"hint\": \"साथ गए कर्मचारी पद सहित, जैसे: हे0का0 योगेन्द्र सिंह, का0 मनोज कुमार — कोई न हो तो खाली छोड़ें\", \"oneLine\": true}",
+        "sort_order": 3
+      },
+      {
+        "key_name": "LadyConstable",
+        "label": "1. मौजूदगी — हमराह महिला आरक्षी (कोई अभियुक्ता हो तो)",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": null,
+        "dropdown_options": "{\"placeholder\": \"जैसे: राखी\", \"hint\": \"महिला आरक्षी का सिर्फ़ नाम, जैसे: राखी — कोई अभियुक्ता (महिला) हो तभी भरें, नहीं तो खाली\", \"oneLine\": true}",
+        "sort_order": 4
+      },
+      {
+        "key_name": "doFestival",
+        "label": "1. मौजूदगी — \"व आगामी त्यौहार के दृष्टिगत अवैध शराब की रोकथाम\" भी लिखें",
+        "field_type": "checkbox",
+        "is_required": 0,
+        "default_value": "",
+        "sort_order": 5,
+        "dropdown_options": "{\"hint\": \"त्यौहार के समय की चेकिंग है तो टिक करें — \\\"व आगामी त्यौहार के दृष्टिगत अवैध शराब की रोकथाम\\\" जुड़ जायेगा\"}"
+      },
+      {
+        "key_name": "PatrolVillage",
+        "label": "1. मौजूदगी — कहाँ मौजूद थे",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"placeholder\": \"जैसे: ग्राम नन्दाखेड़ा\", \"hint\": \"आप कहाँ मौजूद थे जब सूचना मिली, जैसे: ग्राम नन्दाखेड़ा\"}",
+        "sort_order": 6
+      },
+      {
+        "key_name": "IncidentVillage",
+        "label": "2. मुखबिर की सूचना — शराब कहाँ (गाँव / जगह)",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"placeholder\": \"जैसे: ग्राम बरौला\", \"hint\": \"मुखबिर ने शराब कहाँ बतायी — गाँव / जगह, जैसे: ग्राम बरौला\"}",
+        "sort_order": 7
+      },
+      {
+        "key_name": "GoBy",
+        "label": "3. वहाँ से चल देना — किससे गये",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "अपनी-अपनी मोटरसाइकिल से",
+        "dropdown_options": "{\"placeholder\": \"जैसे: अपनी-अपनी मोटरसाइकिल से / सरकारी वाहन से / पैदल\", \"hint\": \"वहाँ कैसे गये, \\\"से\\\" तक, जैसे: अपनी-अपनी मोटरसाइकिल से / सरकारी वाहन से / पैदल\"}",
+        "sort_order": 8
+      },
+      {
+        "key_name": "SpotPlace",
+        "label": "5. पहचान — अभियुक्त कहाँ खड़े थे",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"placeholder\": \"जैसे: अम्बेडकर मूर्ति के पास\", \"hint\": \"अभियुक्त कहाँ खड़े मिले, जैसे: अम्बेडकर मूर्ति के पास\"}",
+        "sort_order": 9
+      },
+      {
+        "key_name": "Accused",
+        "label": "7. नाम पता — अभियुक्त / अभियुक्ता (हर एक का card, उसके पास मिली शराब सहित)",
+        "field_type": "item_group",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"columns\": [{\"key\": \"name\", \"label\": \"नाम (जैसे: सुमन पासी)\"}, {\"key\": \"rel\", \"label\": \"सम्बन्ध\", \"type\": \"choice\", \"options\": [\"पुत्र\", \"पत्नी\", \"पुत्री\"], \"default\": \"पुत्र\"}, {\"key\": \"father\", \"label\": \"पिता / पति का नाम\"}, {\"key\": \"addr\", \"label\": \"पता (जैसे: ग्राम उफरापुर थाना बछरावां जनपद रायबरेली)\"}, {\"key\": \"age\", \"label\": \"उम्र (वैकल्पिक, जैसे: 45)\"}, {\"key\": \"mahila\", \"label\": \"महिला है (अभियुक्ता)\", \"type\": \"check\"}, {\"key\": \"cqty\", \"label\": \"8. पात्र संख्या (जैसे: 01)\", \"default\": \"01\"}, {\"key\": \"ctype\", \"label\": \"8. पात्र (जैसे: प्लास्टिक की पिपिया / प्लास्टिक का केन)\", \"default\": \"प्लास्टिक की पिपिया\"}, {\"key\": \"litre\", \"label\": \"8. शराब कितने लीटर (जैसे: 10)\"}, {\"key\": \"carry\", \"label\": \"8. जामा तलाशी में शराब कहाँ से बरामद\", \"type\": \"choice\", \"options\": [\"दाहिने हाथ\", \"बायें हाथ\", \"पैंट की दाहिनी जेब\", \"पैंट की बायीं जेब\", \"लोअर की दाहिनी जेब\", \"लोअर की बायीं जेब\", \"जीन्स की दाहिनी जेब\", \"जीन्स की बायीं जेब\", \"शर्ट की जेब\", \"पीछे की जेब\", \"बगल\"], \"default\": \"दाहिने हाथ\"}, {\"key\": \"inform\", \"label\": \"11. गिरफ्तारी की सूचना किसे (जैसे: पति सज्जनलाल)\"}], \"addLabel\": \"+ और अभियुक्त जोड़ें\", \"itemLabel\": \"अभियुक्त\", \"hint\": \"हर अभियुक्त / अभियुक्ता का अलग कार्ड: नाम, सम्बन्ध, पिता/पति, पता, उम्र; महिला हो तो \\\"महिला है\\\" टिक करें। फिर उसके पास मिली शराब — पात्र संख्या (01), पात्र (प्लास्टिक की पिपिया), लीटर (10), कहाँ से मिली, और सूचना किसे दी। \\\"+\\\" से अगला अभियुक्त\"}",
+        "sort_order": 10
+      },
+      {
+        "key_name": "JamaTalashi",
+        "label": "8. जामा तलाशी — किसने, किसकी, कैसे (वैकल्पिक; \"+\" से हर तलाशी जोड़ें)",
+        "field_type": "item_group",
+        "is_required": 0,
+        "default_value": null,
+        "dropdown_options": "{\"columns\": [{\"key\": \"by\", \"label\": \"तलाशी लेने वाले पुलिस कर्मी का नाम (जैसे: का0 अमित कुमार)\"}, {\"key\": \"who\", \"label\": \"किस अभियुक्त / अभियुक्ता की तलाशी\", \"type\": \"ref\", \"ref\": \"Accused\"}, {\"key\": \"how\", \"label\": \"जामा तलाशी कैसे ली गयी (जैसे: बायीं जेब चेक की गयी तो 500 के 10 नोट बरामद हुए)\", \"type\": \"multiline\", \"endWith\": \"।\"}], \"addLabel\": \"+ जामा तलाशी जोड़ें\", \"itemLabel\": \"जामा तलाशी\", \"startEmpty\": true, \"hint\": \"वैकल्पिक — हर तलाशी की एक पंक्ति: तलाशी लेने वाले का नाम (का0 अमित कुमार), किसकी तलाशी (अभियुक्त का नाम छूकर चुनें), और कैसे ली — पूरा वाक्य। कोई पंक्ति न हो तो सामान्य वाक्य छपता है\"}",
+        "sort_order": 11
+      },
+      {
+        "key_name": "LiquorType",
+        "label": "8. जामा तलाशी — कौन सी शराब (गन्ध)",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "कच्ची शराब",
+        "dropdown_options": "{\"placeholder\": \"जैसे: कच्ची शराब / देशी शराब\", \"hint\": \"गन्ध से कौन सी शराब पायी गयी, जैसे: कच्ची शराब / देशी शराब\"}",
+        "sort_order": 12
+      },
+      {
+        "key_name": "ArrestTime",
+        "label": "10. गिरफ्तारी — समय",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"placeholder\": \"जैसे: 18.05\", \"hint\": \"24 घंटे वाला समय बिंदु लगाकर, जैसे: 18.05 (रात 9:30 = 21.30) — \\\"बजे\\\" न लिखें\"}",
+        "sort_order": 13
+      },
+      {
+        "key_name": "ArrestPahar",
+        "label": "10. गिरफ्तारी — पहर (समय से अपने आप; बदलना हो तो चुनें)",
+        "field_type": "dropdown",
+        "is_required": 0,
+        "default_value": "समय से",
+        "dropdown_options": "{\"options\": [\"समय से\", \"सुबह\", \"दिन\", \"शाम\", \"रात\"], \"paharFrom\": \"ArrestTime\", \"hint\": \"\\\"समय से\\\" रहने दें तो ऊपर लिखे समय से सुबह / दिन / शाम / रात अपने आप लगता है; रात हो तो \\\"टार्च की रोशनी\\\" वाली लाइन भी जुड़ती है\"}",
+        "sort_order": 14
+      },
+      {
+        "key_name": "InformHow",
+        "label": "11. गिरफ्तारी की सूचना — कैसे दी",
+        "field_type": "dropdown",
+        "is_required": 1,
+        "default_value": "मौके पर",
+        "dropdown_options": "{\"options\": [\"मौके पर\", \"फोन द्वारा\", \"थाने पहुँचकर दी जायेगी\"]}",
+        "sort_order": 15
+      },
+      {
+        "key_name": "Typist",
+        "label": "अंत — फर्द किसे भेजकर प्रिन्ट कराई (आरक्षी का नाम)",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"placeholder\": \"जैसे: मनोज सोनकर\", \"hint\": \"जिस आरक्षी से फर्द लिखवायी / प्रिन्ट मँगवाया, उसका नाम, जैसे: मनोज सोनकर\"}",
+        "sort_order": 16
+      },
+      {
+        "key_name": "PoliceStation",
+        "label": "थाना",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "__FROM_APP_UNIVERSAL_KEYS__",
+        "sort_order": 17,
+        "dropdown_options": "{\"hint\": \"सिर्फ़ थाने का नाम, जैसे: बछरावां (\\\"थाना\\\" न लिखें)\"}"
+      },
+      {
+        "key_name": "District",
+        "label": "जनपद",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "__FROM_APP_UNIVERSAL_KEYS__",
+        "sort_order": 18,
+        "dropdown_options": "{\"hint\": \"सिर्फ़ जनपद का नाम, जैसे: रायबरेली (\\\"जनपद\\\" न लिखें)\"}"
+      }
+    ]
+  },
+  {
+    "id": "sys-fmt-fard-maal-masruka-shastra",
+    "title": "फर्द बरामदगी माल मसरुका / अवैध शस्त्र व गिरफ्तारी (एक या अधिक अभियुक्त — मुखबिर की सूचना पर)",
+    "format_type": "Fard",
+    "is_favorite": 0,
+    "created_by": "system",
+    "source": "system",
+    "editable": 1,
+    "content_type": "format",
+    "seed_version": 5,
+    "app_version": "1.0.0",
+    "tags": [
+      "फर्द",
+      "बरामदगी",
+      "माल मसरुका",
+      "चोरी",
+      "तमंचा",
+      "3/25 आर्म्स एक्ट",
+      "गिरफ्तारी"
+    ],
+    "last_updated": "2026-11-11",
+    "vivran": "[[पत्र]]\n[[सूची]] **फर्द बरामदगी {{any:Items?isCase|{{seq:hd|| व }}माल मसरुका {{each:Items?isCase|{what}| व }}}}{{any:Items?isArms|{{seq:hd|| व }}{{each:Items?isArms|{what}| व }}}} व गिरफ्तारी {{cnt:Accused|}} नफर {{count:Accused|{{any:Accused?mahila|अभियुक्ता}}{{none:Accused?mahila|अभियुक्त}}|अभियुक्तगण}} सम्बन्धित {{any:Items?isCase|{{seq:hc|| व }}{{uniq:Items?isCase|मु0अ0सं0 {case} धारा {dhara}| व }}}}{{any:Items?isArms|{{seq:hc|| व }}{{uniq:Items?isArms|{arms}| व }}}} थाना {{PoliceStation}} जनपद {{District}}**\n[[विवरण]] आज दिनांक {{RecoveryDate}} को मैं {{if:pad=उपनिरीक्षक|उ0नि0}}{{if:pad=निरीक्षक|निरीक्षक}} {{OfficerName}}{{if:Hamrah| मय {{Hamrah}}}}{{any:Accused?mahila|{{if:LadyConstable| मय महिला आरक्षी {{LadyConstable}}}}}}{{if:Vehicle| मय {{Vehicle}}}} रवानाशुदा तारीखी दिरोजा बहवाले रपट संख्या {{if:RapatNo|{{RapatNo}}}}{{ifnot:RapatNo|..........}} समय {{if:RapatTime|{{RapatTime}}}}{{ifnot:RapatTime|..........}} बजे पर थाना हाजा से रवाना होकर देखभाल क्षेत्र, चेकिंग संदिग्ध व्यक्ति / वाहन, गश्त इलाका, तलाश वांछित वारंटी में मामूर होते हुए मु0अ0सं0 {{FIRNo}} धारा {{Sections}} के माल मसरुका व मुल्जिमान की तलाश में {{PatrolPlace}} के पास मौजूद थे।\n\nतभी जरिए मुखबिर खास सूचना मिली कि साहब {{IncidentBrief}} वांछित अपराधियों में से {{count:Accused|{{any:Accused?mahila|आरोपिया {{each:Accused|{name} {rel} {father} निवासी {addr}|}} जिसकी}}{{none:Accused?mahila|आरोपी {{each:Accused|{name} {rel} {father} निवासी {addr}|}} जिसकी}}|आरोपीगण {{each:Accused|{#}. {name} {rel} {father} निवासी {addr}| }} जिनकी}} आपको तलाश है, इस समय {{SpotPlace}} के पास मौजूद {{count:Accused|{{any:Accused?mahila|है}}{{none:Accused?mahila|है}}|हैं}}, शायद फिर कहीं फरार होने की फिराक में {{count:Accused|{{any:Accused?mahila|है}}{{none:Accused?mahila|है}}|हैं}}। यदि जल्दी की जाये तो मौके पर मिल {{count:Accused|{{any:Accused?mahila|सकती है}}{{none:Accused?mahila|सकता है}}|सकते हैं}}।\n\nइस सूचना पर विश्वास करके हम पुलिस वालों ने एक दूसरे की जामा तलाशी ले-देकर इत्मीनान किया कि किसी के पास कोई जुर्म / जरायम से सम्बन्धित वस्तु तो नहीं है। इत्मीनान हो जाने पर हम पुलिस वाले आपस में सलाह मशविरा करके मुखबिर को साथ लेकर मुखबिर के बताये हुए स्थान {{SpotPlace}} की ओर {{GoBy}} चल दिये।\n\n{{SpotPlace}} से पहले {{if:StopPlace|{{StopPlace}} पर }}मुखबिर ने रुकने का इशारा किया। मुखबिर के इशारे पर हम पुलिस वाले मय मुखबिर के {{if:Vehicle|वाहन से उतरे और }}दबे पाँव मुखबिर के बताये स्थान की ओर चल दिये।\n\n{{SpotPlace}} से थोड़ी दूर पहले आड़ लेते हुए हम पुलिस वालों को मुखबिर ने {{if:Pahar=रात|टार्च की रोशनी में }}दूर से {{SpotPlace}} पर {{count:Accused|{{any:Accused?mahila|खड़ी एक महिला}}{{none:Accused?mahila|खड़े एक व्यक्ति}}|खड़े {{cnt:Accused|}} व्यक्तियों}} की ओर इशारा कर बताया कि साहब {{count:Accused|{{any:Accused?mahila|यही वह आरोपिया है जिसकी}}{{none:Accused?mahila|यही वह आरोपी है जिसकी}}|यही वे आरोपीगण हैं जिनकी}} आपको तलाश है।\n\nइस पर हम पुलिस वाले आपस में सलाह मशविरा कर दबे पाँव लुकते-छिपते {{count:Accused|{{any:Accused?mahila|खड़ी महिला}}{{none:Accused?mahila|खड़े व्यक्ति}}|खड़े व्यक्तियों}} की ओर आगे बढ़े कि हम पुलिस वालों को अचानक बावर्दी अपनी ओर आता देख {{count:Accused|{{any:Accused?mahila|उक्त महिला सकपकायी}}{{none:Accused?mahila|उक्त व्यक्ति सकपकाया}}|उक्त व्यक्ति सकपकाये}} और वापस मुड़कर{{if:RunToward| {{RunToward}} की ओर}} दौड़ने {{count:Accused|{{any:Accused?mahila|लगी}}{{none:Accused?mahila|लगा}}|लगे}} कि हम पुलिस वालों{{any:Accused?mahila| व महिला आरक्षी}} ने {{if:Pahar=रात|टार्च की रोशनी में }}एकबारगी घेरकर {{count:Accused|{{any:Accused?mahila|उक्त महिला}}{{none:Accused?mahila|उक्त व्यक्ति}}|उक्त व्यक्तियों}} को{{if:CatchAt| {{CatchAt}}}} पकड़ लिया।\n\n{{count:Accused|{{any:Accused?mahila|पकड़ी गयी महिला}}{{none:Accused?mahila|पकड़े गये व्यक्ति}}|पकड़े गये व्यक्तियों}} से नाम पता पूछा गया तो {{count:Accused|{{any:Accused?mahila|उसने}}{{none:Accused?mahila|उसने}}|उन्होंने क्रमशः}} अपना नाम {{count:Accused|{{each:Accused|{name} {rel} {father} निवासी {addr}{ उम्र करीब ~age~ वर्ष}|}}|{{each:Accused|{#}. {name} {rel} {father} निवासी {addr}{ उम्र करीब ~age~ वर्ष}| }}}} बताया।\n\n{{each:Accused|{?mahila|अभियुक्ता|अभियुक्त} {name} की जामा तलाशी {?mahila|महिला आरक्षी द्वारा |}ली गयी तो {?found|{found} बरामद हुआ।|कोई वस्तु बरामद नहीं हुई।}| }}{{any:Items?isArms|{{each:Items?isArms|{?chamber|बरामद {what} को खोलकर देखा गया तो चैम्बर में कारतूस मौजूद है, जिसे सावधानी पूर्वक चैम्बर से अलग किया गया।|}| }}}}\n\n{{any:Items?isArms|{{each:Items?isArms|{?who_mahila|अभियुक्ता|अभियुक्त} {who} से बरामद {what} रखने के बारे में अधिकार पत्र माँगा गया तो दिखाने से कासिर {?who_mahila|रही|रहा}{?said| और {?who_mahila|बोली|बोला} कि साहब {said}|।}{?huliya| बरामद {what} का हुलिया — {huliya}|}{?source| {?who_mahila|अभियुक्ता|अभियुक्त} {who} से बरामद {what} के स्रोत के बारे में पूछा गया तो बताया कि {source}|}| }}}}\n\n{{each:Accused|{?say|{?mahila|अभियुक्ता|अभियुक्त} {name} से बरामद माल के बारे में कड़ाई से पूछने पर {?mahila|बता रही है|बता रहा है} कि {say}|}| }} {{any:Items?isCase|{{each:Items?isCase|{?who_mahila|अभियुक्ता|अभियुक्त} {who} के कब्जे से बरामद {what} थाना स्थानीय पर पंजीकृत मु0अ0सं0 {case} अन्तर्गत धारा {dhara} से सम्बन्धित माल मसरुका है| तथा }}।}} {{any:Items?isArms|{{each:Items?isArms|{?who_mahila|अभियुक्ता|अभियुक्त} {who} के कब्जे से {what}| व }} बरामद होना धारा {{uniq:Items?isArms|{arms}| व }} का दण्डनीय अपराध है।}} {{any:Items?isOwn|{{each:Items?isOwn|{?who_mahila|अभियुक्ता|अभियुक्त} {who} के पास से बरामद {what}| तथा }} {{count:Items?isOwn|अभियुक्त की निजी वस्तु है, जिसे|अभियुक्तगण की निजी वस्तुएँ हैं, जिन्हें}} कब्जे पुलिस में लिया गया।}}\n\nकारण गिरफ्तारी बताते हुए {{count:Accused|{{any:Accused?mahila|अभियुक्ता}}{{none:Accused?mahila|अभियुक्त}}|अभियुक्तगण}} को समय करीब {{ArrestTime}} बजे{{if:Pahar| {{Pahar}} में}} हिरासत पुलिस में लिया गया।{{any:Items?isArms| बरामद शस्त्र व कारतूस को एक सफेद कपड़े में रखकर सिलकर सील सर्व मुहर कर नमूना मुहर तैयार किया गया।}}{{any:Items?isCase| {{if:BoxFetcher|का0 {{BoxFetcher}} को नजदीकी बाजार में भेजकर पारदर्शी डिब्बे मंगाकर }}बरामद {{each:Items?isCase|{what}| व }} को प्लास्टिक के पारदर्शी सफेद डिब्बे में रखकर सील सर्व मुहर कर नमूना मुहर मौके पर तैयार किया गया।}} दौराने गिरफ्तारी व बरामदगी मौके से कुछ राहगीर आ-जा रहे थे, जिन्हें गवाहान फराहम करने का प्रयास किया गया तो आपसी भलाई-बुराई का हवाला देते हुए बिना नाम पता बताये मौके से हट-बढ़ गये। दौराने कार्यवाही माननीय सर्वोच्च न्यायालय व मानवाधिकार आयोग के आदेशों एवं निर्देशों का पालन किया गया।\n\nगिरफ्तारी की सूचना {{count:Accused|{{any:Accused?mahila|अभियुक्ता}}{{none:Accused?mahila|अभियुक्त}}|अभियुक्तगण}} के {{InformTo}} को {{if:InformHow=मौके पर दी गयी|मौके पर दी गयी।}}{{if:InformHow=फोन द्वारा दी गयी|फोन द्वारा दी गयी।}}{{if:InformHow=अकब से दी जा रही है|अकब से दी जा रही है।}}\n\nफर्द मौके पर मुझ {{if:pad=उपनिरीक्षक|उ0नि0}}{{if:pad=निरीक्षक|निरीक्षक}} द्वारा {{if:TypeHow=लैपटॉप पर|विवेचना किट से अपना लैपटॉप निकालकर लैपटॉप पर टंकित की गयी व जरिए पैनड्राइव का0 {{Typist}} को पास के बाजार भेजकर प्रिन्ट आउट निकलवाकर मंगवाया गया।}}{{if:TypeHow=मोबाइल पर|अपने मोबाइल पर गूगल डॉक्स एप्प पर बोल-बोलकर टाइप कर का0 {{Typist}} को भेजकर प्रिन्ट मंगवाया गया।}} फर्द व गिरफ्तारी मेमो पर सर्व सम्बन्धित के अलामात बनवाये जा रहे हैं। फर्द की {{count:Accused|एक प्रति {{count:Accused|{{any:Accused?mahila|अभियुक्ता}}{{none:Accused?mahila|अभियुक्त}}|अभियुक्तगण}} को|एक-एक प्रति प्रत्येक अभियुक्त को}} दी गयी।\n[[हस्ताक्षर]] ({{OfficerName}})\n{{if:pad=उपनिरीक्षक|उ0नि0}}{{if:pad=निरीक्षक|निरीक्षक}}\nथाना {{PoliceStation}}\nजनपद {{District}}",
+    "keys": [
+      {
+        "key_name": "RecoveryDate",
+        "label": "1. मौजूदगी — दिनांक",
+        "field_type": "date",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"hint\": \"बरामदगी की तारीख कैलेंडर से चुनें, जैसे: 05.03.2025\", \"dateFormat\": \"dd.mm.yyyy\"}",
+        "sort_order": 0
+      },
+      {
+        "key_name": "pad",
+        "label": "1. मौजूदगी — पद/रैंक",
+        "field_type": "dropdown",
+        "is_required": 1,
+        "default_value": "उपनिरीक्षक",
+        "dropdown_options": "{\"options\": [\"उपनिरीक्षक\", \"निरीक्षक\"]}",
+        "sort_order": 1
+      },
+      {
+        "key_name": "OfficerName",
+        "label": "1. मौजूदगी — अधिकारी का नाम",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "__FROM_APP_UNIVERSAL_KEYS__",
+        "dropdown_options": "{\"hint\": \"सिर्फ़ अपना नाम, जैसे: राम सिंह (पद अलग से चुना / लिखा है)\"}",
+        "sort_order": 2
+      },
+      {
+        "key_name": "Hamrah",
+        "label": "1. मौजूदगी — हमराह (वैकल्पिक)",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": null,
+        "dropdown_options": "{\"placeholder\": \"जैसे: का0 अभिषेक\", \"hint\": \"साथ गए कर्मचारी पद सहित, जैसे: हे0का0 योगेन्द्र सिंह, का0 मनोज कुमार — कोई न हो तो खाली छोड़ें\", \"oneLine\": true}",
+        "sort_order": 3
+      },
+      {
+        "key_name": "LadyConstable",
+        "label": "1. मौजूदगी — महिला आरक्षी (कोई अभियुक्ता हो तो)",
+        "field_type": "text",
+        "is_required": 0,
+        "default_value": null,
+        "dropdown_options": "{\"placeholder\": \"जैसे: राखी\", \"hint\": \"महिला आरक्षी का सिर्फ़ नाम, जैसे: राखी — कोई अभियुक्ता (महिला) हो तभी भरें, नहीं तो खाली\"}",
+        "sort_order": 4
+      },
+      {
+        "key_name": "Vehicle",
+        "label": "1. मौजूदगी — वाहन (वैकल्पिक)",
+        "field_type": "text",
+        "is_required": 0,
+        "default_value": null,
+        "dropdown_options": "{\"placeholder\": \"जैसे: सरकारी वाहन संख्या UP33AG0496 टाटा सूमो\", \"hint\": \"किस वाहन से गये, जैसे: सरकारी वाहन संख्या UP33AG0496 टाटा सूमो — न लिखना हो तो खाली\"}",
+        "sort_order": 5
+      },
+      {
+        "key_name": "RapatNo",
+        "label": "1. मौजूदगी — रवानगी रपट संख्या (खाली = ……)",
+        "field_type": "text",
+        "is_required": 0,
+        "default_value": null,
+        "dropdown_options": "{\"placeholder\": \"जैसे: 45\", \"hint\": \"रवानगी की GD रपट संख्या, जैसे: 45 — न पता हो तो खाली (पत्र में …… छपेगा)\"}",
+        "sort_order": 6
+      },
+      {
+        "key_name": "RapatTime",
+        "label": "1. मौजूदगी — रवानगी समय (खाली = ……)",
+        "field_type": "text",
+        "is_required": 0,
+        "default_value": null,
+        "dropdown_options": "{\"placeholder\": \"जैसे: 23.00\", \"hint\": \"रवानगी का समय, जैसे: 23.00 — न पता हो तो खाली (पत्र में …… छपेगा)\"}",
+        "sort_order": 7
+      },
+      {
+        "key_name": "FIRNo",
+        "label": "1. मौजूदगी — मु0अ0सं0 (जिसकी तलाश में थे)",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "@FIR.fir_number",
+        "dropdown_options": "{\"placeholder\": \"जैसे: 37/24\", \"hint\": \"जिस मुकदमे के अभियुक्तों की तलाश में थे उसका मु0अ0सं0 / वर्ष, जैसे: 37/2024 — मुकदमा चुनने पर अपने आप भरता है\"}",
+        "sort_order": 8
+      },
+      {
+        "key_name": "Sections",
+        "label": "1. मौजूदगी — धारा",
+        "field_type": "multiline",
+        "is_required": 1,
+        "default_value": "@FIR.section",
+        "dropdown_options": "{\"placeholder\": \"जैसे: 457/380 भादवि0\", \"hint\": \"उस मुकदमे की धाराएँ अधिनियम सहित, जैसे: 331(4), 305 बीएनएस — मुकदमा चुनने पर अपने आप भरता है\"}",
+        "sort_order": 9
+      },
+      {
+        "key_name": "PatrolPlace",
+        "label": "1. मौजूदगी — कहाँ मौजूद थे",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"placeholder\": \"जैसे: डेपारमऊ चौराहे\", \"hint\": \"सूचना मिलते समय आप कहाँ मौजूद थे, जैसे: डेपारमऊ चौराहे\"}",
+        "sort_order": 10
+      },
+      {
+        "key_name": "IncidentBrief",
+        "label": "2. मुखबिर की सूचना — घटना (… वांछित अपराधियों में से)",
+        "field_type": "multiline",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"placeholder\": \"जैसे: ग्राम हिलहा में एक माह पहले एक घर में घुसकर चोरी की घटना को अंजाम देने वाले\", \"hint\": \"घटना एक वाक्यांश में, \\\"वांछित अपराधियों में से\\\" से पहले का हिस्सा, जैसे: ग्राम हिलहा में एक माह पहले एक घर में घुसकर चोरी की घटना को अंजाम देने वाले\"}",
+        "sort_order": 11
+      },
+      {
+        "key_name": "SpotPlace",
+        "label": "2. मुखबिर की सूचना — अभियुक्त कहाँ है",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"placeholder\": \"जैसे: चोप सिंह का पुरवा मोड़\", \"hint\": \"मुखबिर ने अभियुक्त कहाँ बताये, जैसे: चोप सिंह का पुरवा मोड़\"}",
+        "sort_order": 12
+      },
+      {
+        "key_name": "GoBy",
+        "label": "3. वहाँ से चल देना — किससे गये",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "सरकारी वाहन से",
+        "dropdown_options": "{\"placeholder\": \"जैसे: सरकारी वाहन से / अपनी-अपनी मोटरसाइकिल से\", \"hint\": \"वहाँ कैसे गये, \\\"से\\\" तक, जैसे: अपनी-अपनी मोटरसाइकिल से / सरकारी वाहन से / पैदल\"}",
+        "sort_order": 13
+      },
+      {
+        "key_name": "StopPlace",
+        "label": "4. स्थान पर आना — मुखबिर ने कहाँ रुकवाया (वैकल्पिक)",
+        "field_type": "text",
+        "is_required": 0,
+        "default_value": null,
+        "dropdown_options": "{\"placeholder\": \"जैसे: मऊ नहर पुलिया\", \"hint\": \"मुखबिर ने गाड़ी कहाँ रुकवायी, जैसे: मऊ नहर पुलिया — न लिखना हो तो खाली\"}",
+        "sort_order": 14
+      },
+      {
+        "key_name": "RunToward",
+        "label": "6. पकड़ना — किस ओर भागे (वैकल्पिक)",
+        "field_type": "text",
+        "is_required": 0,
+        "default_value": null,
+        "dropdown_options": "{\"placeholder\": \"जैसे: चोप सिंह का पुरवा\", \"hint\": \"पुलिस देखकर अभियुक्त किस ओर भागे, जैसे: चोप सिंह का पुरवा — न भागे हों तो खाली\"}",
+        "sort_order": 15
+      },
+      {
+        "key_name": "CatchAt",
+        "label": "6. पकड़ना — कहाँ पकड़ा (वैकल्पिक)",
+        "field_type": "text",
+        "is_required": 0,
+        "default_value": null,
+        "dropdown_options": "{\"placeholder\": \"जैसे: मोड़ से करीब 20 कदम पर\", \"hint\": \"कहाँ पकड़ा, जैसे: मोड़ से करीब 20 कदम पर — न लिखना हो तो खाली\"}",
+        "sort_order": 16
+      },
+      {
+        "key_name": "Accused",
+        "label": "7. नाम पता — अभियुक्त / अभियुक्ता (हर एक का card)",
+        "field_type": "item_group",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"columns\": [{\"key\": \"name\", \"label\": \"नाम (जैसे: रौनक सिंह)\"}, {\"key\": \"rel\", \"label\": \"सम्बन्ध\", \"type\": \"choice\", \"options\": [\"पुत्र\", \"पुत्री\", \"पत्नी\"], \"default\": \"पुत्र\"}, {\"key\": \"father\", \"label\": \"पिता / पति का नाम\"}, {\"key\": \"addr\", \"label\": \"पता (जैसे: हिलहा थाना महराजगंज जनपद रायबरेली)\"}, {\"key\": \"age\", \"label\": \"उम्र (वैकल्पिक)\"}, {\"key\": \"mahila\", \"label\": \"महिला है (अभियुक्ता)\", \"type\": \"check\"}, {\"key\": \"say\", \"label\": \"10. बरामद माल के बारे में अभियुक्त ने क्या बताया (वैकल्पिक)\", \"type\": \"multiline\", \"endWith\": \"।\"}], \"addLabel\": \"+ और अभियुक्त जोड़ें\", \"itemLabel\": \"अभियुक्त\", \"hint\": \"हर अभियुक्त / अभियुक्ता का अलग कार्ड: नाम, सम्बन्ध, पिता/पति, पता, उम्र; महिला हो तो \\\"महिला है\\\" टिक करें। बरामद माल के बारे में उसने क्या बताया — वैकल्पिक। \\\"+\\\" से अगला\"}",
+        "sort_order": 17
+      },
+      {
+        "key_name": "Items",
+        "label": "8. जामा तलाशी — बरामदगी (हर चीज़ का card)",
+        "field_type": "item_group",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"columns\": [{\"key\": \"who\", \"label\": \"किस अभियुक्त / अभियुक्ता से बरामद\", \"type\": \"ref\", \"ref\": \"Accused\"}, {\"key\": \"what\", \"label\": \"क्या बरामद (जैसे: 07 अदद बिछिया सफेद धातु / एक अदद तमंचा नाजायज 12 बोर व 01 जिन्दा कारतूस 12 बोर)\"}, {\"key\": \"from\", \"label\": \"कहाँ से (जैसे: पहनी पैंट की आगे की दाहिनी जेब)\"}, {\"key\": \"kind\", \"label\": \"किस तरह की चीज़\", \"type\": \"choice\", \"options\": [\"मुकदमे का माल\", \"अवैध शस्त्र\", \"अपनी चीज़\"], \"default\": \"मुकदमे का माल\", \"flags\": {\"isCase\": \"मुकदमे का माल\", \"isArms\": \"अवैध शस्त्र\", \"isOwn\": \"अपनी चीज़\"}}, {\"key\": \"case\", \"label\": \"मु0अ0सं0 (खाली = ऊपर वाला मुकदमा)\", \"showIf\": \"kind=मुकदमे का माल\", \"fallback\": \"FIRNo\"}, {\"key\": \"dhara\", \"label\": \"धारा (खाली = ऊपर वाली धारा)\", \"showIf\": \"kind=मुकदमे का माल\", \"fallback\": \"Sections\"}, {\"key\": \"arms\", \"label\": \"आर्म्स एक्ट धारा\", \"showIf\": \"kind=अवैध शस्त्र\", \"default\": \"3/25 आर्म्स एक्ट\"}, {\"key\": \"said\", \"label\": \"अधिकार पत्र माँगने पर अभियुक्त ने क्या कहा (वैकल्पिक)\", \"showIf\": \"kind=अवैध शस्त्र\", \"endWith\": \"।\"}, {\"key\": \"chamber\", \"label\": \"कारतूस चैम्बर में था (अलग किया गया)\", \"type\": \"check\", \"showIf\": \"kind=अवैध शस्त्र\"}, {\"key\": \"huliya\", \"label\": \"हुलिया (वैकल्पिक)\", \"type\": \"multiline\", \"showIf\": \"kind=अवैध शस्त्र\", \"endWith\": \"।\"}, {\"key\": \"source\", \"label\": \"स्रोत — अभियुक्त ने क्या बताया (वैकल्पिक)\", \"type\": \"multiline\", \"showIf\": \"kind=अवैध शस्त्र\", \"endWith\": \"।\"}], \"addLabel\": \"+ बरामदगी जोड़ें\", \"itemLabel\": \"बरामदगी\", \"groupInto\": {\"key\": \"Accused\", \"match\": \"who\", \"by\": \"name\", \"field\": \"found\", \"row\": \"{from} से {what}\", \"sep\": \" व \"}, \"hint\": \"हर बरामद चीज़ का अलग कार्ड: किससे मिली (अभियुक्त का नाम छूकर चुनें), क्या मिला (07 अदद बिछिया सफेद धातु), कहाँ से (पैंट की दाहिनी जेब), और किस तरह की चीज़ — मुकदमे का माल / अवैध शस्त्र / अभियुक्त की अपनी चीज़। दूसरे मुकदमे का माल हो तो उसका मु0अ0सं0 व धारा भरें, नहीं तो खाली (ऊपर वाला लगेगा)\"}",
+        "sort_order": 18
+      },
+      {
+        "key_name": "ArrestTime",
+        "label": "11. गिरफ्तारी — समय",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"placeholder\": \"जैसे: 23.50\", \"hint\": \"24 घंटे वाला समय बिंदु लगाकर, जैसे: 18.05 (रात 9:30 = 21.30) — \\\"बजे\\\" न लिखें\"}",
+        "sort_order": 19
+      },
+      {
+        "key_name": "Pahar",
+        "label": "11. गिरफ्तारी — पहर (समय से अपने आप; बदलना हो तो चुनें)",
+        "field_type": "dropdown",
+        "is_required": 0,
+        "default_value": "समय से",
+        "dropdown_options": "{\"options\": [\"समय से\", \"सुबह\", \"दिन\", \"शाम\", \"रात\"], \"paharFrom\": \"ArrestTime\", \"hint\": \"\\\"समय से\\\" रहने दें तो ऊपर लिखे समय से सुबह / दिन / शाम / रात अपने आप लगता है; रात हो तो \\\"टार्च की रोशनी\\\" वाली लाइन भी जुड़ती है\"}",
+        "sort_order": 20
+      },
+      {
+        "key_name": "BoxFetcher",
+        "label": "11. डिब्बे किस आरक्षी से मंगाये (वैकल्पिक)",
+        "field_type": "text",
+        "is_required": 0,
+        "default_value": null,
+        "dropdown_options": "{\"placeholder\": \"जैसे: संदीप यादव\", \"hint\": \"सील करने के डिब्बे किस आरक्षी से मँगवाये, जैसे: संदीप यादव — न लिखना हो तो खाली\"}",
+        "sort_order": 21
+      },
+      {
+        "key_name": "InformTo",
+        "label": "12. सूचना — किसे",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "परिजनों",
+        "dropdown_options": "{\"placeholder\": \"जैसे: परिजनों / पिता रामकरन सिंह\", \"hint\": \"गिरफ्तारी की सूचना किसे, जैसे: परिजनों / पिता रामकरन सिंह\"}",
+        "sort_order": 22
+      },
+      {
+        "key_name": "InformHow",
+        "label": "12. सूचना — कैसे",
+        "field_type": "dropdown",
+        "is_required": 1,
+        "default_value": "अकब से दी जा रही है",
+        "dropdown_options": "{\"options\": [\"मौके पर दी गयी\", \"फोन द्वारा दी गयी\", \"अकब से दी जा रही है\"]}",
+        "sort_order": 23
+      },
+      {
+        "key_name": "TypeHow",
+        "label": "अंत — फर्द कैसे टाइप हुई",
+        "field_type": "dropdown",
+        "is_required": 1,
+        "default_value": "लैपटॉप पर",
+        "dropdown_options": "{\"options\": [\"लैपटॉप पर\", \"मोबाइल पर\"], \"hint\": \"फर्द किस पर टाइप हुई — वही वाक्य फर्द के आखिर में छपता है\"}",
+        "sort_order": 24
+      },
+      {
+        "key_name": "Typist",
+        "label": "अंत — प्रिन्ट किस आरक्षी से मंगाया",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"placeholder\": \"जैसे: संदीप\", \"hint\": \"जिस आरक्षी से फर्द लिखवायी / प्रिन्ट मँगवाया, उसका नाम, जैसे: मनोज सोनकर\"}",
+        "sort_order": 25
+      },
+      {
+        "key_name": "PoliceStation",
+        "label": "थाना",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "__FROM_APP_UNIVERSAL_KEYS__",
+        "dropdown_options": "{\"hint\": \"सिर्फ़ थाने का नाम, जैसे: बछरावां (\\\"थाना\\\" न लिखें)\"}",
+        "sort_order": 26
+      },
+      {
+        "key_name": "District",
+        "label": "जनपद",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "__FROM_APP_UNIVERSAL_KEYS__",
+        "dropdown_options": "{\"hint\": \"सिर्फ़ जनपद का नाम, जैसे: रायबरेली (\\\"जनपद\\\" न लिखें)\"}",
+        "sort_order": 27
+      }
+    ]
+  },
+  {
+    "id": "sys-fmt-fard-ndps",
+    "title": "फर्द बरामदगी अवैध मादक पदार्थ (गांजा / चरस / स्मैक…) व गिरफ्तारी — NDPS एक्ट (धारा 50 सहित, एक या अधिक अभियुक्त)",
+    "format_type": "Fard",
+    "is_favorite": 0,
+    "created_by": "system",
+    "source": "system",
+    "editable": 1,
+    "content_type": "format",
+    "seed_version": 5,
+    "app_version": "1.0.0",
+    "tags": [
+      "फर्द",
+      "NDPS",
+      "गांजा",
+      "चरस",
+      "स्मैक",
+      "8/20",
+      "धारा 50",
+      "मादक पदार्थ"
+    ],
+    "last_updated": "2026-11-11",
+    "vivran": "[[पत्र]]\n[[सूची]] **फर्द बरामदगी अवैध {{Drug}} {{TotalWt}} व गिरफ्तारी {{cnt:Accused|}} नफर {{count:Accused|{{any:Accused?mahila|अभियुक्ता}}{{none:Accused?mahila|अभियुक्त}}|अभियुक्तगण}} अन्तर्गत धारा {{Dhara}} थाना {{PoliceStation}} जनपद {{District}}**\n[[विवरण]] दिनांक {{RecoveryDate}} को मैं {{if:pad=उपनिरीक्षक|उ0नि0}}{{if:pad=निरीक्षक|निरीक्षक}} {{OfficerName}}{{if:Hamrah| मय हमराही {{Hamrah}}}}{{any:Accused?mahila|{{if:LadyConstable| व महिला आरक्षी {{LadyConstable}}}}}} के थाना हाजा से रवानगी रपट न0 {{if:RapatNo|{{RapatNo}}}}{{ifnot:RapatNo|..........}} समय {{if:RapatTime|{{RapatTime}}}}{{ifnot:RapatTime|..........}} बजे रवाना होकर वास्ते देखरेख शांति व्यवस्था, चैकिंग संदिग्ध व्यक्ति / वस्तु / वाहन, रोकथाम जुर्म जरायम, तलाश वांछित / वारंटी अभियुक्त, गश्त में मामूर होकर {{PatrolPlace}} पर चैकिंग कर रहे थे।\n\nतभी मुखबिर खास ने आकर सूचना दी कि साहब {{count:Accused|{{any:Accused?mahila|एक महिला}}{{none:Accused?mahila|एक व्यक्ति}}|{{cnt:Accused|}} व्यक्ति}} {{ComingFrom}} अवैध {{Drug}} लेकर {{count:Accused|{{any:Accused?mahila|आ रही है}}{{none:Accused?mahila|आ रहा है}}|आ रहे हैं}}, यदि जल्दी की जाये तो {{count:Accused|{{any:Accused?mahila|पकड़ी जा सकती है}}{{none:Accused?mahila|पकड़ा जा सकता है}}|पकड़े जा सकते हैं}}।\n\nमुखबिर की इस सूचना पर भरोसा कर हम पुलिस वालों एवं मुखबिर की एक दूसरे की जामा तलाशी ले-देकर विश्वास किया कि किसी के पास जुर्म से सम्बन्धित कोई वस्तु नहीं है। तत्पश्चात मैं {{if:pad=उपनिरीक्षक|उ0नि0}}{{if:pad=निरीक्षक|निरीक्षक}} मय हमराहियान उपरोक्त के मुखबिर को साथ लेकर {{GoBy}} चल दिया तथा रास्ते में आने-जाने वाले लोगों को मकसद बताते हुए गवाही हेतु कहा गया तो भलाई-बुराई के कारण बिना नाम पता बताये चले गये।\n\nतब हम लोग मुखबिर के बताये अनुसार {{WaitPlace}} पहुँचे तथा {{if:Cover|{{Cover}} की आड़ लेकर }}इन्तजार करने लगे।\n\nकि तभी कुछ देर बाद {{if:LightBy|{{LightBy}} में }}{{ComingFrom}} {{each:Accused|{look}{, जिसके ~where~}{ एक ~carry~ है}| तथा }} पैदल-पैदल {{count:Accused|{{any:Accused?mahila|आती दिखाई दी}}{{none:Accused?mahila|आता दिखाई दिया}}|आते दिखाई दिये}}। {{count:Accused|{{any:Accused?mahila|इस महिला}}{{none:Accused?mahila|इस व्यक्ति}}|इन व्यक्तियों}} की तरफ इशारा करके मुखबिर ने बताया कि साहब {{count:Accused|{{any:Accused?mahila|यही वह महिला है, जिसके}}{{none:Accused?mahila|यही वह व्यक्ति है, जिसके}}|यही वे लोग हैं, जिनके}} पास अवैध {{Drug}} है और इतना कहकर मुखबिर वापस चला गया।\n\nतब हम पुलिस वालों ने{{any:Accused?mahila| महिला आरक्षी की सहायता से}} बिना वक्त गँवाये {{count:Accused|{{any:Accused?mahila|उक्त महिला}}{{none:Accused?mahila|उक्त व्यक्ति}}|उक्त व्यक्तियों}} को घेर-घोट कर{{if:Force| आवश्यक बल प्रयोग कर}} {{if:CatchAt|{{CatchAt}}}}{{ifnot:CatchAt|मौके पर ही}} पकड़ लिया।\n\n{{count:Accused|{{any:Accused?mahila|पकड़ी गयी महिला}}{{none:Accused?mahila|पकड़े गये व्यक्ति}}|पकड़े गये व्यक्तियों}} से नाम पता पूछा गया तो {{count:Accused|{{any:Accused?mahila|उसने}}{{none:Accused?mahila|उसने}}|उन्होंने क्रमशः}} अपना नाम {{count:Accused|{{each:Accused|{name} {rel} {father} निवासी {addr}{ उम्र ~age~ वर्ष}|}}|{{each:Accused|{#}. {name} {rel} {father} निवासी {addr}{ उम्र ~age~ वर्ष}| }}}} बताया। {{each:Accused|{?mahila|अभियुक्ता|अभियुक्त} {name} से {carry} में रखे सामान के बारे में पूछा गया तो बताया कि साहब इसमें {Drug} भरा है।{?plan| {plan}|}| }}\n\nइस पर मुझ {{if:pad=उपनिरीक्षक|उ0नि0}}{{if:pad=निरीक्षक|निरीक्षक}} द्वारा {{count:Accused|{{any:Accused?mahila|उक्त महिला}}{{none:Accused?mahila|उक्त व्यक्ति}}|उक्त व्यक्तियों}} से {{Drug}} रखने का लाइसेन्स दिखाने को कहा गया तो लाइसेन्स दिखाने से {{count:Accused|{{any:Accused?mahila|कासिर रही}}{{none:Accused?mahila|कासिर रहा}}|कासिर रहे}} तथा बताया कि {{count:Accused|{{any:Accused?mahila|मेरे}}{{none:Accused?mahila|मेरे}}|हमारे}} पास कोई लाइसेन्स नहीं है।\n\nइसके पश्चात मुझ {{if:pad=उपनिरीक्षक|उ0नि0}}{{if:pad=निरीक्षक|निरीक्षक}} द्वारा {{count:Accused|{{any:Accused?mahila|पकड़ी गयी महिला}}{{none:Accused?mahila|पकड़े गये व्यक्ति}}|पकड़े गये व्यक्तियों}} को धारा 50 NDPS एक्ट के प्रावधानों के अन्तर्गत नियमानुसार जामा तलाशी सम्बन्धित राजपत्रित अधिकारी या मजिस्ट्रेट के समक्ष देने के अधिकार से भलीभाँति अवगत कराकर जामा तलाशी लिवाने हेतु कहा गया तो {{count:Accused|{{any:Accused?mahila|पकड़ी गयी महिला ने माफी माँगते हुए कहा कि साहब अब तो मैं पकड़ी ही गयी हूँ और मुझसे}}{{none:Accused?mahila|पकड़े गये व्यक्ति ने माफी माँगते हुए कहा कि साहब अब तो मैं पकड़ा ही गया हूँ और मुझसे}}|पकड़े गये व्यक्तियों ने माफी माँगते हुए कहा कि साहब अब तो हम पकड़े ही गये हैं और हमसे}} अवैध {{Drug}} बरामद हुआ ही है, {{count:Accused|{{any:Accused?mahila|मुझे}}{{none:Accused?mahila|मुझे}}|हमें}} आप पर पूरा भरोसा है, {{count:Accused|{{any:Accused?mahila|मैं}}{{none:Accused?mahila|मैं}}|हम}} अन्य किसी अधिकारी को गवाह बनाना नहीं {{count:Accused|{{any:Accused?mahila|चाहती}}{{none:Accused?mahila|चाहता}}|चाहते}}, आप ही {{count:Accused|{{any:Accused?mahila|मेरी}}{{none:Accused?mahila|मेरी}}|हमारी}} तलाशी ले लो।{{if:GazOfficer| इसके बाद मुझ {{if:pad=उपनिरीक्षक|उ0नि0}}{{if:pad=निरीक्षक|निरीक्षक}} द्वारा {{GazOfficer}} को सूचनार्थ व आवश्यक कार्यवाही हेतु{{if:GazMobile| उनके सी0यू0जी0 मोबाइल नम्बर {{GazMobile}} पर}} काल किया गया परन्तु {{GazResult}}।}} इसके पश्चात मुझ {{if:pad=उपनिरीक्षक|उ0नि0}}{{if:pad=निरीक्षक|निरीक्षक}} के द्वारा {{count:Accused|{{any:Accused?mahila|पकड़ी गयी महिला}}{{none:Accused?mahila|पकड़े गये व्यक्ति}}|पकड़े गये व्यक्तियों}} से मौके पर ही धारा 50 NDPS एक्ट के जामा तलाशी फार्म पर हस्ताक्षर कराकर तलाशी ली गयी।\n\n{{each:Accused|{?mahila|अभियुक्ता|अभियुक्त} {name} की तलाशी{?mahila| महिला आरक्षी द्वारा|} ली गयी तो {carry} खोलकर देखा गया तो इसमें {Drug} नुमा पदार्थ भरा है{, ~extra~}, जिसको हमराही कर्मचारीगण को सुंघाया एवं सूंघा गया तो {Drug} जैसी गन्ध आ रही है।| }} विवेचना किट से काँटा निकालकर वजन किया गया तो {{count:Accused|कुल बरामद {{if:Drug=गांजा|गांजे}}{{ifnot:Drug=गांजा|{{Drug}}}} का वजन {{TotalWt}} है।|{{each:Accused|{?mahila|अभियुक्ता|अभियुक्त} {name} से बरामद मादक पदार्थ का वजन {wt}| तथा }} अर्थात कुल बरामद {{if:Drug=गांजा|गांजे}}{{ifnot:Drug=गांजा|{{Drug}}}} का वजन {{TotalWt}} है।}}\n\nबरामद {{if:Drug=गांजा|गांजे}}{{ifnot:Drug=गांजा|{{Drug}}}} को {{count:Accused|उसी {{each:Accused|{carry}|}} में|उन्हीं पात्रों में अलग-अलग}} रखकर एक सफेद कपड़े में बन्द कर सीलकर सील सर्व मुहर किया गया। बरामद कुल {{if:Drug=गांजा|गांजे}}{{ifnot:Drug=गांजा|{{Drug}}}} में से बतौर नमूना की कार्यवाही सक्षम अधिकारी द्वारा माननीय न्यायालय से अनुमति प्राप्त कर माननीय न्यायालय के समक्ष की जायेगी। गिरफ्तारी व बरामदगी के समय जनता के गवाहान फराहम करने का प्रयास किया गया परन्तु भलाई-बुराई के डर से{{if:Pahar=रात| व रात्रि का वक्त होने की वजह से}} कोई तैयार नहीं हुआ।\n\n{{count:Accused|{{any:Accused?mahila|पकड़ी गयी अभियुक्ता}}{{none:Accused?mahila|पकड़े गये अभियुक्त}}|पकड़े गये अभियुक्तगण}} {{each:Accused|{name}| व }} उपरोक्त को {{count:Accused|{{any:Accused?mahila|इसके}}{{none:Accused?mahila|इसके}}|इनके}} जुर्म धारा {{Dhara}} से अवगत कराते हुए {{if:ArrestDate|दिनाँक {{ArrestDate}} को }}समय करीब {{ArrestTime}} बजे{{if:Pahar| {{Pahar}} में}} नियमानुसार हिरासत पुलिस में लिया गया। {{each:Accused|{?source|{?mahila|अभियुक्ता|अभियुक्त} {name} से बरामद मादक पदार्थ के सम्बन्ध में पूछा गया तो बताया कि {source}|}| }}\n\n{{count:Accused|{{any:Accused?mahila|अभियुक्ता}}{{none:Accused?mahila|अभियुक्त}}|अभियुक्तगण}} की गिरफ्तारी की सूचना परिजनों को {{InformHow}}। दौराने गिरफ्तारी व बरामदगी माननीय सर्वोच्च न्यायालय व मानवाधिकार आयोग के आदेश-निर्देशों का पूर्णतः पालन किया गया।\n\nगिरफ्तारी मेमो मौके पर मुझ {{if:pad=उपनिरीक्षक|उ0नि0}}{{if:pad=निरीक्षक|निरीक्षक}} के द्वारा तैयार किया गया। फर्द मुझ {{if:pad=उपनिरीक्षक|उ0नि0}}{{if:pad=निरीक्षक|निरीक्षक}} के द्वारा {{if:TypeHow=लैपटॉप पर|विवेचना किट में रखे अपने लैपटॉप पर टंकित कर डाटा पैन ड्राइव में संरक्षित कर पैन ड्राइव का0 {{Typist}} को देकर{{if:PrintPlace| {{PrintPlace}} से}} दो प्रतियों में प्रिन्ट आउट निकलवाकर मौके पर मँगवायी गयी।}}{{if:TypeHow=मोबाइल पर|अपने मोबाइल पर गूगल डॉक्स एप्प पर बोल-बोलकर टाइप कर का0 {{Typist}} को भेजकर{{if:PrintPlace| {{PrintPlace}} से}} प्रिन्ट मँगवायी गयी।}}{{if:ESakshya| मुझ {{if:pad=उपनिरीक्षक|उ0नि0}}{{if:pad=निरीक्षक|निरीक्षक}} द्वारा अपने मोबाइल से गिरफ्तारी व बरामदगी की कार्यवाही की वीडियोग्राफी ई-साक्ष्य एप में अपलोड की गयी।}}{{if:Light| समस्त कार्यवाही {{Light}} में की गयी।}} फर्द पढ़कर सुनाकर अलामात बनवाये गये। फर्द की {{count:Accused|एक प्रति {{count:Accused|{{any:Accused?mahila|अभियुक्ता}}{{none:Accused?mahila|अभियुक्त}}|}} {{each:Accused|{name}|}} उपरोक्त को|एक-एक प्रति प्रत्येक अभियुक्त को}} दी गयी।\n[[हस्ताक्षर]] ({{OfficerName}})\n{{if:pad=उपनिरीक्षक|उ0नि0}}{{if:pad=निरीक्षक|निरीक्षक}}\nथाना {{PoliceStation}}\nजनपद {{District}}",
+    "keys": [
+      {
+        "key_name": "Drug",
+        "label": "मादक पदार्थ",
+        "field_type": "dropdown",
+        "is_required": 1,
+        "default_value": "गांजा",
+        "dropdown_options": "{\"options\": [\"गांजा\", \"चरस\", \"स्मैक\", \"हेरोइन\", \"अफीम\", \"डोडा पोस्त\"], \"hint\": \"कौन सा मादक पदार्थ मिला — फर्द में उसी का नाम (गांजा / गांजे…) छपता है\"}",
+        "sort_order": 0
+      },
+      {
+        "key_name": "Dhara",
+        "label": "धारा",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "8/20 NDPS एक्ट",
+        "dropdown_options": "{\"placeholder\": \"जैसे: 8/20 NDPS एक्ट (गांजा / चरस) · 8/21 (स्मैक / हेरोइन) · 8/18 (अफीम) · 8/15 (डोडा पोस्त)\", \"hint\": \"NDPS की धारा पदार्थ के हिसाब से: गांजा / चरस 8/20 · स्मैक / हेरोइन 8/21 · अफीम 8/18 · डोडा पोस्त 8/15 (आखिर में \\\"NDPS एक्ट\\\")\"}",
+        "sort_order": 1
+      },
+      {
+        "key_name": "RecoveryDate",
+        "label": "1. मौजूदगी — दिनांक",
+        "field_type": "date",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"hint\": \"बरामदगी की तारीख कैलेंडर से चुनें, जैसे: 05.03.2025\", \"dateFormat\": \"dd.mm.yyyy\"}",
+        "sort_order": 2
+      },
+      {
+        "key_name": "pad",
+        "label": "1. मौजूदगी — पद/रैंक",
+        "field_type": "dropdown",
+        "is_required": 1,
+        "default_value": "उपनिरीक्षक",
+        "dropdown_options": "{\"options\": [\"उपनिरीक्षक\", \"निरीक्षक\"]}",
+        "sort_order": 3
+      },
+      {
+        "key_name": "OfficerName",
+        "label": "1. मौजूदगी — अधिकारी का नाम",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "__FROM_APP_UNIVERSAL_KEYS__",
+        "dropdown_options": "{\"hint\": \"सिर्फ़ अपना नाम, जैसे: राम सिंह (पद अलग से चुना / लिखा है)\"}",
+        "sort_order": 4
+      },
+      {
+        "key_name": "Hamrah",
+        "label": "1. मौजूदगी — हमराही (वैकल्पिक)",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": null,
+        "dropdown_options": "{\"placeholder\": \"जैसे: कां0 3880 शिवम सिंह, कां0 242 भोलाराम व रि0कां0 2150 कृष्ण कुमार\", \"hint\": \"साथ गए कर्मचारी पद व नम्बर सहित, जैसे: कां0 3880 शिवम सिंह, कां0 242 भोलाराम — कोई न हो तो खाली\", \"oneLine\": true}",
+        "sort_order": 5
+      },
+      {
+        "key_name": "LadyConstable",
+        "label": "1. मौजूदगी — महिला आरक्षी (कोई अभियुक्ता हो तो)",
+        "field_type": "text",
+        "is_required": 0,
+        "default_value": null,
+        "dropdown_options": "{\"placeholder\": \"जैसे: राखी\", \"hint\": \"महिला आरक्षी का सिर्फ़ नाम, जैसे: राखी — कोई अभियुक्ता (महिला) हो तभी भरें, नहीं तो खाली\"}",
+        "sort_order": 6
+      },
+      {
+        "key_name": "RapatNo",
+        "label": "1. मौजूदगी — रवानगी रपट न0 (खाली = ……)",
+        "field_type": "text",
+        "is_required": 0,
+        "default_value": null,
+        "dropdown_options": "{\"placeholder\": \"जैसे: 66\", \"hint\": \"रवानगी की GD रपट संख्या, जैसे: 45 — न पता हो तो खाली (पत्र में …… छपेगा)\"}",
+        "sort_order": 7
+      },
+      {
+        "key_name": "RapatTime",
+        "label": "1. मौजूदगी — रवानगी समय (खाली = ……)",
+        "field_type": "text",
+        "is_required": 0,
+        "default_value": null,
+        "dropdown_options": "{\"placeholder\": \"जैसे: 22.58\", \"hint\": \"रवानगी का समय, जैसे: 23.00 — न पता हो तो खाली (पत्र में …… छपेगा)\"}",
+        "sort_order": 8
+      },
+      {
+        "key_name": "PatrolPlace",
+        "label": "1. मौजूदगी — कहाँ चैकिंग कर रहे थे",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"placeholder\": \"जैसे: चौकी क्षेत्र पुस्ता तिराहा\", \"hint\": \"सूचना मिलते समय कहाँ चेकिंग कर रहे थे, जैसे: चौकी क्षेत्र पुस्ता तिराहा\"}",
+        "sort_order": 9
+      },
+      {
+        "key_name": "ComingFrom",
+        "label": "2. मुखबिर की सूचना — किस तरफ से आ रहा है",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"placeholder\": \"जैसे: अल्फला मस्जिद की तरफ से\", \"hint\": \"मुखबिर के अनुसार अभियुक्त किस तरफ से आ रहा है, \\\"की तरफ से\\\" तक, जैसे: अल्फला मस्जिद की तरफ से\"}",
+        "sort_order": 10
+      },
+      {
+        "key_name": "GoBy",
+        "label": "3. वहाँ से चल देना — किससे गये",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "प्राइवेट वाहन से",
+        "dropdown_options": "{\"placeholder\": \"जैसे: प्राइवेट वाहन से / सरकारी वाहन से\", \"hint\": \"वहाँ कैसे गये, \\\"से\\\" तक, जैसे: अपनी-अपनी मोटरसाइकिल से / सरकारी वाहन से / पैदल\"}",
+        "sort_order": 11
+      },
+      {
+        "key_name": "WaitPlace",
+        "label": "4. स्थान पर आना — कहाँ पहुँचे",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"placeholder\": \"जैसे: प्राचीन हनुमान मन्दिर आजाद इन्कलेव के सामने\", \"hint\": \"आप कहाँ पहुँचकर इंतज़ार में रुके, जैसे: प्राचीन हनुमान मन्दिर के सामने\"}",
+        "sort_order": 12
+      },
+      {
+        "key_name": "Cover",
+        "label": "4. किसकी आड़ ली (वैकल्पिक)",
+        "field_type": "text",
+        "is_required": 0,
+        "default_value": "रोड के किनारे खड़े वाहनों",
+        "dropdown_options": "{\"placeholder\": \"जैसे: रोड के किनारे खड़े वाहनों\", \"hint\": \"किसकी आड़ लेकर छिपे, जैसे: रोड के किनारे खड़े वाहनों — न लिखना हो तो खाली\"}",
+        "sort_order": 13
+      },
+      {
+        "key_name": "LightBy",
+        "label": "5. पहचान — किसकी रोशनी में दिखा (वैकल्पिक)",
+        "field_type": "text",
+        "is_required": 0,
+        "default_value": null,
+        "dropdown_options": "{\"placeholder\": \"जैसे: रोड पर चलने वाले वाहनों की रोशनी\", \"hint\": \"अभियुक्त किसकी रोशनी में दिखा, जैसे: रोड पर चलने वाले वाहनों की रोशनी — दिन हो तो खाली\"}",
+        "sort_order": 14
+      },
+      {
+        "key_name": "Accused",
+        "label": "7. नाम पता — अभियुक्त / अभियुक्ता (हर एक का card, उसके पास मिला मादक पदार्थ व वजन सहित)",
+        "field_type": "item_group",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"columns\": [{\"key\": \"name\", \"label\": \"नाम (जैसे: सुल्तान)\"}, {\"key\": \"rel\", \"label\": \"सम्बन्ध\", \"type\": \"choice\", \"options\": [\"पुत्र\", \"पुत्री\", \"पत्नी\"], \"default\": \"पुत्र\"}, {\"key\": \"father\", \"label\": \"पिता / पति का नाम (जैसे: मो0 मेहराज)\"}, {\"key\": \"addr\", \"label\": \"पता\"}, {\"key\": \"age\", \"label\": \"उम्र (वैकल्पिक, जैसे: 19)\"}, {\"key\": \"mahila\", \"label\": \"महिला है (अभियुक्ता)\", \"type\": \"check\"}, {\"key\": \"look\", \"label\": \"5. पहचान — कैसा दिखा (जैसे: एक जवान उम्र का लड़का जिसने पीले रंग की हाफ टीशर्ट पहने है)\"}, {\"key\": \"where\", \"label\": \"5. कहाँ लिये था\", \"default\": \"हाथ में\"}, {\"key\": \"carry\", \"label\": \"5. किसमें लिये था (जैसे: हरे रंग की पोलीथीन / काले रंग का थैला)\"}, {\"key\": \"plan\", \"label\": \"7. सामान के बारे में और क्या बताया (वैकल्पिक)\", \"type\": \"multiline\", \"endWith\": \"।\"}, {\"key\": \"extra\", \"label\": \"10. पोलीथीन / थैले में और क्या मिला (वैकल्पिक)\", \"type\": \"multiline\"}, {\"key\": \"kg\", \"label\": \"10. वजन — किलो (जैसे: 1)\"}, {\"key\": \"gm\", \"label\": \"10. वजन — ग्राम (जैसे: 200)\"}, {\"key\": \"source\", \"label\": \"12. मादक पदार्थ कहाँ से लाया — क्या बताया (वैकल्पिक)\", \"type\": \"multiline\", \"endWith\": \"।\"}], \"addLabel\": \"+ और अभियुक्त जोड़ें\", \"itemLabel\": \"अभियुक्त\", \"copy\": [\"Drug\"], \"weight\": {\"kg\": \"kg\", \"gm\": \"gm\", \"rowField\": \"wt\", \"total\": \"TotalWt\"}, \"hint\": \"हर अभियुक्त / अभियुक्ता का अलग कार्ड: नाम, सम्बन्ध, पिता/पति, पता, उम्र, महिला टिक; फिर कैसा दिखा, कहाँ और किसमें (पोलीथीन / थैला) लिये था, और वजन — किलो व ग्राम अलग बॉक्स में (कुल वजन अपने आप जुड़ता है)। \\\"+\\\" से अगला\"}",
+        "sort_order": 15
+      },
+      {
+        "key_name": "Force",
+        "label": "6. पकड़ना — आवश्यक बल प्रयोग किया",
+        "field_type": "checkbox",
+        "is_required": 0,
+        "default_value": "हाँ",
+        "dropdown_options": "{\"hint\": \"पकड़ते समय आवश्यक बल प्रयोग किया हो तो टिक रहने दें\"}",
+        "sort_order": 16
+      },
+      {
+        "key_name": "CatchAt",
+        "label": "6. पकड़ना — कहाँ पकड़ा (खाली = मौके पर ही)",
+        "field_type": "text",
+        "is_required": 0,
+        "default_value": null,
+        "dropdown_options": "{\"placeholder\": \"जैसे: प्राचीन हनुमान मन्दिर आजाद इन्कलेव के सामने रोड पर ही\", \"hint\": \"कहाँ पकड़ा, जैसे: हनुमान मन्दिर के सामने रोड पर ही — खाली छोड़ें तो \\\"मौके पर ही\\\" छपेगा\"}",
+        "sort_order": 17
+      },
+      {
+        "key_name": "GazOfficer",
+        "label": "9. धारा 50 — किस राजपत्रित अधिकारी को काल किया (वैकल्पिक)",
+        "field_type": "text",
+        "is_required": 0,
+        "default_value": null,
+        "dropdown_options": "{\"placeholder\": \"जैसे: श्रीमान सहायक पुलिस आयुक्त लोनी\", \"hint\": \"धारा 50 के लिए जिस राजपत्रित अधिकारी को कॉल किया, जैसे: श्रीमान सहायक पुलिस आयुक्त लोनी — न किया हो तो खाली\"}",
+        "sort_order": 18
+      },
+      {
+        "key_name": "GazMobile",
+        "label": "9. उनका सी0यू0जी0 नम्बर (वैकल्पिक)",
+        "field_type": "text",
+        "is_required": 0,
+        "default_value": null,
+        "dropdown_options": "{\"placeholder\": \"जैसे: 9643322910\", \"showIf\": \"GazOfficer\", \"hint\": \"उन अधिकारी का CUG नम्बर, जैसे: 9643322910\"}",
+        "sort_order": 19
+      },
+      {
+        "key_name": "GazResult",
+        "label": "9. काल का नतीजा",
+        "field_type": "dropdown",
+        "is_required": 0,
+        "default_value": "नम्बर नेटवर्क क्षेत्र से बाहर बता रहा है",
+        "dropdown_options": "{\"options\": [\"नम्बर नेटवर्क क्षेत्र से बाहर बता रहा है\", \"काल रिसीव नहीं हुई\", \"नम्बर व्यस्त बता रहा है\"], \"showIf\": \"GazOfficer\"}",
+        "sort_order": 20
+      },
+      {
+        "key_name": "ArrestDate",
+        "label": "12. गिरफ्तारी — दिनांक (रात 12 के बाद हो तो)",
+        "field_type": "date",
+        "is_required": 0,
+        "default_value": null,
+        "dropdown_options": "{\"hint\": \"गिरफ्तारी रात 12 बजे के बाद हुई हो तो अगली तारीख, जैसे: 09.06.2026 — नहीं तो खाली (ऊपर वाली तारीख लगेगी)\", \"dateFormat\": \"dd.mm.yyyy\"}",
+        "sort_order": 21
+      },
+      {
+        "key_name": "ArrestTime",
+        "label": "12. गिरफ्तारी — समय",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"placeholder\": \"जैसे: 00.10\", \"hint\": \"24 घंटे वाला समय बिंदु लगाकर, जैसे: 18.05 (रात 9:30 = 21.30) — \\\"बजे\\\" न लिखें\"}",
+        "sort_order": 22
+      },
+      {
+        "key_name": "Pahar",
+        "label": "12. गिरफ्तारी — पहर (समय से अपने आप; बदलना हो तो चुनें)",
+        "field_type": "dropdown",
+        "is_required": 0,
+        "default_value": "समय से",
+        "dropdown_options": "{\"options\": [\"समय से\", \"सुबह\", \"दिन\", \"शाम\", \"रात\"], \"paharFrom\": \"ArrestTime\", \"hint\": \"\\\"समय से\\\" रहने दें तो ऊपर लिखे समय से सुबह / दिन / शाम / रात अपने आप लगता है; रात हो तो \\\"टार्च की रोशनी\\\" वाली लाइन भी जुड़ती है\"}",
+        "sort_order": 23
+      },
+      {
+        "key_name": "InformHow",
+        "label": "13. सूचना — परिजनों को कैसे",
+        "field_type": "dropdown",
+        "is_required": 1,
+        "default_value": "थाने पहुँचकर उचित माध्यम से दी जायेगी",
+        "dropdown_options": "{\"options\": [\"थाने पहुँचकर उचित माध्यम से दी जायेगी\", \"मौके पर फोन द्वारा दी गयी\", \"मौके पर दी गयी\"]}",
+        "sort_order": 24
+      },
+      {
+        "key_name": "TypeHow",
+        "label": "अंत — फर्द कैसे टाइप हुई",
+        "field_type": "dropdown",
+        "is_required": 1,
+        "default_value": "लैपटॉप पर",
+        "dropdown_options": "{\"options\": [\"लैपटॉप पर\", \"मोबाइल पर\"], \"hint\": \"फर्द किस पर टाइप हुई — वही वाक्य फर्द के आखिर में छपता है\"}",
+        "sort_order": 25
+      },
+      {
+        "key_name": "Typist",
+        "label": "अंत — प्रिन्ट किस आरक्षी से मँगवाया",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"placeholder\": \"जैसे: 3880 शिवम सिंह\", \"hint\": \"प्रिन्ट मँगवाने वाले आरक्षी का नम्बर व नाम, जैसे: 3880 शिवम सिंह\"}",
+        "sort_order": 26
+      },
+      {
+        "key_name": "PrintPlace",
+        "label": "अंत — प्रिन्ट कहाँ से (वैकल्पिक)",
+        "field_type": "text",
+        "is_required": 0,
+        "default_value": null,
+        "dropdown_options": "{\"placeholder\": \"जैसे: चौकी पुस्ता\", \"hint\": \"प्रिन्ट कहाँ से मँगवाया, जैसे: चौकी पुस्ता — न लिखना हो तो खाली\"}",
+        "sort_order": 27
+      },
+      {
+        "key_name": "ESakshya",
+        "label": "अंत — ई-साक्ष्य पर वीडियोग्राफी अपलोड की",
+        "field_type": "checkbox",
+        "is_required": 0,
+        "default_value": "हाँ",
+        "dropdown_options": "{\"hint\": \"कार्यवाही की वीडियोग्राफी ई-साक्ष्य पर अपलोड की हो तो टिक रहने दें\"}",
+        "sort_order": 28
+      },
+      {
+        "key_name": "Light",
+        "label": "अंत — कार्यवाही किसकी रोशनी में (वैकल्पिक)",
+        "field_type": "text",
+        "is_required": 0,
+        "default_value": null,
+        "dropdown_options": "{\"placeholder\": \"जैसे: स्ट्रीट लाइट व मोबाइल फोन एवं टार्च की रोशनी\", \"hint\": \"कार्यवाही किसकी रोशनी में हुई, जैसे: स्ट्रीट लाइट व मोबाइल फोन एवं टार्च की रोशनी — दिन हो तो खाली\"}",
+        "sort_order": 29
+      },
+      {
+        "key_name": "PoliceStation",
+        "label": "थाना",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "__FROM_APP_UNIVERSAL_KEYS__",
+        "dropdown_options": "{\"hint\": \"सिर्फ़ थाने का नाम, जैसे: बछरावां (\\\"थाना\\\" न लिखें)\"}",
+        "sort_order": 30
+      },
+      {
+        "key_name": "District",
+        "label": "जनपद",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "__FROM_APP_UNIVERSAL_KEYS__",
+        "dropdown_options": "{\"hint\": \"सिर्फ़ जनपद का नाम, जैसे: रायबरेली (\\\"जनपद\\\" न लिखें)\"}",
+        "sort_order": 31
+      }
+    ]
+  },
+  {
+    "id": "sys-fmt-bnss170-mukadma",
+    "title": "170/126/135 – मुकदमे में (एकपक्षीय)",
+    "format_type": "BNSS Karyavahi",
+    "is_favorite": 0,
+    "created_by": "system",
+    "source": "system",
+    "editable": 1,
+    "content_type": "format",
+    "seed_version": 7,
+    "app_version": "1.0.0",
+    "tags": [
+      "BNSS",
+      "170",
+      "126/135",
+      "गिरफ्तारी",
+      "शांति भंग"
+    ],
+    "last_updated": "2026-10-29",
+    "vivran": "[[पत्र]]\n[[शीर्षक]] रिपोर्ट चालानी अन्तर्गत धारा 170/126/135 BNSS थाना {{PoliceStation}} जनपद {{District}}\n\n[[सेवा में]] सेवा में,\nन्याया0 श्रीमान उप जिला मजिस्ट्रेट महोदय,\nतहसील {{Tehsil}} जनपद {{District}}\n[[पक्ष]] राज्य द्वारा- {{pad}} {{OfficerName}} थाना {{PoliceStation}} जनपद {{District}}\n( बनाम- एकपक्षीय )\n{{Accused#block}}\n[[महोदय]] महोदय,\n[[विवरण]] सादर अवगत कराना है कि थाना स्थानीय पर पंजीकृत मु0अ0सं0 {{FIRNO}} धारा {{SECTION}} की विवेचना मुझ {{pad}} {{OfficerName}} द्वारा सम्पादित की जा रही है। तारीखी इमरोजा में मुकदमा उपरोक्त {{Accused#n|का अभियुक्त|के अभियुक्तगण}} {{Accused#inline}} थाने पर उपस्थित आये, जिन्हें मुकदमा उपरोक्त के सम्बन्ध में अवगत कराया जा रहा था कि अकारण ही तेज-तेज आवाज में चिल्लाते हुए {{Complainant}} पर थाने में झूठा मुकदमा लिखाने का आरोप-प्रत्यारोप लगाने लगे। मुझ {{pad}} द्वारा {{Accused#short}} उपरोक्त को काफी समझाया-बुझाया गया कि मुकदमा उपरोक्त की विवेचना अभी प्रचलित है तथा गुण-दोष के आधार पर निस्तारण किया जायेगा, परन्तु {{Accused#short}} उपरोक्त नहीं माने और अधिक उग्र होकर पुनः {{Complainant}} को मारने-पीटने की धमकी देने लगे। क्षेत्र में परिशान्ति कायम रखने हेतु गिरफ्तारी के अलावा अन्य कोई चारा न देख एकपक्षीय {{Accused#short}} उपरोक्त को समय करीब {{ArrestTime}} बजे अन्तर्गत धारा 170/126/135 BNSS हिरासत पुलिस में लिया गया। यदि उक्त {{Accused#n|अभियुक्त|अभियुक्तगण}} को गिरफ्तार न किया जाता तो वादी मुकदमा के साथ पुनः कोई संगीन घटना कारित कर कानून व्यवस्था/शान्ति व्यवस्था भंग कर {{Accused#n|सकता था|सकते थे}}। दौराने गिरफ्तारी मा0 सर्वोच्च न्यायालय एवं मानवाधिकार आयोग के आदेशों-निर्देशों का पालन किया गया। गिरफ्तारी की सूचना उक्त {{Accused#n|अभियुक्त|अभियुक्तगण}} के {{InformedTo}} को दी गयी।\n\n{{ifnot:Remand|अतः माननीय न्यायालय से निवेदन है कि एकपक्षीय {{Accused#short}} उपरोक्त को अधिक से अधिक जमानत राशि व मुचलका धनराशि पर पाबन्द करने की कृपा करें।}}{{if:Remand=हाँ|**अतः श्रीमान से निवेदन है कि एकपक्षीय {{Accused#short}} उपरोक्त का 14 दिवस का रिमांड स्वीकृत करने तथा भारी से भारी धनराशि के मुचलके पर पाबन्द करने की कृपा करें।**}}{{ifnot:Remand=हाँ|{{if:Remand|**अतः श्रीमान से निवेदन है कि एकपक्षीय {{Accused#short}} उपरोक्त {{Remand}}**}}}}\n[[समापन]] रिपोर्ट सादर सेवा में प्रेषित है।\n\n[[संलग्नक]] संलग्नक-\nरिपोर्ट चालानी यथोपरि- 01 वर्क | ({{OfficerName}})\nनकल रपट- 01 वर्क | {{pad}}\nगिरफ्तारी प्रपत्र- 01 वर्क | थाना {{PoliceStation}}, जनपद {{District}}\n\n[[पत्र]]\n[[शीर्षक]] रिपोर्ट चालानी अन्तर्गत धारा 135(3) BNSS थाना {{PoliceStation}} जनपद {{District}}\n\n[[सेवा में]] सेवा में,\nन्याया0 श्रीमान उप जिला मजिस्ट्रेट महोदय,\nतहसील {{Tehsil}} जनपद {{District}}\n[[पक्ष]] राज्य द्वारा- {{pad}} {{OfficerName}} थाना {{PoliceStation}} जनपद {{District}}\n[[महोदय]] महोदय,\n[[विवरण]] सादर अवगत कराना है कि एकपक्षीय {{Accused#short}} उपरोक्त का चालान अन्तर्गत धारा 170/126/135 भा0ना0सु0सं0 में मा0 न्यायालय किया जा चुका है। पाबन्द हेतु चालान जरिये चालानी रिपोर्ट अन्तर्गत धारा 135(3) भा0ना0सु0सं0 की रिपोर्ट दी जा रही है।\n\nअतः श्रीमान से निवेदन है कि एकपक्षीय {{Accused#short}} उपरोक्त को तलब कर भारी से भारी धनराशि के मुचलके पर पाबन्द करने की कृपा करें।\n[[समापन]] रिपोर्ट सादर सेवा में प्रेषित है।\n[[हस्ताक्षर]] ({{OfficerName}})\n{{pad}}\nथाना {{PoliceStation}}, जनपद {{District}}\n",
+    "keys": [
+      {
+        "key_name": "FIRNO",
+        "label": "मु0अ0सं0",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "@FIR.fir_number",
+        "sort_order": 0,
+        "dropdown_options": "{\"hint\": \"मु0अ0सं0 / वर्ष, जैसे: 123/2026\"}"
+      },
+      {
+        "key_name": "SECTION",
+        "label": "धाराएं",
+        "field_type": "multiline",
+        "is_required": 1,
+        "default_value": "@FIR.section",
+        "sort_order": 1,
+        "dropdown_options": "{\"hint\": \"धाराएँ अधिनियम सहित, जैसे: 115(2), 352, 351(3) बीएनएस\"}"
+      },
+      {
+        "key_name": "Complainant",
+        "label": "वादी / वादिनी (जैसे: वादिनी रेनू पत्नी धीरज)",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "@FIR.complainant_with_role",
+        "sort_order": 2,
+        "dropdown_options": "{\"hint\": \"भूमिका सहित पूरा, जैसे: वादिनी रेनू पत्नी धीरज (मुकदमा चुनने पर अपने आप भरता है)\"}"
+      },
+      {
+        "key_name": "Accused",
+        "label": "अभियुक्त (एकपक्षीय) — नाम, पिता/पति, उम्र, पता",
+        "field_type": "person_group",
+        "is_required": 1,
+        "default_value": "@FIR.accused_cards",
+        "sort_order": 3,
+        "dropdown_options": "{\"hint\": \"हर अभियुक्त का अलग कार्ड भरें — नाम, पिता/पति, उम्र और पूरा पता (ग्राम … थाना … जनपद …)\"}"
+      },
+      {
+        "key_name": "Remand",
+        "label": "14 दिवस रिमांड का निवेदन",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": "का 14 दिवस का रिमांड स्वीकृत करने तथा भारी से भारी धनराशि के मुचलके पर पाबन्द करने की कृपा करें।",
+        "sort_order": 7,
+        "dropdown_options": "{\"hint\": \"पहले से भरा — पत्र में \\\"अतः श्रीमान से निवेदन है कि … उपरोक्त\\\" के बाद मोटे अक्षरों में छपता है। रिमांड नहीं चाहिए तो box खाली करें — तब जमानत / मुचलका वाला निवेदन छपेगा।\"}"
+      },
+      {
+        "key_name": "ArrestTime",
+        "label": "गिरफ्तारी का समय (जैसे 13.30)",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": null,
+        "sort_order": 8,
+        "dropdown_options": "{\"hint\": \"24 घंटे वाला समय, बिंदु लगाकर, जैसे: 13.30 (\\\"बजे\\\" न लिखें, अपने आप लगता है)\"}"
+      },
+      {
+        "key_name": "InformedTo",
+        "label": "गिरफ्तारी की सूचना किसे दी",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "परिजनों",
+        "sort_order": 9,
+        "dropdown_options": "{\"hint\": \"किसे सूचना दी, जैसे: परिजनों / पिता रामलाल — \\\"को दी गयी\\\" अपने आप लगता है\"}"
+      },
+      {
+        "key_name": "pad",
+        "label": "पद/रैंक",
+        "field_type": "dropdown",
+        "is_required": 1,
+        "default_value": "उपनिरीक्षक",
+        "dropdown_options": "{\"options\": [\"उपनिरीक्षक\", \"निरीक्षक\"]}",
+        "sort_order": 10
+      },
+      {
+        "key_name": "OfficerName",
+        "label": "अधिकारी का नाम",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "__FROM_APP_UNIVERSAL_KEYS__",
+        "sort_order": 11,
+        "dropdown_options": "{\"hint\": \"सिर्फ़ अपना नाम, जैसे: राम सिंह (पद ऊपर चुना है)\"}"
+      },
+      {
+        "key_name": "PoliceStation",
+        "label": "थाना",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "__FROM_APP_UNIVERSAL_KEYS__",
+        "sort_order": 12,
+        "dropdown_options": "{\"hint\": \"सिर्फ़ थाने का नाम, जैसे: बछरावां (\\\"थाना\\\" न लिखें)\"}"
+      },
+      {
+        "key_name": "Tehsil",
+        "label": "तहसील",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": null,
+        "sort_order": -1,
+        "dropdown_options": "{\"hint\": \"सिर्फ़ तहसील का नाम, जैसे: महराजगंज (\\\"तहसील\\\" न लिखें)\"}"
+      },
+      {
+        "key_name": "District",
+        "label": "जनपद",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "__FROM_APP_UNIVERSAL_KEYS__",
+        "sort_order": 14,
+        "dropdown_options": "{\"hint\": \"सिर्फ़ जनपद का नाम, जैसे: रायबरेली (\\\"जनपद\\\" न लिखें)\"}"
+      }
+    ]
+  },
+  {
+    "id": "sys-fmt-bnss170-prv",
+    "title": "170/126/135 – PRV द्वारा लाए जाने पर (एकपक्षीय)",
+    "format_type": "BNSS Karyavahi",
+    "is_favorite": 0,
+    "created_by": "system",
+    "source": "system",
+    "editable": 1,
+    "content_type": "format",
+    "seed_version": 5,
+    "app_version": "1.0.0",
+    "tags": [
+      "BNSS",
+      "170",
+      "126/135",
+      "गिरफ्तारी",
+      "शांति भंग"
+    ],
+    "last_updated": "2026-10-29",
+    "vivran": "[[पत्र]]\n[[शीर्षक]] रिपोर्ट चालानी अन्तर्गत धारा 170/126/135 BNSS थाना {{PoliceStation}} जनपद {{District}}\n\n[[सेवा में]] सेवा में,\nन्याया0 श्रीमान उप जिला मजिस्ट्रेट महोदय,\nतहसील {{Tehsil}} जनपद {{District}}\n[[पक्ष]] राज्य द्वारा- {{pad}} {{OfficerName}} थाना {{PoliceStation}} जनपद {{District}}\n( बनाम- एकपक्षीय )\n{{Accused#block}}\n[[महोदय]] महोदय,\n[[विवरण]] सादर अवगत कराना है कि मैं {{pad}} {{OfficerName}} थाना स्थानीय पर कार्य सरकार कर रहा था कि थाना कार्यालय से सूचना प्राप्त हुई कि पुलिस पीआरवी के कर्मचारीगण द्वारा {{Accused#n|एक व्यक्ति|{{Accused#count}} लोगों}} को ग्राम {{village}} से किसी विवाद के संबंध में लाकर थाने पर सुपुर्द किया गया है, जिनसे मुझ {{pad}} द्वारा पूछताछ कर मामले/विवाद की जानकारी की जा रही थी। {{if:Behaviour|पूछताछ के दौरान {{Accused#short}} उपरोक्त {{Behaviour}} }}{{if:OurAction|मुझ {{pad}} द्वारा {{OurAction}} }}क्षेत्र में परिशान्ति कायम रखने हेतु गिरफ्तारी के अलावा अन्य कोई चारा न देख एकपक्षीय {{Accused#short}} उपरोक्त को समय करीब {{ArrestTime}} बजे अन्तर्गत धारा 170/126/135 BNSS हिरासत पुलिस में लिया गया। यदि उक्त {{Accused#n|अभियुक्त|अभियुक्तगण}} को गिरफ्तार न किया जाता तो पुनः कोई संगीन घटना कारित कर कानून व्यवस्था/शान्ति व्यवस्था भंग कर {{Accused#n|सकता था|सकते थे}}। दौराने गिरफ्तारी मा0 सर्वोच्च न्यायालय एवं मानवाधिकार आयोग के आदेशों-निर्देशों का पालन किया गया। गिरफ्तारी की सूचना उक्त {{Accused#n|अभियुक्त|अभियुक्तगण}} के {{InformedTo}} को दी गयी।\n\n{{ifnot:Remand|अतः माननीय न्यायालय से निवेदन है कि एकपक्षीय {{Accused#short}} उपरोक्त को अधिक से अधिक जमानत राशि व मुचलका धनराशि पर पाबन्द करने की कृपा करें।}}{{if:Remand=हाँ|**अतः श्रीमान से निवेदन है कि एकपक्षीय {{Accused#short}} उपरोक्त का 14 दिवस का रिमांड स्वीकृत करने तथा भारी से भारी धनराशि के मुचलके पर पाबन्द करने की कृपा करें।**}}{{ifnot:Remand=हाँ|{{if:Remand|**अतः श्रीमान से निवेदन है कि एकपक्षीय {{Accused#short}} उपरोक्त {{Remand}}**}}}}\n[[समापन]] रिपोर्ट सादर सेवा में प्रेषित है।\n\n[[संलग्नक]] संलग्नक-\nरिपोर्ट चालानी यथोपरि- 01 वर्क | ({{OfficerName}})\nनकल रपट- 01 वर्क | {{pad}}\nगिरफ्तारी प्रपत्र- 01 वर्क | थाना {{PoliceStation}}, जनपद {{District}}\n\n[[पत्र]]\n[[शीर्षक]] रिपोर्ट चालानी अन्तर्गत धारा 135(3) BNSS थाना {{PoliceStation}} जनपद {{District}}\n\n[[सेवा में]] सेवा में,\nन्याया0 श्रीमान उप जिला मजिस्ट्रेट महोदय,\nतहसील {{Tehsil}} जनपद {{District}}\n[[पक्ष]] राज्य द्वारा- {{pad}} {{OfficerName}} थाना {{PoliceStation}} जनपद {{District}}\n[[महोदय]] महोदय,\n[[विवरण]] सादर अवगत कराना है कि एकपक्षीय {{Accused#short}} उपरोक्त का चालान अन्तर्गत धारा 170/126/135 भा0ना0सु0सं0 में मा0 न्यायालय किया जा चुका है। पाबन्द हेतु चालान जरिये चालानी रिपोर्ट अन्तर्गत धारा 135(3) भा0ना0सु0सं0 की रिपोर्ट दी जा रही है।\n\nअतः श्रीमान से निवेदन है कि एकपक्षीय {{Accused#short}} उपरोक्त को तलब कर भारी से भारी धनराशि के मुचलके पर पाबन्द करने की कृपा करें।\n[[समापन]] रिपोर्ट सादर सेवा में प्रेषित है।\n[[हस्ताक्षर]] ({{OfficerName}})\n{{pad}}\nथाना {{PoliceStation}}, जनपद {{District}}\n",
+    "keys": [
+      {
+        "key_name": "Tehsil",
+        "label": "तहसील",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": null,
+        "sort_order": -1,
+        "dropdown_options": "{\"hint\": \"सिर्फ़ तहसील का नाम, जैसे: महराजगंज (\\\"तहसील\\\" न लिखें)\"}"
+      },
+      {
+        "key_name": "village",
+        "label": "गाँव (जहाँ से PRV लायी)",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": null,
+        "sort_order": 0,
+        "dropdown_options": "{\"placeholder\": \"जैसे: अघौरा (ग्राम न लिखें)\", \"hint\": \"सिर्फ़ गाँव का नाम लिखें, जैसे: अघौरा — \\\"ग्राम\\\" पत्र में अपने आप लगता है\"}"
+      },
+      {
+        "key_name": "Accused",
+        "label": "अभियुक्त (एकपक्षीय) — नाम, पिता/पति, उम्र, पता",
+        "field_type": "person_group",
+        "is_required": 1,
+        "default_value": null,
+        "sort_order": 1,
+        "dropdown_options": "{\"hint\": \"हर अभियुक्त का अलग कार्ड भरें — नाम, पिता/पति, उम्र और पूरा पता (ग्राम … थाना … जनपद …)\"}"
+      },
+      {
+        "key_name": "Behaviour",
+        "label": "क्या करने लगे",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": "तेज-तेज आवाज में चिल्लाते हुए कॉलर पर आरोप-प्रत्यारोप लगाते हुए आमादा फौजदारी होने लगे।",
+        "sort_order": 2,
+        "dropdown_options": "{\"hint\": \"\\\"पूछताछ के दौरान <अभियुक्त के नाम> उपरोक्त\\\" पहले अपने आप लगता है — box में आगे का हिस्सा। खाली = यह वाक्य नहीं छपेगा\"}"
+      },
+      {
+        "key_name": "OurAction",
+        "label": "आपने क्या किया",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": "उन्हें काफी समझाया-बुझाया गया, परन्तु वे नहीं माने।",
+        "sort_order": 3,
+        "dropdown_options": "{\"hint\": \"\\\"मुझ <पद> द्वारा\\\" पहले अपने आप लगता है — box में आगे का हिस्सा। खाली = यह वाक्य नहीं छपेगा\"}"
+      },
+      {
+        "key_name": "InformedTo",
+        "label": "गिरफ्तारी की सूचना किसे दी",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "परिजनों",
+        "sort_order": 4,
+        "dropdown_options": "{\"hint\": \"किसे सूचना दी, जैसे: परिजनों / पिता रामलाल — \\\"को दी गयी\\\" अपने आप लगता है\"}"
+      },
+      {
+        "key_name": "Remand",
+        "label": "14 दिवस रिमांड का निवेदन",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": "का 14 दिवस का रिमांड स्वीकृत करने तथा भारी से भारी धनराशि के मुचलके पर पाबन्द करने की कृपा करें।",
+        "sort_order": 5,
+        "dropdown_options": "{\"hint\": \"पहले से भरा — पत्र में \\\"अतः श्रीमान से निवेदन है कि … उपरोक्त\\\" के बाद मोटे अक्षरों में छपता है। रिमांड नहीं चाहिए तो box खाली करें — तब जमानत / मुचलका वाला निवेदन छपेगा।\"}"
+      },
+      {
+        "key_name": "ArrestTime",
+        "label": "गिरफ्तारी का समय (जैसे 13.30)",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": null,
+        "sort_order": 6,
+        "dropdown_options": "{\"hint\": \"24 घंटे वाला समय, बिंदु लगाकर, जैसे: 13.30 (\\\"बजे\\\" न लिखें, अपने आप लगता है)\"}"
+      },
+      {
+        "key_name": "pad",
+        "label": "पद/रैंक",
+        "field_type": "dropdown",
+        "is_required": 1,
+        "default_value": "उपनिरीक्षक",
+        "dropdown_options": "{\"options\": [\"उपनिरीक्षक\", \"निरीक्षक\"]}",
+        "sort_order": 7
+      },
+      {
+        "key_name": "OfficerName",
+        "label": "अधिकारी का नाम",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "__FROM_APP_UNIVERSAL_KEYS__",
+        "sort_order": 8,
+        "dropdown_options": "{\"hint\": \"सिर्फ़ अपना नाम, जैसे: राम सिंह (पद ऊपर चुना है)\"}"
+      },
+      {
+        "key_name": "PoliceStation",
+        "label": "थाना",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "__FROM_APP_UNIVERSAL_KEYS__",
+        "sort_order": 9,
+        "dropdown_options": "{\"hint\": \"सिर्फ़ थाने का नाम, जैसे: बछरावां (\\\"थाना\\\" न लिखें)\"}"
+      },
+      {
+        "key_name": "District",
+        "label": "जनपद",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "__FROM_APP_UNIVERSAL_KEYS__",
+        "sort_order": 10,
+        "dropdown_options": "{\"hint\": \"सिर्फ़ जनपद का नाम, जैसे: रायबरेली (\\\"जनपद\\\" न लिखें)\"}"
+      }
+    ]
+  },
+  {
+    "id": "sys-fmt-bnss170-prv-ubhay",
+    "title": "170/126/135 – PRV द्वारा लाए जाने पर (उभयपक्षीय)",
+    "format_type": "BNSS Karyavahi",
+    "is_favorite": 0,
+    "created_by": "system",
+    "source": "system",
+    "editable": 1,
+    "content_type": "format",
+    "seed_version": 6,
+    "app_version": "1.0.0",
+    "tags": [
+      "BNSS",
+      "170",
+      "126/135",
+      "गिरफ्तारी",
+      "शांति भंग"
+    ],
+    "last_updated": "2026-10-29",
+    "vivran": "[[पत्र]]\n[[शीर्षक]] रिपोर्ट चालानी अन्तर्गत धारा 170/126/135 BNSS थाना {{PoliceStation}} जनपद {{District}}\n\n[[सेवा में]] सेवा में,\nन्याया0 श्रीमान उप जिला मजिस्ट्रेट महोदय,\nतहसील {{Tehsil}} जनपद {{District}}\n[[पक्ष]] राज्य द्वारा- {{pad}} {{OfficerName}} थाना {{PoliceStation}} जनपद {{District}}\n( बनाम- प्रथम पक्ष )\n{{firstpartyDetails#block}}\n[[महोदय]] महोदय,\n[[विवरण]] सादर अवगत कराना है कि मैं {{pad}} {{OfficerName}} थाना स्थानीय पर कार्य सरकार कर रहा था कि थाना कार्यालय से सूचना प्राप्त हुई कि पुलिस पीआरवी के कर्मचारीगण द्वारा ग्राम {{village}} से दो पक्षों के लोगों को किसी विवाद के संबंध में लाकर थाने पर सुपुर्द किया गया है, जिनसे मुझ {{pad}} द्वारा पूछताछ कर मामले/विवाद की जानकारी की जा रही थी। पूछताछ से ज्ञात हुआ कि प्रथम पक्ष के {{firstpartyDetails#inline}} व द्वितीय पक्ष के {{secondpartyDetail#inline}} के मध्य {{Matter}} । {{if:Behaviour|{{Behaviour}} }}{{if:OurAction|मुझ {{pad}} द्वारा {{OurAction}} }}क्षेत्र में परिशान्ति कायम रखने हेतु गिरफ्तारी के अलावा अन्य कोई चारा न देख प्रथम पक्ष के {{firstpartyDetails#short}} उपरोक्त व द्वितीय पक्ष के {{secondpartyDetail#short}} उपरोक्त को समय करीब {{ArrestTime}} बजे अन्तर्गत धारा 170/126/135 BNSS हिरासत पुलिस में लिया गया। यदि अभियुक्तगण को गिरफ्तार न किया जाता तो पुनः कोई संगीन घटना कारित कर कानून व्यवस्था/शान्ति व्यवस्था भंग कर सकते थे। दौराने गिरफ्तारी मा0 सर्वोच्च न्यायालय एवं मानवाधिकार आयोग के आदेशों-निर्देशों का पालन किया गया।{{if:InformLine| {{InformLine}}}}\n\n{{ifnot:Remand|अतः माननीय न्यायालय से निवेदन है कि प्रथम पक्ष के {{firstpartyDetails#short}} उपरोक्त को अधिक से अधिक जमानत राशि व मुचलका धनराशि पर पाबन्द करने की कृपा करें।}}{{if:Remand=हाँ|**अतः श्रीमान से निवेदन है कि प्रथम पक्ष के {{firstpartyDetails#short}} उपरोक्त का 14 दिवस का रिमांड स्वीकृत करने तथा भारी से भारी धनराशि के मुचलके पर पाबन्द करने की कृपा करें।**}}{{ifnot:Remand=हाँ|{{if:Remand|**अतः श्रीमान से निवेदन है कि प्रथम पक्ष के {{firstpartyDetails#short}} उपरोक्त {{Remand}}**}}}}\n[[समापन]] रिपोर्ट सादर सेवा में प्रेषित है।\n\n[[संलग्नक]] संलग्नक-\nरिपोर्ट चालानी यथोपरि- 01 वर्क | ({{OfficerName}})\nनकल रपट- 01 वर्क | {{pad}}\nगिरफ्तारी प्रपत्र- 01 वर्क | थाना {{PoliceStation}}, जनपद {{District}}\n\n[[पत्र]]\n[[शीर्षक]] रिपोर्ट चालानी अन्तर्गत धारा 170/126/135 BNSS थाना {{PoliceStation}} जनपद {{District}}\n\n[[सेवा में]] सेवा में,\nन्याया0 श्रीमान उप जिला मजिस्ट्रेट महोदय,\nतहसील {{Tehsil}} जनपद {{District}}\n[[पक्ष]] राज्य द्वारा- {{pad}} {{OfficerName}} थाना {{PoliceStation}} जनपद {{District}}\n( बनाम- द्वितीय पक्ष )\n{{secondpartyDetail#block}}\n[[महोदय]] महोदय,\n[[विवरण]] सादर अवगत कराना है कि मैं {{pad}} {{OfficerName}} थाना स्थानीय पर कार्य सरकार कर रहा था कि थाना कार्यालय से सूचना प्राप्त हुई कि पुलिस पीआरवी के कर्मचारीगण द्वारा ग्राम {{village}} से दो पक्षों के लोगों को किसी विवाद के संबंध में लाकर थाने पर सुपुर्द किया गया है, जिनसे मुझ {{pad}} द्वारा पूछताछ कर मामले/विवाद की जानकारी की जा रही थी। पूछताछ से ज्ञात हुआ कि प्रथम पक्ष के {{firstpartyDetails#inline}} व द्वितीय पक्ष के {{secondpartyDetail#inline}} के मध्य {{Matter}} । {{if:Behaviour|{{Behaviour}} }}{{if:OurAction|मुझ {{pad}} द्वारा {{OurAction}} }}क्षेत्र में परिशान्ति कायम रखने हेतु गिरफ्तारी के अलावा अन्य कोई चारा न देख प्रथम पक्ष के {{firstpartyDetails#short}} उपरोक्त व द्वितीय पक्ष के {{secondpartyDetail#short}} उपरोक्त को समय करीब {{ArrestTime}} बजे अन्तर्गत धारा 170/126/135 BNSS हिरासत पुलिस में लिया गया। यदि अभियुक्तगण को गिरफ्तार न किया जाता तो पुनः कोई संगीन घटना कारित कर कानून व्यवस्था/शान्ति व्यवस्था भंग कर सकते थे। दौराने गिरफ्तारी मा0 सर्वोच्च न्यायालय एवं मानवाधिकार आयोग के आदेशों-निर्देशों का पालन किया गया।{{if:InformLine| {{InformLine}}}}\n\n{{ifnot:Remand|अतः माननीय न्यायालय से निवेदन है कि द्वितीय पक्ष के {{secondpartyDetail#short}} उपरोक्त को अधिक से अधिक जमानत राशि व मुचलका धनराशि पर पाबन्द करने की कृपा करें।}}{{if:Remand=हाँ|**अतः श्रीमान से निवेदन है कि द्वितीय पक्ष के {{secondpartyDetail#short}} उपरोक्त का 14 दिवस का रिमांड स्वीकृत करने तथा भारी से भारी धनराशि के मुचलके पर पाबन्द करने की कृपा करें।**}}{{ifnot:Remand=हाँ|{{if:Remand|**अतः श्रीमान से निवेदन है कि द्वितीय पक्ष के {{secondpartyDetail#short}} उपरोक्त {{Remand}}**}}}}\n[[समापन]] रिपोर्ट सादर सेवा में प्रेषित है।\n\n[[संलग्नक]] संलग्नक-\nरिपोर्ट चालानी यथोपरि- 01 वर्क | ({{OfficerName}})\nनकल रपट- 01 वर्क | {{pad}}\nगिरफ्तारी प्रपत्र- 01 वर्क | थाना {{PoliceStation}}, जनपद {{District}}\n\n[[पत्र]]\n[[शीर्षक]] रिपोर्ट चालानी अन्तर्गत धारा 135(3) BNSS थाना {{PoliceStation}} जनपद {{District}}\n\n[[सेवा में]] सेवा में,\nन्याया0 श्रीमान उप जिला मजिस्ट्रेट महोदय,\nतहसील {{Tehsil}} जनपद {{District}}\n[[पक्ष]] राज्य द्वारा- {{pad}} {{OfficerName}} थाना {{PoliceStation}} जनपद {{District}}\n[[महोदय]] महोदय,\n[[विवरण]] सादर अवगत कराना है कि प्रथम पक्ष के {{firstpartyDetails#short}} उपरोक्त का चालान अन्तर्गत धारा 170/126/135 भा0ना0सु0सं0 में मा0 न्यायालय किया जा चुका है। पाबन्द हेतु चालान जरिये चालानी रिपोर्ट अन्तर्गत धारा 135(3) भा0ना0सु0सं0 की रिपोर्ट दी जा रही है।\n\nअतः श्रीमान से निवेदन है कि प्रथम पक्ष के {{firstpartyDetails#short}} उपरोक्त को तलब कर भारी से भारी धनराशि के मुचलके पर पाबन्द करने की कृपा करें।\n[[समापन]] रिपोर्ट सादर सेवा में प्रेषित है।\n[[हस्ताक्षर]] ({{OfficerName}})\n{{pad}}\nथाना {{PoliceStation}}, जनपद {{District}}\n\n[[पत्र]]\n[[शीर्षक]] रिपोर्ट चालानी अन्तर्गत धारा 135(3) BNSS थाना {{PoliceStation}} जनपद {{District}}\n\n[[सेवा में]] सेवा में,\nन्याया0 श्रीमान उप जिला मजिस्ट्रेट महोदय,\nतहसील {{Tehsil}} जनपद {{District}}\n[[पक्ष]] राज्य द्वारा- {{pad}} {{OfficerName}} थाना {{PoliceStation}} जनपद {{District}}\n[[महोदय]] महोदय,\n[[विवरण]] सादर अवगत कराना है कि द्वितीय पक्ष के {{secondpartyDetail#short}} उपरोक्त का चालान अन्तर्गत धारा 170/126/135 भा0ना0सु0सं0 में मा0 न्यायालय किया जा चुका है। पाबन्द हेतु चालान जरिये चालानी रिपोर्ट अन्तर्गत धारा 135(3) भा0ना0सु0सं0 की रिपोर्ट दी जा रही है।\n\nअतः श्रीमान से निवेदन है कि द्वितीय पक्ष के {{secondpartyDetail#short}} उपरोक्त को तलब कर भारी से भारी धनराशि के मुचलके पर पाबन्द करने की कृपा करें।\n[[समापन]] रिपोर्ट सादर सेवा में प्रेषित है।\n[[हस्ताक्षर]] ({{OfficerName}})\n{{pad}}\nथाना {{PoliceStation}}, जनपद {{District}}\n",
+    "keys": [
+      {
+        "key_name": "Tehsil",
+        "label": "तहसील",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": null,
+        "sort_order": -1,
+        "dropdown_options": "{\"hint\": \"सिर्फ़ तहसील का नाम, जैसे: महराजगंज (\\\"तहसील\\\" न लिखें)\"}"
+      },
+      {
+        "key_name": "village",
+        "label": "गाँव (जहाँ से PRV लायी)",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": null,
+        "sort_order": 0,
+        "dropdown_options": "{\"placeholder\": \"जैसे: अघौरा (ग्राम न लिखें)\", \"hint\": \"सिर्फ़ गाँव का नाम लिखें, जैसे: अघौरा — \\\"ग्राम\\\" पत्र में अपने आप लगता है\"}"
+      },
+      {
+        "key_name": "firstpartyDetails",
+        "label": "प्रथम पक्ष के लोग (नाम, पिता/पति, उम्र, पता)",
+        "field_type": "person_group",
+        "is_required": 1,
+        "default_value": null,
+        "sort_order": 1,
+        "dropdown_options": "{\"hint\": \"हर व्यक्ति का अलग कार्ड भरें — नाम, पिता/पति, उम्र और पूरा पता (ग्राम … थाना … जनपद …)। एक ही व्यक्ति हो तो \\\"आदि\\\" अपने आप हट जाता है\"}"
+      },
+      {
+        "key_name": "secondpartyDetail",
+        "label": "द्वितीय पक्ष के लोग (नाम, पिता/पति, उम्र, पता)",
+        "field_type": "person_group",
+        "is_required": 1,
+        "default_value": null,
+        "sort_order": 2,
+        "dropdown_options": "{\"hint\": \"हर व्यक्ति का अलग कार्ड भरें — नाम, पिता/पति, उम्र और पूरा पता (ग्राम … थाना … जनपद …)। एक ही व्यक्ति हो तो \\\"आदि\\\" अपने आप हट जाता है\"}"
+      },
+      {
+        "key_name": "Matter",
+        "label": "विवाद (… के मध्य के बाद का हिस्सा)",
+        "field_type": "multiline",
+        "is_required": 1,
+        "default_value": "किसी बात को लेकर विवाद है।",
+        "sort_order": 3,
+        "dropdown_options": "{\"hint\": \"\\\"के मध्य\\\" के बाद का हिस्सा, जैसे: जमीन की हदबरारी को लेकर विवाद है — \\\"।\\\" अपने आप लगता है\"}"
+      },
+      {
+        "key_name": "Behaviour",
+        "label": "क्या करने लगे",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": "पूछताछ के दौरान दोनों पक्ष तेज-तेज आवाज में चिल्लाते हुए एक-दूसरे पर आरोप-प्रत्यारोप लगाते हुए आमादा फौजदारी होने लगे।",
+        "sort_order": 4,
+        "dropdown_options": "{\"hint\": \"पूछताछ के दौरान दोनों पक्षों ने क्या किया — पहले से भरा, बदल सकते हैं। खाली = यह वाक्य नहीं छपेगा\"}"
+      },
+      {
+        "key_name": "OurAction",
+        "label": "आपने क्या किया",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": "उभय पक्षों को काफी समझाया-बुझाया गया, परन्तु वे नहीं माने और आपस में एक-दूसरे को मारने-पीटने की धमकी देने लगे।",
+        "sort_order": 5,
+        "dropdown_options": "{\"hint\": \"\\\"मुझ <पद> द्वारा\\\" पहले अपने आप लगता है — box में आगे का हिस्सा। खाली = यह वाक्य नहीं छपेगा\"}"
+      },
+      {
+        "key_name": "InformLine",
+        "label": "गिरफ्तारी की सूचना",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": "गिरफ्तारी की सूचना अभियुक्तगण के परिजनों को दी गयी।",
+        "sort_order": 6,
+        "dropdown_options": "{\"hint\": \"पूरा वाक्य, जैसे: गिरफ्तारी की सूचना अभियुक्तगण के पिता रामलाल को दी गयी। खाली = यह वाक्य नहीं छपेगा\"}"
+      },
+      {
+        "key_name": "Remand",
+        "label": "14 दिवस रिमांड का निवेदन",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": "का 14 दिवस का रिमांड स्वीकृत करने तथा भारी से भारी धनराशि के मुचलके पर पाबन्द करने की कृपा करें।",
+        "sort_order": 7,
+        "dropdown_options": "{\"hint\": \"पहले से भरा — पत्र में \\\"अतः श्रीमान से निवेदन है कि … उपरोक्त\\\" के बाद मोटे अक्षरों में छपता है। रिमांड नहीं चाहिए तो box खाली करें — तब जमानत / मुचलका वाला निवेदन छपेगा।\"}"
+      },
+      {
+        "key_name": "ArrestTime",
+        "label": "गिरफ्तारी का समय (जैसे 13.30)",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": null,
+        "sort_order": 8,
+        "dropdown_options": "{\"hint\": \"24 घंटे वाला समय, बिंदु लगाकर, जैसे: 13.30 (\\\"बजे\\\" न लिखें, अपने आप लगता है)\"}"
+      },
+      {
+        "key_name": "pad",
+        "label": "पद/रैंक",
+        "field_type": "dropdown",
+        "is_required": 1,
+        "default_value": "उपनिरीक्षक",
+        "dropdown_options": "{\"options\": [\"उपनिरीक्षक\", \"निरीक्षक\"]}",
+        "sort_order": 9
+      },
+      {
+        "key_name": "OfficerName",
+        "label": "अधिकारी का नाम",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "__FROM_APP_UNIVERSAL_KEYS__",
+        "sort_order": 10,
+        "dropdown_options": "{\"hint\": \"सिर्फ़ अपना नाम, जैसे: राम सिंह (पद ऊपर चुना है)\"}"
+      },
+      {
+        "key_name": "PoliceStation",
+        "label": "थाना",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "__FROM_APP_UNIVERSAL_KEYS__",
+        "sort_order": 11,
+        "dropdown_options": "{\"hint\": \"सिर्फ़ थाने का नाम, जैसे: बछरावां (\\\"थाना\\\" न लिखें)\"}"
+      },
+      {
+        "key_name": "District",
+        "label": "जनपद",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "__FROM_APP_UNIVERSAL_KEYS__",
+        "sort_order": 12,
+        "dropdown_options": "{\"hint\": \"सिर्फ़ जनपद का नाम, जैसे: रायबरेली (\\\"जनपद\\\" न लिखें)\"}"
+      }
+    ]
+  },
+  {
+    "id": "sys-fmt-bnss170-prarthna",
+    "title": "170/126/135 – प्रार्थना पत्र, थाने पर (एकपक्षीय)",
+    "format_type": "BNSS Karyavahi",
+    "is_favorite": 0,
+    "created_by": "system",
+    "source": "system",
+    "editable": 1,
+    "content_type": "format",
+    "seed_version": 5,
+    "app_version": "1.0.0",
+    "tags": [
+      "BNSS",
+      "170",
+      "126/135",
+      "गिरफ्तारी",
+      "शांति भंग"
+    ],
+    "last_updated": "2026-10-29",
+    "vivran": "[[पत्र]]\n[[शीर्षक]] रिपोर्ट चालानी अन्तर्गत धारा 170/126/135 BNSS थाना {{PoliceStation}} जनपद {{District}}\n\n[[सेवा में]] सेवा में,\nन्याया0 श्रीमान उप जिला मजिस्ट्रेट महोदय,\nतहसील {{Tehsil}} जनपद {{District}}\n[[पक्ष]] राज्य द्वारा- {{pad}} {{OfficerName}} थाना {{PoliceStation}} जनपद {{District}}\n( बनाम- एकपक्षीय )\n{{Accused#block}}\n[[महोदय]] महोदय,\n[[विवरण]] सादर अवगत कराना है कि {{Avedak}} {{Applicant}} द्वारा प्रेषित प्रार्थना पत्र की जांच हेतु तारीखी इमरोजा में {{Avedak}} {{ApplicantName}} व विपक्षी {{Accused#inline}} तलबिदा थाने पर उपस्थित आये। मुझ {{pad}} {{OfficerName}} द्वारा प्रकरण की जांच की गयी तो वाकयात इस प्रकार पाये गये कि {{Facts}}। दौराने पूछताछ मुझ {{pad}} द्वारा विपक्षी को समझाया-बुझाया जा रहा था कि विपक्षी {{Accused#short}} उपरोक्त एकाएक उग्र होकर {{Avedak}} को ऊल-जलूल कहते हुए थाने में झूठी शिकायत करने का आरोप लगाने लगे। मुझ {{pad}} द्वारा पुनः काफी समझाया-बुझाया गया, परन्तु वे नहीं माने और अधिक उग्र होकर {{Avedak}} को मारने-पीटने की धमकी देने लगे। क्षेत्र में परिशान्ति कायम रखने हेतु गिरफ्तारी के अलावा अन्य कोई चारा न देख एकपक्षीय {{Accused#short}} उपरोक्त को समय करीब {{ArrestTime}} बजे अन्तर्गत धारा 170/126/135 BNSS हिरासत पुलिस में लिया गया। यदि उक्त {{Accused#n|अभियुक्त|अभियुक्तगण}} को गिरफ्तार न किया जाता तो पुनः लड़ाई-झगड़ा कर कानून व्यवस्था/शान्ति व्यवस्था भंग कर {{Accused#n|सकता था|सकते थे}}। दौराने गिरफ्तारी मा0 सर्वोच्च न्यायालय एवं मानवाधिकार आयोग के आदेशों-निर्देशों का पालन किया गया। गिरफ्तारी की सूचना उक्त {{Accused#n|अभियुक्त|अभियुक्तगण}} के {{InformedTo}} को दी गयी।\n\n{{ifnot:Remand|अतः माननीय न्यायालय से निवेदन है कि एकपक्षीय {{Accused#short}} उपरोक्त को अधिक से अधिक जमानत राशि व मुचलका धनराशि पर पाबन्द करने की कृपा करें।}}{{if:Remand=हाँ|**अतः श्रीमान से निवेदन है कि एकपक्षीय {{Accused#short}} उपरोक्त का 14 दिवस का रिमांड स्वीकृत करने तथा भारी से भारी धनराशि के मुचलके पर पाबन्द करने की कृपा करें।**}}{{ifnot:Remand=हाँ|{{if:Remand|**अतः श्रीमान से निवेदन है कि एकपक्षीय {{Accused#short}} उपरोक्त {{Remand}}**}}}}\n[[समापन]] रिपोर्ट सादर सेवा में प्रेषित है।\n\n[[संलग्नक]] संलग्नक-\nरिपोर्ट चालानी यथोपरि- 01 वर्क | ({{OfficerName}})\nनकल रपट- 01 वर्क | {{pad}}\nगिरफ्तारी प्रपत्र- 01 वर्क | थाना {{PoliceStation}}, जनपद {{District}}\n\n[[पत्र]]\n[[शीर्षक]] रिपोर्ट चालानी अन्तर्गत धारा 135(3) BNSS थाना {{PoliceStation}} जनपद {{District}}\n\n[[सेवा में]] सेवा में,\nन्याया0 श्रीमान उप जिला मजिस्ट्रेट महोदय,\nतहसील {{Tehsil}} जनपद {{District}}\n[[पक्ष]] राज्य द्वारा- {{pad}} {{OfficerName}} थाना {{PoliceStation}} जनपद {{District}}\n[[महोदय]] महोदय,\n[[विवरण]] सादर अवगत कराना है कि एकपक्षीय {{Accused#short}} उपरोक्त का चालान अन्तर्गत धारा 170/126/135 भा0ना0सु0सं0 में मा0 न्यायालय किया जा चुका है। पाबन्द हेतु चालान जरिये चालानी रिपोर्ट अन्तर्गत धारा 135(3) भा0ना0सु0सं0 की रिपोर्ट दी जा रही है।\n\nअतः श्रीमान से निवेदन है कि एकपक्षीय {{Accused#short}} उपरोक्त को तलब कर भारी से भारी धनराशि के मुचलके पर पाबन्द करने की कृपा करें।\n[[समापन]] रिपोर्ट सादर सेवा में प्रेषित है।\n[[हस्ताक्षर]] ({{OfficerName}})\n{{pad}}\nथाना {{PoliceStation}}, जनपद {{District}}\n",
+    "keys": [
+      {
+        "key_name": "Avedak",
+        "label": "आवेदक / आवेदिका",
+        "field_type": "dropdown",
+        "is_required": 1,
+        "default_value": "आवेदिका",
+        "dropdown_options": "{\"options\": [\"आवेदिका\", \"आवेदक\"]}",
+        "sort_order": 0
+      },
+      {
+        "key_name": "Applicant",
+        "label": "आवेदक का पूरा नाम-पता (जैसे: श्रीमती रचना देवी पत्नी कृष्णा शंकर नि0 ग्राम …)",
+        "field_type": "multiline",
+        "is_required": 1,
+        "default_value": null,
+        "sort_order": 1,
+        "dropdown_options": "{\"hint\": \"पूरा नाम-पता, जैसे: श्रीमती रचना देवी पत्नी कृष्णा शंकर निवासी ग्राम … (\\\"आवेदिका\\\" न लिखें, ऊपर चुना है)\"}"
+      },
+      {
+        "key_name": "ApplicantName",
+        "label": "आवेदक का छोटा नाम (जैसे: रचना देवी)",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": null,
+        "sort_order": 2,
+        "dropdown_options": "{\"hint\": \"छोटा नाम, जैसे: रचना देवी — आगे की लाइनों में यही छपता है\"}"
+      },
+      {
+        "key_name": "Facts",
+        "label": "जांच में क्या पाया",
+        "field_type": "multiline",
+        "is_required": 1,
+        "default_value": "आवेदिका एवं विपक्षी के मध्य जमीनी विवाद के चलते विपक्षी द्वारा आवेदिका के साथ वाद-विवाद किया जाना पाया गया",
+        "sort_order": 3,
+        "dropdown_options": "{\"hint\": \"जांच में जो पाया, पूरे वाक्य में, जैसे: आवेदिका एवं विपक्षी के मध्य जमीनी विवाद के चलते … पाया गया — \\\"।\\\" अपने आप लगता है\"}"
+      },
+      {
+        "key_name": "Accused",
+        "label": "अभियुक्त (एकपक्षीय) — नाम, पिता/पति, उम्र, पता",
+        "field_type": "person_group",
+        "is_required": 1,
+        "default_value": null,
+        "sort_order": 3,
+        "dropdown_options": "{\"hint\": \"हर अभियुक्त का अलग कार्ड भरें — नाम, पिता/पति, उम्र और पूरा पता (ग्राम … थाना … जनपद …)\"}"
+      },
+      {
+        "key_name": "Remand",
+        "label": "14 दिवस रिमांड का निवेदन",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": "का 14 दिवस का रिमांड स्वीकृत करने तथा भारी से भारी धनराशि के मुचलके पर पाबन्द करने की कृपा करें।",
+        "sort_order": 7,
+        "dropdown_options": "{\"hint\": \"पहले से भरा — पत्र में \\\"अतः श्रीमान से निवेदन है कि … उपरोक्त\\\" के बाद मोटे अक्षरों में छपता है। रिमांड नहीं चाहिए तो box खाली करें — तब जमानत / मुचलका वाला निवेदन छपेगा।\"}"
+      },
+      {
+        "key_name": "ArrestTime",
+        "label": "गिरफ्तारी का समय (जैसे 13.30)",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": null,
+        "sort_order": 8,
+        "dropdown_options": "{\"hint\": \"24 घंटे वाला समय, बिंदु लगाकर, जैसे: 13.30 (\\\"बजे\\\" न लिखें, अपने आप लगता है)\"}"
+      },
+      {
+        "key_name": "InformedTo",
+        "label": "गिरफ्तारी की सूचना किसे दी",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "परिजनों",
+        "sort_order": 9,
+        "dropdown_options": "{\"hint\": \"किसे सूचना दी, जैसे: परिजनों / पिता रामलाल — \\\"को दी गयी\\\" अपने आप लगता है\"}"
+      },
+      {
+        "key_name": "pad",
+        "label": "पद/रैंक",
+        "field_type": "dropdown",
+        "is_required": 1,
+        "default_value": "उपनिरीक्षक",
+        "dropdown_options": "{\"options\": [\"उपनिरीक्षक\", \"निरीक्षक\"]}",
+        "sort_order": 10
+      },
+      {
+        "key_name": "OfficerName",
+        "label": "अधिकारी का नाम",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "__FROM_APP_UNIVERSAL_KEYS__",
+        "sort_order": 11,
+        "dropdown_options": "{\"hint\": \"सिर्फ़ अपना नाम, जैसे: राम सिंह (पद ऊपर चुना है)\"}"
+      },
+      {
+        "key_name": "PoliceStation",
+        "label": "थाना",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "__FROM_APP_UNIVERSAL_KEYS__",
+        "sort_order": 12,
+        "dropdown_options": "{\"hint\": \"सिर्फ़ थाने का नाम, जैसे: बछरावां (\\\"थाना\\\" न लिखें)\"}"
+      },
+      {
+        "key_name": "Tehsil",
+        "label": "तहसील",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": null,
+        "sort_order": -1,
+        "dropdown_options": "{\"hint\": \"सिर्फ़ तहसील का नाम, जैसे: महराजगंज (\\\"तहसील\\\" न लिखें)\"}"
+      },
+      {
+        "key_name": "District",
+        "label": "जनपद",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "__FROM_APP_UNIVERSAL_KEYS__",
+        "sort_order": 14,
+        "dropdown_options": "{\"hint\": \"सिर्फ़ जनपद का नाम, जैसे: रायबरेली (\\\"जनपद\\\" न लिखें)\"}"
+      }
+    ]
+  },
+  {
+    "id": "sys-fmt-bnss170-prarthna-ubhay",
+    "title": "170/126/135 – प्रार्थना पत्र, थाने पर (उभयपक्षीय)",
+    "format_type": "BNSS Karyavahi",
+    "is_favorite": 0,
+    "created_by": "system",
+    "source": "system",
+    "editable": 1,
+    "content_type": "format",
+    "seed_version": 6,
+    "app_version": "1.0.0",
+    "tags": [
+      "BNSS",
+      "170",
+      "126/135",
+      "गिरफ्तारी",
+      "शांति भंग"
+    ],
+    "last_updated": "2026-10-29",
+    "vivran": "[[पत्र]]\n[[शीर्षक]] रिपोर्ट चालानी अन्तर्गत धारा 170/126/135 BNSS थाना {{PoliceStation}} जनपद {{District}}\n\n[[सेवा में]] सेवा में,\nन्याया0 श्रीमान उप जिला मजिस्ट्रेट महोदय,\nतहसील {{Tehsil}} जनपद {{District}}\n[[पक्ष]] राज्य द्वारा- {{pad}} {{OfficerName}} थाना {{PoliceStation}} जनपद {{District}}\n( बनाम- प्रथम पक्ष )\n{{firstpartyDetails#block}}\n[[महोदय]] महोदय,\n[[विवरण]] सादर अवगत कराना है कि {{Avedak}} {{Applicant}} द्वारा प्रेषित प्रार्थना पत्र की जांच के क्रम में {{Avedak}} पक्ष से {{firstpartyDetails#inline}} व विपक्षी {{secondpartyDetail#inline}} तलबिदा थाने पर उपस्थित आये। मुझ {{pad}} द्वारा जांच की गयी तो ज्ञात हुआ कि दोनों पक्षों के मध्य {{Matter}} । इस पर मुझ {{pad}} द्वारा उभय पक्षों को समझाया-बुझाया जा रहा था। इसी समय दोनों पक्ष एक-दूसरे पर थाने में झूठा प्रार्थना पत्र प्रेषित करने का आरोप-प्रत्यारोप लगाते हुए लड़ाई-झगड़ा करने पर आमादा फसाद होने लगे। मुझ {{pad}} {{OfficerName}} द्वारा उभय पक्षों को पुनः समझाया-बुझाया गया कि प्रकरण की जांच अभी प्रचलित है तथा जांच के बाद गुण-दोष के आधार पर विधिक कार्यवाही की जायेगी, परन्तु दोनों पक्षों पर समझाने-बुझाने का कोई असर नहीं हुआ और वे आपस में एक-दूसरे को मारने-पीटने की धमकी देने लगे। क्षेत्र में परिशान्ति कायम रखने हेतु गिरफ्तारी के अलावा अन्य कोई चारा न देख प्रथम पक्ष के {{firstpartyDetails#short}} उपरोक्त व द्वितीय पक्ष के {{secondpartyDetail#short}} उपरोक्त को समय करीब {{ArrestTime}} बजे अन्तर्गत धारा 170/126/135 BNSS हिरासत पुलिस में लिया गया। यदि अभियुक्तगण को गिरफ्तार न किया जाता तो पुनः कोई संगीन घटना कारित कर कानून व्यवस्था/शान्ति व्यवस्था भंग कर सकते थे। दौराने गिरफ्तारी मा0 सर्वोच्च न्यायालय एवं मानवाधिकार आयोग के आदेशों-निर्देशों का पालन किया गया। गिरफ्तारी की सूचना अभियुक्तगण के {{InformedTo}} को दी गयी।\n\n{{ifnot:Remand|अतः माननीय न्यायालय से निवेदन है कि प्रथम पक्ष के {{firstpartyDetails#short}} उपरोक्त को अधिक से अधिक जमानत राशि व मुचलका धनराशि पर पाबन्द करने की कृपा करें।}}{{if:Remand=हाँ|**अतः श्रीमान से निवेदन है कि प्रथम पक्ष के {{firstpartyDetails#short}} उपरोक्त का 14 दिवस का रिमांड स्वीकृत करने तथा भारी से भारी धनराशि के मुचलके पर पाबन्द करने की कृपा करें।**}}{{ifnot:Remand=हाँ|{{if:Remand|**अतः श्रीमान से निवेदन है कि प्रथम पक्ष के {{firstpartyDetails#short}} उपरोक्त {{Remand}}**}}}}\n[[समापन]] रिपोर्ट सादर सेवा में प्रेषित है।\n\n[[संलग्नक]] संलग्नक-\nरिपोर्ट चालानी यथोपरि- 01 वर्क | ({{OfficerName}})\nनकल रपट- 01 वर्क | {{pad}}\nगिरफ्तारी प्रपत्र- 01 वर्क | थाना {{PoliceStation}}, जनपद {{District}}\n\n[[पत्र]]\n[[शीर्षक]] रिपोर्ट चालानी अन्तर्गत धारा 170/126/135 BNSS थाना {{PoliceStation}} जनपद {{District}}\n\n[[सेवा में]] सेवा में,\nन्याया0 श्रीमान उप जिला मजिस्ट्रेट महोदय,\nतहसील {{Tehsil}} जनपद {{District}}\n[[पक्ष]] राज्य द्वारा- {{pad}} {{OfficerName}} थाना {{PoliceStation}} जनपद {{District}}\n( बनाम- द्वितीय पक्ष )\n{{secondpartyDetail#block}}\n[[महोदय]] महोदय,\n[[विवरण]] सादर अवगत कराना है कि {{Avedak}} {{Applicant}} द्वारा प्रेषित प्रार्थना पत्र की जांच के क्रम में {{Avedak}} पक्ष से {{firstpartyDetails#inline}} व विपक्षी {{secondpartyDetail#inline}} तलबिदा थाने पर उपस्थित आये। मुझ {{pad}} द्वारा जांच की गयी तो ज्ञात हुआ कि दोनों पक्षों के मध्य {{Matter}} । इस पर मुझ {{pad}} द्वारा उभय पक्षों को समझाया-बुझाया जा रहा था। इसी समय दोनों पक्ष एक-दूसरे पर थाने में झूठा प्रार्थना पत्र प्रेषित करने का आरोप-प्रत्यारोप लगाते हुए लड़ाई-झगड़ा करने पर आमादा फसाद होने लगे। मुझ {{pad}} {{OfficerName}} द्वारा उभय पक्षों को पुनः समझाया-बुझाया गया कि प्रकरण की जांच अभी प्रचलित है तथा जांच के बाद गुण-दोष के आधार पर विधिक कार्यवाही की जायेगी, परन्तु दोनों पक्षों पर समझाने-बुझाने का कोई असर नहीं हुआ और वे आपस में एक-दूसरे को मारने-पीटने की धमकी देने लगे। क्षेत्र में परिशान्ति कायम रखने हेतु गिरफ्तारी के अलावा अन्य कोई चारा न देख प्रथम पक्ष के {{firstpartyDetails#short}} उपरोक्त व द्वितीय पक्ष के {{secondpartyDetail#short}} उपरोक्त को समय करीब {{ArrestTime}} बजे अन्तर्गत धारा 170/126/135 BNSS हिरासत पुलिस में लिया गया। यदि अभियुक्तगण को गिरफ्तार न किया जाता तो पुनः कोई संगीन घटना कारित कर कानून व्यवस्था/शान्ति व्यवस्था भंग कर सकते थे। दौराने गिरफ्तारी मा0 सर्वोच्च न्यायालय एवं मानवाधिकार आयोग के आदेशों-निर्देशों का पालन किया गया। गिरफ्तारी की सूचना अभियुक्तगण के {{InformedTo}} को दी गयी।\n\n{{ifnot:Remand|अतः माननीय न्यायालय से निवेदन है कि द्वितीय पक्ष के {{secondpartyDetail#short}} उपरोक्त को अधिक से अधिक जमानत राशि व मुचलका धनराशि पर पाबन्द करने की कृपा करें।}}{{if:Remand=हाँ|**अतः श्रीमान से निवेदन है कि द्वितीय पक्ष के {{secondpartyDetail#short}} उपरोक्त का 14 दिवस का रिमांड स्वीकृत करने तथा भारी से भारी धनराशि के मुचलके पर पाबन्द करने की कृपा करें।**}}{{ifnot:Remand=हाँ|{{if:Remand|**अतः श्रीमान से निवेदन है कि द्वितीय पक्ष के {{secondpartyDetail#short}} उपरोक्त {{Remand}}**}}}}\n[[समापन]] रिपोर्ट सादर सेवा में प्रेषित है।\n\n[[संलग्नक]] संलग्नक-\nरिपोर्ट चालानी यथोपरि- 01 वर्क | ({{OfficerName}})\nनकल रपट- 01 वर्क | {{pad}}\nगिरफ्तारी प्रपत्र- 01 वर्क | थाना {{PoliceStation}}, जनपद {{District}}\n\n[[पत्र]]\n[[शीर्षक]] रिपोर्ट चालानी अन्तर्गत धारा 135(3) BNSS थाना {{PoliceStation}} जनपद {{District}}\n\n[[सेवा में]] सेवा में,\nन्याया0 श्रीमान उप जिला मजिस्ट्रेट महोदय,\nतहसील {{Tehsil}} जनपद {{District}}\n[[पक्ष]] राज्य द्वारा- {{pad}} {{OfficerName}} थाना {{PoliceStation}} जनपद {{District}}\n[[महोदय]] महोदय,\n[[विवरण]] सादर अवगत कराना है कि प्रथम पक्ष के {{firstpartyDetails#short}} उपरोक्त का चालान अन्तर्गत धारा 170/126/135 भा0ना0सु0सं0 में मा0 न्यायालय किया जा चुका है। पाबन्द हेतु चालान जरिये चालानी रिपोर्ट अन्तर्गत धारा 135(3) भा0ना0सु0सं0 की रिपोर्ट दी जा रही है।\n\nअतः श्रीमान से निवेदन है कि प्रथम पक्ष के {{firstpartyDetails#short}} उपरोक्त को तलब कर भारी से भारी धनराशि के मुचलके पर पाबन्द करने की कृपा करें।\n[[समापन]] रिपोर्ट सादर सेवा में प्रेषित है।\n[[हस्ताक्षर]] ({{OfficerName}})\n{{pad}}\nथाना {{PoliceStation}}, जनपद {{District}}\n\n[[पत्र]]\n[[शीर्षक]] रिपोर्ट चालानी अन्तर्गत धारा 135(3) BNSS थाना {{PoliceStation}} जनपद {{District}}\n\n[[सेवा में]] सेवा में,\nन्याया0 श्रीमान उप जिला मजिस्ट्रेट महोदय,\nतहसील {{Tehsil}} जनपद {{District}}\n[[पक्ष]] राज्य द्वारा- {{pad}} {{OfficerName}} थाना {{PoliceStation}} जनपद {{District}}\n[[महोदय]] महोदय,\n[[विवरण]] सादर अवगत कराना है कि द्वितीय पक्ष के {{secondpartyDetail#short}} उपरोक्त का चालान अन्तर्गत धारा 170/126/135 भा0ना0सु0सं0 में मा0 न्यायालय किया जा चुका है। पाबन्द हेतु चालान जरिये चालानी रिपोर्ट अन्तर्गत धारा 135(3) भा0ना0सु0सं0 की रिपोर्ट दी जा रही है।\n\nअतः श्रीमान से निवेदन है कि द्वितीय पक्ष के {{secondpartyDetail#short}} उपरोक्त को तलब कर भारी से भारी धनराशि के मुचलके पर पाबन्द करने की कृपा करें।\n[[समापन]] रिपोर्ट सादर सेवा में प्रेषित है।\n[[हस्ताक्षर]] ({{OfficerName}})\n{{pad}}\nथाना {{PoliceStation}}, जनपद {{District}}\n",
+    "keys": [
+      {
+        "key_name": "Avedak",
+        "label": "आवेदक / आवेदिका",
+        "field_type": "dropdown",
+        "is_required": 1,
+        "default_value": "आवेदिका",
+        "dropdown_options": "{\"options\": [\"आवेदिका\", \"आवेदक\"]}",
+        "sort_order": 0
+      },
+      {
+        "key_name": "Applicant",
+        "label": "आवेदक का पूरा नाम-पता (जैसे: श्रीमती रचना देवी पत्नी कृष्णा शंकर नि0 ग्राम …)",
+        "field_type": "multiline",
+        "is_required": 1,
+        "default_value": null,
+        "sort_order": 1,
+        "dropdown_options": "{\"hint\": \"पूरा नाम-पता, जैसे: श्रीमती रचना देवी पत्नी कृष्णा शंकर निवासी ग्राम … (\\\"आवेदिका\\\" न लिखें, ऊपर चुना है)\"}"
+      },
+      {
+        "key_name": "firstpartyDetails",
+        "label": "प्रथम पक्ष के लोग (नाम, पिता/पति, उम्र, पता)",
+        "field_type": "person_group",
+        "is_required": 1,
+        "default_value": null,
+        "sort_order": 3,
+        "dropdown_options": "{\"hint\": \"हर व्यक्ति का अलग कार्ड भरें — नाम, पिता/पति, उम्र और पूरा पता (ग्राम … थाना … जनपद …)। एक ही व्यक्ति हो तो \\\"आदि\\\" अपने आप हट जाता है\"}"
+      },
+      {
+        "key_name": "secondpartyDetail",
+        "label": "द्वितीय पक्ष के लोग (नाम, पिता/पति, उम्र, पता)",
+        "field_type": "person_group",
+        "is_required": 1,
+        "default_value": null,
+        "sort_order": 4,
+        "dropdown_options": "{\"hint\": \"हर व्यक्ति का अलग कार्ड भरें — नाम, पिता/पति, उम्र और पूरा पता (ग्राम … थाना … जनपद …)। एक ही व्यक्ति हो तो \\\"आदि\\\" अपने आप हट जाता है\"}"
+      },
+      {
+        "key_name": "Matter",
+        "label": "विवाद (… के मध्य के बाद का हिस्सा)",
+        "field_type": "multiline",
+        "is_required": 1,
+        "default_value": "पुश्तैनी आबादी की जमीन के बँटवारे, कब्जेदारी व निर्माण से सम्बन्धित विवाद व्याप्त है",
+        "sort_order": 5,
+        "dropdown_options": "{\"hint\": \"\\\"के मध्य\\\" के बाद का हिस्सा, जैसे: जमीन की हदबरारी को लेकर विवाद है — \\\"।\\\" अपने आप लगता है\"}"
+      },
+      {
+        "key_name": "Remand",
+        "label": "14 दिवस रिमांड का निवेदन",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": "का 14 दिवस का रिमांड स्वीकृत करने तथा भारी से भारी धनराशि के मुचलके पर पाबन्द करने की कृपा करें।",
+        "sort_order": 7,
+        "dropdown_options": "{\"hint\": \"पहले से भरा — पत्र में \\\"अतः श्रीमान से निवेदन है कि … उपरोक्त\\\" के बाद मोटे अक्षरों में छपता है। रिमांड नहीं चाहिए तो box खाली करें — तब जमानत / मुचलका वाला निवेदन छपेगा।\"}"
+      },
+      {
+        "key_name": "ArrestTime",
+        "label": "गिरफ्तारी का समय (जैसे 13.30)",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": null,
+        "sort_order": 8,
+        "dropdown_options": "{\"hint\": \"24 घंटे वाला समय, बिंदु लगाकर, जैसे: 13.30 (\\\"बजे\\\" न लिखें, अपने आप लगता है)\"}"
+      },
+      {
+        "key_name": "InformedTo",
+        "label": "गिरफ्तारी की सूचना किसे दी",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "परिजनों",
+        "sort_order": 9,
+        "dropdown_options": "{\"hint\": \"किसे सूचना दी, जैसे: परिजनों / पिता रामलाल — \\\"को दी गयी\\\" अपने आप लगता है\"}"
+      },
+      {
+        "key_name": "pad",
+        "label": "पद/रैंक",
+        "field_type": "dropdown",
+        "is_required": 1,
+        "default_value": "उपनिरीक्षक",
+        "dropdown_options": "{\"options\": [\"उपनिरीक्षक\", \"निरीक्षक\"]}",
+        "sort_order": 10
+      },
+      {
+        "key_name": "OfficerName",
+        "label": "अधिकारी का नाम",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "__FROM_APP_UNIVERSAL_KEYS__",
+        "sort_order": 11,
+        "dropdown_options": "{\"hint\": \"सिर्फ़ अपना नाम, जैसे: राम सिंह (पद ऊपर चुना है)\"}"
+      },
+      {
+        "key_name": "PoliceStation",
+        "label": "थाना",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "__FROM_APP_UNIVERSAL_KEYS__",
+        "sort_order": 12,
+        "dropdown_options": "{\"hint\": \"सिर्फ़ थाने का नाम, जैसे: बछरावां (\\\"थाना\\\" न लिखें)\"}"
+      },
+      {
+        "key_name": "Tehsil",
+        "label": "तहसील",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": null,
+        "sort_order": -1,
+        "dropdown_options": "{\"hint\": \"सिर्फ़ तहसील का नाम, जैसे: महराजगंज (\\\"तहसील\\\" न लिखें)\"}"
+      },
+      {
+        "key_name": "District",
+        "label": "जनपद",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "__FROM_APP_UNIVERSAL_KEYS__",
+        "sort_order": 14,
+        "dropdown_options": "{\"hint\": \"सिर्फ़ जनपद का नाम, जैसे: रायबरेली (\\\"जनपद\\\" न लिखें)\"}"
+      }
+    ]
+  },
+  {
+    "id": "sys-fmt-bnss170-kshetra-ek",
+    "title": "170/126/135 – क्षेत्र भ्रमण / मौके पर (एकपक्षीय)",
+    "format_type": "BNSS Karyavahi",
+    "is_favorite": 0,
+    "created_by": "system",
+    "source": "system",
+    "editable": 1,
+    "content_type": "format",
+    "seed_version": 6,
+    "app_version": "1.0.0",
+    "tags": [
+      "BNSS",
+      "170",
+      "126/135",
+      "गिरफ्तारी",
+      "शांति भंग"
+    ],
+    "last_updated": "2026-10-29",
+    "vivran": "[[पत्र]]\n[[शीर्षक]] रिपोर्ट चालानी अन्तर्गत धारा 170/126/135 BNSS थाना {{PoliceStation}} जनपद {{District}}\n\n[[सेवा में]] सेवा में,\nन्याया0 श्रीमान उप जिला मजिस्ट्रेट महोदय,\nतहसील {{Tehsil}} जनपद {{District}}\n[[पक्ष]] राज्य द्वारा- {{pad}} {{OfficerName}} थाना {{PoliceStation}} जनपद {{District}}\n( बनाम- एकपक्षीय )\n{{Accused#block}}\n[[महोदय]] महोदय,\n[[विवरण]] सादर अवगत कराना है कि मैं {{pad}} {{OfficerName}} मय हमराह {{Hamrah}} के थाना हाजा से रवाना होकर देखभाल क्षेत्र, रोकथाम जुर्म जरायम एवं चेकिंग संदिग्ध व्यक्ति/वाहन करते हुए {{Purpose}} ग्राम {{village}} में मौजूद था। जांच से ज्ञात हुआ कि {{Accused#inline}} का {{Matter}} । {{Accused#short}} उपरोक्त को समझाया-बुझाया गया कि {{Advice}} । इसी बीच {{Accused#short}} उपरोक्त एकाएक उग्र होकर विपक्षी को ऊल-जलूल कहते हुए मारने-पीटने पर उतारू होने लगे। हम पुलिस वालों द्वारा उन्हें पुनः समझाया-बुझाया गया, परन्तु वे नहीं माने और अधिक उग्र होकर गाली-गलौज करने लगे। मौके पर शान्ति व्यवस्था भंग होने की स्थिति उत्पन्न हो गयी। क्षेत्र में परिशान्ति कायम रखने हेतु गिरफ्तारी के अलावा अन्य कोई चारा न देख एकपक्षीय {{Accused#short}} उपरोक्त को समय करीब {{ArrestTime}} बजे अन्तर्गत धारा 170/126/135 BNSS हिरासत पुलिस में लिया गया। यदि उक्त {{Accused#n|अभियुक्त|अभियुक्तगण}} को गिरफ्तार न किया जाता तो पुनः लड़ाई-झगड़ा कर कानून व्यवस्था/शान्ति व्यवस्था भंग कर {{Accused#n|सकता था|सकते थे}}। दौराने गिरफ्तारी मा0 सर्वोच्च न्यायालय एवं मानवाधिकार आयोग के आदेशों-निर्देशों का पालन किया गया। गिरफ्तारी की सूचना उक्त {{Accused#n|अभियुक्त|अभियुक्तगण}} के {{InformedTo}} को दी गयी।\n\n{{ifnot:Remand|अतः माननीय न्यायालय से निवेदन है कि एकपक्षीय {{Accused#short}} उपरोक्त को अधिक से अधिक जमानत राशि व मुचलका धनराशि पर पाबन्द करने की कृपा करें।}}{{if:Remand=हाँ|**अतः श्रीमान से निवेदन है कि एकपक्षीय {{Accused#short}} उपरोक्त का 14 दिवस का रिमांड स्वीकृत करने तथा भारी से भारी धनराशि के मुचलके पर पाबन्द करने की कृपा करें।**}}{{ifnot:Remand=हाँ|{{if:Remand|**अतः श्रीमान से निवेदन है कि एकपक्षीय {{Accused#short}} उपरोक्त {{Remand}}**}}}}\n[[समापन]] रिपोर्ट सादर सेवा में प्रेषित है।\n\n[[संलग्नक]] संलग्नक-\nरिपोर्ट चालानी यथोपरि- 01 वर्क | ({{OfficerName}})\nनकल रपट- 01 वर्क | {{pad}}\nगिरफ्तारी प्रपत्र- 01 वर्क | थाना {{PoliceStation}}, जनपद {{District}}\n\n[[पत्र]]\n[[शीर्षक]] रिपोर्ट चालानी अन्तर्गत धारा 135(3) BNSS थाना {{PoliceStation}} जनपद {{District}}\n\n[[सेवा में]] सेवा में,\nन्याया0 श्रीमान उप जिला मजिस्ट्रेट महोदय,\nतहसील {{Tehsil}} जनपद {{District}}\n[[पक्ष]] राज्य द्वारा- {{pad}} {{OfficerName}} थाना {{PoliceStation}} जनपद {{District}}\n[[महोदय]] महोदय,\n[[विवरण]] सादर अवगत कराना है कि एकपक्षीय {{Accused#short}} उपरोक्त का चालान अन्तर्गत धारा 170/126/135 भा0ना0सु0सं0 में मा0 न्यायालय किया जा चुका है। पाबन्द हेतु चालान जरिये चालानी रिपोर्ट अन्तर्गत धारा 135(3) भा0ना0सु0सं0 की रिपोर्ट दी जा रही है।\n\nअतः श्रीमान से निवेदन है कि एकपक्षीय {{Accused#short}} उपरोक्त को तलब कर भारी से भारी धनराशि के मुचलके पर पाबन्द करने की कृपा करें।\n[[समापन]] रिपोर्ट सादर सेवा में प्रेषित है।\n[[हस्ताक्षर]] ({{OfficerName}})\n{{pad}}\nथाना {{PoliceStation}}, जनपद {{District}}\n",
+    "keys": [
+      {
+        "key_name": "Hamrah",
+        "label": "हमराह (जैसे: का0 मेहताब आलम, का0 विजय यादव)",
+        "field_type": "multiline",
+        "is_required": 1,
+        "default_value": null,
+        "sort_order": 0,
+        "dropdown_options": "{\"hint\": \"साथ गए कर्मचारी पद सहित, जैसे: का0 मेहताब आलम, का0 विजय यादव\", \"oneLine\": true, \"placeholder\": \"जैसे: का0 अजय यादव, हे0का0 मनोज कुमार\"}"
+      },
+      {
+        "key_name": "Purpose",
+        "label": "किस काम से गए",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "प्रार्थना पत्र की जांच हेतु",
+        "sort_order": 1,
+        "dropdown_options": "{\"hint\": \"किस काम से गए, \\\"हेतु\\\" के साथ, जैसे: प्रार्थना पत्र की जांच हेतु / बीट सूचना की जांच हेतु\"}"
+      },
+      {
+        "key_name": "village",
+        "label": "गाँव",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": null,
+        "sort_order": 2,
+        "dropdown_options": "{\"placeholder\": \"जैसे: अघौरा (ग्राम न लिखें)\", \"hint\": \"सिर्फ़ गाँव का नाम लिखें, जैसे: अघौरा — \\\"ग्राम\\\" पत्र में अपने आप लगता है\"}"
+      },
+      {
+        "key_name": "Accused",
+        "label": "अभियुक्त (एकपक्षीय) — नाम, पिता/पति, उम्र, पता",
+        "field_type": "person_group",
+        "is_required": 1,
+        "default_value": null,
+        "sort_order": 3,
+        "dropdown_options": "{\"hint\": \"हर अभियुक्त का अलग कार्ड भरें — नाम, पिता/पति, उम्र और पूरा पता (ग्राम … थाना … जनपद …)\"}"
+      },
+      {
+        "key_name": "Matter",
+        "label": "विवाद (अभियुक्त के नाम के बाद का हिस्सा)",
+        "field_type": "multiline",
+        "is_required": 1,
+        "default_value": "अपने पड़ोसी से जमीन की हदबरारी को लेकर विवाद है।",
+        "sort_order": 4,
+        "dropdown_options": "{\"hint\": \"अभियुक्त के नाम के बाद का हिस्सा — \\\"का\\\" पहले अपने आप लगता है, जैसे: अपने पड़ोसी से जमीन की हदबरारी को लेकर विवाद है\"}"
+      },
+      {
+        "key_name": "Advice",
+        "label": "क्या समझाया",
+        "field_type": "multiline",
+        "is_required": 1,
+        "default_value": "अपनी जमीन की पैमाइश व हदबरारी विधिक तरीके से मा0 न्यायालय के माध्यम से कराएँ।",
+        "sort_order": 5,
+        "dropdown_options": "{\"hint\": \"\\\"समझाया-बुझाया गया कि\\\" के बाद का हिस्सा, जैसे: अपनी जमीन की पैमाइश … न्यायालय के माध्यम से कराएँ — \\\"।\\\" अपने आप लगता है\"}"
+      },
+      {
+        "key_name": "Remand",
+        "label": "14 दिवस रिमांड का निवेदन",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": "का 14 दिवस का रिमांड स्वीकृत करने तथा भारी से भारी धनराशि के मुचलके पर पाबन्द करने की कृपा करें।",
+        "sort_order": 7,
+        "dropdown_options": "{\"hint\": \"पहले से भरा — पत्र में \\\"अतः श्रीमान से निवेदन है कि … उपरोक्त\\\" के बाद मोटे अक्षरों में छपता है। रिमांड नहीं चाहिए तो box खाली करें — तब जमानत / मुचलका वाला निवेदन छपेगा।\"}"
+      },
+      {
+        "key_name": "ArrestTime",
+        "label": "गिरफ्तारी का समय (जैसे 13.30)",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": null,
+        "sort_order": 8,
+        "dropdown_options": "{\"hint\": \"24 घंटे वाला समय, बिंदु लगाकर, जैसे: 13.30 (\\\"बजे\\\" न लिखें, अपने आप लगता है)\"}"
+      },
+      {
+        "key_name": "InformedTo",
+        "label": "गिरफ्तारी की सूचना किसे दी",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "परिजनों",
+        "sort_order": 9,
+        "dropdown_options": "{\"hint\": \"किसे सूचना दी, जैसे: परिजनों / पिता रामलाल — \\\"को दी गयी\\\" अपने आप लगता है\"}"
+      },
+      {
+        "key_name": "pad",
+        "label": "पद/रैंक",
+        "field_type": "dropdown",
+        "is_required": 1,
+        "default_value": "उपनिरीक्षक",
+        "dropdown_options": "{\"options\": [\"उपनिरीक्षक\", \"निरीक्षक\"]}",
+        "sort_order": 10
+      },
+      {
+        "key_name": "OfficerName",
+        "label": "अधिकारी का नाम",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "__FROM_APP_UNIVERSAL_KEYS__",
+        "sort_order": 11,
+        "dropdown_options": "{\"hint\": \"सिर्फ़ अपना नाम, जैसे: राम सिंह (पद ऊपर चुना है)\"}"
+      },
+      {
+        "key_name": "PoliceStation",
+        "label": "थाना",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "__FROM_APP_UNIVERSAL_KEYS__",
+        "sort_order": 12,
+        "dropdown_options": "{\"hint\": \"सिर्फ़ थाने का नाम, जैसे: बछरावां (\\\"थाना\\\" न लिखें)\"}"
+      },
+      {
+        "key_name": "Tehsil",
+        "label": "तहसील",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": null,
+        "sort_order": -1,
+        "dropdown_options": "{\"hint\": \"सिर्फ़ तहसील का नाम, जैसे: महराजगंज (\\\"तहसील\\\" न लिखें)\"}"
+      },
+      {
+        "key_name": "District",
+        "label": "जनपद",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "__FROM_APP_UNIVERSAL_KEYS__",
+        "sort_order": 14,
+        "dropdown_options": "{\"hint\": \"सिर्फ़ जनपद का नाम, जैसे: रायबरेली (\\\"जनपद\\\" न लिखें)\"}"
+      }
+    ]
+  },
+  {
+    "id": "sys-fmt-bnss170-kshetra",
+    "title": "170/126/135 – क्षेत्र भ्रमण / मौके पर (उभयपक्षीय)",
+    "format_type": "BNSS Karyavahi",
+    "is_favorite": 0,
+    "created_by": "system",
+    "source": "system",
+    "editable": 1,
+    "content_type": "format",
+    "seed_version": 6,
+    "app_version": "1.0.0",
+    "tags": [
+      "BNSS",
+      "170",
+      "126/135",
+      "गिरफ्तारी",
+      "शांति भंग"
+    ],
+    "last_updated": "2026-10-29",
+    "vivran": "[[पत्र]]\n[[शीर्षक]] रिपोर्ट चालानी अन्तर्गत धारा 170/126/135 BNSS थाना {{PoliceStation}} जनपद {{District}}\n\n[[सेवा में]] सेवा में,\nन्याया0 श्रीमान उप जिला मजिस्ट्रेट महोदय,\nतहसील {{Tehsil}} जनपद {{District}}\n[[पक्ष]] राज्य द्वारा- {{pad}} {{OfficerName}} थाना {{PoliceStation}} जनपद {{District}}\n( बनाम- प्रथम पक्ष )\n{{firstpartyDetails#block}}\n[[महोदय]] महोदय,\n[[विवरण]] सादर अवगत कराना है कि मैं {{pad}} {{OfficerName}} मय हमराह {{Hamrah}} के थाना हाजा से रवाना होकर देखभाल क्षेत्र, रोकथाम जुर्म जरायम एवं चेकिंग संदिग्ध व्यक्ति/वाहन करते हुए {{Purpose}} ग्राम {{village}} में मौजूद था। जांच से ज्ञात हुआ कि प्रथम पक्ष के {{firstpartyDetails#inline}} व द्वितीय पक्ष के {{secondpartyDetail#inline}} के मध्य {{Matter}} । दोनों पक्षों को समझाया-बुझाया गया कि {{Advice}} । इसी बीच दोनों पक्ष एकाएक उग्र होकर एक-दूसरे को ऊल-जलूल कहते हुए मारने-पीटने पर उतारू होने लगे। हम पुलिस वालों द्वारा उभय पक्षों को पुनः समझाया-बुझाया गया, परन्तु वे नहीं माने और अधिक उग्र होकर एक-दूसरे पर आरोप-प्रत्यारोप लगाने लगे। मौके पर शान्ति व्यवस्था भंग होने की स्थिति उत्पन्न हो गयी। क्षेत्र में परिशान्ति कायम रखने हेतु गिरफ्तारी के अलावा अन्य कोई चारा न देख प्रथम पक्ष के {{firstpartyDetails#short}} उपरोक्त व द्वितीय पक्ष के {{secondpartyDetail#short}} उपरोक्त को समय करीब {{ArrestTime}} बजे अन्तर्गत धारा 170/126/135 BNSS हिरासत पुलिस में लिया गया। यदि अभियुक्तगण को गिरफ्तार न किया जाता तो पुनः कोई संगीन घटना कारित कर कानून व्यवस्था/शान्ति व्यवस्था भंग कर सकते थे। दौराने गिरफ्तारी मा0 सर्वोच्च न्यायालय एवं मानवाधिकार आयोग के आदेशों-निर्देशों का पालन किया गया। गिरफ्तारी की सूचना अभियुक्तगण के {{InformedTo}} को दी गयी।\n\n{{ifnot:Remand|अतः माननीय न्यायालय से निवेदन है कि प्रथम पक्ष के {{firstpartyDetails#short}} उपरोक्त को अधिक से अधिक जमानत राशि व मुचलका धनराशि पर पाबन्द करने की कृपा करें।}}{{if:Remand=हाँ|**अतः श्रीमान से निवेदन है कि प्रथम पक्ष के {{firstpartyDetails#short}} उपरोक्त का 14 दिवस का रिमांड स्वीकृत करने तथा भारी से भारी धनराशि के मुचलके पर पाबन्द करने की कृपा करें।**}}{{ifnot:Remand=हाँ|{{if:Remand|**अतः श्रीमान से निवेदन है कि प्रथम पक्ष के {{firstpartyDetails#short}} उपरोक्त {{Remand}}**}}}}\n[[समापन]] रिपोर्ट सादर सेवा में प्रेषित है।\n\n[[संलग्नक]] संलग्नक-\nरिपोर्ट चालानी यथोपरि- 01 वर्क | ({{OfficerName}})\nनकल रपट- 01 वर्क | {{pad}}\nगिरफ्तारी प्रपत्र- 01 वर्क | थाना {{PoliceStation}}, जनपद {{District}}\n\n[[पत्र]]\n[[शीर्षक]] रिपोर्ट चालानी अन्तर्गत धारा 170/126/135 BNSS थाना {{PoliceStation}} जनपद {{District}}\n\n[[सेवा में]] सेवा में,\nन्याया0 श्रीमान उप जिला मजिस्ट्रेट महोदय,\nतहसील {{Tehsil}} जनपद {{District}}\n[[पक्ष]] राज्य द्वारा- {{pad}} {{OfficerName}} थाना {{PoliceStation}} जनपद {{District}}\n( बनाम- द्वितीय पक्ष )\n{{secondpartyDetail#block}}\n[[महोदय]] महोदय,\n[[विवरण]] सादर अवगत कराना है कि मैं {{pad}} {{OfficerName}} मय हमराह {{Hamrah}} के थाना हाजा से रवाना होकर देखभाल क्षेत्र, रोकथाम जुर्म जरायम एवं चेकिंग संदिग्ध व्यक्ति/वाहन करते हुए {{Purpose}} ग्राम {{village}} में मौजूद था। जांच से ज्ञात हुआ कि प्रथम पक्ष के {{firstpartyDetails#inline}} व द्वितीय पक्ष के {{secondpartyDetail#inline}} के मध्य {{Matter}} । दोनों पक्षों को समझाया-बुझाया गया कि {{Advice}} । इसी बीच दोनों पक्ष एकाएक उग्र होकर एक-दूसरे को ऊल-जलूल कहते हुए मारने-पीटने पर उतारू होने लगे। हम पुलिस वालों द्वारा उभय पक्षों को पुनः समझाया-बुझाया गया, परन्तु वे नहीं माने और अधिक उग्र होकर एक-दूसरे पर आरोप-प्रत्यारोप लगाने लगे। मौके पर शान्ति व्यवस्था भंग होने की स्थिति उत्पन्न हो गयी। क्षेत्र में परिशान्ति कायम रखने हेतु गिरफ्तारी के अलावा अन्य कोई चारा न देख प्रथम पक्ष के {{firstpartyDetails#short}} उपरोक्त व द्वितीय पक्ष के {{secondpartyDetail#short}} उपरोक्त को समय करीब {{ArrestTime}} बजे अन्तर्गत धारा 170/126/135 BNSS हिरासत पुलिस में लिया गया। यदि अभियुक्तगण को गिरफ्तार न किया जाता तो पुनः कोई संगीन घटना कारित कर कानून व्यवस्था/शान्ति व्यवस्था भंग कर सकते थे। दौराने गिरफ्तारी मा0 सर्वोच्च न्यायालय एवं मानवाधिकार आयोग के आदेशों-निर्देशों का पालन किया गया। गिरफ्तारी की सूचना अभियुक्तगण के {{InformedTo}} को दी गयी।\n\n{{ifnot:Remand|अतः माननीय न्यायालय से निवेदन है कि द्वितीय पक्ष के {{secondpartyDetail#short}} उपरोक्त को अधिक से अधिक जमानत राशि व मुचलका धनराशि पर पाबन्द करने की कृपा करें।}}{{if:Remand=हाँ|**अतः श्रीमान से निवेदन है कि द्वितीय पक्ष के {{secondpartyDetail#short}} उपरोक्त का 14 दिवस का रिमांड स्वीकृत करने तथा भारी से भारी धनराशि के मुचलके पर पाबन्द करने की कृपा करें।**}}{{ifnot:Remand=हाँ|{{if:Remand|**अतः श्रीमान से निवेदन है कि द्वितीय पक्ष के {{secondpartyDetail#short}} उपरोक्त {{Remand}}**}}}}\n[[समापन]] रिपोर्ट सादर सेवा में प्रेषित है।\n\n[[संलग्नक]] संलग्नक-\nरिपोर्ट चालानी यथोपरि- 01 वर्क | ({{OfficerName}})\nनकल रपट- 01 वर्क | {{pad}}\nगिरफ्तारी प्रपत्र- 01 वर्क | थाना {{PoliceStation}}, जनपद {{District}}\n\n[[पत्र]]\n[[शीर्षक]] रिपोर्ट चालानी अन्तर्गत धारा 135(3) BNSS थाना {{PoliceStation}} जनपद {{District}}\n\n[[सेवा में]] सेवा में,\nन्याया0 श्रीमान उप जिला मजिस्ट्रेट महोदय,\nतहसील {{Tehsil}} जनपद {{District}}\n[[पक्ष]] राज्य द्वारा- {{pad}} {{OfficerName}} थाना {{PoliceStation}} जनपद {{District}}\n[[महोदय]] महोदय,\n[[विवरण]] सादर अवगत कराना है कि प्रथम पक्ष के {{firstpartyDetails#short}} उपरोक्त का चालान अन्तर्गत धारा 170/126/135 भा0ना0सु0सं0 में मा0 न्यायालय किया जा चुका है। पाबन्द हेतु चालान जरिये चालानी रिपोर्ट अन्तर्गत धारा 135(3) भा0ना0सु0सं0 की रिपोर्ट दी जा रही है।\n\nअतः श्रीमान से निवेदन है कि प्रथम पक्ष के {{firstpartyDetails#short}} उपरोक्त को तलब कर भारी से भारी धनराशि के मुचलके पर पाबन्द करने की कृपा करें।\n[[समापन]] रिपोर्ट सादर सेवा में प्रेषित है।\n[[हस्ताक्षर]] ({{OfficerName}})\n{{pad}}\nथाना {{PoliceStation}}, जनपद {{District}}\n\n[[पत्र]]\n[[शीर्षक]] रिपोर्ट चालानी अन्तर्गत धारा 135(3) BNSS थाना {{PoliceStation}} जनपद {{District}}\n\n[[सेवा में]] सेवा में,\nन्याया0 श्रीमान उप जिला मजिस्ट्रेट महोदय,\nतहसील {{Tehsil}} जनपद {{District}}\n[[पक्ष]] राज्य द्वारा- {{pad}} {{OfficerName}} थाना {{PoliceStation}} जनपद {{District}}\n[[महोदय]] महोदय,\n[[विवरण]] सादर अवगत कराना है कि द्वितीय पक्ष के {{secondpartyDetail#short}} उपरोक्त का चालान अन्तर्गत धारा 170/126/135 भा0ना0सु0सं0 में मा0 न्यायालय किया जा चुका है। पाबन्द हेतु चालान जरिये चालानी रिपोर्ट अन्तर्गत धारा 135(3) भा0ना0सु0सं0 की रिपोर्ट दी जा रही है।\n\nअतः श्रीमान से निवेदन है कि द्वितीय पक्ष के {{secondpartyDetail#short}} उपरोक्त को तलब कर भारी से भारी धनराशि के मुचलके पर पाबन्द करने की कृपा करें।\n[[समापन]] रिपोर्ट सादर सेवा में प्रेषित है।\n[[हस्ताक्षर]] ({{OfficerName}})\n{{pad}}\nथाना {{PoliceStation}}, जनपद {{District}}\n",
+    "keys": [
+      {
+        "key_name": "Hamrah",
+        "label": "हमराह (जैसे: का0 मेहताब आलम, का0 विजय यादव)",
+        "field_type": "multiline",
+        "is_required": 1,
+        "default_value": null,
+        "sort_order": 0,
+        "dropdown_options": "{\"hint\": \"साथ गए कर्मचारी पद सहित, जैसे: का0 मेहताब आलम, का0 विजय यादव\", \"oneLine\": true, \"placeholder\": \"जैसे: का0 अजय यादव, हे0का0 मनोज कुमार\"}"
+      },
+      {
+        "key_name": "Purpose",
+        "label": "किस काम से गए",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "प्रार्थना पत्र की जांच हेतु",
+        "sort_order": 1,
+        "dropdown_options": "{\"hint\": \"किस काम से गए, \\\"हेतु\\\" के साथ, जैसे: प्रार्थना पत्र की जांच हेतु / बीट सूचना की जांच हेतु\"}"
+      },
+      {
+        "key_name": "village",
+        "label": "गाँव",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": null,
+        "sort_order": 2,
+        "dropdown_options": "{\"placeholder\": \"जैसे: अघौरा (ग्राम न लिखें)\", \"hint\": \"सिर्फ़ गाँव का नाम लिखें, जैसे: अघौरा — \\\"ग्राम\\\" पत्र में अपने आप लगता है\"}"
+      },
+      {
+        "key_name": "firstpartyDetails",
+        "label": "प्रथम पक्ष के लोग (नाम, पिता/पति, उम्र, पता)",
+        "field_type": "person_group",
+        "is_required": 1,
+        "default_value": null,
+        "sort_order": 3,
+        "dropdown_options": "{\"hint\": \"हर व्यक्ति का अलग कार्ड भरें — नाम, पिता/पति, उम्र और पूरा पता (ग्राम … थाना … जनपद …)। एक ही व्यक्ति हो तो \\\"आदि\\\" अपने आप हट जाता है\"}"
+      },
+      {
+        "key_name": "secondpartyDetail",
+        "label": "द्वितीय पक्ष के लोग (नाम, पिता/पति, उम्र, पता)",
+        "field_type": "person_group",
+        "is_required": 1,
+        "default_value": null,
+        "sort_order": 4,
+        "dropdown_options": "{\"hint\": \"हर व्यक्ति का अलग कार्ड भरें — नाम, पिता/पति, उम्र और पूरा पता (ग्राम … थाना … जनपद …)। एक ही व्यक्ति हो तो \\\"आदि\\\" अपने आप हट जाता है\"}"
+      },
+      {
+        "key_name": "Matter",
+        "label": "विवाद (… के मध्य के बाद का हिस्सा)",
+        "field_type": "multiline",
+        "is_required": 1,
+        "default_value": "जमीन की हदबरारी को लेकर विवाद है।",
+        "sort_order": 5,
+        "dropdown_options": "{\"hint\": \"\\\"के मध्य\\\" के बाद का हिस्सा, जैसे: जमीन की हदबरारी को लेकर विवाद है — \\\"।\\\" अपने आप लगता है\"}"
+      },
+      {
+        "key_name": "Advice",
+        "label": "क्या समझाया",
+        "field_type": "multiline",
+        "is_required": 1,
+        "default_value": "अपनी-अपनी जमीन की पैमाइश व हदबरारी विधिक तरीके से मा0 न्यायालय के माध्यम से कराएँ।",
+        "sort_order": 6,
+        "dropdown_options": "{\"hint\": \"\\\"समझाया-बुझाया गया कि\\\" के बाद का हिस्सा, जैसे: अपनी जमीन की पैमाइश … न्यायालय के माध्यम से कराएँ — \\\"।\\\" अपने आप लगता है\"}"
+      },
+      {
+        "key_name": "Remand",
+        "label": "14 दिवस रिमांड का निवेदन",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": "का 14 दिवस का रिमांड स्वीकृत करने तथा भारी से भारी धनराशि के मुचलके पर पाबन्द करने की कृपा करें।",
+        "sort_order": 7,
+        "dropdown_options": "{\"hint\": \"पहले से भरा — पत्र में \\\"अतः श्रीमान से निवेदन है कि … उपरोक्त\\\" के बाद मोटे अक्षरों में छपता है। रिमांड नहीं चाहिए तो box खाली करें — तब जमानत / मुचलका वाला निवेदन छपेगा।\"}"
+      },
+      {
+        "key_name": "ArrestTime",
+        "label": "गिरफ्तारी का समय (जैसे 13.30)",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": null,
+        "sort_order": 8,
+        "dropdown_options": "{\"hint\": \"24 घंटे वाला समय, बिंदु लगाकर, जैसे: 13.30 (\\\"बजे\\\" न लिखें, अपने आप लगता है)\"}"
+      },
+      {
+        "key_name": "InformedTo",
+        "label": "गिरफ्तारी की सूचना किसे दी",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "परिजनों",
+        "sort_order": 9,
+        "dropdown_options": "{\"hint\": \"किसे सूचना दी, जैसे: परिजनों / पिता रामलाल — \\\"को दी गयी\\\" अपने आप लगता है\"}"
+      },
+      {
+        "key_name": "pad",
+        "label": "पद/रैंक",
+        "field_type": "dropdown",
+        "is_required": 1,
+        "default_value": "उपनिरीक्षक",
+        "dropdown_options": "{\"options\": [\"उपनिरीक्षक\", \"निरीक्षक\"]}",
+        "sort_order": 10
+      },
+      {
+        "key_name": "OfficerName",
+        "label": "अधिकारी का नाम",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "__FROM_APP_UNIVERSAL_KEYS__",
+        "sort_order": 11,
+        "dropdown_options": "{\"hint\": \"सिर्फ़ अपना नाम, जैसे: राम सिंह (पद ऊपर चुना है)\"}"
+      },
+      {
+        "key_name": "PoliceStation",
+        "label": "थाना",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "__FROM_APP_UNIVERSAL_KEYS__",
+        "sort_order": 12,
+        "dropdown_options": "{\"hint\": \"सिर्फ़ थाने का नाम, जैसे: बछरावां (\\\"थाना\\\" न लिखें)\"}"
+      },
+      {
+        "key_name": "Tehsil",
+        "label": "तहसील",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": null,
+        "sort_order": -1,
+        "dropdown_options": "{\"hint\": \"सिर्फ़ तहसील का नाम, जैसे: महराजगंज (\\\"तहसील\\\" न लिखें)\"}"
+      },
+      {
+        "key_name": "District",
+        "label": "जनपद",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "__FROM_APP_UNIVERSAL_KEYS__",
+        "sort_order": 14,
+        "dropdown_options": "{\"hint\": \"सिर्फ़ जनपद का नाम, जैसे: रायबरेली (\\\"जनपद\\\" न लिखें)\"}"
+      }
+    ]
+  },
+  {
+    "id": "sys-gd-fmt-abhiyukt-dakhila",
+    "title": "तस्करा / वापसी — अभियुक्त दाखिला",
+    "format_type": "GD",
+    "is_favorite": 0,
+    "created_by": "system",
+    "source": "system",
+    "editable": 1,
+    "content_type": "format",
+    "seed_version": 10,
+    "app_version": "1.0.0",
+    "tags": [
+      "दाखिला",
+      "अभियुक्त",
+      "गिरफ्तारी",
+      "हवालात",
+      "GD"
+    ],
+    "last_updated": "2026-10-31",
+    "vivran": "{{ifnot:Mode=मैं वापस आकर दाखिल कर रहा (वापसी)|तस्करा बावत दाखिला {{Accused#cnt}} नफर {{Accused#n|अभियुक्त|अभियुक्तगण}} {{if:CaseType=मुकदमा|सम्बन्धित मु0अ0सं0 {{FIRNo}}{{if:Sections| धारा {{Sections}}}} मय {{Accused#cnt}} किता गिरफ्तारी प्रपत्र}}{{if:CaseType=170 BNSS चालानी (शांति भंग)|मय 01 किता चालानी रिपोर्ट अन्तर्गत धारा 170/126/135 भा0ना0सु0सं0 मय {{Accused#cnt}} अदद गिरफ्तारी प्रपत्र}}}}{{if:Mode=मैं वापस आकर दाखिल कर रहा (वापसी)|वापसी {{if:pad=उपनिरीक्षक|उ0नि0}}{{if:pad=निरीक्षक|निरीक्षक}}{{if:pad=प्रभारी निरीक्षक|प्रभारी निरीक्षक}}{{if:pad=थानाध्यक्ष|थानाध्यक्ष}} व दाखिला {{Accused#cnt}} नफर {{Accused#n|अभियुक्त|अभियुक्तगण}} {{if:CaseType=मुकदमा|सम्बन्धित मु0अ0सं0 {{FIRNo}}{{if:Sections| धारा {{Sections}}}} मय {{Accused#cnt}} किता गिरफ्तारी प्रपत्र}}{{if:CaseType=170 BNSS चालानी (शांति भंग)|मय 01 किता चालानी रिपोर्ट अन्तर्गत धारा 170/126/135 भा0ना0सु0सं0 मय {{Accused#cnt}} अदद गिरफ्तारी प्रपत्र}}}}\n{{if:Mode=दूसरे अधिकारी ने लाकर दाखिल किया|इस समय {{BringerRank}} {{BringerName}} थाना उपस्थित आकर मय गिरफ्तारशुदा {{Accused#cnt}} नफर {{Accused#n|अभियुक्त|अभियुक्तगण}} {{Accused#inline}}{{if:CaseType=मुकदमा| सम्बन्धित मु0अ0सं0 {{FIRNo}}{{if:Sections| धारा {{Sections}}}}}} के जेर निगरानी व हिरासत खुद के मय {{if:CaseType=मुकदमा|{{Accused#cnt}} किता गिरफ्तारी प्रपत्र}}{{if:CaseType=170 BNSS चालानी (शांति भंग)|01 किता चालानी रिपोर्ट अन्तर्गत धारा 170/126/135 भा0ना0सु0सं0 व {{Accused#cnt}} अदद गिरफ्तारी प्रपत्र}} के दाखिल किये।}}{{if:Mode=मैं वापस आकर दाखिल कर रहा (वापसी)|इस समय मैं {{pad}} {{OfficerName}}{{if:Hamrah| मय हमराह {{Hamrah}} के}} रवानाशुदा रो0आम{{if:RawangiNo| रपट नं0 {{RawangiNo}}}} {{RawangiWord}} से बाद {{Purpose}} से मय गिरफ्तारशुदा {{Accused#cnt}} नफर {{Accused#n|अभियुक्त|अभियुक्तगण}} {{Accused#inline}}{{if:CaseType=मुकदमा| सम्बन्धित मु0अ0सं0 {{FIRNo}}{{if:Sections| धारा {{Sections}}}}}} के जेर निगरानी खुद व हिरासत {{if:Hamrah|हमराहीगण}}{{ifnot:Hamrah|स्वयं}} के मय {{if:CaseType=मुकदमा|{{Accused#cnt}} किता गिरफ्तारी प्रपत्र}}{{if:CaseType=170 BNSS चालानी (शांति भंग)|01 किता चालानी रिपोर्ट अन्तर्गत धारा 170/126/135 भा0ना0सु0सं0 व {{Accused#cnt}} अदद गिरफ्तारी प्रपत्र}} के वापस थाना आकर दाखिल किये।}}{{if:Mode=थाने पर ही गिरफ्तार कर दाखिल किया|इस समय मुझ {{pad}} {{OfficerName}} द्वारा{{if:CaseType=मुकदमा| मु0अ0सं0 {{FIRNo}}{{if:Sections| धारा {{Sections}}}} से सम्बन्धित}} गिरफ्तारशुदा {{Accused#cnt}} नफर {{Accused#n|अभियुक्त|अभियुक्तगण}} {{Accused#inline}} को मय {{if:CaseType=मुकदमा|{{Accused#cnt}} किता गिरफ्तारी प्रपत्र}}{{if:CaseType=170 BNSS चालानी (शांति भंग)|01 किता चालानी रिपोर्ट अन्तर्गत धारा 170/126/135 भा0ना0सु0सं0 व {{Accused#cnt}} अदद गिरफ्तारी प्रपत्र}} के दाखिल किया गया।}} {{Accused#n|अभियुक्त|अभियुक्तगण}} की जामा तलाशी रूबरू सन्तरी पहरा लिवायी गयी तो {{ifnot:Recovery|पहने कपड़ों के अलावा अन्य कोई शय बरामद नहीं हुई।}}{{if:Recovery|{{Recovery}}}} {{Accused#n|अभियुक्त|अभियुक्तगण}} के जिस्म जरावात का मुआयना किया गया तो {{if:Injury=कोई जाहिरा चोट नहीं|शरीर पर कोई जाहिरा चोट नहीं है।}}{{if:Injury=चोट है|{{InjuryText}}}} खाना खुराक को पूछा गया तो खाना खाने से मुनकिर {{Accused#n|है|हैं}}, हस्व ख्वाहिश खाना दिया जायेगा। {{Accused#n|अभियुक्त|अभियुक्तगण}} को बाद देकर सरकारी रिहायशी इस्तेमाली कम्बल अन्दर हवालात {{Hawalat}} किया गया, जो पूर्व से खाली व साफ था। ताला बन्द ठीक सन्तरी पहरा को दिखाया गया। चाबी पूर्ववत है।{{if:doHulia| हुलिया {{Accused#n|अभियुक्त|अभियुक्तगण}} {{each:Hulia?who|{#}.{who} उपरोक्त आँख, नाक, कान, कद {kad}, रंग {rang}, {jism} जिस्म{ उम्र करीब ~age~ वर्ष}|, }} है।}} विवरण गिरफ्तारी इस प्रकार है – {{ArrestDetail}} दौराने गिरफ्तारी मा0 सर्वोच्च न्यायालय एवं मा0 मानवाधिकार आयोग के आदेशों-निर्देशों का अक्षरशः पालन किया गया।{{if:InformName| गिरफ्तारी की सूचना {{Accused#n|अभियुक्त|अभियुक्तगण}} {{if:InformRel=पत्नी/माता/बहन|की}}{{ifnot:InformRel=पत्नी/माता/बहन|के}} {{InformRel}} {{InformName}} को {{if:InformMobile|जरिये दूरभाष मो0नं0 {{InformMobile}} पर }}दी गयी।}} {{Accused#n|अभियुक्त|अभियुक्तगण}} को रो0आम में दाखिल कराया गया।{{if:CaseType=170 BNSS चालानी (शांति भंग)| रिपोर्ट चालानी दाखिल दफ्तर की गयी।}} हे0मो0/का0मो0 को हिदायत दी गयी कि बाद तकमीला सम्बन्धित रजिस्ट्रान {{Accused#n|अभियुक्त|अभियुक्तगण}} का मेडिकल परीक्षण कराकर समय से मा0 न्यायालय रवाना करना सुनिश्चित करें।{{if:CaseType=मुकदमा| विस्तृत विवरण जरिये सीडी इरसाल है।}}",
+    "keys": [
+      {
+        "key_name": "Mode",
+        "label": "दाखिला कैसे",
+        "field_type": "dropdown",
+        "is_required": 1,
+        "default_value": "दूसरे अधिकारी ने लाकर दाखिल किया",
+        "dropdown_options": "{\"options\": [\"दूसरे अधिकारी ने लाकर दाखिल किया\", \"मैं वापस आकर दाखिल कर रहा (वापसी)\", \"थाने पर ही गिरफ्तार कर दाखिल किया\"], \"hint\": \"अभियुक्त किसने और कैसे दाखिल किया — इसी से हैडिंग और पहली लाइन बदलती है\"}",
+        "sort_order": 0
+      },
+      {
+        "key_name": "CaseType",
+        "label": "किस मामले में",
+        "field_type": "dropdown",
+        "is_required": 1,
+        "default_value": "मुकदमा",
+        "dropdown_options": "{\"options\": [\"मुकदमा\", \"170 BNSS चालानी (शांति भंग)\"], \"hint\": \"मुकदमे में गिरफ्तारी है तो \\\"मुकदमा\\\"; शांति भंग में चालानी है तो \\\"170 BNSS चालानी\\\"\"}",
+        "sort_order": 1
+      },
+      {
+        "key_name": "FIRNo",
+        "label": "मु0अ0सं0",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "@FIR.fir_number",
+        "dropdown_options": "{\"showIf\": \"CaseType=मुकदमा\", \"hint\": \"मु0अ0सं0 / वर्ष, जैसे: 123/2026 — मुकदमा चुनने पर अपने आप भरता है\"}",
+        "sort_order": 2
+      },
+      {
+        "key_name": "Sections",
+        "label": "धारा",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": "@FIR.section",
+        "dropdown_options": "{\"showIf\": \"CaseType=मुकदमा\", \"hint\": \"धाराएँ अधिनियम सहित, जैसे: 115(2), 352, 351(3) बीएनएस — मुकदमा चुनने पर अपने आप भरता है\"}",
+        "sort_order": 3
+      },
+      {
+        "key_name": "BringerRank",
+        "label": "लाने वाले अधिकारी का पद",
+        "field_type": "dropdown",
+        "is_required": 1,
+        "default_value": "उ0नि0",
+        "dropdown_options": "{\"options\": [\"उ0नि0\", \"निरीक्षक\", \"हे0का0\", \"का0\", \"प्रभारी निरीक्षक\"], \"showIf\": \"Mode=दूसरे अधिकारी ने लाकर दाखिल किया\"}",
+        "sort_order": 4
+      },
+      {
+        "key_name": "BringerName",
+        "label": "लाने वाले अधिकारी का नाम",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"showIf\": \"Mode=दूसरे अधिकारी ने लाकर दाखिल किया\", \"hint\": \"लाने वाले अधिकारी का सिर्फ़ नाम, जैसे: राजेश कुमार\"}",
+        "sort_order": 5
+      },
+      {
+        "key_name": "pad",
+        "label": "मेरा पद",
+        "field_type": "dropdown",
+        "is_required": 1,
+        "default_value": "उपनिरीक्षक",
+        "dropdown_options": "{\"options\": [\"उपनिरीक्षक\", \"निरीक्षक\", \"प्रभारी निरीक्षक\", \"थानाध्यक्ष\"], \"showIf\": \"Mode=मैं वापस आकर दाखिल कर रहा (वापसी)/थाने पर ही गिरफ्तार कर दाखिल किया\"}",
+        "sort_order": 6
+      },
+      {
+        "key_name": "OfficerName",
+        "label": "मेरा नाम",
+        "field_type": "text",
+        "is_required": 1,
+        "default_value": "__FROM_APP_UNIVERSAL_KEYS__",
+        "dropdown_options": "{\"showIf\": \"Mode=मैं वापस आकर दाखिल कर रहा (वापसी)/थाने पर ही गिरफ्तार कर दाखिल किया\", \"hint\": \"सिर्फ़ अपना नाम, जैसे: राम सिंह\"}",
+        "sort_order": 7
+      },
+      {
+        "key_name": "Hamrah",
+        "label": "हमराह (जैसे: हे0का0 मनोज कुमार) — न हो तो खाली",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": null,
+        "dropdown_options": "{\"showIf\": \"Mode=मैं वापस आकर दाखिल कर रहा (वापसी)\", \"hint\": \"साथ गए कर्मचारी पद सहित, जैसे: का0 अजय यादव, हे0का0 मनोज कुमार — कोई साथ न हो तो खाली छोड़ें\", \"oneLine\": true, \"placeholder\": \"जैसे: का0 अजय यादव, हे0का0 मनोज कुमार\"}",
+        "sort_order": 8
+      },
+      {
+        "key_name": "RawangiNo",
+        "label": "रवानगी रपट नं0",
+        "field_type": "number",
+        "is_required": 0,
+        "default_value": "",
+        "dropdown_options": "{\"row\": \"rawangi\", \"showIf\": \"Mode=मैं वापस आकर दाखिल कर रहा (वापसी)\", \"fromRawangi\": \"no\", \"placeholder\": \"जैसे: 12\", \"hint\": \"रवानगी की GD का रोजनामचा आम रपट नं0 — खुली रवानगी GD में लिखा हो तो अपने-आप भरेगा; खाली छोड़ें तो \\\"रपट नं0\\\" नहीं छपेगा\"}",
+        "sort_order": 9
+      },
+      {
+        "key_name": "RawangiDate",
+        "label": "रवानगी का दिनांक",
+        "field_type": "date",
+        "is_required": 0,
+        "default_value": "",
+        "dropdown_options": "{\"row\": \"rawangi\", \"showIf\": \"Mode=मैं वापस आकर दाखिल कर रहा (वापसी)\", \"fromRawangi\": \"date\", \"roja\": \"RawangiWord\", \"hint\": \"रवानगी किस दिन हुई — आज = \\\"तारीखी इमरोजा\\\", कल = \\\"तारीखी द्विरोजा\\\", उससे पहले = \\\"तारीखी 29.11.2026\\\" छपेगा; खुली रवानगी GD से अपने-आप भरेगा\"}",
+        "sort_order": 10
+      },
+      {
+        "key_name": "Purpose",
+        "label": "किस काम से गये थे",
+        "field_type": "multiline",
+        "is_required": 1,
+        "default_value": "देखभाल क्षेत्र, चेकिंग संदिग्ध व्यक्ति/वाहन, रोकथाम जुर्म जरायम व तलाश वांछित",
+        "dropdown_options": "{\"showIf\": \"Mode=मैं वापस आकर दाखिल कर रहा (वापसी)\", \"hint\": \"किस काम से क्षेत्र में गये थे — पहले से भरा text ठीक हो तो वैसा ही रहने दें, नहीं तो अपने शब्दों में बदलें\"}",
+        "sort_order": 11
+      },
+      {
+        "key_name": "Accused",
+        "label": "गिरफ्तारशुदा अभियुक्त",
+        "field_type": "person_group",
+        "is_required": 1,
+        "default_value": "@FIR.accused_cards",
+        "sort_order": 12,
+        "dropdown_options": "{\"hint\": \"हर गिरफ्तार अभियुक्त का अलग कार्ड — नाम, पिता/पति, उम्र और पूरा पता (मुकदमा चुनने पर FIR के अभियुक्त अपने आप आते हैं)\"}"
+      },
+      {
+        "key_name": "Recovery",
+        "label": "जामा तलाशी में बरामदगी — कुछ न मिला हो तो खाली (पूरा वाक्य, जैसे: एक अदद मोबाइल फोन बरामद हुआ, जिसे सुरक्षित रखा गया।)",
+        "field_type": "multiline",
+        "is_required": 0,
+        "default_value": null,
+        "sort_order": 13,
+        "dropdown_options": "{\"hint\": \"जामा तलाशी में कुछ मिला हो तो पूरा वाक्य, जैसे: एक अदद मोबाइल फोन बरामद हुआ, जिसे सुरक्षित रखा गया। — कुछ न मिला हो तो खाली छोड़ें\"}"
+      },
+      {
+        "key_name": "Injury",
+        "label": "शरीर पर चोट",
+        "field_type": "dropdown",
+        "is_required": 1,
+        "default_value": "कोई जाहिरा चोट नहीं",
+        "dropdown_options": "{\"options\": [\"कोई जाहिरा चोट नहीं\", \"चोट है\"]}",
+        "sort_order": 14
+      },
+      {
+        "key_name": "InjuryText",
+        "label": "चोट का विवरण (पूरा वाक्य, जैसे: बायें हाथ पर पुरानी खरोंच का निशान है।)",
+        "field_type": "multiline",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"showIf\": \"Injury=चोट है\", \"hint\": \"चोट का पूरा वाक्य, जैसे: बायें हाथ पर पुरानी खरोंच का निशान है।\"}",
+        "sort_order": 15
+      },
+      {
+        "key_name": "Hawalat",
+        "label": "हवालात",
+        "field_type": "dropdown",
+        "is_required": 1,
+        "default_value": "मर्दाना",
+        "dropdown_options": "{\"options\": [\"मर्दाना\", \"महिला\"]}",
+        "sort_order": 16
+      },
+      {
+        "key_name": "doHulia",
+        "label": "हुलिया लिखना है",
+        "field_type": "checkbox",
+        "is_required": 0,
+        "default_value": "",
+        "sort_order": 17,
+        "dropdown_options": "{\"hint\": \"टिक करें तो नीचे हर अभियुक्त का हुलिया (कद, रंग, चेहरा…) भरने की पंक्तियाँ खुलेंगी और GD में छपेंगी\"}"
+      },
+      {
+        "key_name": "Hulia",
+        "label": "हुलिया (हर अभियुक्त की एक पंक्ति)",
+        "field_type": "item_group",
+        "is_required": 1,
+        "default_value": null,
+        "dropdown_options": "{\"columns\": [{\"key\": \"who\", \"label\": \"अभियुक्त का नाम\"}, {\"key\": \"kad\", \"label\": \"कद\", \"type\": \"choice\", \"options\": [\"औसत\", \"लम्बा\", \"नाटा\"], \"default\": \"औसत\"}, {\"key\": \"rang\", \"label\": \"रंग\", \"type\": \"choice\", \"options\": [\"गेंहुआ\", \"सांवला\", \"गोरा\", \"काला\"], \"default\": \"गेंहुआ\"}, {\"key\": \"jism\", \"label\": \"जिस्म\", \"type\": \"choice\", \"options\": [\"इकहरा\", \"इकहरा मजबूत\", \"भारी\"], \"default\": \"इकहरा मजबूत\"}, {\"key\": \"age\", \"label\": \"उम्र (जैसे 25)\"}], \"addLabel\": \"+ और हुलिया जोड़ें\", \"itemLabel\": \"हुलिया\", \"showIf\": \"doHulia\", \"hint\": \"हर अभियुक्त की एक पंक्ति — नाम और कद, रंग आदि चुनें; \\\"+\\\" से अगला अभियुक्त\"}",
+        "sort_order": 18
+      },
+      {
+        "key_name": "ArrestDetail",
+        "label": "विवरण गिरफ्तारी",
+        "field_type": "sentence",
+        "is_required": 1,
+        "default_value": null,
+        "sort_order": 19,
+        "dropdown_options": "{\"hint\": \"अभियुक्त कैसे पकड़ा गया? एक कार्ड छुएँ\", \"cards\": [{\"id\": \"mukhbir\", \"icon\": \"🕵️\", \"label\": \"मुखबिर की सूचना\", \"text\": \"दिनांक <<date>> को<<time>> {{if:Mode=दूसरे अधिकारी ने लाकर दाखिल किया|{{BringerRank}} {{BringerName}} द्वारा}}{{ifnot:Mode=दूसरे अधिकारी ने लाकर दाखिल किया|मुझ {{pad}} {{OfficerName}} द्वारा{{if:Hamrah| मय हमराह}}}} मुखबिर खास की सूचना पर <<place>> से {{Accused#n|अभियुक्त|अभियुक्तगण}} उपरोक्त को <<basis>> गिरफ्तार किया गया।\"}, {\"id\": \"dabish\", \"icon\": \"🚪\", \"label\": \"दबिश\", \"text\": \"दिनांक <<date>> को<<time>> {{if:Mode=दूसरे अधिकारी ने लाकर दाखिल किया|{{BringerRank}} {{BringerName}} द्वारा}}{{ifnot:Mode=दूसरे अधिकारी ने लाकर दाखिल किया|मुझ {{pad}} {{OfficerName}} द्वारा{{if:Hamrah| मय हमराह}}}} <<place>> पर दबिश देकर {{Accused#n|अभियुक्त|अभियुक्तगण}} उपरोक्त को <<basis>> गिरफ्तार किया गया।\"}, {\"id\": \"checking\", \"icon\": \"🚓\", \"label\": \"चेकिंग के दौरान\", \"text\": \"दिनांक <<date>> को<<time>> {{if:Mode=दूसरे अधिकारी ने लाकर दाखिल किया|{{BringerRank}} {{BringerName}} द्वारा}}{{ifnot:Mode=दूसरे अधिकारी ने लाकर दाखिल किया|मुझ {{pad}} {{OfficerName}} द्वारा{{if:Hamrah| मय हमराह}}}} <<place>> पर चेकिंग के दौरान {{Accused#n|अभियुक्त|अभियुक्तगण}} उपरोक्त को <<basis>> गिरफ्तार किया गया।\"}, {\"id\": \"mauka\", \"icon\": \"📍\", \"label\": \"मौके पर ही\", \"text\": \"दिनांक <<date>> को<<time>> {{if:Mode=दूसरे अधिकारी ने लाकर दाखिल किया|{{BringerRank}} {{BringerName}} द्वारा}}{{ifnot:Mode=दूसरे अधिकारी ने लाकर दाखिल किया|मुझ {{pad}} {{OfficerName}} द्वारा{{if:Hamrah| मय हमराह}}}} घटना स्थल <<place>> से मौके पर ही {{Accused#n|अभियुक्त|अभियुक्तगण}} उपरोक्त को <<basis>> गिरफ्तार किया गया।\"}, {\"id\": \"dial112\", \"icon\": \"📞\", \"label\": \"डायल 112 से प्राप्त\", \"text\": \"दिनांक <<date>> को<<time>> {{if:Mode=दूसरे अधिकारी ने लाकर दाखिल किया|{{BringerRank}} {{BringerName}} द्वारा}}{{ifnot:Mode=दूसरे अधिकारी ने लाकर दाखिल किया|मुझ {{pad}} {{OfficerName}} द्वारा{{if:Hamrah| मय हमराह}}}} डायल 112 की पीआरवी <<prv>> द्वारा पकड़कर सुपुर्द किये गये {{Accused#n|अभियुक्त|अभियुक्तगण}} उपरोक्त को प्राप्त कर <<basis>> गिरफ्तार किया गया।\"}, {\"id\": \"warrant\", \"icon\": \"⚖️\", \"label\": \"वारंट पर\", \"text\": \"दिनांक <<date>> को<<time>> {{if:Mode=दूसरे अधिकारी ने लाकर दाखिल किया|{{BringerRank}} {{BringerName}} द्वारा}}{{ifnot:Mode=दूसरे अधिकारी ने लाकर दाखिल किया|मुझ {{pad}} {{OfficerName}} द्वारा{{if:Hamrah| मय हमराह}}}} मा0 न्यायालय <<court>> द्वारा जारी वारंट के अनुपालन में <<place>> से {{Accused#n|अभियुक्त|अभियुक्तगण}} उपरोक्त को गिरफ्तार किया गया।\"}, {\"id\": \"swayam\", \"icon\": \"🙋\", \"label\": \"स्वयं थाने आया\", \"text\": \"दिनांक <<date>> को<<time>> {{if:Mode=दूसरे अधिकारी ने लाकर दाखिल किया|{{BringerRank}} {{BringerName}} द्वारा}}{{ifnot:Mode=दूसरे अधिकारी ने लाकर दाखिल किया|मुझ {{pad}} {{OfficerName}} द्वारा{{if:Hamrah| मय हमराह}}}} स्वयं थाने पर उपस्थित होने पर थाना परिसर से {{Accused#n|अभियुक्त|अभियुक्तगण}} उपरोक्त को <<basis>> गिरफ्तार किया गया।\"}, {\"id\": \"own\", \"icon\": \"✍️\", \"label\": \"अपने शब्दों में\", \"text\": \"दिनांक <<date>> को<<time>> {{if:Mode=दूसरे अधिकारी ने लाकर दाखिल किया|{{BringerRank}} {{BringerName}} द्वारा}}{{ifnot:Mode=दूसरे अधिकारी ने लाकर दाखिल किया|मुझ {{pad}} {{OfficerName}} द्वारा{{if:Hamrah| मय हमराह}}}} <<own>> {{Accused#n|अभियुक्त|अभियुक्तगण}} उपरोक्त को <<basis>> गिरफ्तार किया गया।\"}], \"slots\": {\"date\": {\"label\": \"गिरफ्तारी दिनांक\", \"type\": \"date\", \"default\": \"today\", \"placeholder\": \"जैसे 30.10.2025\"}, \"time\": {\"label\": \"समय\", \"type\": \"text\", \"optional\": true, \"before\": \" समय करीब \", \"after\": \" बजे\", \"placeholder\": \"जैसे 10.30\", \"title\": \"गिरफ्तारी का समय\"}, \"place\": {\"label\": \"स्थान\", \"type\": \"text\", \"remember\": true, \"placeholder\": \"जैसे ग्राम रामपुर तिराहा\", \"title\": \"गिरफ्तारी का स्थान\"}, \"prv\": {\"label\": \"पीआरवी नं0\", \"type\": \"text\", \"remember\": true, \"placeholder\": \"जैसे 1234\", \"title\": \"डायल 112 पीआरवी नंबर\"}, \"court\": {\"label\": \"न्यायालय\", \"type\": \"text\", \"remember\": true, \"placeholder\": \"जैसे सी0जे0एम0 लखनऊ\", \"title\": \"वारंट जारी करने वाला न्यायालय\"}, \"own\": {\"label\": \"कैसे पकड़ा\", \"type\": \"multiline\", \"placeholder\": \"जैसे: वादी द्वारा पकड़कर सुपुर्द करने पर\", \"title\": \"अभियुक्त कैसे पकड़ा गया — अपने शब्दों में\"}, \"basis\": {\"label\": \"गिरफ्तारी का आधार\", \"type\": \"choice\", \"default\": \"नामजद होने के आधार पर\", \"options\": [\"नामजद होने के आधार पर\", \"साक्ष्य संकलन के आधार पर\", \"नाम प्रकाश में आने पर\", \"अपराध करते समय रंगे हाथ\"], \"showIf\": \"CaseType=मुकदमा\", \"whenHidden\": \"शांति व्यवस्था भंग होने की प्रबल आशंका के दृष्टिगत धारा 170 भा0ना0सु0सं0 के अन्तर्गत\"}}, \"extraLabel\": \"और कुछ लिखें\", \"tip\": \"अभियुक्त कैसे पकड़ा गया — जो स्थिति सही हो वह कार्ड छुएँ, फिर पीले खाली स्थान छूकर भरें (हरा = भर गया)। पूरा वाक्य अपने आप बनता है\"}"
+      },
+      {
+        "key_name": "InformRel",
+        "label": "गिरफ्तारी की सूचना किसे दी — रिश्ता",
+        "field_type": "dropdown",
+        "is_required": 0,
+        "default_value": "पिता",
+        "dropdown_options": "{\"options\": [\"पिता\", \"माता\", \"पत्नी\", \"पति\", \"भाई\", \"बहन\", \"पुत्र\", \"परिजन\"]}",
+        "sort_order": 20
+      },
+      {
+        "key_name": "InformName",
+        "label": "सूचना पाने वाले का नाम — न हो तो खाली",
+        "field_type": "text",
+        "is_required": 0,
+        "default_value": null,
+        "sort_order": 21,
+        "dropdown_options": "{\"hint\": \"सूचना पाने वाले का नाम, जैसे: श्याम लाल — न पता हो तो खाली छोड़ें\"}"
+      },
+      {
+        "key_name": "InformMobile",
+        "label": "उनका मोबाइल नं0 — न हो तो खाली",
+        "field_type": "text",
+        "is_required": 0,
+        "default_value": null,
+        "sort_order": 22,
+        "dropdown_options": "{\"hint\": \"10 अंकों का मोबाइल नम्बर, जैसे: 9876543210 — न हो तो खाली छोड़ें\"}"
+      }
+    ]
+  }
+]

@@ -764,6 +764,14 @@ detailed working log. Keep the guide up to date when the architecture changes.
   line = new paragraph). Seed: 50 lines (42 धारा + 6 सेवा में + 2 संलग्नक; धारा keys now 43 after the h5 merge), 92 flow. KeyDefForRender has `label`. Tests test_format_derived.ts.
 - अक्षांश / देशान्तर (owner): the 3 PP जांच formats (janta-darshan, jaanch-aakhya, samadhan-diwas) Lat / Long = field_type decimal, default
   "21." / "81." (seed_version +1; backup docs/format-backups/pp_lat_long_before_decimal.json). The केस डायरी निरीक्षण घटना स्थल LAT / LONG keep 26. / 81.
+- Format field type "time" (owner, sample approved; "गिरफ्तारी का समय" everywhere): `FormatKeyTimeInput` (input.tsx; looks like the date box, 🕐, shows
+  "13:30", ✕ empties) → `TimePickerModal hour24` (hour wheel 00–23, no AM / PM, big "13:30" + small "दोपहर 1:30" via `timeWordHi`, chips अभी / 10:00 /
+  14:00 / 18:00 / 22:00 — chips remount the wheels with `jumpKey`; `onClear` → "समय हटाएँ"; the 12-hour picker for reminders unchanged). Value SAVED as
+  "13.30" (dot) so "समय करीब {{ArrestTime}} बजे" and the फर्द पहर rule (paharFrom) read it as before; an old typed non-time shows as typed. Rules pure
+  `src/lib/time24.ts` (parseTime24 / printTime / showTime / pickerTime / timeWordHi; tests scripts/test_time24.ts). Seed: `ArrestTime` in the 7 × 170
+  formats (label "गिरफ्तारी का समय (24 घंटे)") + 3 फर्द (60(1), माल मसरुका / शस्त्र, NDPS) = field_type time; अभियुक्त दाखिला `ArrestDetail` sentence slot
+  `time` = slot type "time" (SentenceFieldInput SlotSheet → the same picker; optional → समय हटाएँ). seed_version +1 each (11 formats); backup
+  docs/format-backups/arrest_time_before_24h_box.json. FieldType union has 'time'.
 - Format field type "decimal" (FormatKeyInput → Input type 'decimal': digits + one "."; for अक्षांश / देशान्तर). "number" strips the "." — never use
   it for lat/long. ✕ / 📋 on every typed format box except date.
 - टाइप करते समय वाक्य (owner, sample C + ⛶ पूरा देखें approved; ALL formats): while a typed format box (text / multiline / number / decimal,

@@ -5,7 +5,7 @@ import {
 } from './database';
 
 // ─── Types ────────────────────────────────────────────────────────────────
-export type FieldType = 'text' | 'multiline' | 'number' | 'date' | 'dropdown' | 'accused_group' | 'person_group' | 'checkbox' | 'item_group' | 'sentence' | 'multi_choice' | 'decimal' | 'tick_group' | 'nk_chalani' | 'dhara_calc';
+export type FieldType = 'text' | 'multiline' | 'number' | 'date' | 'dropdown' | 'accused_group' | 'person_group' | 'checkbox' | 'item_group' | 'sentence' | 'multi_choice' | 'decimal' | 'tick_group' | 'nk_chalani' | 'dhara_calc' | 'time';
 
 /**
  * Layout profile for A4 rendering — controls font, margins, spacing.

@@ -12,6 +12,8 @@ import { Pressable, ScrollView, Text, TextInput, View, type TextStyle } from 're
 import { useColorScheme } from 'nativewind';
 import { T } from '@/lib/typography';
 import { THEME } from '@/lib/theme';
+import { TimePickerModal } from '@/components/common/TimePickerModal';
+import { parseTime24, pickerTime, printTime } from '@/lib/time24';
 import { AppSheet } from '@/components/common/AppSheet';
 import { generateReport, type KeyDefForRender } from '@/lib/templateEngine';
 import {
@@ -212,6 +214,22 @@ function SlotSheet({ name, cfg, current, onClose, onDone }: {
     </Pressable>
   );
   const yesterday = todayDmy(new Date(Date.now() - 86400000));
+
+  // 24-hour time slot (owner, अभियुक्त दाखिला "गिरफ्तारी का समय") — the same wheels as the format time box; saved "13.30"
+  if (slot.type === 'time') {
+    return (
+      <TimePickerModal
+        visible
+        hour24
+        value={pickerTime(current)}
+        title={`🕐 ${('title' in slot && slot.title) || slot.label || name}`}
+        accentColor={c.primary}
+        onConfirm={(hhmm) => { const t = parseTime24(hhmm); onDone(t ? printTime(t) : current); }}
+        onClose={onClose}
+        onClear={'optional' in slot && slot.optional ? () => onDone('') : undefined}
+      />
+    );
+  }
 
   return (
     <AppSheet

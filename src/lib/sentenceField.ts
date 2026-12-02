@@ -18,7 +18,7 @@ export interface SentenceSlot {
   label?: string;
   /** heading of the fill sheet (default: label) */
   title?: string;
-  type?: 'text' | 'multiline' | 'choice' | 'date';
+  type?: 'text' | 'multiline' | 'choice' | 'date' | 'time';
   options?: string[];
   default?: string;
   optional?: boolean;

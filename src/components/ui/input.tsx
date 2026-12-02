@@ -33,11 +33,13 @@ import {
   Platform, Pressable, ScrollView, Text, TextInput, View,
   type KeyboardTypeOptions, type ReturnKeyTypeOptions, type TextStyle, type ViewStyle,
 } from 'react-native';
-import { Calendar, ChevronDown, Eye, EyeOff, Lock, X } from 'lucide-react-native';
+import { Calendar, ChevronDown, Clock, Eye, EyeOff, Lock, X } from 'lucide-react-native';
 import { useColorScheme } from 'nativewind';
 import { T } from '@/lib/typography';
 import { THEME } from '@/lib/theme';
 import { DatePickerModal } from '@/components/common/DatePickerModal';
+import { TimePickerModal } from '@/components/common/TimePickerModal';
+import { parseTime24, pickerTime, printTime, showTime } from '@/lib/time24';
 import { ItemGroupInput, parseItemGroupConfig } from './ItemGroupInput';
 import { PAHAR_AUTO, paharFromTime, paharSource } from '@/lib/formatDerived';
 import { useClearCopy } from '@/components/common/ClearCopyTools';
@@ -645,6 +647,22 @@ const FormatKeyField = forwardRef<View, FormatKeyInputProps>(
     if (fieldType === 'date') {
       return (
         <FormatKeyDateInput
+          ref={ref}
+          keyDef={keyDef}
+          value={value}
+          onChange={onChange}
+          error={error}
+          displayLabel={displayLabel}
+          hint={hint}
+          required={required}
+        />
+      );
+    }
+
+    // ── 24-hour time (owner, गिरफ्तारी का समय) — wheels 00–23, value kept as "13.30" like the letters print it ──
+    if (fieldType === 'time') {
+      return (
+        <FormatKeyTimeInput
           ref={ref}
           keyDef={keyDef}
           value={value}
@@ -1487,6 +1505,62 @@ const FormatKeyDateInput = forwardRef<View, FormatKeyDateInputProps>(
   }
 );
 FormatKeyDateInput.displayName = 'FormatKeyDateInput';
+
+// ── FormatKeyTimeInput — 24-hour time box (owner) ───────────────────────────
+// Looks like the date box (🕐 instead of 📅); shows "13:30", saves "13.30" (templates print "समय करीब 13.30 बजे", the फर्द पहर rule reads it);
+// an old typed value that is not a time is shown as typed until a time is picked; ✕ empties it.
+const FormatKeyTimeInput = forwardRef<View, FormatKeyDateInputProps>(
+  ({ keyDef, value, onChange, error, displayLabel, required, hint }, ref) => {
+    const { colorScheme } = useColorScheme();
+    const p = colorScheme === 'dark' ? THEME.dark : THEME.light;
+    const [open, setOpen] = useState(false);
+    const shown = showTime(value);
+    const color = shown ? p.foreground : p.mutedForeground;
+    return (
+      <View ref={ref} style={{ gap: T.space.xs }}>
+        <LabelWithHint hint={hint} title={displayLabel}>
+          <Text style={{ ...T.caption1, color: error ? p.destructive : p.mutedForeground, fontWeight: T.weight.medium } as TextStyle}>
+            {String(displayLabel).replace(/\s*\*+\s*$/, '')}
+            {required ? <Text style={{ color: p.destructive }}> *</Text> : null}
+          </Text>
+        </LabelWithHint>
+        <Pressable
+          onPress={() => setOpen(true)}
+          accessibilityRole="button"
+          accessibilityLabel={`${displayLabel} — समय चुनें`}
+          style={{
+            flexDirection: 'row', alignItems: 'center', gap: T.space.xs, borderWidth: 1, borderColor: error ? p.destructive : p.border,
+            borderRadius: 12, paddingHorizontal: T.space.md, paddingVertical: 11, backgroundColor: p.card, minHeight: T.minTouchTarget,
+            ...(Platform.OS !== 'web' ? { borderCurve: 'continuous' } as unknown as ViewStyle : {}),
+          }}
+        >
+          <Clock size={16} color={color} style={{ marginRight: 2 }} />
+          <Text numberOfLines={1} style={{ flex: 1, ...T.subhead, color, fontWeight: shown ? '700' : '400' } as TextStyle}>
+            {shown || 'समय चुनें (24 घंटे)'}
+          </Text>
+          {shown ? (
+            <Pressable onPress={() => onChange(keyDef.key_name, '')} hitSlop={10} accessibilityLabel="समय हटाएँ">
+              <X size={16} color={p.mutedForeground} />
+            </Pressable>
+          ) : (
+            <ChevronDown size={15} color={p.mutedForeground} />
+          )}
+        </Pressable>
+        {error ? <Text style={{ ...T.caption1, color: p.destructive } as TextStyle}>{error}</Text> : null}
+        <TimePickerModal
+          visible={open}
+          hour24
+          value={pickerTime(value)}
+          title={`🕐 ${String(displayLabel).replace(/\s*\*+\s*$/, '')}`}
+          accentColor={p.primary}
+          onConfirm={(hhmm) => { const t = parseTime24(hhmm); if (t) onChange(keyDef.key_name, printTime(t)); setOpen(false); }}
+          onClose={() => setOpen(false)}
+        />
+      </View>
+    );
+  }
+);
+FormatKeyTimeInput.displayName = 'FormatKeyTimeInput';
 
 FormatKeyInput.displayName = 'FormatKeyInput';
 FormatKeyField.displayName = 'FormatKeyField';
