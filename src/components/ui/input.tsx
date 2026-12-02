@@ -30,7 +30,7 @@ import React, {
   forwardRef, memo, useEffect, useRef, useState, useCallback, useImperativeHandle,
 } from 'react';
 import {
-  Platform, Pressable, ScrollView, Text, TextInput, View,
+  Keyboard, Platform, Pressable, ScrollView, Text, TextInput, View,
   type KeyboardTypeOptions, type ReturnKeyTypeOptions, type TextStyle, type ViewStyle,
 } from 'react-native';
 import { Calendar, ChevronDown, Eye, EyeOff, Lock, X } from 'lucide-react-native';
@@ -291,7 +291,8 @@ export const Input = memo(forwardRef<TextInput, InputProps>(function Input(
   const { colorScheme } = useColorScheme();
   const C = {
     border:       colorScheme === 'dark' ? THEME.dark.border : THEME.light.border,
-    borderFocus:  colorScheme === 'dark' ? THEME.dark.foreground : THEME.light.foreground,
+    // focus = the app's green (owner; was the black / white foreground — heavy and off-theme)
+    borderFocus:  colorScheme === 'dark' ? THEME.dark.primary : THEME.light.primary,
     borderError:  colorScheme === 'dark' ? THEME.dark.destructive : THEME.light.destructive,
     borderOk:     '#16A34A',
     text:         colorScheme === 'dark' ? THEME.dark.foreground : THEME.light.foreground,
@@ -347,6 +348,14 @@ export const Input = memo(forwardRef<TextInput, InputProps>(function Input(
     if (type === 'time' && value && !isValidTime(value)) setTimeInvalid(true);
     onBlur?.();
   }, [onBlur, type, value]);
+
+  // Android: closing the keyboard (back button) left the box focused — green border, live sentence strip, and a later tap
+  // outside did nothing because RN only blurs while a keyboard is open (owner). So the box lets go when the keyboard hides.
+  useEffect(() => {
+    if (Platform.OS !== 'android' || !focused) return;
+    const sub = Keyboard.addListener('keyboardDidHide', () => { internalRef.current?.blur(); });
+    return () => sub.remove();
+  }, [focused]);
 
   const handleClear = useCallback(() => {
     onChangeText?.('');
@@ -407,7 +416,8 @@ export const Input = memo(forwardRef<TextInput, InputProps>(function Input(
     );
   }
 
-  if (tools.icons) rightSlot = rightSlot ? <>{rightSlot}{tools.icons}</> : tools.icons;
+  // multi-line box: ✕ / 📋 go under the box (owner) — beside the text they took a full-height column and squeezed it
+  if (tools.icons && !isMultiline) rightSlot = rightSlot ? <>{rightSlot}{tools.icons}</> : tools.icons;
 
   const inputStyle: TextStyle = {
     flex: 1,
@@ -499,6 +509,7 @@ export const Input = memo(forwardRef<TextInput, InputProps>(function Input(
         ) : null}
       </Pressable>
 
+      {isMultiline ? tools.bar : null}
       {tools.notice}
 
       {/* Helper / error / success */}

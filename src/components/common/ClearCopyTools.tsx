@@ -61,5 +61,19 @@ export function useClearCopy(value: string, onChange: (v: string) => void, enabl
     <Text style={{ fontSize: 12, lineHeight: 18, color: c.primary, marginTop: 4 }}>✓ कॉपी हुआ</Text>
   ) : null;
 
-  return { icons, notice };
+  // Multi-line boxes (owner): the same two buttons as a small labelled row UNDER the box, so the text keeps the full width
+  const bar = show ? (
+    <View style={{ flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 16, marginTop: 2 }}>
+      <Pressable onPress={copy} hitSlop={8} accessibilityLabel="कॉपी करें" style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 2 }}>
+        <Copy size={14} color={c.mutedForeground} />
+        <Text style={{ fontSize: 12.5, lineHeight: 18, fontWeight: '700', color: c.mutedForeground }}>कॉपी</Text>
+      </Pressable>
+      <Pressable onPress={clear} hitSlop={8} accessibilityLabel="मिटाएँ" style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 2 }}>
+        <X size={15} color={c.mutedForeground} />
+        <Text style={{ fontSize: 12.5, lineHeight: 18, fontWeight: '700', color: c.mutedForeground }}>मिटाएँ</Text>
+      </Pressable>
+    </View>
+  ) : null;
+
+  return { icons, notice, bar };
 }

@@ -50,10 +50,12 @@ test('वापसी GD: h1 with / without निरोधात्मक, even
   assert.doesNotMatch(typed, /शान्ति व्यवस्था बनाये रखने हेतु/);
   // picked from निरोधात्मक → the paragraph sits in the विवरण box and prints as is (owner)
   const para = N.nkParagraph(['जांच A ।', 'जांच B ।'], '4');
-  assert.equal(para, 'जांच A । तत्पश्चात जांच B । 04 किता चालानी रिपोर्ट दाखिल दफ्तर है । एचएम/सीएम को हिदायत किया गया कि चालानी रिपोर्ट समय से माननीय न्यायालय रवाना करे ।');
+  // every " ।" is a no-break space + "।" (a line never starts with "।" on the phone)
+  assert.equal(para, 'जांच A । तत्पश्चात जांच B । 04 किता चालानी रिपोर्ट दाखिल दफ्तर है । एचएम/सीएम को हिदायत किया गया कि चालानी रिपोर्ट समय से माननीय न्यायालय रवाना करे ।'.replace(/ ।/g, '\u00A0।'));
+  assert.ok(!/ ।/.test(para));
   const nk = JSON.stringify({ ids: ['a', 'b'], villages: ['अघौरा', 'रामपुर'], text: para, before: '' });
   const fetched = String(generateReport(f.vivran, { ...base, h1Nk: nk, h1Detail: para }, f.keys));
-  assert.ok(fetched.endsWith(`– ${para}`));
+  assert.ok(fetched.endsWith(`– ${para.replace(/\u00A0/g, ' ')}`)) // print tidies the no-break space back to a space;
   assert.doesNotMatch(fetched, /\{|"ids"/);
   // even only
   const keys = f.keys;

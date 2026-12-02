@@ -916,6 +916,12 @@ detailed working log. Keep the guide up to date when the architecture changes.
   when filled; clear → "मिटाया गया · वापस लाएँ" 5 s; copy → "कॉपी हुआ"). AutocompleteInput turns it on by default for FIELD_KEYS
   person_name / father_husband_name / address (person + accused group cards); `<Input clearCopy>` in प्रार्थना पत्र add and मुकदमा add-fir.
   Every typed format box too (owner): FormatKeyInput text/multiline → `clearCopy`, item_group text cells → `ItemTextCell` (ItemGroupInput).
+- Multi-line box look (owner, sample approved — "बटन नीचे ही रखो"): in `<Input>` a MULTILINE box with clearCopy puts ✕ / 📋 UNDER the box as a small
+  right-aligned row "⧉ कॉपी · ✕ मिटाएँ" (`useClearCopy` → `bar`, ClearCopyTools.tsx) — beside the text they took a full-height column (text ~¾ width,
+  the NK चालानी विवरण 22 lines instead of ~16); one-line boxes keep them inside. Focus border = THEME primary green (was the black / white foreground),
+  every Input. Android: `keyboardDidHide` blurs the focused Input (back closed the keyboard but the box stayed focused, and RN ScrollView only blurs on an
+  outside tap while a keyboard is open — `_keyboardIsDismissible`). `nkParagraph` writes no-break space + "।" (a line never starts with "।" in the box;
+  print tidyFlow turns it back into a space).
 - FIR वादी = one person card (owner, phase 1 of "FIR data fills every format"): `PersonGroupInput single` on mukadma/add-fir and the FIR
   details edit tab; FIR columns complainant_name / _relation / _father / _gender / _age / _jati / _mobile / _address (+ separate alt mobile);
   new columns via _ensureColumn (firs.complainant_father / _relation / _gender). Convert with `src/lib/firComplainant.ts`

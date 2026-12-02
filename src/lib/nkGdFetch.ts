@@ -63,7 +63,9 @@ export function nkParagraph(bodies: string[], count: string | null | undefined):
   const m = mergeNkBodies(bodies);
   if (!m) return '';
   const n = pad2(count) || '02';
-  return `${m} ${n} किता चालानी रिपोर्ट दाखिल दफ्तर है । एचएम/सीएम को हिदायत किया गया कि चालानी रिपोर्ट समय से माननीय न्यायालय रवाना करे ।`;
+  // " ।" → no-break space + "।" (owner): Android broke the line at that space, so a line began with "।"
+  return `${m} ${n} किता चालानी रिपोर्ट दाखिल दफ्तर है । एचएम/सीएम को हिदायत किया गया कि चालानी रिपोर्ट समय से माननीय न्यायालय रवाना करे ।`
+    .replace(/ +।/g, '\u00A0।');
 }
 
 export interface NkPickOptions { target: string; countKey: string }
