@@ -769,3 +769,11 @@ test('170 उभय formats (owner): गिरफ्तारी की सू�
     assert.ok(two.includes(`{{${b}}}`) && !two.includes(`{{${a}}}`), id);
   }
 });
+
+test('183 बयान (owner): "… का बयान अन्तर्गत धारा 180 बीएनएसएस में दर्ज किया जा चुका है।" — no मेडिकल परीक्षण part, doMedical tick gone', () => {
+  const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
+  const f = d.formats.find((x: { id: string }) => x.id === 'sys-fmt-bayan-183-patra');
+  assert.ok(!JSON.stringify(f).includes('doMedical'));
+  assert.ok(!f.vivran.includes('मेडिकल परीक्षण व'));
+  assert.ok(f.vivran.includes('{{if:VAge| उम्र {{VAge}}}} का बयान अन्तर्गत धारा {{if:Law=बीएनएसएस|180 बीएनएसएस}}'));
+});
