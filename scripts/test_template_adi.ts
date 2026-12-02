@@ -631,3 +631,9 @@ test('GD वापसी — दाखिला वाहन: मुकदमा
   assert.match(one, /उक्त वाहन को थाना परिसर .* वाहन के दाखिला/);
   assert.match(generateReport(f.vivran, { ...base, doWapsi: 'हाँ', h3Why: 'लावारिस', h3Count: '12' }, f.keys), /दाखिला 12 अदद लावारिस वाहन[\s\S]*उक्त वाहनों को/);
 });
+
+test('{{if:A,B|…}} = any of the keys filled / ticked; {{ifnot:A,B|…}} = none (owner, विवेचना में परिवर्तन)', () => {
+  assert.equal(generateReport('{{if:a,b|X}}{{ifnot:a,b|Y}}', { a: '', b: 'हाँ' }), 'X');
+  assert.equal(generateReport('{{if:a,b|X}}{{ifnot:a,b|Y}}', { a: '', b: '' }), 'Y');
+  assert.equal(generateReport('{{if:a|X}}', { a: 'क' }), 'X');
+});

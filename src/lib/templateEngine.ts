@@ -751,7 +751,8 @@ function _applyTickCount(template: string, values: Record<string, string>): stri
 
 function _applyIfTokens(template: string, values: Record<string, string>): string {
   if (!template.includes('{{if')) return template;
-  const open = /\{\{(if|ifnot):([A-Za-z0-9_]+)(?:=([^|{}]+))?\|/;
+  // {{if:A,B,C|…}} (owner, विवेचना में परिवर्तन) = ANY of the keys filled / ticked; {{ifnot:A,B|…}} = none of them
+  const open = /\{\{(if|ifnot):([A-Za-z0-9_]+(?:,[A-Za-z0-9_]+)*)(?:=([^|{}]+))?\|/;
   let out = '';
   let rest = template;
   for (let m = open.exec(rest); m; m = open.exec(rest)) {
@@ -766,7 +767,7 @@ function _applyIfTokens(template: string, values: Record<string, string>): strin
     // {{if:Key|…}} = filled / ticked; {{if:Key=A/B|…}} = the value is A or B (dropdowns)
     const on = m[3] !== undefined
       ? m[3].split('/').map((x) => x.trim()).includes(String(values[m[2]] ?? '').trim())
-      : isTicked(values[m[2]]);
+      : m[2].split(',').some((k) => isTicked(values[k]));
     // the kept text may hold more {{if:…}} (nested)
     out += rest.slice(0, m.index) + ((m[1] === 'if') === on ? _applyIfTokens(inner, values) : '');
     rest = rest.slice(i);
