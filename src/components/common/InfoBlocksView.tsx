@@ -7,7 +7,7 @@ import React, { createContext, useContext, useEffect, useRef, useState } from 'r
 import { Image, Platform, Pressable, Text, ToastAndroid, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { sampleTextAfter } from '@/lib/infoCopy';
-import { Check } from 'lucide-react-native';
+import { Check, Copy, PenLine } from 'lucide-react-native';
 import { useColorScheme } from 'nativewind';
 import { THEME } from '@/lib/theme';
 import { boldParts, type InfoBlock } from '@/lib/formatInfo';
@@ -17,18 +17,24 @@ import { buildHighlightSegments } from '@/lib/searchUtils';
 /** Words being searched (🔍 in a long note, src/lib/infoSearch.ts) — marked yellow in every text of the note. */
 const HighlightCtx = createContext<{ q: string; dark: boolean }>({ q: '', dark: false });
 
-/** "✍️ ये भरें" (owner): puts the sample straight into the GD विवरण (the screen decides where — onUseSample). */
-function UseSampleBtn({ onPress, dark }: { onPress: () => void; dark: boolean }) {
+/**
+ * Sample buttons at the END of the sample title's last line (owner, sample approved): two equal small pills — ✎ "GD में भरें" and
+ * ⧉ "कॉपी" — same light-blue background, border and blue icon (no green pill, no coloured ✍️ / 📋 pictures). They sit inside the
+ * title Text, so they flow like a word (next line when the last line is full). hitSlop keeps them easy to tap.
+ */
+const SAMPLE_BTN = { width: 30, height: 22, borderRadius: 11, borderWidth: 1, alignItems: 'center', justifyContent: 'center' } as const;
+
+function UseSampleBtn({ onPress, C }: { onPress: () => void; C: typeof INFO_LIGHT }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel="यह नमूना GD में भरें" hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
-      style={{ borderRadius: 999, paddingHorizontal: 11, paddingVertical: 5, backgroundColor: dark ? '#22C55E' : '#16A34A' }}>
-      <Text numberOfLines={1} style={{ fontSize: 12.5, fontWeight: '800', color: dark ? '#052E16' : '#FFFFFF' }}>✍️ ये भरें</Text>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel="यह नमूना GD में भरें" hitSlop={10}
+      style={{ ...SAMPLE_BTN, borderColor: C.cellLine, backgroundColor: C.infoBg }}>
+      <PenLine size={13} color={C.infoText} />
     </Pressable>
   );
 }
 
-/** "📋 कॉपी" on each h2 sample (owner: only GD formats' ⓘ notes) — the text under it, plain; the button turns green "✓ कॉपी हुआ" for 2 s. */
-function CopySampleBtn({ text, C, iconOnly }: { text: string; C: typeof INFO_LIGHT; iconOnly?: boolean }) {
+/** ⧉ copies the text under the h2 (owner: only GD formats' ⓘ notes); turns green ✓ for 2 s + toast. */
+function CopySampleBtn({ text, C }: { text: string; C: typeof INFO_LIGHT }) {
   const [done, setDone] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
@@ -41,11 +47,9 @@ function CopySampleBtn({ text, C, iconOnly }: { text: string; C: typeof INFO_LIG
     timer.current = setTimeout(() => setDone(false), 2000);
   };
   return (
-    <Pressable onPress={copy} accessibilityRole="button" accessibilityLabel="यह नमूना कॉपी करें" hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-      style={iconOnly
-        ? { width: 32, height: 32, borderRadius: 16, borderWidth: 1, alignItems: 'center', justifyContent: 'center', borderColor: done ? green.fg : C.cellLine, backgroundColor: done ? green.bg : C.infoBg }
-        : { borderRadius: 999, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 4, borderColor: done ? green.fg : C.cellLine, backgroundColor: done ? green.bg : C.infoBg }}>
-      <Text numberOfLines={1} style={{ fontSize: iconOnly ? 13 : 12.5, fontWeight: '700', color: done ? green.fg : C.infoText }}>{iconOnly ? (done ? '✓' : '📋') : (done ? '✓ कॉपी हुआ' : '📋 कॉपी')}</Text>
+    <Pressable onPress={copy} accessibilityRole="button" accessibilityLabel="यह नमूना कॉपी करें" hitSlop={10}
+      style={{ ...SAMPLE_BTN, borderColor: done ? green.fg : C.cellLine, backgroundColor: done ? green.bg : C.infoBg }}>
+      {done ? <Check size={13} color={green.fg} /> : <Copy size={13} color={C.infoText} />}
     </Pressable>
   );
 }
@@ -179,12 +183,14 @@ function InfoBlocksInner({ blocks, copySamples, onUseSample }: { blocks: InfoBlo
       case 'h2': {
         const sample = copySamples ? sampleTextAfter(blocks, i) : '';
         if (!sample) return <Text key={i} style={{ fontSize: 15, lineHeight: 24, fontWeight: '700', color: C.navyText, marginTop: 10, marginBottom: 2 }}>{hl(b.x)}</Text>;
+        // buttons inline at the end of the title's last line (owner); not selectable so a long-press never starts a selection on them
         return (
-          <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10, marginBottom: 2 }}>
-            <Text style={{ flex: 1, fontSize: 15, lineHeight: 24, fontWeight: '700', color: C.navyText }}>{hl(b.x)}</Text>
-            {onUseSample ? <UseSampleBtn dark={dark} onPress={() => onUseSample(sample, b.x)} /> : null}
-            <CopySampleBtn text={sample} C={C} iconOnly={!!onUseSample} />
-          </View>
+          <Text key={i} selectable={false} style={{ fontSize: 15, lineHeight: 26, fontWeight: '700', color: C.navyText, marginTop: 10, marginBottom: 2 }}>
+            {hl(b.x)}{'  '}
+            {onUseSample ? <UseSampleBtn C={C} onPress={() => onUseSample(sample, b.x)} /> : null}
+            {onUseSample ? ' ' : null}
+            <CopySampleBtn text={sample} C={C} />
+          </Text>
         );
       }
       case 'p':

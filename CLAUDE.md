@@ -598,6 +598,9 @@ detailed working log. Keep the guide up to date when the architecture changes.
   dot by dot — typing replaces it), blanks painted yellow via the CSS Highlight API (saved HTML unchanged; no paint on old WebViews),
   `window.__isBlankNext()` selects the next one. add-gd save with blanks left → appAlert "⚠️ ……… अभी भरा नहीं" वापस भरें / फिर भी सहेजें
   (`blankOkRef`). Script checked in Chromium (tap → "………" selected, typing replaces, next, highlight count).
+  Button look NOW (owner's bug: the buttons beside the title squeezed it to 5 lines; samples approved): two EQUAL small pills (30×22, light-blue
+  infoBg + cellLine border, blue lucide icon, hitSlop 10) INSIDE the title Text at the end of its last line — ✎ PenLine = GD में भरें (no word), ⧉ Copy =
+  कॉपी (green ✓ Check 2 s + toast); no green pill, no ✍️ / 📋 emoji; title Text selectable={false}.
 - 🔍 inside long info notes (owner): `src/lib/infoSearch.ts` (pure; tests `scripts/test_info_search.ts`) — `isLongInfo` (text ≥ 8000 chars:
   रवानगी samples, BNSS 35 / 194; not 179 / 35(3)), `filterInfoBlocks` (parts = h / h2 + blocks under them, kept when smartMatch matches;
   an h2 part brings its h section heading; count = parts). UI `components/common/InfoSearch.tsx` (`useInfoSearch`, `InfoSearchBox` with
