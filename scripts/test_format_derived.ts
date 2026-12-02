@@ -171,3 +171,19 @@ test('धारा boxes start at one line (owner) — isDharaKey finds all 43 �
   const n = seed.formats.flatMap((f) => f.keys ?? []).filter((k) => k.field_type === 'multiline' && isDharaKey(k)).length;
   assert.equal(n, 43);
 });
+
+test('every मु0अ0सं0 box has its धारा box (same showIf) so a picked मुकदमा fills both — वापसी उ0नि0 h3 / h6–h9 had none (owner)', async () => {
+  const { readFileSync } = await import('node:fs');
+  type K = { key_name: string; default_value?: string | null; dropdown_options?: string | null };
+  const seed = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8')) as { id: string; keys: K[] }[] | { formats: { id: string; keys: K[] }[] };
+  const formats = Array.isArray(seed) ? seed : seed.formats;
+  const showIf = (k: K) => { try { const o = JSON.parse(k.dropdown_options || '{}'); return (o && typeof o === 'object' && o.showIf) || ''; } catch { return ''; } };
+  const bad: string[] = [];
+  for (const f of formats) {
+    const no = f.keys.filter((k) => String(k.default_value ?? '').startsWith('@FIR.fir_number'));
+    const sec = f.keys.filter((k) => String(k.default_value ?? '').startsWith('@FIR.section'));
+    if (!sec.length) continue;
+    for (const k of no) if (!sec.some((s) => showIf(s) === showIf(k))) bad.push(`${f.id}:${k.key_name}`);
+  }
+  assert.deepEqual(bad, []);
+});

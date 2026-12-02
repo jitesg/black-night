@@ -5124,7 +5124,7 @@
       "source": "system",
       "editable": 0,
       "content_type": "format",
-      "seed_version": 26,
+      "seed_version": 27,
       "app_version": "1.0.0",
       "tags": [
         "GD",
@@ -5322,7 +5322,7 @@
           "label": "धारा",
           "field_type": "multiline",
           "is_required": 0,
-          "default_value": null,
+          "default_value": "@FIR.section",
           "dropdown_options": "{\"showIf\": \"h3 & h3Why=मुकदमा\", \"placeholder\": \"जैसे: 281/125(b)/106(1) BNS\", \"hint\": \"धाराएँ अधिनियम सहित, जैसे: 281/125(b)/106(1) BNS\"}",
           "sort_order": 20
         },
@@ -5457,7 +5457,7 @@
           "label": "धारा",
           "field_type": "multiline",
           "is_required": 0,
-          "default_value": null,
+          "default_value": "@FIR.section",
           "dropdown_options": "{\"showIf\": \"h6\", \"placeholder\": \"जैसे: 281/125(b)/106(1) BNS\", \"hint\": \"धाराएँ अधिनियम सहित, जैसे: 281/125(b)/106(1) BNS\"}",
           "sort_order": 35
         },
@@ -5502,7 +5502,7 @@
           "label": "धारा",
           "field_type": "multiline",
           "is_required": 0,
-          "default_value": null,
+          "default_value": "@FIR.section",
           "dropdown_options": "{\"showIf\": \"h7\", \"placeholder\": \"जैसे: 281/125(b)/106(1) BNS\", \"hint\": \"धाराएँ अधिनियम सहित, जैसे: 281/125(b)/106(1) BNS\"}",
           "sort_order": 40
         },
@@ -5547,7 +5547,7 @@
           "label": "धारा",
           "field_type": "multiline",
           "is_required": 0,
-          "default_value": null,
+          "default_value": "@FIR.section",
           "dropdown_options": "{\"showIf\": \"h8\", \"placeholder\": \"जैसे: 281/125(b)/106(1) BNS\", \"hint\": \"धाराएँ अधिनियम सहित, जैसे: 281/125(b)/106(1) BNS\"}",
           "sort_order": 45
         },
@@ -5592,7 +5592,7 @@
           "label": "धारा",
           "field_type": "multiline",
           "is_required": 0,
-          "default_value": null,
+          "default_value": "@FIR.section",
           "dropdown_options": "{\"showIf\": \"h9\", \"placeholder\": \"जैसे: 281/125(b)/106(1) BNS\", \"hint\": \"धाराएँ अधिनियम सहित, जैसे: 281/125(b)/106(1) BNS\"}",
           "sort_order": 50
         },

@@ -247,6 +247,9 @@ detailed working log. Keep the guide up to date when the architecture changes.
   सम्बन्ध में हे0मो0 को अवगत कराया गया। विस्तृत विवरण जरिये सीडी प्रेषित किया जाएगा।"; other ticked वापसी works follow as before. तस्करा (वापसी off) = the same
   kind text as the paragraph. Boxes are multiline + oneLine with defaults (h3Detail "दुर्घटनाकारक वाहन 01 अदद स्कार्पियो …", h3How "घटनास्थल से उचित व्यवस्था कर
   थाना हाजा लाया", h3Place "उक्त वाहन को … सन्तरी पहरा की निगरानी में रखा गया।"); no quick chips, no h3Extra (removed). Tests in scripts/test_template_adi.ts.
+  धारा box पहचान (owner's bug: मुकदमा चुनने पर धारा नहीं भरी): h3Sec / h6Sec / h7Sec / h8Sec / h9Sec had no default → not seen as धारा boxes, so a picked
+  मुकदमा filled the hidden h4Sec. Now default @FIR.section (seed_version 27, backup docs/format-backups/gd_wapsi_v26_before_sec_markers.json); test in
+  test_format_derived.ts: every @FIR.fir_number key has an @FIR.section key with the same showIf.
   वाहन गिनती (owner, sample approved; seed_version 24, backup docs/format-backups/gd_wapsi_v23_before_vahan_count_box.json): `h3Count` "कितने अदद वाहन" = number
   box (was 01–08 chips), key options `pad2` (1 → 01) + `min` 1 (templateValidation: "संख्या 1 या उससे ज़्यादा लिखें"); 1 = वाहन, 2+ = वाहनों as before. `h3Place`
   key option `countWords` {from: h3Count, one "उक्त वाहन को", many "उक्त वाहनों को"} → deriveFormatValues prints the plural when the count is 2+ (box text unchanged).
@@ -919,8 +922,9 @@ detailed working log. Keep the guide up to date when the architecture changes.
 - Multi-line box look (owner, sample approved — "बटन नीचे ही रखो"): in `<Input>` a MULTILINE box with clearCopy puts ✕ / 📋 UNDER the box as a small
   right-aligned row "⧉ कॉपी · ✕ मिटाएँ" (`useClearCopy` → `bar`, ClearCopyTools.tsx) — beside the text they took a full-height column (text ~¾ width,
   the NK चालानी विवरण 22 lines instead of ~16); one-line boxes keep them inside. Focus border = THEME primary green (was the black / white foreground),
-  every Input. Android: `keyboardDidHide` blurs the focused Input (back closed the keyboard but the box stayed focused, and RN ScrollView only blurs on an
-  outside tap while a keyboard is open — `_keyboardIsDismissible`). `nkParagraph` writes no-break space + "।" (a line never starts with "।" in the box;
+  every Input. Android, APP-WIDE (owner): `src/lib/keyboardBlur.ts` (`startKeyboardBlur`, started in index.ts) — `keyboardDidHide` blurs whatever TextInput is
+  focused (TextInput.State) — back closed the keyboard but the box stayed focused, and RN ScrollView only blurs on an outside tap while a keyboard is open
+  (`_keyboardIsDismissible`). WebView editors are not TextInputs (untouched). `nkParagraph` writes no-break space + "।" (a line never starts with "।" in the box;
   print tidyFlow turns it back into a space).
 - FIR वादी = one person card (owner, phase 1 of "FIR data fills every format"): `PersonGroupInput single` on mukadma/add-fir and the FIR
   details edit tab; FIR columns complainant_name / _relation / _father / _gender / _age / _jati / _mobile / _address (+ separate alt mobile);

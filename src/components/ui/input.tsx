@@ -30,7 +30,7 @@ import React, {
   forwardRef, memo, useEffect, useRef, useState, useCallback, useImperativeHandle,
 } from 'react';
 import {
-  Keyboard, Platform, Pressable, ScrollView, Text, TextInput, View,
+  Platform, Pressable, ScrollView, Text, TextInput, View,
   type KeyboardTypeOptions, type ReturnKeyTypeOptions, type TextStyle, type ViewStyle,
 } from 'react-native';
 import { Calendar, ChevronDown, Eye, EyeOff, Lock, X } from 'lucide-react-native';
@@ -348,14 +348,6 @@ export const Input = memo(forwardRef<TextInput, InputProps>(function Input(
     if (type === 'time' && value && !isValidTime(value)) setTimeInvalid(true);
     onBlur?.();
   }, [onBlur, type, value]);
-
-  // Android: closing the keyboard (back button) left the box focused — green border, live sentence strip, and a later tap
-  // outside did nothing because RN only blurs while a keyboard is open (owner). So the box lets go when the keyboard hides.
-  useEffect(() => {
-    if (Platform.OS !== 'android' || !focused) return;
-    const sub = Keyboard.addListener('keyboardDidHide', () => { internalRef.current?.blur(); });
-    return () => sub.remove();
-  }, [focused]);
 
   const handleClear = useCallback(() => {
     onChangeText?.('');
