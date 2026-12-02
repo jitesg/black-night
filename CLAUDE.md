@@ -225,6 +225,8 @@ detailed working log. Keep the guide up to date when the architecture changes.
   "विवाद" box order (owner): PRV उभय + प्रार्थना पत्र उभय had Matter sort_order equal to a party group, so it showed BEFORE द्वितीय पक्ष — now
   sort_order 5 (after secondpartyDetail 4, before Remand 7; seed_version 4 each; backup docs/format-backups/bnss170_ubhay_before_matter_order.json; test in
   test_format_derived.ts). क्षेत्र भ्रमण उभय was already right.
+  तहसील first (owner): in all 13 BNSS कार्यवाही formats (6 × 126/135 + 7 × 170) the `Tehsil` box has sort_order -1 → the top box of the form
+  (seed_version +1 each; backup docs/format-backups/bnss_tehsil_before_top.json; test in test_format_derived.ts). PP समाधान दिवस unchanged.
 - `sys-fmt-samanya-patra` "सामान्य पत्र (किसी को भी)" (type Any): सेवा में = "किसको (पद / कार्यालय)" Addressee (multiline) + own box ToDistrict "जनपद" (default {{District}}; key option {"withDistrict": "ToDistrict"} → formatDerived `addresseeWithDistrict`: each line ends ",", then "जनपद X।", old typed जनपद line dropped; v3 owner, backup samanya_patra_v2_before_district_box.json), विषय (multiline since v5, owner; backup samanya_patra_subject_before_multiline.json), मज़मून (blank line = new
   para), closing, optional संलग्नक / दिनांक via `{{if:…}}`, signature right.
 - `sys-fmt-vahan-flag` "चोरी वाहन को पोर्टल पर फ्लैग कराने हेतु पत्र (RTO)" (type Any; संलग्नक आर0सी0 + FIR copies).

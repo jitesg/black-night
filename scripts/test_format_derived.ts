@@ -197,3 +197,14 @@ test('170 उभय formats: "विवाद" box comes after द्वित�
     assert.ok(so('Matter') > so('secondpartyDetail'), id);
   }
 });
+
+test('BNSS कार्यवाही: तहसील box is the first box (owner)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8')) as { formats: { id: string; format_type: string; keys: { key_name: string; sort_order: number }[] }[] };
+  const fs = d.formats.filter((f) => f.format_type === 'BNSS Karyavahi' && f.keys.some((k) => k.key_name === 'Tehsil'));
+  assert.equal(fs.length, 13);
+  for (const f of fs) {
+    const first = [...f.keys].sort((a, b) => a.sort_order - b.sort_order)[0];
+    assert.equal(first.key_name, 'Tehsil', f.id);
+  }
+});
