@@ -324,3 +324,8 @@ test('वाहन तकनीकी निरीक्षण: new अतः li
   const two: string = generateReport(f.vivran, { ...base, Vehicles: JSON.stringify([{ role: 'दुर्घटनाकारक', vtype: 'ट्रक', vno: 'A1' }, { role: 'दुर्घटनाग्रस्त', vtype: 'बाइक', vno: 'B2' }]) }, f.keys, { keepMarkers: true });
   assert.match(two, /अतः महोदय से निवेदन है कि उपरोक्त वाहनों का तकनीकी मुआयना/);
 });
+
+test('126/135 formats (owner): "उप जिला मजिस्ट्रेट" — never उपजिलामजिस्ट्रेट / उपजिला मजिस्ट्रेट', () => {
+  const s = readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8');
+  assert.ok(!s.includes('उपजिलामजिस्ट्रेट') && !s.includes('उपजिला मजिस्ट्रेट'));
+});

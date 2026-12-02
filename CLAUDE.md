@@ -170,6 +170,8 @@ detailed working log. Keep the guide up to date when the architecture changes.
   "सिपाही के लिए बीट सूचना"; originals in
   `docs/format-backups/bnss126_before_marks.json`). Owner approves each batch with an A4 preview. Tests
   `scripts/test_format_markers.ts`.
+- 126/135 formats "उप जिला मजिस्ट्रेट" (owner; all six, seed_version +1: beat/yaksh 25, thanabhraman 28, mukadma 26, ncr 22, prarthna 13; backup
+  docs/format-backups/bnss126_before_up_jila_majistret.json): "उपजिलामजिस्ट्रेट" (4 per format) and "उपजिला मजिस्ट्रेट" → "उप जिला मजिस्ट्रेट". Test in test_format_markers.ts.
 - 126/135 formats: "धारा 126/135 बीएनएस में चालानी" → "बीएनएसएस" in all six (owner; seed_version +1: beat/yaksh/mukadma 16, thanabhraman 15, ncr 13, prarthna 3).
   ग्राम line fix (owner; seed_version +1 again: beat/yaksh/mukadma 17, thanabhraman 16, ncr 14, prarthna 4): "के मध्य" is in the format text
   (before every {{Matter}}; "विवाद का कारण" defaults no longer start with "मध्य"), " ।" after every {{Matter}}, "{{secondparty}} के" added,
