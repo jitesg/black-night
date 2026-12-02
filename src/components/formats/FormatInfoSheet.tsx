@@ -11,6 +11,7 @@ import { THEME } from '@/lib/theme';
 import { AppSheet } from '@/components/common/AppSheet';
 import { getFormatInfo } from '@/lib/formatInfo';
 import { InfoBlocksView, INFO_DARK, INFO_LIGHT } from '@/components/common/InfoBlocksView';
+import { infoCopyAllowed } from '@/lib/infoCopy';
 import { InfoSearchBox, useInfoSearch } from '@/components/common/InfoSearch';
 
 export function FormatInfoSheet({ formatId, visible, onClose, onFill }: {
@@ -70,7 +71,7 @@ export function FormatInfoSheet({ formatId, visible, onClose, onFill }: {
                   <Text style={{ fontSize: 14.5, fontWeight: '700', color: C.navyText }}>खोज हटाएँ</Text>
                 </Pressable>
               </View>
-            ) : info ? <InfoBlocksView blocks={search.shown} highlight={search.active ? search.q : ''} /> : (
+            ) : info ? <InfoBlocksView blocks={search.shown} highlight={search.active ? search.q : ''} copySamples={infoCopyAllowed(formatId)} /> : (
               <Text style={{ ...txt, color: th.mutedForeground }}>इस प्रारूप की जानकारी अभी उपलब्ध नहीं है।</Text>
             )}
           </ScrollView>

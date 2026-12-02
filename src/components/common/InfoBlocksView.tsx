@@ -3,8 +3,10 @@
  * (FormatInfoSheet) and the law "विस्तृत विश्लेषण" card when a section has the owner's notes (src/lib/law/lawNotes.ts).
  * Dark theme uses darker shades of the same colours.
  */
-import React, { createContext, useContext, useState } from 'react';
-import { Image, Pressable, Text, View } from 'react-native';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { Image, Platform, Pressable, Text, ToastAndroid, View } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
+import { sampleTextAfter } from '@/lib/infoCopy';
 import { Check } from 'lucide-react-native';
 import { useColorScheme } from 'nativewind';
 import { THEME } from '@/lib/theme';
@@ -14,6 +16,27 @@ import { buildHighlightSegments } from '@/lib/searchUtils';
 
 /** Words being searched (🔍 in a long note, src/lib/infoSearch.ts) — marked yellow in every text of the note. */
 const HighlightCtx = createContext<{ q: string; dark: boolean }>({ q: '', dark: false });
+
+/** "📋 कॉपी" on each h2 sample (owner: only GD formats' ⓘ notes) — the text under it, plain; the button turns green "✓ कॉपी हुआ" for 2 s. */
+function CopySampleBtn({ text, C }: { text: string; C: typeof INFO_LIGHT }) {
+  const [done, setDone] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  const green = C === INFO_DARK ? { fg: '#4ADE80', bg: '#14532D' } : { fg: '#15803D', bg: '#DCFCE7' };
+  const copy = async () => {
+    try { await Clipboard.setStringAsync(text); } catch { return; }
+    setDone(true);
+    if (Platform.OS === 'android') ToastAndroid.show('कॉपी हुआ — अब GD में चिपकाएँ', ToastAndroid.SHORT);
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setDone(false), 2000);
+  };
+  return (
+    <Pressable onPress={copy} accessibilityRole="button" accessibilityLabel="यह नमूना कॉपी करें" hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+      style={{ borderRadius: 999, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 4, borderColor: done ? green.fg : C.cellLine, backgroundColor: done ? green.bg : C.infoBg }}>
+      <Text numberOfLines={1} style={{ fontSize: 12.5, fontWeight: '700', color: done ? green.fg : C.infoText }}>{done ? '✓ कॉपी हुआ' : '📋 कॉपी'}</Text>
+    </Pressable>
+  );
+}
 
 function useHl() {
   const { q, dark } = useContext(HighlightCtx);
@@ -85,19 +108,19 @@ function Rich({ s, style }: { s: string; style: object }) {
 }
 
 /** highlight = the 🔍 search words (yellow marks); nested cards inherit it. */
-export function InfoBlocksView({ blocks, highlight }: { blocks: InfoBlock[]; highlight?: string }) {
+export function InfoBlocksView({ blocks, highlight, copySamples }: { blocks: InfoBlock[]; highlight?: string; copySamples?: boolean }) {
   const { colorScheme } = useColorScheme();
   const dark = colorScheme === 'dark';
   const outer = useContext(HighlightCtx);
   const q = highlight ?? outer.q;
   return (
     <HighlightCtx.Provider value={{ q, dark }}>
-      <InfoBlocksInner blocks={blocks} />
+      <InfoBlocksInner blocks={blocks} copySamples={copySamples} />
     </HighlightCtx.Provider>
   );
 }
 
-function InfoBlocksInner({ blocks }: { blocks: InfoBlock[] }) {
+function InfoBlocksInner({ blocks, copySamples }: { blocks: InfoBlock[]; copySamples?: boolean }) {
   const { colorScheme } = useColorScheme();
   const dark = colorScheme === 'dark';
   const hl = useHl();
@@ -137,8 +160,16 @@ function InfoBlocksInner({ blocks }: { blocks: InfoBlock[] }) {
             <Text style={{ fontSize: 16, lineHeight: 25, fontWeight: '700', color: C.navyText }}>{hl(b.x)}</Text>
           </View>
         );
-      case 'h2':
-        return <Text key={i} style={{ fontSize: 15, lineHeight: 24, fontWeight: '700', color: C.navyText, marginTop: 10, marginBottom: 2 }}>{hl(b.x)}</Text>;
+      case 'h2': {
+        const sample = copySamples ? sampleTextAfter(blocks, i) : '';
+        if (!sample) return <Text key={i} style={{ fontSize: 15, lineHeight: 24, fontWeight: '700', color: C.navyText, marginTop: 10, marginBottom: 2 }}>{hl(b.x)}</Text>;
+        return (
+          <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10, marginBottom: 2 }}>
+            <Text style={{ flex: 1, fontSize: 15, lineHeight: 24, fontWeight: '700', color: C.navyText }}>{hl(b.x)}</Text>
+            <CopySampleBtn text={sample} C={C} />
+          </View>
+        );
+      }
       case 'p':
         return <Rich key={i} s={b.x} style={{ ...txt, marginVertical: 3 }} />;
       case 'tag':

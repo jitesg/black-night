@@ -581,6 +581,11 @@ detailed working log. Keep the guide up to date when the architecture changes.
   New notes: owner's docx → JSON with the same block types + one NOTES line. Test in scripts/test_notice_179.ts.
   35(3) नोटिस too: owner's chat text as is (35(3) / 35(4) / 35(5) / 35(6) headings — the owner's "5.3 / 5.4 / 5.5" serials removed — and
   the "महत्वपूर्ण" warn box; no docx, head = format title only).
+- "📋 कॉपी" in GD info notes (owner, sample approved; ONLY GD formats — `infoCopyAllowed` = id starts sys-gd-fmt-, so रवानगी 37 / तस्करा 9 /
+  अभियुक्त दाखिला 4 samples; NOT 179 / 35(3) / law notes): InfoBlocksView prop `copySamples` (FormatInfoSheet passes it) → each h2 row gets a small
+  pill "📋 कॉपी" (info blue; green "✓ कॉपी हुआ" 2 s + Android toast "कॉपी हुआ — अब GD में चिपकाएँ") copying the text under that h2 up to the next
+  h / h2 / head (`sampleTextAfter` in pure `src/lib/infoCopy.ts`: "**" dropped, "………" kept, lists as • / 1.; tests scripts/test_info_copy.ts).
+  Works on 🔍 results too (an h2 part keeps its blocks).
 - 🔍 inside long info notes (owner): `src/lib/infoSearch.ts` (pure; tests `scripts/test_info_search.ts`) — `isLongInfo` (text ≥ 8000 chars:
   रवानगी samples, BNSS 35 / 194; not 179 / 35(3)), `filterInfoBlocks` (parts = h / h2 + blocks under them, kept when smartMatch matches;
   an h2 part brings its h section heading; count = parts). UI `components/common/InfoSearch.tsx` (`useInfoSearch`, `InfoSearchBox` with
