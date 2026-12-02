@@ -102,7 +102,7 @@ export function renderLetterHtml(model: DocumentModel): string {
     out.push('</div>');
   }
   if (subject.length) {
-    out.push(`<div class="doc-subject">${subject.map((l) => `<p>${esc(l)}</p>`).join('')}</div>`);
+    out.push(`<div class="doc-subject">${subject.map((l) => `<p>${inlineBoldHtml(esc(l))}</p>`).join('')}</div>`);
   }
   if (parties.length) {
     out.push(`<div class="doc-parties">${parties.map((l) => `<p${isPartyHeading(l) ? ' class="party-head"' : ''}>${inlineBoldHtml(esc(l))}</p>`).join('')}</div>`);

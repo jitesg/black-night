@@ -405,7 +405,7 @@ function renderMarkedModelForEditor(model: DocumentModel): string {
     const label = i === 0 && /^सेवा\s*मे/.test(l.trim());
     parts.push(div('sewa', label ? 'text-align:left;' : 'text-align:left;margin-left:1.5em;', esc(l)));
   });
-  for (const l of model.subject ?? []) parts.push(div('subject', 'text-align:left;margin-left:1.5em;', esc(l)));
+  for (const l of model.subject ?? []) parts.push(div('subject', 'text-align:left;margin-left:1.5em;', inlineBoldHtml(esc(l))));
   // "प्रथम पक्ष" / "द्वितीय पक्ष" / "( बनाम- एकपक्षीय )" headings centred (same rule as printLayout.isPartyHeading).
   for (const l of model.parties ?? []) {
     const head = /^(प्रथम|द्वि\S*य|तृतीय)\s*पक्ष\s*[:\-–]?\s*$/.test(l.trim()) || /^\(\s*बनाम\s*[:\-–]?\s*[^()]+\)$/.test(l.trim());

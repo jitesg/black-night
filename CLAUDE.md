@@ -668,6 +668,9 @@ detailed working log. Keep the guide up to date when the architecture changes.
   बयान है" line is GONE from the format (was tick doFirst, then briefly box FirstLine in v11) — पत्र 1 ends "… अनुमति प्रदान करने की कृपा करें।".
   183 बयान v14 (owner; backups docs/format-backups/bayan_183_before_cwc_report_line.json, bayan_183_before_prarthna_patra_line.json): ALL 3 letters close
   "अतः प्रार्थना-पत्र सादर सेवा में प्रेषित है।" (1, 2 were "रिपोर्ट सादर सेवा में प्रेषित है।", CWC "सादर।"; v13 briefly had it the wrong way round). Test in test_template_adi.ts.
+  183 बयान v15 (owner; backup docs/format-backups/bayan_183_before_bold.json): bold in letters 1 + 2 — the whole विषय line, "मु0अ0सं0 … धारा …", the पीड़ित /
+  पीड़िता "name … निवासी … उम्र …", "धारा 183 बीएनएसएस में दर्ज कराने हेतु अनुमति" (1) / "धारा 183 बीएनएसएस के अन्तर्गत अंकित बयान का अवलोकन करने की अनुमति" (2).
+  CWC letter unchanged. `**…**` now also works in a [[विषय]] line (printLayout subject, editor render + back — Word para() already did). Test in test_format_markers.ts.
 - Format type "Fard" (फर्द, owner): FormatType union, every FORMAT_TYPES list, SYS_CATEGORIES, colours (brown #92400E / #FBBF24),
   i18n format.type.fard, moduleLabel → फर्द. NK / प्रार्थना पत्र pickers still load only 'BNSS Karyavahi'.
 - 60(1) फर्द v6 (owner, the फर्द steps): one paragraph per step — 1 मौजूदगी, 2 मुखबिर की सूचना, 3 चल देना, 4 स्थान पर आना, 5 पहचान,

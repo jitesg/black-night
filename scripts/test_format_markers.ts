@@ -336,3 +336,28 @@ test('126/135 formats (owner): "उप जिला मजिस्ट्रे�
   const s = readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8');
   assert.ok(!s.includes('उपजिलामजिस्ट्रेट') && !s.includes('उपजिला मजिस्ट्रेट'));
 });
+
+test('183 बयान v15 (owner): bold — विषय line, मु0अ0सं0 + धारा, पीड़ित name … उम्र, the अनुमति part (letters 1, 2); विषय bold in print / editor round trip', async () => {
+  const { generateReport } = await import('../src/lib/templateEngine.ts');
+  const seed = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
+  const f = seed.formats.find((x: { id: string }) => x.id === 'sys-fmt-bayan-183-patra');
+  const v: Record<string, string> = {};
+  for (const k of f.keys) if (k.default_value && !/^(__|@)/.test(k.default_value)) v[k.key_name] = k.default_value;
+  Object.assign(v, {
+    FIRNo: '77/2026', Sections: '8/20 NDPS Act', PoliceStation: 'बछरावा', District: 'रायबरेली', OfficerName: 'क',
+    Victim: JSON.stringify([{ name: 'राजू', relationType: 'पुत्र', fatherOrHusbandName: 'ओमप्रकाश', fullAddress: 'ग्राम पश्चिम गाँव थाना बछरावा रायबरेली', age: '22' }]),
+    VAge: '22 वर्ष',
+  });
+  const html = P.renderTextForPrint(generateReport(f.vivran, v, f.keys, { keepMarkers: true }));
+  assert.match(html, /<p><b>विषय – मु0अ0सं0 77\/2026 धारा 8\/20 NDPS Act थाना बछरावा जनपद रायबरेली से सम्बन्धित पीड़ित राजू का धारा 183 बीएनएसएस के अन्तर्गत बयान दर्ज कराये जाने के सम्बन्ध में।<\/b><\/p>/);
+  assert.match(html, /निवेदन है कि <b>मु0अ0सं0 77\/2026 धारा 8\/20 NDPS Act<\/b> थाना/);
+  assert.match(html, /पीड़ित <b>राजू पुत्र ओमप्रकाश निवासी ग्राम पश्चिम गाँव थाना बछरावा रायबरेली उम्र 22 वर्ष<\/b>/);
+  assert.match(html, /<b>धारा 183 बीएनएसएस में दर्ज कराने हेतु अनुमति<\/b> प्रदान/);
+  assert.match(html, /<b>धारा 183 बीएनएसएस के अन्तर्गत अंकित बयान का अवलोकन करने की अनुमति<\/b> प्रदान/);
+  assert.doesNotMatch(html, /\*\*/);
+  // editor: a bold विषय survives the round trip
+  const { markedToEditorHtml } = await import('../src/lib/reportLayout.ts');
+  const { editorHtmlToMarkedText } = await import('../src/lib/formatMarkers.ts');
+  const back = editorHtmlToMarkedText(markedToEditorHtml('[[पत्र]]\n[[विषय]] **विषय – क**\n[[विवरण]] ख'));
+  assert.match(back, /\[\[विषय\]\] \*\*विषय – क\*\*/);
+});
