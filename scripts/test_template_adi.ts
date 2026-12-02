@@ -718,3 +718,13 @@ test('170 प्रार्थना पत्र उभय: "इसी दौ�
   assert.equal(f.vivran.split('इसी दौरान दोनों पक्ष एक-दूसरे पर आरोप-प्रत्यारोप लगाते हुए लड़ाई-झगड़ा करने पर आमादा फसाद होने लगे।').length - 1, 2);
   assert.ok(!f.vivran.includes('झूठा प्रार्थना पत्र प्रेषित करने का आरोप'));
 });
+
+test('170 formats: "अन्तर्गत धारा 170 BNSS हिरासत पुलिस में लिया गया।" everywhere (owner; was 170/126/135)', () => {
+  const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
+  let n = 0;
+  for (const f of d.formats) {
+    assert.ok(!f.vivran.includes('170/126/135 BNSS हिरासत'), f.id);
+    n += f.vivran.split('अन्तर्गत धारा 170 BNSS हिरासत पुलिस में लिया गया।').length - 1;
+  }
+  assert.equal(n, 10);
+});
