@@ -222,6 +222,15 @@ detailed working log. Keep the guide up to date when the architecture changes.
   उभयपक्षीय = 170 बनाम प्रथम पक्ष, 170 बनाम द्वितीय पक्ष, 135(3) × 2 (same body). Accused list `#block`, body `#inline` then
   `#short` + "उपरोक्त", "( बनाम- … )" centred/bold/underlined, checkbox `Remand` → bold 14 दिवस रिमांड निवेदन in the 170
   letter. Tests in `scripts/test_template_adi.ts`.
+  14 दिवस रिमांड = box (owner, sample approved; all 7 formats, seed_version +1 each; backup docs/format-backups/bnss170_before_remand_box_prv_boxes.json):
+  `Remand` checkbox → multiline box "14 दिवस रिमांड का निवेदन", default "का 14 दिवस का रिमांड स्वीकृत करने तथा भारी से भारी धनराशि के मुचलके पर पाबन्द करने
+  की कृपा करें।" → bold "अतः श्रीमान से निवेदन है कि <पक्ष> उपरोक्त {{Remand}}"; EMPTY = exactly the old unticked जमानत / मुचलका sentence; an old saved
+  value "हाँ" (the tick) still prints the old full sentence (`{{if:Remand=हाँ|…}}{{ifnot:Remand=हाँ|{{if:Remand|…}}}}`).
+  PRV boxes (owner): उभय — after विवाद: `Behaviour` "क्या करने लगे" (default "पूछताछ के दौरान दोनों पक्ष … आमादा फौजदारी होने लगे।"), `OurAction` "आपने
+  क्या किया" (prefix "मुझ {{pad}} द्वारा"; default "उभय पक्षों को काफी समझाया-बुझाया गया, …"), `InformLine` "गिरफ्तारी की सूचना" (whole sentence, default
+  "… अभियुक्तगण के परिजनों को दी गयी।"; old `InformedTo` box REMOVED); एकपक्षीय — after Accused: Behaviour (prefix "पूछताछ के दौरान {{Accused#short}}
+  उपरोक्त"), OurAction ("उन्हें काफी समझाया-बुझाया गया, परन्तु वे नहीं माने।"), InformedTo kept (अभियुक्त / अभियुक्तगण by count) but moved up. Empty box →
+  its sentence left out. Keys renumbered (Tehsil -1 first). Tests in test_template_adi.ts.
   "विवाद" box order (owner): PRV उभय + प्रार्थना पत्र उभय had Matter sort_order equal to a party group, so it showed BEFORE द्वितीय पक्ष — now
   sort_order 5 (after secondpartyDetail 4, before Remand 7; seed_version 4 each; backup docs/format-backups/bnss170_ubhay_before_matter_order.json; test in
   test_format_derived.ts). क्षेत्र भ्रमण उभय was already right.

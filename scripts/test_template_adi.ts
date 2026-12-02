@@ -106,15 +106,21 @@ test('170 चालानी formats (7): fill + render, no token left; ubhay = 
   const two = JSON.stringify([P('संगीता', 'रामदेव', '45'), P('रामू', 'रामदेव', '25')]);
   for (const f of fmts) {
     const v: Record<string, string> = {};
-    for (const k of f.keys) v[k.key_name] = k.field_type === 'person_group' ? two : (k.field_type === 'checkbox' ? 'हाँ' : 'क');
+    // Remand = box (owner): pre-filled text; old saved "हाँ" (the tick) still prints the old sentence; empty = no remand
+    for (const k of f.keys) v[k.key_name] = k.field_type === 'person_group' ? two : (k.field_type === 'checkbox' ? 'हाँ' : k.key_name === 'Remand' ? k.default_value : 'क');
     const marked = generateReport(f.vivran, v, f.keys, { keepMarkers: true });
     assert.doesNotMatch(marked, /\{\{|\}\}/, f.id);
     const html = P2.renderTextForPrint(marked);
     assert.equal((html.match(/class="doc-letter"/g) ?? []).length, /ubhay|kshetra$/.test(f.id) ? 4 : 2, f.id);
     assert.match(html, /<b>अतः श्रीमान से निवेदन है कि [^<]*14 दिवस का रिमांड/, f.id);
     assert.match(html, /party-head">\( बनाम- /, f.id);
+    const own = generateReport(f.vivran, { ...v, Remand: 'का 07 दिवस का रिमांड स्वीकृत करने की कृपा करें।' }, f.keys, { keepMarkers: true });
+    assert.match(own, /\*\*अतः श्रीमान से निवेदन है कि .* उपरोक्त का 07 दिवस का रिमांड स्वीकृत करने की कृपा करें।\*\*/, f.id);
+    assert.match(generateReport(f.vivran, { ...v, Remand: 'हाँ' }, f.keys), /उपरोक्त का 14 दिवस का रिमांड स्वीकृत करने तथा भारी से भारी/, f.id);
     v.Remand = '';
-    assert.doesNotMatch(generateReport(f.vivran, v, f.keys), /रिमांड|\*\*/, f.id);
+    const none = generateReport(f.vivran, v, f.keys);
+    assert.doesNotMatch(none, /रिमांड|\*\*/, f.id);
+    assert.match(none, /अतः माननीय न्यायालय से निवेदन है कि .* उपरोक्त को अधिक से अधिक जमानत राशि/, f.id);
   }
 });
 
@@ -677,4 +683,31 @@ test('वापसी व दाखिला वाहन v10 (owner): = the व
   assert.match(generateReport(f.vivran, { ...v, h3Why: 'लावारिस' }, f.keys), /^वापसी उ0नि0 व दाखिला 01 अदद लावारिस वाहन/);
   assert.match(generateReport(f.vivran, { ...v, h3Why: 'सुरक्षार्थ' }, f.keys), /^वापसी उ0नि0 व दाखिला 01 अदद वाहन सुरक्षार्थ/);
   assert.ok(!f.keys.some((k: { key_name: string }) => ['Vehicles', 'WapsiKaam', 'From', 'Lana'].includes(k.key_name)));
+});
+
+test('PRV उभय / एकपक्षीय: क्या करने लगे / आपने क्या किया / गिरफ्तारी की सूचना boxes (owner) — defaults print the old text, empty leaves the sentence out', () => {
+  const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
+  const two = JSON.stringify([P('संगीता', 'रामदेव', '45'), P('रामू', 'रामदेव', '25')]);
+  for (const id of ['sys-fmt-bnss170-prv-ubhay', 'sys-fmt-bnss170-prv']) {
+    const f = d.formats.find((x: { id: string }) => x.id === id);
+    const v: Record<string, string> = { pad: 'उपनिरीक्षक', OfficerName: 'जीतेश', village: 'अघौरा', ArrestTime: '13.30', InformedTo: 'परिजनों', Matter: 'जमीन को लेकर विवाद है।' };
+    for (const k of f.keys) if (k.field_type === 'person_group') v[k.key_name] = two; else if (k.default_value && !(k.key_name in v)) v[k.key_name] = k.default_value;
+    const out = generateReport(f.vivran, v, f.keys);
+    if (id.endsWith('ubhay')) {
+      assert.match(out, /के मध्य जमीन को लेकर विवाद है। पूछताछ के दौरान दोनों पक्ष तेज-तेज आवाज में .* होने लगे। मुझ उपनिरीक्षक द्वारा उभय पक्षों को काफी समझाया-बुझाया गया, .* धमकी देने लगे। क्षेत्र में परिशान्ति/);
+      assert.match(out, /पालन किया गया। गिरफ्तारी की सूचना अभियुक्तगण के परिजनों को दी गयी।/);
+      assert.equal(f.keys.find((k: { key_name: string }) => k.key_name === 'InformedTo'), undefined);
+    } else {
+      assert.match(out, /की जा रही थी। पूछताछ के दौरान 1\.संगीता पुत्र रामदेव 2\.रामू पुत्र रामदेव उपरोक्त तेज-तेज आवाज में चिल्लाते हुए कॉलर पर .* होने लगे। मुझ उपनिरीक्षक द्वारा उन्हें काफी समझाया-बुझाया गया, परन्तु वे नहीं माने। क्षेत्र में/);
+      assert.match(out, /गिरफ्तारी की सूचना उक्त अभियुक्तगण के परिजनों को दी गयी।/);
+    }
+    const empty = generateReport(f.vivran, { ...v, Behaviour: '', OurAction: '', InformLine: '' }, f.keys);
+    assert.doesNotMatch(empty, /आमादा फौजदारी|समझाया-बुझाया|\{\{/, id);
+    assert.match(empty, /(की जा रही थी।|विवाद है।) क्षेत्र में परिशान्ति/, id);
+    // form order: the new boxes right after विवाद / अभियुक्त
+    const order = [...f.keys].sort((a: { sort_order: number }, b: { sort_order: number }) => a.sort_order - b.sort_order).map((k: { key_name: string }) => k.key_name);
+    const at = order.indexOf('Behaviour');
+    assert.equal(order[at - 1], id.endsWith('ubhay') ? 'Matter' : 'Accused', id);
+    assert.equal(order[at + 1], 'OurAction', id);
+  }
 });
