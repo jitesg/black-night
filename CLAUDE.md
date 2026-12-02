@@ -243,6 +243,10 @@ detailed working log. Keep the guide up to date when the architecture changes.
   Own पक्ष only (owner; PRV उभय v10, प्रार्थना पत्र उभय v12, क्षेत्र भ्रमण उभय v10): the "बनाम- प्रथम पक्ष" 170 letter says "…चारा न देख प्रथम पक्ष के
   {{firstpartyDetails#short}} उपरोक्त को समय करीब … बजे हिरासत पुलिस में लिया गया।", the "बनाम- द्वितीय पक्ष" letter only द्वितीय पक्ष (both letters named both
   before). Tests in test_template_adi.ts.
+  गिरफ्तारी की सूचना = 2 REQUIRED boxes in the 3 उभय formats (owner; PRV उभय v11, प्रार्थना पत्र उभय v13, क्षेत्र भ्रमण उभय v11; backup
+  docs/format-backups/bnss170_ubhay_before_two_inform_boxes.json): InformLine "— प्रथम पक्ष" (letter "बनाम- प्रथम पक्ष" only) + InformLine2 "— द्वितीय पक्ष"
+  (letter 2 only), whole sentence, no {{if:}} (can't be left empty); क्षेत्र भ्रमण: InformedTo / InformedTo2 (short "परिजनों" box, "गिरफ्तारी की सूचना
+  अभियुक्तगण के … को दी गयी।" around it). Test in test_template_adi.ts.
   हिरासत line (owner; all 7, seed_version +1 each twice, backups docs/format-backups/bnss170_before_hirasat_170_only.json +
   bnss170_before_hirasat_no_dhara.json): "… समय करीब {{ArrestTime}} बजे हिरासत पुलिस में लिया गया।" — NO धारा in that line (was "अन्तर्गत धारा 170/126/135
   BNSS", then briefly "अन्तर्गत धारा 170 BNSS"; 10 places — उभय letters have it twice; mukadma 10, prv 8, prv-ubhay 9, prarthna 8, prarthna-ubhay 10,

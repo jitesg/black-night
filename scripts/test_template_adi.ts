@@ -701,7 +701,7 @@ test('PRV उभय / एकपक्षीय: क्या करने लग
       assert.match(out, /की जा रही थी। पूछताछ के दौरान 1\.संगीता पुत्र रामदेव 2\.रामू पुत्र रामदेव उपरोक्त तेज-तेज आवाज में चिल्लाते हुए कॉलर पर .* होने लगे। मुझ उपनिरीक्षक द्वारा उन्हें काफी समझाया-बुझाया गया, परन्तु वे नहीं माने। क्षेत्र में/);
       assert.match(out, /गिरफ्तारी की सूचना उक्त अभियुक्तगण के परिजनों को दी गयी।/);
     }
-    const empty = generateReport(f.vivran, { ...v, Behaviour: '', OurAction: '', InformLine: '' }, f.keys);
+    const empty = generateReport(f.vivran, { ...v, Behaviour: '', OurAction: '' }, f.keys);
     assert.doesNotMatch(empty, /आमादा फौजदारी|समझाया-बुझाया|\{\{/, id);
     assert.match(empty, /(की जा रही थी।|विवाद है।) क्षेत्र में परिशान्ति/, id);
     // form order: the new boxes right after विवाद / अभियुक्त
@@ -733,12 +733,12 @@ test('170 प्रार्थना पत्र उभय (owner): वार�
   assert.equal(out.match(re)?.length, 2);
   assert.equal(out.split('पालन किया गया। गिरफ्तारी की सूचना अभियुक्तगण के परिजनों को दी गयी।').length - 1, 2);
   assert.ok(!out.includes('झूठा प्रार्थना पत्र') && !out.includes('{{'));
-  const empty = generateReport(f.vivran, { ...v, Behaviour: '', OurAction: '', InformLine: '' }, f.keys);
-  assert.doesNotMatch(empty, /आमादा फसाद|समझाया-बुझाया|सूचना अभियुक्तगण/);
+  const empty = generateReport(f.vivran, { ...v, Behaviour: '', OurAction: '' }, f.keys);
+  assert.doesNotMatch(empty, /आमादा फसाद|समझाया-बुझाया/);
   assert.match(empty, /की जा रही थी। क्षेत्र में परिशान्ति/);
   assert.equal(f.keys.find((k: { key_name: string }) => k.key_name === 'InformedTo'), undefined);
   const order = [...f.keys].sort((a: { sort_order: number }, b: { sort_order: number }) => a.sort_order - b.sort_order).map((k: { key_name: string }) => k.key_name);
-  assert.deepEqual(order.slice(order.indexOf('Matter'), order.indexOf('Matter') + 5), ['Matter', 'Behaviour', 'OurAction', 'InformLine', 'Remand']);
+  assert.deepEqual(order.slice(order.indexOf('Matter'), order.indexOf('Matter') + 6), ['Matter', 'Behaviour', 'OurAction', 'InformLine', 'InformLine2', 'Remand']);
 });
 
 test('170 उभय formats (owner): each 170 letter takes into custody ONLY its own पक्ष', () => {
@@ -751,5 +751,21 @@ test('170 उभय formats (owner): each 170 letter takes into custody ONLY its
     const two = letters.find((l: string) => l.includes('( बनाम- द्वितीय पक्ष )'));
     assert.ok(one.includes('चारा न देख प्रथम पक्ष के {{firstpartyDetails#short}} उपरोक्त को समय करीब {{ArrestTime}} बजे हिरासत पुलिस में लिया गया।'), id);
     assert.ok(two.includes('चारा न देख द्वितीय पक्ष के {{secondpartyDetail#short}} उपरोक्त को समय करीब {{ArrestTime}} बजे हिरासत पुलिस में लिया गया।'), id);
+  }
+});
+
+test('170 उभय formats (owner): गिरफ्तारी की सूचना = 2 required boxes, प्रथम पक्ष → letter 1, द्वितीय पक्ष → letter 2', () => {
+  const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
+  for (const [id, a, b] of [['sys-fmt-bnss170-prv-ubhay', 'InformLine', 'InformLine2'], ['sys-fmt-bnss170-prarthna-ubhay', 'InformLine', 'InformLine2'], ['sys-fmt-bnss170-kshetra', 'InformedTo', 'InformedTo2']]) {
+    const f = d.formats.find((x: { id: string }) => x.id === id);
+    const k = (n: string) => f.keys.find((x: { key_name: string }) => x.key_name === n);
+    assert.equal(k(a).is_required, 1, id); assert.equal(k(b).is_required, 1, id);
+    assert.equal(k(b).sort_order, k(a).sort_order + 1, id);
+    assert.ok(!f.vivran.includes(`{{if:${a}`), id);
+    const letters = f.vivran.split('[[पत्र]]');
+    const one = letters.find((l: string) => l.includes('( बनाम- प्रथम पक्ष )'));
+    const two = letters.find((l: string) => l.includes('( बनाम- द्वितीय पक्ष )'));
+    assert.ok(one.includes(`{{${a}}}`) && !one.includes(`{{${b}}}`), id);
+    assert.ok(two.includes(`{{${b}}}`) && !two.includes(`{{${a}}}`), id);
   }
 });
