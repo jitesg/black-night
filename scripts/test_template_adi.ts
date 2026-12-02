@@ -778,18 +778,10 @@ test('183 बयान (owner): "… का बयान अन्तर्ग�
   assert.ok(f.vivran.includes('{{if:VAge| उम्र {{VAge}}}} का बयान अन्तर्गत धारा {{if:Law=बीएनएसएस|180 बीएनएसएस}}'));
 });
 
-test('183 बयान v11 (owner): "प्रथम बयान" tick → box FirstLine (default "का यह प्रथम बयान है।", पीड़िता / पीड़ित before it; empty = no line)', async () => {
-  const { generateReport } = await import('../src/lib/templateEngine.ts');
+test('183 बयान v12 (owner): the "प्रथम बयान" line and its box are gone', () => {
   const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
   const f = d.formats.find((x: { id: string }) => x.id === 'sys-fmt-bayan-183-patra');
-  assert.ok(!JSON.stringify(f).includes('doFirst'));
-  const k = f.keys.find((x: { key_name: string }) => x.key_name === 'FirstLine');
-  assert.equal(k.default_value, 'का यह प्रथम बयान है।');
-  const v: Record<string, string> = {};
-  for (const x of f.keys) if (x.default_value && !/^(__|@)/.test(x.default_value)) v[x.key_name] = x.default_value;
-  const card = (rel: string) => JSON.stringify([{ name: 'आरती', relationType: rel, fatherOrHusbandName: 'राम', fullAddress: 'ग्राम अ' }]);
-  v.Victim = card('पुत्री');
-  assert.match(generateReport(f.vivran, v, f.keys), /कृपा करें। पीड़िता का यह प्रथम बयान है।/);
-  assert.match(generateReport(f.vivran, { ...v, Victim: card('पुत्र'), FirstLine: 'का यह द्वितीय बयान है।' }, f.keys), /कृपा करें। पीड़ित का यह द्वितीय बयान है।/);
-  assert.doesNotMatch(generateReport(f.vivran, { ...v, FirstLine: '' }, f.keys), /प्रथम बयान/);
+  const all = JSON.stringify(f);
+  assert.ok(!all.includes('FirstLine') && !all.includes('doFirst') && !f.vivran.includes('प्रथम बयान'));
+  assert.ok(f.vivran.includes('दर्ज कराने हेतु अनुमति प्रदान करने की कृपा करें।\n[[समापन]]'));
 });
