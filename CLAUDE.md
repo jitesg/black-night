@@ -189,6 +189,10 @@ detailed working log. Keep the guide up to date when the architecture changes.
   गवाहान tick (owner, only these 6 formats): checkbox `doGawah` (default "हाँ", one tick for both letters) → "[[गवाह]] {{if:doGawah|गवाहान – …}}{{ifnot:doGawah|\u200b}}" —
   unticked prints a zero-width line so संलग्नक / हस्ताक्षर stay where they were (seed_version +1: beat/yaksh 20, thanabhraman 22, mukadma 21, ncr 17,
   prarthna 8). Backup docs/format-backups/bnss126_before_gawah_tick.json.
+  NOW (owner, sample approved): the doGawah tick is GONE → 2 multiline boxes (not required) in its place: Gawah1 "गवाहान — प्रथम पक्ष वाले पत्र में" (default
+  "गवाहान – प्रथम पक्ष के विरूद्ध द्वितीय पक्ष के व्यक्ति गवाही देंगे ।") → letter 1 only, Gawah2 (parties swapped) → letter 2 only; "[[गवाह]] {{if:GawahN|{{GawahN}}}}
+  {{ifnot:GawahN|\u200b}}" — empty box = zero-width line, संलग्नक / हस्ताक्षर stay put (seed_version +1: beat/yaksh 27, thanabhraman 30, mukadma 28, ncr 24,
+  prarthna 15; backup docs/format-backups/bnss126_before_gawah_boxes.json; test in test_format_markers.ts).
   135(3) letters: 2 zero-width lines at the top of [[हस्ताक्षर]] → the signature sits 2 lines lower (owner; seed_version +1: beat/yaksh 21,
   thanabhraman 23, mukadma 22, ncr 18, prarthna 9). Backup docs/format-backups/bnss126_before_135_sign_gap.json.
 - Field hints (owner): `{"hint": "…"}` in a key's dropdown_options → blue text link "ⓘ कैसे भरें?" at the RIGHT END of the field's label line

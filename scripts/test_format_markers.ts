@@ -261,20 +261,27 @@ test('थाना क्षेत्र भ्रमण: हमराह box �
   assert.equal((noH.match(/मैं उपनिरीक्षक मय हमराह थाना हाजा से रवाना/g) ?? []).length, 2);
 });
 
-test('126/135: गवाहान line by the doGawah tick (default on); off → an empty line keeps the place', async () => {
+test('126/135: गवाहान = 2 boxes Gawah1 / Gawah2 (owner; was the doGawah tick) — each letter its own line; empty → an empty line keeps the place', async () => {
   const { generateReport } = await import('../src/lib/templateEngine.ts');
   const seed = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
   const person = (name: string) => ({ name, relationType: 'पुत्र', fatherOrHusbandName: 'श्याम', age: '35', fullAddress: 'ग्राम अ' });
   for (const f of seed.formats.filter((x: { id: string }) => x.id.startsWith('sys-fmt-bnss126-'))) {
-    const key = f.keys.find((k: { key_name: string }) => k.key_name === 'doGawah');
-    assert.equal(key?.default_value, 'हाँ', f.id);
+    assert.ok(!f.keys.some((k: { key_name: string }) => k.key_name === 'doGawah') && !f.vivran.includes('doGawah'), f.id);
+    const g1 = f.keys.find((k: { key_name: string }) => k.key_name === 'Gawah1');
+    const g2 = f.keys.find((k: { key_name: string }) => k.key_name === 'Gawah2');
+    assert.equal(g2.sort_order, g1.sort_order + 1, f.id);
     const v: Record<string, string> = {};
     for (const k of f.keys) v[k.key_name] = 'X';
-    Object.assign(v, { FirstParty: 'प्रथम पक्ष', secondparty: 'द्वितीय पक्ष', firstpartyDetails: JSON.stringify([person('राम')]), secondpartyDetail: JSON.stringify([person('सोहन')]) });
-    const on = P.renderTextForPrint(generateReport(f.vivran, { ...v, doGawah: 'हाँ' }, f.keys, { keepMarkers: true }));
-    assert.match(on, /<div class="doc-witness">गवाहान – प्रथम पक्ष के विरूद्ध द्वितीय पक्ष के व्यक्ति गवाही देंगे ।<\/div>/, f.id);
-    assert.match(on, /<div class="doc-witness">गवाहान – द्वितीय पक्ष के विरूद्ध प्रथम पक्ष के व्यक्ति गवाही देंगे ।<\/div>/, f.id);
-    const off = P.renderTextForPrint(generateReport(f.vivran, { ...v, doGawah: '' }, f.keys, { keepMarkers: true }));
+    Object.assign(v, { FirstParty: 'प्रथम पक्ष', secondparty: 'द्वितीय पक्ष', Gawah1: g1.default_value, Gawah2: g2.default_value, firstpartyDetails: JSON.stringify([person('राम')]), secondpartyDetail: JSON.stringify([person('सोहन')]) });
+    const on = P.renderTextForPrint(generateReport(f.vivran, v, f.keys, { keepMarkers: true }));
+    const letters = on.split('<div class="doc-letter">').filter((x: string) => x.includes('doc-witness'));
+    assert.equal(letters.length, 2, f.id);
+    assert.match(letters[0], /<div class="doc-witness">गवाहान – प्रथम पक्ष के विरूद्ध द्वितीय पक्ष के व्यक्ति गवाही देंगे ।<\/div>/, f.id);
+    assert.match(letters[1], /<div class="doc-witness">गवाहान – द्वितीय पक्ष के विरूद्ध प्रथम पक्ष के व्यक्ति गवाही देंगे ।<\/div>/, f.id);
+    const own = P.renderTextForPrint(generateReport(f.vivran, { ...v, Gawah1: 'गवाहान – रामू व श्यामू', Gawah2: '' }, f.keys, { keepMarkers: true }));
+    assert.match(own, /<div class="doc-witness">गवाहान – रामू व श्यामू<\/div>/, f.id);
+    assert.equal((own.match(/<div class="doc-witness">​<\/div>/g) ?? []).length, 1, f.id);
+    const off = P.renderTextForPrint(generateReport(f.vivran, { ...v, Gawah1: '', Gawah2: '' }, f.keys, { keepMarkers: true }));
     assert.doesNotMatch(off, /गवाही देंगे/, f.id);
     assert.equal((off.match(/<div class="doc-witness">​<\/div>/g) ?? []).length, 2, f.id);
   }
