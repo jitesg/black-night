@@ -1156,7 +1156,8 @@ FormatKeyDaysBox.displayName = 'FormatKeyDaysBox';
 // option; tap → the list opens right under it, one row per option with a round mark and its optional `sub` line; a pick closes it).
 // The rule is measured on the phone itself (a tablet's wider field keeps more chips). The value is the same either way.
 
-const CHIP_GAP = 8;
+/** Side padding of one segment in the choice bar (owner, design B) — the hidden measuring row uses the same. */
+const SEG_PAD_X = 12;
 
 const FormatKeyDropdownInput = forwardRef<View, {
   keyName: string;
@@ -1196,10 +1197,11 @@ const FormatKeyDropdownInput = forwardRef<View, {
           style={{ position: 'absolute', height: 0, opacity: 0 }}
           onContentSizeChange={(w) => { const r = Math.ceil(w); if (r !== chipsW) setChipsW(r); }}
         >
-          <View style={{ flexDirection: 'row', gap: CHIP_GAP }}>
+          {/* same sizes as the segment bar below (bar border 1 + padding 3 on each side) */}
+          <View style={{ flexDirection: 'row', padding: 4 }}>
             {options.map((o) => (
-              <View key={o.value} style={{ paddingHorizontal: 14, paddingVertical: 7, borderWidth: 2, borderRadius: 999 }}>
-                <Text numberOfLines={1} style={{ fontSize: 14, fontWeight: '700' }}>{o.label}</Text>
+              <View key={o.value} style={{ paddingHorizontal: SEG_PAD_X, paddingVertical: 5 }}>
+                <Text numberOfLines={1} style={{ fontSize: 13.5, fontWeight: '700' }}>{o.label}</Text>
               </View>
             ))}
           </View>
@@ -1253,7 +1255,11 @@ const FormatKeyDropdownInput = forwardRef<View, {
             ) : null}
           </View>
         ) : (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: CHIP_GAP }}>
+          // design B (owner): ONE segment bar — every option on one line, the chosen one a raised white (card) segment
+          <View style={{
+            flexDirection: 'row', padding: 3, borderRadius: 10, borderWidth: 1,
+            borderColor: error ? c.destructive : c.border, backgroundColor: colorScheme === 'dark' ? c.background : c.secondary,
+          }}>
             {options.map((o) => {
               const on = value === o.value;
               return (
@@ -1264,13 +1270,12 @@ const FormatKeyDropdownInput = forwardRef<View, {
                   accessibilityState={{ selected: on }}
                   accessibilityLabel={o.label}
                   style={{
-                    // compact chip, a little bigger than a pill (owner: the old 96px-wide boxes were too big)
-                    paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, alignItems: 'center',
-                    borderWidth: on ? 2 : 1, borderColor: on ? green : (error ? c.destructive : c.border),
-                    backgroundColor: on ? `${green}14` : c.card,
+                    flexGrow: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: SEG_PAD_X, paddingVertical: 5,
+                    borderRadius: 8, backgroundColor: on ? c.card : 'transparent',
+                    ...(on ? { elevation: 1, shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 2, shadowOffset: { width: 0, height: 1 } } : {}),
                   }}
                 >
-                  <Text style={{ fontSize: 14, fontWeight: on ? '700' : '500', color: on ? green : c.foreground }}>{o.label}</Text>
+                  <Text numberOfLines={1} style={{ fontSize: 13.5, fontWeight: on ? '700' : '500', color: on ? green : c.mutedForeground }}>{o.label}</Text>
                 </Pressable>
               );
             })}

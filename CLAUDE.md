@@ -448,6 +448,11 @@ detailed working log. Keep the guide up to date when the architecture changes.
   `sub` line from the option JSON {value,label,sub}; a pick closes it). Measured on the phone: field width (onLayout) vs a hidden one-line
   horizontal ScrollView of bold chips (onContentSizeChange) — so tablets keep more chips. Value / print unchanged; choice only, no typing (owner
   asked; most dropdown values drive {{if:Key=…}} / showIf). `sub` used by रवानगी CWork (seed_version 15).
+  Look NOW (owner, design B of 3 samples — the pills looked too big): when all options fit one line they sit in ONE segment bar (radius 10, 1px
+  border, padding 3; bar = THEME secondary, dark = background), each option a segment (flexGrow 1, padding 12 × 5, 13.5px), the chosen one a raised
+  card-coloured segment with green bold text (elevation 1); else the ▾ menu as before (measured the same way — hidden row with SEG_PAD_X). Shared
+  FormatKeyDropdownInput, so every format choice + item_group choice columns. Not changed: person card सम्बन्ध chips, ref chips, sentence cards,
+  "हिस्सा चुनें", FilterSheet, quick chips (own code).
 - GD `sys-gd-fmt-taskara` "तस्करा — पूछताछ / सुपुर्दगी" (replaced 5 old taskara formats; backup docs/format-backups/taskara_old_removed.json):
   dropdowns Stage (बैठाया / सुपुर्दगी) × Reason (मुकदमा / प्रार्थना पत्र / PRV / अन्य) → `{{if:Key=value|…}}`; fields shown only when
   needed via showIf; सुपुर्दगी: GiveMode one receiver (relation incl. दोस्त/पड़ोसी/गाँव के व्यक्ति) or item_group `Givers` per person.
