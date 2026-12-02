@@ -711,3 +711,10 @@ test('PRV उभय / एकपक्षीय: क्या करने लग
     assert.equal(order[at + 1], 'OurAction', id);
   }
 });
+
+test('170 प्रार्थना पत्र उभय: "इसी दौरान दोनों पक्ष एक-दूसरे पर आरोप-प्रत्यारोप …" (owner) in both letters', () => {
+  const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
+  const f = d.formats.find((x: { id: string }) => x.id === 'sys-fmt-bnss170-prarthna-ubhay');
+  assert.equal(f.vivran.split('इसी दौरान दोनों पक्ष एक-दूसरे पर आरोप-प्रत्यारोप लगाते हुए लड़ाई-झगड़ा करने पर आमादा फसाद होने लगे।').length - 1, 2);
+  assert.ok(!f.vivran.includes('झूठा प्रार्थना पत्र प्रेषित करने का आरोप'));
+});
