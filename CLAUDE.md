@@ -666,6 +666,8 @@ detailed working log. Keep the guide up to date when the architecture changes.
   "मेडिकल परीक्षण व" part and its tick `doMedical` ("मेडिकल परीक्षण भी हो चुका है") REMOVED. Test in test_template_adi.ts.
   183 बयान v12 (owner; backups docs/format-backups/bayan_183_before_first_line_box.json, bayan_183_before_no_first_line.json): the "पीड़िता का यह प्रथम
   बयान है" line is GONE from the format (was tick doFirst, then briefly box FirstLine in v11) — पत्र 1 ends "… अनुमति प्रदान करने की कृपा करें।".
+  183 बयान v13 (owner; backup docs/format-backups/bayan_183_before_cwc_report_line.json): the CWC letter's closing "सादर।" → "रिपोर्ट सादर सेवा में प्रेषित है।"
+  (same as letters 1, 2). Test in test_template_adi.ts.
 - Format type "Fard" (फर्द, owner): FormatType union, every FORMAT_TYPES list, SYS_CATEGORIES, colours (brown #92400E / #FBBF24),
   i18n format.type.fard, moduleLabel → फर्द. NK / प्रार्थना पत्र pickers still load only 'BNSS Karyavahi'.
 - 60(1) फर्द v6 (owner, the फर्द steps): one paragraph per step — 1 मौजूदगी, 2 मुखबिर की सूचना, 3 चल देना, 4 स्थान पर आना, 5 पहचान,

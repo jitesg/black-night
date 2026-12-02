@@ -785,3 +785,10 @@ test('183 बयान v12 (owner): the "प्रथम बयान" line and 
   assert.ok(!all.includes('FirstLine') && !all.includes('doFirst') && !f.vivran.includes('प्रथम बयान'));
   assert.ok(f.vivran.includes('दर्ज कराने हेतु अनुमति प्रदान करने की कृपा करें।\n[[समापन]]'));
 });
+
+test('183 बयान v13 (owner): CWC letter closes "रिपोर्ट सादर सेवा में प्रेषित है।" like letters 1 and 2 (was "सादर।")', () => {
+  const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
+  const f = d.formats.find((x: { id: string }) => x.id === 'sys-fmt-bayan-183-patra');
+  assert.ok(!f.vivran.includes('[[समापन]] सादर।'));
+  assert.equal(f.vivran.split('[[समापन]] रिपोर्ट सादर सेवा में प्रेषित है।').length - 1, 3);
+});
