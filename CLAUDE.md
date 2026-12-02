@@ -414,6 +414,10 @@ detailed working log. Keep the guide up to date when the architecture changes.
 - GD `sys-gd-fmt-vahan-dakhila` "वापसी व दाखिला वाहन": item_group Vehicles (भूमिका, प्रकार, संख्या, चेचिस, इंजन), `{{cnt:Vehicles?vno|}}`
   = 01/02 अदद, वाहन को/वाहनों को, खड़ा/खड़े कराये गये.
   v9 (owner): the "हमराह के शस्त्र-कारतूस मालखाना में जमा किये" tick `doShastra` and its line REMOVED (backup docs/format-backups/gd_vahan_dakhila_v8_before_no_shastra.json).
+  v10 (owner, sample approved; backup docs/format-backups/gd_vahan_dakhila_v9_before_wapsi_h3.json): = the वापसी उ0नि0 🚗 दाखिला वाहन part — keys pad,
+  OfficerName, Hamrah, RawangiNo / RawangiDate + copies of the wapsi h3 keys (h3Why मुकदमा / लावारिस / सुरक्षार्थ, h3Count number, h3FIR, h3Sec @FIR.section,
+  h3Detail, h3How, h3LText, h3SText, h3Place with countWords; showIf without "h3"); Vehicles item_group / WapsiKaam / From / Lana REMOVED. Text = wapsi's
+  heading + opening ("…दीगर कार्य सरकार मय NN अदद वाहन/वाहनों के वापस थाना आया। कार्य विवरण इस प्रकार है – …") + the h3 paragraph. Test in test_template_adi.ts.
 - GD `sys-gd-fmt-aaropi-avmukt` "तस्करा — आरोपी अवमुक्त (धारा 480(2) BNSS)": आरोपी list, गिरफ्तारी तिथि/आधार, नये तथ्य, अवकाश tick.
 - `sys-fmt-medical-patra` "मेडिकल प्रपत्र / एक्स-रे / सप्लीमेंटरी / DNA हेतु पत्र (अस्पताल)" (type Any): Type dropdown (BHT / एक्स-रे
   [+ CT, देरी ticks] / सप्लीमेंटरी / DNA), Role (मजरूब… → plural मजरूबगण/अभियुक्तगण), item_group Persons (name, addr, age, MLC, CR).

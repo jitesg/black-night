@@ -298,10 +298,10 @@ test('GD: विवेचना में परिवर्तन / वाह�
   assert.doesNotMatch(all, /\{\{|\}\}/);
   assert.match(all, /तस्करा बावत धारा घटोत्तरी व बढ़ोत्तरी व अभियुक्त का नाम प्रकाश में लाये जाने व नामजदगी गलत पाये जाने सम्बन्धित/);
   const v = get('sys-gd-fmt-vahan-dakhila');
-  const two = generateReport(v.vivran, { ...def(v), Vehicles: JSON.stringify([{ role: 'दुर्घटनाकारक', vtype: 'कार', vno: 'UP1', chassis: '', engine: '' }, { role: 'दुर्घटनाग्रस्त', vtype: 'बाइक', vno: 'UP2', chassis: 'C', engine: '' }]) }, v.keys);
+  const two = generateReport(v.vivran, { ...def(v), h3Count: '02' }, v.keys);
   assert.doesNotMatch(two, /\{\{|\}\}|\{[a-z#]/);
   assert.match(two, /दाखिला 02 अदद वाहन/);
-  assert.match(two, /वाहनों को .* खड़े कराये गये।/);
+  assert.match(two, /उक्त वाहनों को .* खड़ा कराकर/);
   const a = get('sys-gd-fmt-aaropi-avmukt');
   const one = generateReport(a.vivran, { ...def(a), Accused: JSON.stringify([P('रवि', 'रामपाल', '24')]), ArrestDate: '' }, a.keys);
   assert.doesNotMatch(one, /\{\{|\}\}/);
@@ -663,4 +663,18 @@ test('वापसी व दाखिला वाहन v9 (owner): no शस�
   const f = d.formats.find((x: { id: string }) => x.id === 'sys-gd-fmt-vahan-dakhila');
   assert.ok(!f.keys.some((k: { key_name: string }) => k.key_name === 'doShastra'));
   assert.doesNotMatch(f.vivran, /शस्त्र-कारतूस|doShastra/);
+});
+
+test('वापसी व दाखिला वाहन v10 (owner): = the वापसी उ0नि0 🚗 दाखिला वाहन part (मुकदमा / लावारिस / सुरक्षार्थ)', () => {
+  const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
+  const f = d.formats.find((x: { id: string }) => x.id === 'sys-gd-fmt-vahan-dakhila');
+  const v: Record<string, string> = {};
+  for (const k of f.keys) v[k.key_name] = k.default_value && !/^(__|@)/.test(k.default_value) ? k.default_value : '';
+  Object.assign(v, { pad: 'उपनिरीक्षक', OfficerName: 'क', h3FIR: '1/26', h3Sec: '281 BNS' });
+  const m = generateReport(f.vivran, { ...v, h3Count: '2' }, f.keys);
+  assert.match(m, /^वापसी उ0नि0 व दाखिला 02 अदद वाहन सम्बन्धित मु0अ0सं0 1\/26 धारा 281 BNS\n\nइस समय मैं उ0नि0 क रवानाशुदा/);
+  assert.match(m, /दीगर कार्य सरकार मय 02 अदद वाहनों के वापस थाना आया। कार्य विवरण इस प्रकार है – मु0अ0सं0 1\/26 धारा 281 BNS से सम्बन्धित .* उक्त वाहनों को .* वाहनों के दाखिला के सम्बन्ध में हे0मो0 को अवगत कराया गया। विस्तृत विवरण जरिये सीडी प्रेषित किया जाएगा।$/);
+  assert.match(generateReport(f.vivran, { ...v, h3Why: 'लावारिस' }, f.keys), /^वापसी उ0नि0 व दाखिला 01 अदद लावारिस वाहन/);
+  assert.match(generateReport(f.vivran, { ...v, h3Why: 'सुरक्षार्थ' }, f.keys), /^वापसी उ0नि0 व दाखिला 01 अदद वाहन सुरक्षार्थ/);
+  assert.ok(!f.keys.some((k: { key_name: string }) => ['Vehicles', 'WapsiKaam', 'From', 'Lana'].includes(k.key_name)));
 });
