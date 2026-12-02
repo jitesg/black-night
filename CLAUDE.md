@@ -233,8 +233,10 @@ detailed working log. Keep the guide up to date when the architecture changes.
   its sentence left out. Keys renumbered (Tehsil -1 first). Tests in test_template_adi.ts.
   प्रार्थना पत्र उभय wording (owner; seed_version 8, backup docs/format-backups/bnss170_prarthna_ubhay_before_isi_dauran.json): both letters say "इसी दौरान दोनों
   पक्ष एक-दूसरे पर आरोप-प्रत्यारोप लगाते हुए लड़ाई-झगड़ा करने पर आमादा फसाद होने लगे।" (was "इसी समय … थाने में झूठा प्रार्थना पत्र प्रेषित करने का आरोप-प्रत्यारोप …").
-  हिरासत line (owner; all 7, seed_version +1 each, backup docs/format-backups/bnss170_before_hirasat_170_only.json): "… अन्तर्गत धारा 170 BNSS हिरासत पुलिस में
-  लिया गया।" (was "170/126/135 BNSS"; 10 places — उभय letters have it twice). Titles / headings keep 170/126/135. Test in test_template_adi.ts.
+  हिरासत line (owner; all 7, seed_version +1 each twice, backups docs/format-backups/bnss170_before_hirasat_170_only.json +
+  bnss170_before_hirasat_no_dhara.json): "… समय करीब {{ArrestTime}} बजे हिरासत पुलिस में लिया गया।" — NO धारा in that line (was "अन्तर्गत धारा 170/126/135
+  BNSS", then briefly "अन्तर्गत धारा 170 BNSS"; 10 places — उभय letters have it twice; mukadma 10, prv 8, prv-ubhay 9, prarthna 8, prarthna-ubhay 10,
+  kshetra-ek 9, kshetra 9). Titles / headings keep 170/126/135. Test in test_template_adi.ts.
   "विवाद" box order (owner): PRV उभय + प्रार्थना पत्र उभय had Matter sort_order equal to a party group, so it showed BEFORE द्वितीय पक्ष — now
   sort_order 5 (after secondpartyDetail 4, before Remand 7; seed_version 4 each; backup docs/format-backups/bnss170_ubhay_before_matter_order.json; test in
   test_format_derived.ts). क्षेत्र भ्रमण उभय was already right.
