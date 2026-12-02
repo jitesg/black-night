@@ -4531,7 +4531,7 @@
       "source": "system",
       "editable": 1,
       "content_type": "format",
-      "seed_version": 8,
+      "seed_version": 9,
       "app_version": "1.0.0",
       "tags": [
         "वाहन",
@@ -4540,7 +4540,7 @@
         "GD"
       ],
       "last_updated": "2026-10-31",
-      "vivran": "वापसी {{if:pad=उपनिरीक्षक|उ0नि0}}{{if:pad=निरीक्षक|निरीक्षक}}{{if:pad=प्रभारी निरीक्षक|प्रभारी निरीक्षक}}{{if:pad=थानाध्यक्ष|थानाध्यक्ष}} व दाखिला {{cnt:Vehicles?vno|}} अदद वाहन{{if:FIRNo| सम्बन्धित मु0अ0सं0 {{FIRNo}}{{if:Sections| धारा {{Sections}}}}}}\nइस समय मैं {{pad}} {{OfficerName}}{{if:Hamrah| मय हमराह {{Hamrah}} के}} रवानाशुदा रो0आम{{if:RawangiNo| रपट नं0 {{RawangiNo}}}} {{RawangiWord}} से बाद {{WapsiKaam}}{{if:FIRNo| व विवेचना मु0अ0सं0 {{FIRNo}}{{if:Sections| धारा {{Sections}}}}}} से मय {{cnt:Vehicles?vno|}} अदद वाहन {{each:Vehicles?vno|{role} वाहन {vtype} संख्या {vno}{ चेचिस सं0 ~chassis}{ इंजन सं0 ~engine}| व }} के वापस थाना हाजा आया।{{if:doShastra| हमराह के रवानाशुदा शस्त्र-कारतूस अन्दर मालखाना रखाकर ताला मालखाना बन्द ठीक सन्तरी पहरा को दिखाया गया, चाबी पूर्ववत रही।}} {{count:Vehicles?vno|वाहन को|वाहनों को}} {{From}} से {{Lana}} थाने लाकर थाना परिसर में सन्तरी पहरा की निगरानी में {{count:Vehicles?vno|खड़ा कराया गया।|खड़े कराये गये।}} हे0मो0 को अवगत कराया गया।{{if:FIRNo| विवरण विवेचना जरिये सीडी प्रेषित है।}}",
+      "vivran": "वापसी {{if:pad=उपनिरीक्षक|उ0नि0}}{{if:pad=निरीक्षक|निरीक्षक}}{{if:pad=प्रभारी निरीक्षक|प्रभारी निरीक्षक}}{{if:pad=थानाध्यक्ष|थानाध्यक्ष}} व दाखिला {{cnt:Vehicles?vno|}} अदद वाहन{{if:FIRNo| सम्बन्धित मु0अ0सं0 {{FIRNo}}{{if:Sections| धारा {{Sections}}}}}}\nइस समय मैं {{pad}} {{OfficerName}}{{if:Hamrah| मय हमराह {{Hamrah}} के}} रवानाशुदा रो0आम{{if:RawangiNo| रपट नं0 {{RawangiNo}}}} {{RawangiWord}} से बाद {{WapsiKaam}}{{if:FIRNo| व विवेचना मु0अ0सं0 {{FIRNo}}{{if:Sections| धारा {{Sections}}}}}} से मय {{cnt:Vehicles?vno|}} अदद वाहन {{each:Vehicles?vno|{role} वाहन {vtype} संख्या {vno}{ चेचिस सं0 ~chassis}{ इंजन सं0 ~engine}| व }} के वापस थाना हाजा आया। {{count:Vehicles?vno|वाहन को|वाहनों को}} {{From}} से {{Lana}} थाने लाकर थाना परिसर में सन्तरी पहरा की निगरानी में {{count:Vehicles?vno|खड़ा कराया गया।|खड़े कराये गये।}} हे0मो0 को अवगत कराया गया।{{if:FIRNo| विवरण विवेचना जरिये सीडी प्रेषित है।}}",
       "keys": [
         {
           "key_name": "pad",
@@ -4595,15 +4595,6 @@
           "default_value": "देखभाल क्षेत्र, रोकथाम जुर्म जरायम, चेकिंग संदिग्ध व्यक्ति/वाहन",
           "sort_order": 5,
           "dropdown_options": "{\"hint\": \"किस काम से क्षेत्र में गये थे — पहले से भरा text ठीक हो तो वैसा ही रहने दें, नहीं तो अपने शब्दों में बदलें\"}"
-        },
-        {
-          "key_name": "doShastra",
-          "label": "हमराह के शस्त्र-कारतूस मालखाना में जमा किये",
-          "field_type": "checkbox",
-          "is_required": 0,
-          "default_value": "",
-          "sort_order": 6,
-          "dropdown_options": "{\"hint\": \"हमराह के शस्त्र-कारतूस मालखाने में जमा किये हों तो टिक करें\"}"
         },
         {
           "key_name": "FIRNo",

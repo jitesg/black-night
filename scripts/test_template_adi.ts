@@ -657,3 +657,10 @@ test('विवेचना में परिवर्तन v12 (owner): न�
   assert.match(typed, /अग्रिम विवेचना बनाम अभियुक्त राज में संपादित/);
   assert.doesNotMatch(hata + add + all + typed, /\{\{|\}\}/);
 });
+
+test('वापसी व दाखिला वाहन v9 (owner): no शस्त्र-कारतूस tick / line', () => {
+  const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
+  const f = d.formats.find((x: { id: string }) => x.id === 'sys-gd-fmt-vahan-dakhila');
+  assert.ok(!f.keys.some((k: { key_name: string }) => k.key_name === 'doShastra'));
+  assert.doesNotMatch(f.vivran, /शस्त्र-कारतूस|doShastra/);
+});
