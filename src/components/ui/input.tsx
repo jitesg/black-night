@@ -53,6 +53,8 @@ import { isCourtKey } from '@/lib/courtNames';
 import { changedLineIndex, isSewaKey, replaceLine } from '@/lib/sewaNames';
 import type { CaseHit } from '@/lib/db/peopleRegistryRepo';
 import { useLiveSentence, type LiveSentenceBinding } from '@/components/formats/LiveSentence';
+import { TickTilesRow } from '@/components/formats/TickTiles';
+import { tileGroupOf } from '@/lib/tickTiles';
 import { dateFormatOf, daysBetweenInclusive, daysSpecOf, formatDateValue, isDharaKey, toIsoDate } from '@/lib/formatDerived';
 import { keyShowIf } from '@/lib/formatShowIf';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
@@ -730,6 +732,12 @@ const FormatKeyField = forwardRef<View, FormatKeyInputProps>(
     // ── धारा घटोत्तरी / बढ़ोत्तरी: अग्रिम विवेचना धारा shown as you type (display only) ──
     if (fieldType === 'dhara_calc') return <DharaCalcStrip options={keyDef.dropdown_options} allValues={allValues} />;
     if (fieldType === 'nk_chalani') return <NkChalaniPick keyName={keyDef.key_name} value={value} onChange={onChange} options={keyDef.dropdown_options} allValues={allValues} />;
+
+    // ── Ticks in one line (owner, 183 बयान पत्र 1 / 2 / 3): option {"tiles": {...}} — the first member draws the row ──
+    if (fieldType === 'checkbox' && allKeys && allValues) {
+      const tg = tileGroupOf(keyDef as KeyDefForRender, allKeys);
+      if (tg) return tg.first ? <TickTilesRow members={tg.members} values={allValues} onChange={onChange} hint={hint} /> : null;
+    }
 
     // ── Checkbox — tick = "हाँ", empty = not ticked (format text uses {{if:Key|…}}) ──
     if (fieldType === 'checkbox') {

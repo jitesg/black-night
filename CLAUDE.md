@@ -829,6 +829,11 @@ detailed working log. Keep the guide up to date when the architecture changes.
   10-radius boxes on 3 lines); 'ref' chips = pills; text cells (`ItemTextCell`): label without "(जैसे: …)" — that part is the grey placeholder only
   (`splitCellLabel`, hintParts.ts), green THEME primary border while focused, and the live report sentence above the box — `useLiveSentence(…, cell)`
   with `{row, col}` (liveSentence.ts `wrapCell` / `wrapValues(…, cell)` wrap just that cell; ItemGroupInput gets `allKeys`). Tests in test_live_sentence.ts.
+- Ticks in one line (owner, sample approved): checkbox keys with option {"tiles": {"id", "title", "short", "sub", "need"}} (same id) = ONE row of
+  tiles — heading + ⓘ (first member's hint), equal tiles (short bold + sub small), tap on / off (green border + tint + ✓), "✓ n पत्र बनेंगे" / red need
+  text. Rules pure `src/lib/tickTiles.ts` (tileCfgOf / tileGroupOf — the first member in sort order draws the row, the others render null; tileOn),
+  UI `components/formats/TickTiles.tsx`, hooked in FormatKeyField (input.tsx, needs allKeys + allValues → all 4 fill screens). Values / text unchanged.
+  Used by 183 बयान doL1–doL3 "पत्र 1 / 2 / 3" (seed_version 9; backup docs/format-backups/bayan_183_before_patra_tiles.json). Tests scripts/test_tick_tiles.ts.
 - Format tick look (owner, design B): `FormatKeyCheckboxInput` = a row with title + small ⓘ (`HintLink iconOnly`) and a muted note under it
   (`splitTickLabel`: text before the first ":" / "—" / "(…)" = title, never inside a quote), on / off switch on the right; no bold green label /
   thick border any more. Value unchanged.
