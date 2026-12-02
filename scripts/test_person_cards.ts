@@ -112,3 +112,21 @@ test('मेडिकल अवलोकन: सीटी स्कैन + स�
   assert.match(rt, /ने मेडिकल प्रपत्रों का अवलोकन करते हुए बताया कि दिनांक 18\.07\.2025 को मजरूब रमेश का मेडिकल परीक्षण मेरे द्वारा किया गया था।/);
   assert.doesNotMatch(rs + rt, /\{\{|\}\}/);
 });
+
+test('अभियुक्त का बयान v4 (owner): Accused = person cards ("asRows") — text unchanged, अभियुक्ता from the सम्बन्ध, own बयान per card', () => {
+  const f = fmt('sys-fmt-cd-abhiyukt-bayan-35-3');
+  const k = f.keys.find((x: { key_name: string }) => x.key_name === 'Accused');
+  assert.equal(k.field_type, 'person_group');
+  const o = JSON.parse(k.dropdown_options);
+  assert.equal(o.asRows, true); assert.equal(o.cardText.field, 'own'); assert.equal(o.cardBadgeF, 'अभियुक्ता');
+  const one = generateReport(f.vivran, { Bailable: 'हाँ', Accused: JSON.stringify([{ ...P('रामपाल', 'पुत्र', 'श्यामलाल', 'ग्राम अघौरा थाना बछरावां जनपद रायबरेली', '35'), mobile: '9876500001' }]) }, f.keys);
+  assert.match(one, /तलाश की गयी तो रामपाल पुत्र श्यामलाल निवासी ग्राम अघौरा थाना बछरावां जनपद रायबरेली मो0 9876500001 उम्र करीब 35 वर्ष मौजूद मिला।/);
+  assert.match(one, /बयान अभियुक्त — रामपाल पुत्र श्यामलाल .* पूछने पर जुर्म से इंकार करते हुए .* देना बता रहे हैं।/);
+  const woman = generateReport(f.vivran, { Accused: JSON.stringify([{ ...P('सीता', 'पत्नी', 'राम', 'ग्राम अ'), own: 'मैं घटना के समय मायके में थी' }]) }, f.keys);
+  assert.match(woman, /अभियुक्ता की तलाश .* मौजूद मिली।/);
+  assert.match(woman, /बयान अभियुक्ता — सीता पत्नी राम निवासी ग्राम अ मैं घटना के समय मायके में थी।/);
+  const two = generateReport(f.vivran, { Accused: JSON.stringify([P('क', 'पुत्र', 'ख', 'ग्राम अ'), P('ग', 'पुत्री', 'घ', 'ग्राम ब')]) }, f.keys);
+  assert.match(two, /अभियुक्तगण की तलाश .* क पुत्र ख निवासी ग्राम अ व ग पुत्री घ निवासी ग्राम ब मौजूद मिले।/);
+  assert.match(two, /बयान अभियुक्ता — ग पुत्री घ/);
+  assert.doesNotMatch(one + woman + two, /\{|\}/);
+});

@@ -238,6 +238,7 @@ function FormatFillPanel({
                 <PersonGroupInput
                   hint={keyHint(key.dropdown_options)}
                   role={roleConfigOf(key.key_name, key.dropdown_options)?.role}
+                  formatOptions={key.dropdown_options}
                   keyName={key.key_name}
                   label={key.label || key.key_name}
                   value={values[key.key_name] ?? initPersonGroup()}

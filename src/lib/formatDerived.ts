@@ -147,6 +147,29 @@ export function deriveFormatValues(values: Record<string, string>, keyDefs?: Der
     if (cfg) set(cfg.wordKey, roleWord(cfg, values[kd.key_name], values));
   }
 
+  // {"asRows": true} (owner, अभियुक्त का बयान: card instead of the old item rows) — the cards become the old row JSON
+  // {name, rel, father, addr, mobile, age, mahila, …card's own extra fields like "own"} so the {{each:…}} / {{count:…}} /
+  // {{any:…?mahila}} text keeps working unchanged; mahila = पुत्री / पत्नी / ट्रांसजेंडर … (isWomanCard), rel empty → पुत्र
+  for (const kd of keyDefs) {
+    if (kd.field_type !== 'person_group') continue;
+    if (!(parseJson(kd.dropdown_options) as { asRows?: unknown } | null)?.asRows) continue;
+    const cards = rowsOf(values[kd.key_name]).filter((c) => String(c.name ?? '').trim());
+    if (!cards.length) continue;
+    set(kd.key_name, JSON.stringify(cards.map((c) => {
+      const v = (k: string) => String(c[k] ?? '').trim();
+      return {
+        ...c,
+        name: v('name'),
+        rel: v('relationType') || 'पुत्र',
+        father: v('fatherOrHusbandName'),
+        addr: v('fullAddress') || v('address'),
+        mobile: v('mobile'),
+        age: v('age'),
+        mahila: isWomanCard(c as unknown as Card) ? 'हाँ' : '',
+      };
+    })));
+  }
+
   for (const kd of keyDefs) {
     if (kd.field_type === 'person_group' || kd.field_type === 'accused_group') {
       const ex = (parseJson(kd.dropdown_options) as { expand?: Record<string, string> } | null)?.expand;

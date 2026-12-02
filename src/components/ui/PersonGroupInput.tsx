@@ -26,7 +26,7 @@
 import { avedakCardWord, type GroupRole } from '@/lib/ppPeople';
 import {
   ADOPT_SUBS, ID_TYPES, RELATION_CHIPS, TRANS_SUBS, addrModeOf, chipOf, composeAddress, fatherLabel, genderOfRelation, hasAddress,
-  personCardDefaults, relationWord, type AddrMode, type RelationChip,
+  isFeminine, personCardDefaults, relationWord, type AddrMode, type RelationChip,
 } from '@/lib/personCard';
 import { LabelWithHint } from './FieldHintLink';
 import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
@@ -70,6 +70,27 @@ function useGroupTokens() {
     copyText:       t.primary,
   } as const;
 }
+
+/** One typed box under a card (format option "cardText" — e.g. अभियुक्त का अपना बयान); divider above like the card's other parts. */
+const CardTextBox = memo(({ C, cfg, value, onChange }: {
+  C: ReturnType<typeof useGroupTokens>; cfg: CardTextCfg; value: string; onChange: (v: string) => void;
+}) => (
+  <View style={{ marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: C.cardBorder, gap: 6 }}>
+    <Text style={{ fontSize: 12, color: C.label, fontWeight: '600' }}>{cfg.label}</Text>
+    <TextInput
+      value={value}
+      onChangeText={onChange}
+      placeholder={cfg.placeholder}
+      placeholderTextColor={C.placeholder}
+      multiline
+      scrollEnabled={false}
+      textAlignVertical="top"
+      style={{ minHeight: 64, borderWidth: 1, borderColor: C.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10,
+        fontSize: 15, color: C.text, backgroundColor: C.bg }}
+    />
+  </View>
+));
+CardTextBox.displayName = 'CardTextBox';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -774,13 +795,30 @@ export interface PersonGroupInputProps {
   canRemoveEntry?: (entry: PersonEntry) => boolean;
   /** New cards start with these extra fields (e.g. bailStatus 'unknown') */
   newEntryExtra?: Record<string, string>;
+  /** Format key's dropdown_options (fill screens) — card extras the FORMAT asks for (owner, अभियुक्त का बयान):
+   *  {"cardBadge": "अभियुक्त", "cardBadgeF": "अभियुक्ता", "addLabel": "+ और अभियुक्त जोड़ें",
+   *   "cardText": {"field": "own", "label": "…", "placeholder": "…"}} → badge by the सम्बन्ध, own add text, one typed box under every card */
+  formatOptions?: string | null;
+}
+
+type CardTextCfg = { field: string; label: string; placeholder?: string };
+/** Card extras from a format key's options (see formatOptions). Pure. */
+export function cardOptionsOf(raw: string | null | undefined): { badge?: string; badgeF?: string; addLabel?: string; text?: CardTextCfg } {
+  let o: Record<string, unknown> | null = null;
+  try { const v = JSON.parse(String(raw ?? '')); o = v && typeof v === 'object' && !Array.isArray(v) ? v : null; } catch { o = null; }
+  if (!o) return {};
+  const str = (x: unknown) => (typeof x === 'string' && x.trim() ? x : undefined);
+  const ct = o.cardText as Record<string, unknown> | undefined;
+  const text = ct && str(ct.field) && str(ct.label) ? { field: String(ct.field), label: String(ct.label), placeholder: str(ct.placeholder) } : undefined;
+  return { badge: str(o.cardBadge), badgeF: str(o.cardBadgeF), addLabel: str(o.addLabel), text };
 }
 
 export const PersonGroupInput = memo(({
   label, value, onChange, onValidChange, keyName, error, single, addressOptional, hint, role, addLabel, cardBadge, hideLabel,
-  renderCardExtra, canRemoveEntry, newEntryExtra,
+  renderCardExtra, canRemoveEntry, newEntryExtra, formatOptions,
 }: PersonGroupInputProps) => {
   const C = useGroupTokens();
+  const fo = React.useMemo(() => cardOptionsOf(formatOptions), [formatOptions]);
   const { t } = useTranslation();
   const resolvedLabel = label ?? t('group.person.defaultLabel');
 
@@ -936,10 +974,14 @@ export const PersonGroupInput = memo(({
           allEntries={entries}
           t={t}
           roleBadge={role === 'avedak' && entry.name.trim() ? avedakCardWord(entry as unknown as Record<string, unknown>)
-            : cardBadge && entry.name.trim() ? cardBadge : undefined}
+            : cardBadge && entry.name.trim() ? cardBadge
+            : fo.badge && entry.name.trim() ? (fo.badgeF && isFeminine(entry) ? fo.badgeF : fo.badge) : undefined}
           extra={renderCardExtra
             ? renderCardExtra(entry as PersonEntry & Record<string, unknown>, i, (f, v) => handleChange(i, f as keyof PersonEntry, v))
-            : undefined}
+            : fo.text ? (
+              <CardTextBox C={C} cfg={fo.text} value={String((entry as unknown as Record<string, unknown>)[fo.text.field] ?? '')}
+                onChange={(v) => handleChange(i, fo.text!.field as keyof PersonEntry, v)} />
+            ) : undefined}
         />
       ))}
 
@@ -951,7 +993,7 @@ export const PersonGroupInput = memo(({
         }}>
           <UserPlus size={15} color={C.addText} />
           <Text style={{ fontSize: 14, fontWeight: '600', color: C.addText }}>
-            {role === 'avedak' ? '+ आवेदक जोड़ें' : role === 'vipakshi' ? '+ विपक्षी जोड़ें' : addLabel ?? t('group.person.addBtn')}
+            {role === 'avedak' ? '+ आवेदक जोड़ें' : role === 'vipakshi' ? '+ विपक्षी जोड़ें' : addLabel ?? fo.addLabel ?? t('group.person.addBtn')}
           </Text>
         </Pressable>
       )}

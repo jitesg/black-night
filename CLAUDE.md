@@ -772,6 +772,13 @@ detailed working log. Keep the guide up to date when the architecture changes.
 - `sys-fmt-cd-abhiyukt-bayan-35-3` "अभियुक्त का बयान — 07 वर्ष या उससे कम सजा (धारा 35(3) BNSS नोटिस तामील सहित)" (Case Diary, plain text, owner's
   sample): item_group Accused (name, rel, father, addr, mobile, age, mahila, own) — one / woman / many wording like the 60(1) फर्द; Bailable
   tick; per-row "बयान अभियुक्त(ा) — …" para, own text or default "जुर्म से इंकार… सफाई जरिये अधिवक्ता… बता रहे / रही हैं" (nested {?own|…{?mahila|…}…}).
+  v4 (owner, sample approved; backup docs/format-backups/cd_abhiyukt_bayan_v3_before_person_card.json): `Accused` = person_group card (like मुकदमा /
+  वादी: पूरे app से सुझाव, सम्बन्ध chips, पता हिस्सों में, "＋ और जानकारी"); "महिला है" tick gone (पुत्री / पत्नी / ट्रांसजेंडर → अभियुक्ता). Key options:
+  `asRows` (formatDerived: cards → the old row JSON name / rel / father / addr / mobile / age / mahila / own, so the {{each}} / {{count}} / {{any:…?mahila}}
+  text is unchanged), `cardBadge` / `cardBadgeF` (badge अभियुक्त / अभियुक्ता by the सम्बन्ध), `addLabel`, `cardText` {field "own", label, placeholder} =
+  one typed box under every card. PersonGroupInput prop `formatOptions` (= key.dropdown_options; `cardOptionsOf`) passed by formats/fill, PP + न्यायालय
+  fill-format and the केस डायरी कार्यवाही panel — any format's person card can use these options. Default @FIR.accused_cards (person markers are not
+  auto-filled, as for every group). Test in scripts/test_person_cards.ts.
 - `sys-fmt-cd-vahan-prapatra-avlokan` "वाहन प्रपत्र अवलोकन — आरसी / परमिट / इंश्योरेन्स / फिटनेस / प्रदूषण" (Case Diary, plain text, owner's lines):
   vehicle + owner typed once (VehNo, Chassis, Engine, OwnerName, s/o w/o d/o, father, address), one tick per document (doRC default on) opening
   its boxes; each document = its own line "अवलोकन आरसी.......... Reg No … ।" (+ " बाद अवलोकन संलग्न सीडी है।" by doCD); blank parts left out.

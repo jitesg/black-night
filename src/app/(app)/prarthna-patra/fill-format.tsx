@@ -323,6 +323,7 @@ export default function PPFillFormatScreen() {
                     <PersonGroupInput
                       hint={keyHint(key.dropdown_options)}
                       role={roleConfigOf(key.key_name, key.dropdown_options)?.role}
+                      formatOptions={key.dropdown_options}
                       keyName={key.key_name}
                       single={/"single"\s*:\s*true/.test(key.dropdown_options ?? '')}
                       addressOptional={/"addressOptional"\s*:\s*true/.test(key.dropdown_options ?? '')}
