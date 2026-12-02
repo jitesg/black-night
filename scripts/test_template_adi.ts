@@ -786,9 +786,9 @@ test('183 बयान v12 (owner): the "प्रथम बयान" line and 
   assert.ok(f.vivran.includes('दर्ज कराने हेतु अनुमति प्रदान करने की कृपा करें।\n[[समापन]]'));
 });
 
-test('183 बयान v13 (owner): CWC letter closes "रिपोर्ट सादर सेवा में प्रेषित है।" like letters 1 and 2 (was "सादर।")', () => {
+test('183 बयान v14 (owner): all 3 letters close "अतः प्रार्थना-पत्र सादर सेवा में प्रेषित है।" (CWC was "सादर।")', () => {
   const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
   const f = d.formats.find((x: { id: string }) => x.id === 'sys-fmt-bayan-183-patra');
-  assert.ok(!f.vivran.includes('[[समापन]] सादर।'));
-  assert.equal(f.vivran.split('[[समापन]] रिपोर्ट सादर सेवा में प्रेषित है।').length - 1, 3);
+  assert.ok(!f.vivran.includes('[[समापन]] सादर।') && !f.vivran.includes('रिपोर्ट सादर सेवा'));
+  assert.equal(f.vivran.split('[[समापन]] अतः प्रार्थना-पत्र सादर सेवा में प्रेषित है।').length - 1, 3);
 });
