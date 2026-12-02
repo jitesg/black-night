@@ -728,3 +728,10 @@ test('170 formats: "… बजे हिरासत पुलिस में �
   }
   assert.equal(n, 10);
 });
+
+test('170 प्रार्थना पत्र उभय: "मुझ … द्वारा दोनों पक्षों से वार्ता करते हुए आरोपों की जाँच की जा रही थी।" in both letters (owner)', () => {
+  const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
+  const f = d.formats.find((x: { id: string }) => x.id === 'sys-fmt-bnss170-prarthna-ubhay');
+  assert.equal(f.vivran.split('। मुझ {{pad}} द्वारा दोनों पक्षों से वार्ता करते हुए आरोपों की जाँच की जा रही थी। इसी दौरान').length - 1, 2);
+  assert.ok(!f.vivran.includes('उभय पक्षों को समझाया-बुझाया जा रहा था'));
+});

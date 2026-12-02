@@ -233,6 +233,9 @@ detailed working log. Keep the guide up to date when the architecture changes.
   its sentence left out. Keys renumbered (Tehsil -1 first). Tests in test_template_adi.ts.
   प्रार्थना पत्र उभय wording (owner; seed_version 8, backup docs/format-backups/bnss170_prarthna_ubhay_before_isi_dauran.json): both letters say "इसी दौरान दोनों
   पक्ष एक-दूसरे पर आरोप-प्रत्यारोप लगाते हुए लड़ाई-झगड़ा करने पर आमादा फसाद होने लगे।" (was "इसी समय … थाने में झूठा प्रार्थना पत्र प्रेषित करने का आरोप-प्रत्यारोप …").
+  प्रार्थना पत्र उभय "वार्ता" (owner; seed_version 11, backup docs/format-backups/bnss170_prarthna_ubhay_before_varta.json): both letters "… {{Matter}} । मुझ
+  {{pad}} द्वारा दोनों पक्षों से वार्ता करते हुए आरोपों की जाँच की जा रही थी। इसी दौरान …" (was "इस पर मुझ … द्वारा उभय पक्षों को समझाया-बुझाया जा रहा था।";
+  owner typed "रकते" / "पक्षो" → करते / पक्षों; उपनिरीक्षक stays {{pad}}). Test in test_template_adi.ts.
   हिरासत line (owner; all 7, seed_version +1 each twice, backups docs/format-backups/bnss170_before_hirasat_170_only.json +
   bnss170_before_hirasat_no_dhara.json): "… समय करीब {{ArrestTime}} बजे हिरासत पुलिस में लिया गया।" — NO धारा in that line (was "अन्तर्गत धारा 170/126/135
   BNSS", then briefly "अन्तर्गत धारा 170 BNSS"; 10 places — उभय letters have it twice; mukadma 10, prv 8, prv-ubhay 9, prarthna 8, prarthna-ubhay 10,
