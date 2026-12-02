@@ -39,9 +39,20 @@ export function isOutsideRawangi(text: string): boolean {
   return /गैर\s*(प्रान्त|प्रांत|जनपद|राज्य|प्रदेश)|उच्च\s*न्यायालय/.test(String(text ?? ''));
 }
 
+/** GD विवरण is editor HTML (owner's bug: "<div>इस समय …" in the GD strip / alert) → plain lines; plain text unchanged. */
+function plainOf(text: string): string {
+  const t = String(text ?? '');
+  if (!/<[a-z/][^>]*>/i.test(t)) return t;
+  return t
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(div|p|li|h[1-6])>/gi, '\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+}
+
 /** The GD's first non-empty line, short (no names in the heading of the रवानगी formats). */
 export function rawangiHeading(text: string, max = 70): string {
-  const line = String(text ?? '').split('\n').map((l) => l.trim()).find(Boolean) ?? '';
+  const line = plainOf(text).split('\n').map((l) => l.trim()).find(Boolean) ?? '';
   return line.length > max ? `${line.slice(0, max - 1).trimEnd()}…` : line;
 }
 

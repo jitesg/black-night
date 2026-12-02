@@ -373,6 +373,9 @@ detailed working log. Keep the guide up to date when the architecture changes.
   taps → GD list. Text = the GD heading (first line) only. (3) in-app: GD list amber strip "🚓 रवानगी जारी · <since>" + "वापसी लिखें ›"
   (add-gd?type=वापसी), card badge "⏳ वापसी बाकी" / "✓ वापसी hh:mm"; सूचनाएँ card kind 'rawangi' (filter "रवानगी", red after the first
   reminder time, counts in the bell).
+  Raw HTML fix (owner's screenshot): GD विवरण is editor HTML, so the strip / phone alert / सूचनाएँ card showed "<div>इस समय …" — `rawangiHeading`
+  now turns HTML into plain lines first (`plainOf`, pure, no import). Also FIR कार्यवाही tab "केस डायरी की कार्यवाही" cards showed "<div>hhhu</div>" and
+  "CD No. 01 · 2026-12-04" → htmlToPlainText(entry.vivran) + isoToDmy(date).
 - (older) वापसी उ0नि0 v2 (seed_version 3): pad dropdown, OfficerName universal, optional हमराह via `{{if:}}` (रवानगी रपट नं0 /
   रवानगी समय / वापसी समय removed — owner),
   one checkbox per activity (do*) → its paragraph; order words by `{{seq|सर्वप्रथम|तत्पश्चात…|वहाँ से…|…}}` (`_applySeqTokens`, after if);

@@ -40,6 +40,7 @@ import {
   checklistOf, isKaryvahiDone, pmPendingInfo, parseSubSteps, subStepProgress, toggleSubStep, subStepNote, type ChecklistDef,
 } from '@/lib/karyvahiSubSteps';
 import { isoToDmy } from '@/lib/dateDisplay';
+import { htmlToPlainText } from '@/lib/stringUtils';
 
 type FilterMode = 'all' | 'pending' | 'completed';
 type ActiveView = 'general' | 'diary';
@@ -1058,8 +1059,8 @@ function DiaryView({
               <CalendarDays size={13} color={c.primary} />
               <Text className="text-xs font-bold" style={{ color: c.primary }}>
                 {cdNumber > 0
-                  ? `CD No. ${String(cdNumber).padStart(2, '0')} · ${date}`
-                  : date}
+                  ? `CD No. ${String(cdNumber).padStart(2, '0')} · ${isoToDmy(date)}`
+                  : isoToDmy(date)}
               </Text>
             </View>
             {entries.map((entry) => {
@@ -1074,9 +1075,10 @@ function DiaryView({
                   leftAccentColor={sem.COMPLETED_STATUS.fg}
                   title={entry.karyvahi_name}
                   subtitle={
-                    entry.vivran ? (
+                    entry.vivran && htmlToPlainText(entry.vivran).trim() ? (
+                      // entry text is editor HTML (owner's bug: "<div>hhhu</div>" on the card) → plain text
                       <Text className="text-xs text-muted-foreground leading-5 mt-0.5" numberOfLines={2}>
-                        {entry.vivran}
+                        {htmlToPlainText(entry.vivran).trim()}
                       </Text>
                     ) : undefined
                   }

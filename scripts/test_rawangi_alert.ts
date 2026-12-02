@@ -95,3 +95,9 @@ test('रवानगी रपट नं0 + दिनांक → इमरो
     assert.deepEqual([f.keys[k + 1].key_name, f.keys[k + 2].key_name], ['RawangiNo', 'RawangiDate'], id);
   }
 });
+
+test('rawangiHeading: GD विवरण saved as editor HTML → plain first line (owner: "<div>इस समय …" showed in the GD strip)', () => {
+  assert.equal(R.rawangiHeading('<div>रवानगी उ0नि0 क्षेत्र</div><div><br></div><div>इस समय मैं &amp; हमराह</div>'), 'रवानगी उ0नि0 क्षेत्र');
+  assert.equal(R.rawangiHeading('<p>इस&nbsp;समय सलमान</p>'), 'इस समय सलमान');
+  assert.equal(R.rawangiHeading('रवानगी उ0नि0\nइस समय'), 'रवानगी उ0नि0');
+});
