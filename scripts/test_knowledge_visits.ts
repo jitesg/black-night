@@ -65,3 +65,15 @@ test('circular month groups (part 8)', async () => {
   assert.equal(isRecent({ last_updated: '2026-10-01' }, now), false);
   assert.equal(withGroupHeads([{ id: 'x' }], () => ({ key: 'k', label: 'L' })).length, 2);
 });
+
+test('चेकलिस्ट card pills (owner, design B): short names, first 6 + rest, all types → all', async () => {
+  const { crimeShortName, itemCrimePills, CRIME_SHORT } = await import('../src/lib/knowledge/crimeTypeGrid.ts');
+  assert.equal(crimeShortName('cyber_crime'), 'साइबर अपराध');
+  assert.equal(crimeShortName('death_by_negligence'), 'लापरवाही से मृत्यु');
+  assert.equal(crimeShortName('xyz'), '');
+  assert.equal(Object.keys(CRIME_SHORT).length, 30);
+  const ids = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'a'];
+  assert.deepEqual(itemCrimePills(ids, 30), { all: false, shown: ['a', 'b', 'c', 'd', 'e', 'f'], more: ['g', 'h'] });
+  assert.deepEqual(itemCrimePills(['a', 'b'], 2), { all: true, shown: [], more: [] });
+  assert.deepEqual(itemCrimePills(['a', 'b'], 0), { all: false, shown: ['a', 'b'], more: [] });
+});

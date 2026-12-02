@@ -1163,7 +1163,10 @@ detailed working log. Keep the guide up to date when the architecture changes.
     tags plain (3 max); plain style object. Tests in scripts/test_cases.ts.
   7 चेकलिस्ट (`knowledge/checklists/index.tsx`): "🔎 अपराध प्रकार चुनें" grid (3 per row, emoji + name + count; `src/lib/knowledge/crimeTypeGrid.ts`
     crimeTypeCounts / itemsOfCrime / CRIME_EMOJI by crime_taxonomy id; hidden while searching) → that type's items as numbered steps with a line
-    (timeline). जाँच गाइड home: the 4 section cards = 2×2 tiles + a "अपराध प्रकार से चेकलिस्ट" row. फर्द ज्ञान list unchanged (already this card style).
+    (timeline). Item card crime types (owner's bug: raw ids "culpable_homicide:" + "(कोई भी उप-प्रकार)" on 20+ lines; design B approved): "🔗 NN अपराध
+    प्रकारों में" + short-name pills (`CRIME_SHORT` / `crimeShortName` in crimeTypeGrid.ts, full name as fallback) in 2 equal columns (width 49%, emoji +
+    one-line name), first 6 + "+n और ▾" / "कम दिखाएँ ▴" (`itemCrimePills`), every type → "🌐 सभी अपराध प्रकार"; links unchanged. Tests in test_knowledge_visits.ts.
+    जाँच गाइड home: the 4 section cards = 2×2 tiles + a "अपराध प्रकार से चेकलिस्ट" row. फर्द ज्ञान list unchanged (already this card style).
   8 परिपत्र / पुलिस प्रारूप (`knowledge/list.tsx`): FlatList rows = `GroupRow` (`src/lib/knowledge/knowledgeGroups.ts`): परिपत्र newest first in month
     groups (`circularRows`; date = seed last_updated = the circular's date, user rows → created_at; "तारीख नहीं" last), card line "📅 13 जन0 2013" +
     "नया" (≤ 7 days, `isRecent`); पुलिस प्रारूप grouped by उप-श्रेणी (`withGroupHeads`); other categories one plain row each as before. No "issued by"

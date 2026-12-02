@@ -22,8 +22,8 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction,
 } from '@/components/ui/alert-dialog';
 import { matchesQuery } from '@/lib/searchUtils';
-import { crimeTypeLabel } from '@/lib/db/checklistRepo';
-import { crimeEmoji, crimeTypeCounts, itemsOfCrime } from '@/lib/knowledge/crimeTypeGrid';
+import { crimeTypeLabel, getFlatCrimeTypes } from '@/lib/db/checklistRepo';
+import { crimeEmoji, crimeShortName, crimeTypeCounts, itemCrimePills, itemsOfCrime } from '@/lib/knowledge/crimeTypeGrid';
 import { tsToDmy } from '@/lib/dateDisplay';
 
 const COLOR = '#0891B2';
@@ -40,7 +40,6 @@ function ItemCard({
   onEdit: () => void;
   onDelete: () => void;
 }) {
-  const { t } = useTranslation();
   const { colorScheme } = useColorScheme();
   const C = colorScheme === 'dark' ? THEME.dark : THEME.light;
   const COLOR = colorScheme === 'dark' ? '#22D3EE' : '#0891B2';
@@ -52,6 +51,10 @@ function ItemCard({
     return acc;
   }, {});
   const crimeTypes = Object.keys(grouped);
+  // Owner (design B): crime types as short-name pills in 2 equal columns, first 6 + "+n और ▾"; every type → "🌐 सभी अपराध प्रकार"
+  const [showAllTypes, setShowAllTypes] = useState(false);
+  const pillSet = itemCrimePills(crimeTypes, getFlatCrimeTypes().length);
+  const visibleTypes = showAllTypes ? [...pillSet.shown, ...pillSet.more] : pillSet.shown;
 
   return (
     <View
@@ -95,32 +98,46 @@ function ItemCard({
         )}
       </View>
 
-      {/* Linked sub-type chips grouped by crime type */}
+      {/* Linked crime types (owner, design B): short names in 2 equal columns, first 6 + "+n और ▾" */}
       {crimeTypes.length > 0 && (
-        <View className="gap-1.5">
-          {crimeTypes.map((ct) => (
-            <View key={ct} className="flex-row flex-wrap items-center gap-1.5">
-              <Text className="text-xs font-semibold text-muted-foreground">{ct}:</Text>
-              {grouped[ct].length > 0 ? (
-                grouped[ct].map((sub) => (
+        <View style={{ gap: 6 }}>
+          <Text className="text-muted-foreground" style={{ fontSize: 11.5, fontWeight: '700' }}>
+            {`🔗 ${String(crimeTypes.length).padStart(2, '0')} अपराध प्रकारों में`}
+          </Text>
+          {pillSet.all ? (
+            <View style={{ alignSelf: 'flex-start', borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: `${C.primary}18` }}>
+              <Text textBreakStrategy="simple" numberOfLines={1} style={{ fontSize: 12, fontWeight: '600', color: C.primary }}>🌐 सभी अपराध प्रकार</Text>
+            </View>
+          ) : (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 6 }}>
+              {visibleTypes.map((ct) => {
+                const subs = grouped[ct] ?? [];
+                const name = crimeShortName(ct) || crimeTypeLabel(ct);
+                return (
                   <View
-                    key={sub}
-                    className="rounded-full px-2.5 py-1"
-                    style={{ backgroundColor: `${COLOR}15` }}
+                    key={ct}
+                    style={{ width: '49%', flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: `${COLOR}15` }}
                   >
-                    <Text textBreakStrategy="simple" className="text-xs font-medium" style={{ color: COLOR }}>{sub}</Text>
+                    <Text style={{ fontSize: 12 }}>{crimeEmoji(ct)}</Text>
+                    <Text textBreakStrategy="simple" numberOfLines={1} ellipsizeMode="tail" style={{ flex: 1, fontSize: 12, fontWeight: '600', color: COLOR }}>
+                      {subs.length > 0 ? `${name} · ${subs.join(', ')}` : name}
+                    </Text>
                   </View>
-                ))
-              ) : (
-                <View
-                  className="rounded-full px-2.5 py-1"
-                  style={{ backgroundColor: `${COLOR}10` }}
+                );
+              })}
+              {pillSet.more.length > 0 && (
+                <Pressable
+                  onPress={() => setShowAllTypes((v) => !v)}
+                  style={{ width: '49%', alignItems: 'center', justifyContent: 'center', borderRadius: 10, paddingVertical: 4, borderWidth: 1, borderStyle: 'dashed', borderColor: COLOR }}
+                  accessibilityLabel={showAllTypes ? 'कम दिखाएँ' : `${pillSet.more.length} और अपराध प्रकार`}
                 >
-                  <Text textBreakStrategy="simple" className="text-xs text-muted-foreground">{t('knowledge.checklist.anySubType')}</Text>
-                </View>
+                  <Text style={{ fontSize: 12, fontWeight: '600', color: COLOR }}>
+                    {showAllTypes ? 'कम दिखाएँ ▴' : `+${pillSet.more.length} और ▾`}
+                  </Text>
+                </Pressable>
               )}
             </View>
-          ))}
+          )}
         </View>
       )}
 
