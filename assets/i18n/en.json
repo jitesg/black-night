@@ -1673,6 +1673,9 @@
     "daysLeftShort": "{{days}} days left",
     "lastDate": "Last date",
     "seeAllShort": "See all ›",
+    "seeAll": "See all",
+    "startNew": "Start new work",
+    "showLess": "Show less",
     "reminderOverdue": "Overdue",
     "reminderUpcoming": "Upcoming",
     "moreRemindersSeeAll": "+{{count}} more reminders — see all ›",
@@ -1715,6 +1718,8 @@
     },
     "prod": {
       "title": "My work",
+      "weekShort": "Week",
+      "monthShort": "Month",
       "week": "This week",
       "month": "This month",
       "fir": "Cases",

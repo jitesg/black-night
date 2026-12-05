@@ -1,8 +1,8 @@
 /**
- * Home "मेरी उत्पादकता" — design P1 (owner, sample approved): only मुकदमा / न्यायालय / प्रार्थना पत्र.
- * इस हफ़्ते / इस महीने switch → one row per module "<period> मिले n · निस्तारित m" + an amber "कुल लंबित k" pill (all pending, old papers too
- * — merged in from the old "सारांश" tiles, owner) + its ring %, and a green strip
- * "कुल उत्पादकता · done / got निपटाए · p%". Rules in src/lib/productivity.ts. THEME colours (light + dark); a row opens its module.
+ * Home "मेरा काम" — only मुकदमा / न्यायालय / प्रार्थना पत्र (owner, design P1), look = home v3 (Material Design 3, owner approved).
+ * Title row: "मेरा काम" (TYPE.title) + an M3 segmented button हफ़्ता / ✓ महीना (40dp, touch 48dp; the chosen one also shows ✓).
+ * One list surface (no shadow, dividers): per module "<got word> n · <done word> m · लंबित k (/ total)" + its ring %, then the green
+ * "कुल उत्पादकता · done / got निपटाए · p%" strip. Rules in src/lib/productivity.ts; colours / type in src/lib/designTokens.ts.
  */
 import { memo, useState, type ComponentType } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -12,16 +12,9 @@ import { useColorScheme } from 'nativewind';
 import { Landmark, Mail, Scale } from 'lucide-react-native';
 import { THEME } from '@/lib/theme';
 import { rowPct, type ProdRow, type ProdStats } from '@/lib/productivity';
+import { ROLES, TYPE, MIN_TOUCH, SHAPE, moduleColor, moduleTint, touchSlop, type ModuleKey, type Scheme } from '@/lib/designTokens';
 
 type Icon = ComponentType<{ size: number; color: string; strokeWidth?: number }>;
-const GREEN = '#16A34A';
-
-/** module colour per theme (dark = a lighter shade so it reads on the dark card) */
-const COLORS = {
-  fir: { light: '#7C3AED', dark: '#A78BFA' },
-  court: { light: '#1D4ED8', dark: '#60A5FA' },
-  pp: { light: '#2D52B8', dark: '#93A8F4' },
-} as const;
 
 const Ring = memo(function Ring({ pct, color, text }: { pct: number; color: string; text: string }) {
   const s = 46; const r = s / 2 - 5; const c = 2 * Math.PI * r;
@@ -37,7 +30,7 @@ const Ring = memo(function Ring({ pct, color, text }: { pct: number; color: stri
   );
 });
 
-/** Total still pending per module, whatever its date (merged from the old "सारांश" tiles — owner); fir also has its total. */
+/** Total still pending per module, whatever its date; fir also has its total. */
 export interface PendingNow { fir: number; firTotal: number; court: number; pp: number }
 
 export const ProductivityCard = memo(function ProductivityCard({ stats, pending, go }: {
@@ -45,12 +38,13 @@ export const ProductivityCard = memo(function ProductivityCard({ stats, pending,
 }) {
   const { t } = useTranslation();
   const { colorScheme } = useColorScheme();
-  const dark = colorScheme === 'dark';
-  const C = dark ? THEME.dark : THEME.light;
+  const s: Scheme = colorScheme === 'dark' ? 'dark' : 'light';
+  const C = THEME[s];
+  const R = ROLES[s];
   const [when, setWhen] = useState<'week' | 'month'>('month');
   const p = stats[when];
 
-  const rows: { key: 'fir' | 'court' | 'pp'; icon: Icon; title: string; got: string; done: string; route: string; row: ProdRow; pend: string }[] = [
+  const rows: { key: ModuleKey & ('fir' | 'court' | 'pp'); icon: Icon; title: string; got: string; done: string; route: string; row: ProdRow; pend: string }[] = [
     { key: 'fir', icon: Scale, title: t('home.prod.fir'), got: t('home.prod.firGot'), done: t('home.prod.firDone'), route: '/(app)/mukadma', row: p.fir,
       pend: pending.firTotal > 0 ? t('home.prod.pendingOf', { n: pending.fir, total: pending.firTotal }) : t('home.prod.pending', { n: pending.fir }) },
     { key: 'court', icon: Landmark, title: t('home.prod.court'), got: t('home.prod.got'), done: t('home.prod.done'), route: '/(app)/nyayalay', row: p.court,
@@ -58,47 +52,54 @@ export const ProductivityCard = memo(function ProductivityCard({ stats, pending,
     { key: 'pp', icon: Mail, title: t('home.prod.pp'), got: t('home.prod.got'), done: t('home.prod.done'), route: '/(app)/prarthna-patra', row: p.pp,
       pend: t('home.prod.pending', { n: pending.pp }) },
   ];
-  const periodWord = when === 'week' ? t('home.prod.week') : t('home.prod.month');
-  // "कुल लंबित" pill — amber, per theme
-  const pill = dark ? { bg: '#78350F', fg: '#FCD34D' } : { bg: '#FEF3C7', fg: '#92400E' };
-  const seg = (k: 'week' | 'month', label: string) => (
-    <Pressable onPress={() => setWhen(k)} accessibilityRole="button" accessibilityState={{ selected: when === k }}
-      style={{ paddingHorizontal: 11, paddingVertical: 4, borderRadius: 999, ...(when === k ? { backgroundColor: C.card } : {}) }}>
-      <Text numberOfLines={1} style={{ fontSize: 11.5, fontWeight: when === k ? '700' : '500', color: when === k ? C.foreground : C.mutedForeground }}>{label}</Text>
-    </Pressable>
-  );
+
+  // M3 segmented button: outlined pill, the chosen part = primaryContainer + "✓ "
+  const seg = (k: 'week' | 'month', label: string, first: boolean) => {
+    const on = when === k;
+    return (
+      <Pressable onPress={() => setWhen(k)} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={label}
+        hitSlop={{ top: touchSlop(40), bottom: touchSlop(40) }}
+        style={{
+          minHeight: 40, justifyContent: 'center', paddingHorizontal: 14,
+          borderLeftWidth: first ? 0 : 1, borderLeftColor: R.outlineVariant,
+          backgroundColor: on ? R.primaryContainer : 'transparent',
+        }}>
+        <Text numberOfLines={1} style={{ ...TYPE.body, fontWeight: on ? '600' : '400', color: on ? R.onPrimaryContainer : C.mutedForeground }}>
+          {on ? `✓ ${label}` : label}
+        </Text>
+      </Pressable>
+    );
+  };
 
   return (
     <View style={{ gap: 10 }}>
-      {/* heading + इस हफ़्ते / इस महीने */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 4 }}>
-        <Text style={{ fontSize: 13, color: C.mutedForeground }}>{`📈 ${t('home.prod.title')}`}</Text>
-        <View style={{ flexDirection: 'row', backgroundColor: C.muted, borderRadius: 999, padding: 3 }}>
-          {seg('week', t('home.prod.week'))}
-          {seg('month', t('home.prod.month'))}
+      {/* title + हफ़्ता / महीना */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Text accessibilityRole="header" style={{ ...TYPE.title, color: C.foreground }}>{t('home.prod.title')}</Text>
+        <View style={{ flexDirection: 'row', borderWidth: 1, borderColor: R.outlineVariant, borderRadius: 999, overflow: 'hidden' }}>
+          {seg('week', t('home.prod.weekShort'), true)}
+          {seg('month', t('home.prod.monthShort'), false)}
         </View>
       </View>
 
-      <View className="shadow-sm shadow-black/5" style={{ backgroundColor: C.card, borderRadius: 20, paddingHorizontal: 16, paddingVertical: 6, borderCurve: 'continuous' } as object}>
+      <View style={{ backgroundColor: C.card, borderRadius: SHAPE.large, paddingHorizontal: 16 }}>
         {rows.map((r, i) => {
-          const color = COLORS[r.key][dark ? 'dark' : 'light'];
+          const color = moduleColor(r.key, s);
           const I = r.icon;
           return (
             <Pressable key={r.key} onPress={() => go(r.route)} accessibilityRole="button" accessibilityLabel={r.title}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderBottomWidth: i < 2 ? 1 : 0, borderBottomColor: C.muted }}>
-              <View style={{ width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: `${color}1F` }}>
-                <I size={19} color={color} strokeWidth={2} />
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH + 12, paddingVertical: 10,
+                borderTopWidth: i ? 1 : 0, borderTopColor: R.outlineVariant }}>
+              <View style={{ width: 40, height: 40, borderRadius: SHAPE.medium, alignItems: 'center', justifyContent: 'center', backgroundColor: moduleTint(r.key, s) }}>
+                <I size={20} color={color} strokeWidth={2} />
               </View>
               <View style={{ flex: 1, minWidth: 0 }}>
-                <Text numberOfLines={1} style={{ fontSize: 14, fontWeight: '700', color: C.foreground }}>{r.title}</Text>
-                <Text numberOfLines={2} style={{ fontSize: 12, color: C.mutedForeground, lineHeight: 18 }}>
-                  {`${periodWord} ${r.got} `}<Text style={{ fontWeight: '700', color: C.foreground }}>{r.row.got}</Text>
-                  {` · ${r.done} `}<Text style={{ fontWeight: '700', color: GREEN }}>{r.row.done}</Text>
+                <Text numberOfLines={1} style={{ ...TYPE.itemTitle, color: C.foreground }}>{r.title}</Text>
+                <Text numberOfLines={2} style={{ ...TYPE.bodySmall, color: C.mutedForeground }}>
+                  {`${r.got} `}<Text style={{ fontWeight: '700', color: C.foreground }}>{r.row.got}</Text>
+                  {` · ${r.done} `}<Text style={{ fontWeight: '700', color: R.successText }}>{r.row.done}</Text>
+                  {' · '}<Text style={{ fontWeight: '700', color: R.warningText }}>{r.pend}</Text>
                 </Text>
-                {/* everything still pending, old papers too (was the "सारांश" tile) */}
-                <View style={{ alignSelf: 'flex-start', marginTop: 4, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 2, backgroundColor: pill.bg }}>
-                  <Text numberOfLines={1} style={{ fontSize: 11, fontWeight: '700', color: pill.fg }}>{r.pend}</Text>
-                </View>
               </View>
               <Ring pct={rowPct(r.row)} color={color} text={C.foreground} />
             </Pressable>
@@ -106,12 +107,12 @@ export const ProductivityCard = memo(function ProductivityCard({ stats, pending,
         })}
 
         {/* कुल उत्पादकता */}
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4, marginBottom: 10,
-          paddingHorizontal: 12, paddingVertical: 10, borderRadius: 14, backgroundColor: `${GREEN}1A` }}>
-          <Text numberOfLines={2} style={{ flex: 1, fontSize: 12.5, color: C.foreground }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12,
+          paddingHorizontal: 12, paddingVertical: 10, borderRadius: SHAPE.medium, backgroundColor: R.primaryContainer }}>
+          <Text numberOfLines={2} style={{ ...TYPE.bodySmall, flex: 1, color: R.onPrimaryContainer }}>
             {t('home.prod.total', { done: p.done, got: p.got })}
           </Text>
-          <Text style={{ fontSize: 18, fontWeight: '800', color: dark ? '#4ADE80' : GREEN }}>{`${p.pct}%`}</Text>
+          <Text style={{ ...TYPE.stat, fontSize: 18, color: R.onPrimaryContainer }}>{`${p.pct}%`}</Text>
         </View>
       </View>
     </View>

@@ -1673,6 +1673,9 @@
     "daysLeftShort": "{{days}} दिन बाकी",
     "lastDate": "अंतिम तिथि",
     "seeAllShort": "सब देखें ›",
+    "seeAll": "सब देखें",
+    "startNew": "नया काम शुरू करें",
+    "showLess": "कम दिखाएँ",
     "reminderOverdue": "समय निकला",
     "reminderUpcoming": "आने वाले",
     "moreRemindersSeeAll": "+{{count}} और स्मरणपत्र — सब देखें ›",
@@ -1715,6 +1718,8 @@
     },
     "prod": {
       "title": "मेरा काम",
+      "weekShort": "हफ़्ता",
+      "monthShort": "महीना",
       "week": "इस हफ़्ते",
       "month": "इस महीने",
       "fir": "मुकदमे",

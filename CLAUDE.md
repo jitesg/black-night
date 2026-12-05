@@ -118,6 +118,20 @@ detailed working log. Keep the guide up to date when the architecture changes.
   `courtRef` (court name → वाद सं0 → मु0अ0सं0 → title; none → no "— —", title = type only — also in the overdue list). PendingTaskTool takes
   only daysLeft ≥ 0 from reminders (overdue come from dash.overdue). i18n home.daysOver / daysLeftShort / lastDate / seeAllShort /
   reminderOverdue / reminderUpcoming / moreRemindersSeeAll.
+- Home v3 = Material Design 3 (owner, samples v2 + v3 approved after a UI UX Pro Max + M3 audit; चरण 0 + 1 of the M3 plan): design rules in
+  `docs/DESIGN.md`, tokens `src/lib/designTokens.ts` (pure; tests scripts/test_design_tokens.ts check every pair ≥ 4.5:1): M3 ROLES
+  (primaryContainer, surfaceContainer, outlineVariant, error / warning containers, successText #15803D, warningText), ONE colour per module
+  MODULE_COLORS (fir #7C3AED, court #1D4ED8, pp #2D52B8, gd #A14A07, nk #C81E1E, halka #0F766E, report #15803D; dark lighter) + moduleTint (8 %),
+  TYPE roles (headline 22 / title 16 / itemTitle 14 / body 14 / bodySmall 13 / label 12 / stat 22), MIN_TOUCH 48 + touchSlop, SHAPE 8/12/16,
+  contrastRatio. Home order (phone): hero (primaryContainer, greeting = headline, date + थाना on own lines with lucide CalendarDays / MapPin — no
+  📅 📍 emoji) → "नया काम शुरू करें" 3×2 grid in one surfaceContainer region (QuickAction 48dp module tiles; was a sideways row hiding 2) →
+  ReminderCard → मेरा काम → और काम → कार्य जारी रखें (3 rows, "सब देखें" / "कम दिखाएँ" opens up to 6). Tablet: left grid + मेरा काम, right
+  ReminderCard + और काम + कार्य जारी रखें. `HomeTitle` (title role, accessibilityRole header, text-button action) replaced the small grey
+  emoji / icon SectionHeaders on home. No shadows / gradients on home. ReminderCard v3: errorContainer card "समय निकला · n" (only overdue, 3 rows,
+  "सब देखें" → सूचनाएँ) + a plain list of today / next-14-days papers (amber "आज" / blue "n दिन बाकी", 3 rows, "+n और" → सूचनाएँ). ProductivityCard
+  v3: title + M3 segmented हफ़्ता / ✓ महीना (40dp, hitSlop to 48), one list surface, "… · कुल लंबित n" inline (was an amber pill), strip on
+  primaryContainer. SummaryBento v3: one surface split in 3 (count in module colour) — the gradient tiles are gone. Every home touchable has
+  accessibilityRole + label. i18n home.seeAll / startNew / showLess, home.prod.weekShort / monthShort. Other screens move in चरण 2–4.
 - Home bell → `(app)/notifications.tsx` (सूचनाएँ): cards `components/notifications/NoticeItem.tsx` (icon tile, title + time, body, extras: progress / meta / action from the card) built live from `src/lib/noticeCards.ts` (pure; केस डायरी लंबित,
   न्यायालय/प्रार्थना पत्र overdue or due in 3 days, reminders due today/missed; tests `scripts/test_notice_cards.ts`),
   data via `src/lib/db/noticeRepo.ts`; bell badge = `noticeBadgeCount`.

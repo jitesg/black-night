@@ -1,67 +1,96 @@
 /**
- * Home "स्मरणपत्र" (owner, sample approved): two groups — "⚠ समय निकला" (every overdue paper, oldest first) and "📅 आने वाले"
- * (today … 14 days) — each row = module tile (न्या / प्रा), type (bold) · the paper's reference · "अंतिम तिथि dd/mm/yyyy", chip
- * red "n दिन ऊपर" / amber "आज" / blue "n दिन बाकी". "सब देखें ›" and "+n और" open सूचनाएँ. Shows at most 6 rows.
+ * Home स्मरणपत्र — design v3 (owner, Material Design 3 sample approved; was the "⚠ समय निकला / 📅 आने वाले" card).
+ *  • "समय निकला · n" = errorContainer card (red only for real overdue papers — M3: error colour is for errors, not for attention),
+ *    max 3 rows, title row + "सब देखें" text button → सूचनाएँ.
+ *  • Then the papers due today / in the next 14 days as a plain list (surface, dividers, no shadow): amber "आज" / blue "n दिन"
+ *    chip; max 3 rows + "+n और" → सूचनाएँ. Nothing due → nothing shown (same data as before: dashboardRepo reminders).
+ * Rules / colours: src/lib/designTokens.ts (ROLES, MODULE_COLORS, TYPE, MIN_TOUCH). Every row is a button with a spoken label.
  */
 import { memo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useColorScheme } from 'nativewind';
-import { Bell } from 'lucide-react-native';
+import { ChevronRight } from 'lucide-react-native';
 import { THEME } from '@/lib/theme';
-import { T } from '@/lib/typography';
 import { isoToDmy } from '@/lib/dateDisplay';
-import { SectionHeader } from '@/components/ui/ds';
+import { ROLES, TYPE, MIN_TOUCH, SHAPE, moduleColor, moduleTint, touchSlop, type Scheme } from '@/lib/designTokens';
 import type { ReminderItem } from '@/lib/db/dashboardRepo';
 
-const MAX_ROWS = 6;
+const MAX_OVER = 3;
+const MAX_NEXT = 3;
 const NOTICES_ROUTE = '/(app)/notifications';
-/** module tile colours (प्रार्थना पत्र = the app's PP blue) */
-const TILE = {
-  light: { Nyayalay: '#1D4ED8', 'Prarthna Patra': '#2D52B8' },
-  dark: { Nyayalay: '#93C5FD', 'Prarthna Patra': '#93A8F0' },
-} as const;
-const CHIP = {
-  light: { over: ['#DC2626', '#FEE2E2'], today: ['#B45309', '#FEF3C7'], left: ['#1D4ED8', '#DBEAFE'] },
-  dark: { over: ['#F87171', '#F8717126'], today: ['#FBBF24', '#FBBF2422'], left: ['#93C5FD', '#60A5FA22'] },
-} as const;
+const go = (route: string) => router.push(route as never);
 
-const Row = memo(function Row({ item, last, dark }: { item: ReminderItem; last: boolean; dark: boolean }) {
+/** dashboard module → design module key */
+const keyOf = (m: string) => (m === 'Nyayalay' ? 'court' : 'pp') as 'court' | 'pp';
+
+/** The paper's main line: type · reference */
+function mainLine(r: ReminderItem): string {
+  const kind = r.kind ?? r.title;
+  return r.ref ? `${kind} · ${r.ref}` : kind;
+}
+
+const OverRow = memo(function OverRow({ item, s, first }: { item: ReminderItem; s: Scheme; first: boolean }) {
   const { t } = useTranslation();
-  const p = dark ? THEME.dark : THEME.light;
-  const tileColor = (dark ? TILE.dark : TILE.light)[item.module as keyof typeof TILE.light] ?? item.color;
-  const chips = dark ? CHIP.dark : CHIP.light;
-  const [fg, bg] = item.daysLeft < 0 ? chips.over : item.daysLeft === 0 ? chips.today : chips.left;
-  const chipText = item.daysLeft < 0
-    ? t('home.daysOver', { days: Math.abs(item.daysLeft) })
-    : item.daysLeft === 0 ? t('home.today') : t('home.daysLeftShort', { days: item.daysLeft });
-  const badge = item.module === 'Nyayalay' ? t('home.activity.courtBadge') : t('home.activity.ppBadge');
-  const kind = item.kind ?? item.title;
-  const date = item.deadline ? isoToDmy(item.deadline) : '';
+  const R = ROLES[s];
+  const days = t('home.daysOver', { days: Math.abs(item.daysLeft) });
   return (
     <Pressable
-      onPress={() => router.push(item.route as never)}
+      onPress={() => go(item.route)}
       accessibilityRole="button"
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderBottomWidth: last ? 0 : 1, borderBottomColor: p.muted }}
+      accessibilityLabel={`${mainLine(item)}, ${days}`}
+      style={{
+        flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH, paddingVertical: 8,
+        borderTopWidth: first ? 0 : 1, borderTopColor: `${R.onErrorContainer}22`,
+      }}
     >
-      <View style={{ width: 38, height: 38, borderRadius: 11, backgroundColor: `${tileColor}22`, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ fontSize: 12, fontWeight: '800', color: tileColor }}>{badge}</Text>
+      <Text numberOfLines={1} style={{ ...TYPE.body, flex: 1, color: R.onErrorContainer }}>
+        <Text style={{ fontWeight: '700' }}>{item.kind ?? item.title}</Text>
+        {item.ref ? ` · ${item.ref}` : ''}
+      </Text>
+      <View style={{ borderRadius: SHAPE.small, paddingHorizontal: 8, paddingVertical: 2, backgroundColor: THEME[s].card }}>
+        <Text numberOfLines={1} style={{ ...TYPE.label, color: R.onErrorContainer }}>{days}</Text>
+      </View>
+    </Pressable>
+  );
+});
+
+const NextRow = memo(function NextRow({ item, s, first }: { item: ReminderItem; s: Scheme; first: boolean }) {
+  const { t } = useTranslation();
+  const p = THEME[s];
+  const R = ROLES[s];
+  const k = keyOf(item.module);
+  const today = item.daysLeft === 0;
+  const chip = today ? t('home.today') : t('home.daysLeftShort', { days: item.daysLeft });
+  const date = item.deadline ? isoToDmy(item.deadline) : '';
+  const badge = item.module === 'Nyayalay' ? t('home.activity.courtBadge') : t('home.activity.ppBadge');
+  return (
+    <Pressable
+      onPress={() => go(item.route)}
+      accessibilityRole="button"
+      accessibilityLabel={`${mainLine(item)}, ${chip}`}
+      style={{
+        flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH + 8, paddingVertical: 10,
+        borderTopWidth: first ? 0 : 1, borderTopColor: R.outlineVariant,
+      }}
+    >
+      <View style={{ width: 40, height: 40, borderRadius: SHAPE.medium, alignItems: 'center', justifyContent: 'center', backgroundColor: moduleTint(k, s) }}>
+        <Text style={{ ...TYPE.label, color: moduleColor(k, s) }}>{badge}</Text>
       </View>
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text numberOfLines={1} style={{ ...T.footnote, fontWeight: '700', color: p.foreground }}>{kind}</Text>
-        {item.ref ? (
-          <Text numberOfLines={1} style={{ ...T.caption1, color: p.mutedForeground, marginTop: 1 }}>{item.ref}</Text>
-        ) : null}
+        <Text numberOfLines={1} style={{ ...TYPE.itemTitle, color: p.foreground }}>{mainLine(item)}</Text>
         {date ? (
-          <Text numberOfLines={1} style={{ ...T.caption2, color: p.mutedForeground, marginTop: 2 }}>
-            {`${t('home.lastDate')} `}<Text style={{ fontWeight: '700' }}>{date}</Text>
-          </Text>
+          <Text numberOfLines={1} style={{ ...TYPE.bodySmall, color: p.mutedForeground }}>{`${t('home.lastDate')} ${date}`}</Text>
         ) : null}
       </View>
-      <View style={{ borderRadius: 999, paddingHorizontal: 11, paddingVertical: 4, backgroundColor: bg }}>
-        <Text numberOfLines={1} style={{ ...T.caption1, fontWeight: '700', color: fg }}>{chipText}</Text>
+      <View style={{
+        borderRadius: SHAPE.small, paddingHorizontal: 8, paddingVertical: 2,
+        backgroundColor: today ? R.warningContainer : moduleTint('court', s),
+      }}>
+        <Text numberOfLines={1} style={{ ...TYPE.label, color: today ? R.onWarningContainer : moduleColor('court', s) }}>{chip}</Text>
       </View>
+      <ChevronRight size={16} color={p.mutedForeground} />
     </Pressable>
   );
 });
@@ -69,43 +98,48 @@ const Row = memo(function Row({ item, last, dark }: { item: ReminderItem; last: 
 export const ReminderCard = memo(function ReminderCard({ reminders }: { reminders: readonly ReminderItem[] }) {
   const { t } = useTranslation();
   const { colorScheme } = useColorScheme();
-  const dark = colorScheme === 'dark';
-  const p = dark ? THEME.dark : THEME.light;
-  if (!reminders.length) return null;
-  // reminders come sorted by daysLeft (oldest overdue first); the 6 shown rows keep that order
-  const shownRows = reminders.slice(0, MAX_ROWS);
-  const over = shownRows.filter((r) => r.daysLeft < 0);
-  const next = shownRows.filter((r) => r.daysLeft >= 0);
-  const overAll = reminders.filter((r) => r.daysLeft < 0).length;
-  const nextAll = reminders.length - overAll;
-  const openAll = () => router.push(NOTICES_ROUTE as never);
-  const head = (text: string, color: string, top: number) => (
-    <Text style={{ ...T.caption1, fontWeight: '800', color, paddingTop: top, paddingBottom: 2 }}>{text}</Text>
-  );
+  const s: Scheme = colorScheme === 'dark' ? 'dark' : 'light';
+  const p = THEME[s];
+  const R = ROLES[s];
+  // reminders come sorted by daysLeft (oldest overdue first)
+  const over = reminders.filter((r) => r.daysLeft < 0);
+  const next = reminders.filter((r) => r.daysLeft >= 0);
+  if (!over.length && !next.length) return null;
+  const moreNext = next.length - MAX_NEXT;
   return (
     <View style={{ gap: 10 }}>
-      <SectionHeader
-        title={t('home.reminders')}
-        icon={<Bell size={13} color={p.mutedForeground} />}
-        actionLabel={t('home.seeAllShort')}
-        onAction={openAll}
-      />
-      <View
-        className="shadow-sm shadow-black/5"
-        style={{ backgroundColor: p.card, borderRadius: 20, paddingHorizontal: 16, paddingBottom: 4, borderCurve: 'continuous' } as object}
-      >
-        {over.length ? head(`⚠ ${t('home.reminderOverdue')} · ${overAll}`, dark ? CHIP.dark.over[0] : CHIP.light.over[0], 12) : null}
-        {over.map((r, i) => <Row key={r.id} item={r} dark={dark} last={i === over.length - 1 && !next.length} />)}
-        {next.length ? head(`📅 ${t('home.reminderUpcoming')} · ${nextAll}`, p.mutedForeground, over.length ? 14 : 12) : null}
-        {next.map((r, i) => <Row key={r.id} item={r} dark={dark} last={i === next.length - 1} />)}
-        {reminders.length > MAX_ROWS ? (
-          <Pressable onPress={openAll} accessibilityRole="button" style={{ paddingVertical: 12, alignItems: 'center', borderTopWidth: 1, borderTopColor: p.muted }}>
-            <Text style={{ ...T.caption1, fontWeight: '700', color: dark ? '#FBBF24' : '#B45309' }}>
-              {t('home.moreRemindersSeeAll', { count: reminders.length - MAX_ROWS })}
-            </Text>
-          </Pressable>
-        ) : null}
-      </View>
+      {over.length ? (
+        <View style={{ backgroundColor: R.errorContainer, borderRadius: SHAPE.large, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 6 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Text style={{ ...TYPE.title, color: R.onErrorContainer }}>{`${t('home.reminderOverdue')} · ${over.length}`}</Text>
+            <Pressable
+              onPress={() => go(NOTICES_ROUTE)}
+              accessibilityRole="button"
+              accessibilityLabel={t('home.seeAllShort')}
+              hitSlop={touchSlop(24)}
+              style={{ paddingHorizontal: 6, paddingVertical: 2 }}
+            >
+              <Text style={{ ...TYPE.itemTitle, color: R.onErrorContainer }}>{t('home.seeAll')}</Text>
+            </Pressable>
+          </View>
+          {over.slice(0, MAX_OVER).map((r, i) => <OverRow key={r.id} item={r} s={s} first={i === 0} />)}
+          {over.length > MAX_OVER ? (
+            <Pressable onPress={() => go(NOTICES_ROUTE)} accessibilityRole="button" style={{ minHeight: MIN_TOUCH, justifyContent: 'center', borderTopWidth: 1, borderTopColor: `${R.onErrorContainer}22` }}>
+              <Text style={{ ...TYPE.label, color: R.onErrorContainer }}>{t('home.moreRemindersSeeAll', { count: over.length - MAX_OVER })}</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
+      {next.length ? (
+        <View style={{ backgroundColor: p.card, borderRadius: SHAPE.large, paddingHorizontal: 16 }}>
+          {next.slice(0, MAX_NEXT).map((r, i) => <NextRow key={r.id} item={r} s={s} first={i === 0} />)}
+          {moreNext > 0 ? (
+            <Pressable onPress={() => go(NOTICES_ROUTE)} accessibilityRole="button" style={{ minHeight: MIN_TOUCH, justifyContent: 'center', borderTopWidth: 1, borderTopColor: R.outlineVariant }}>
+              <Text style={{ ...TYPE.label, color: R.successText }}>{t('home.moreRemindersSeeAll', { count: moreNext })}</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
     </View>
   );
 });

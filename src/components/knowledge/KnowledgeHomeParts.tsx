@@ -2,7 +2,7 @@
  * ज्ञानकोष होम — new layout part 1 (owner, sample approved): "🕘 हाल में देखा" chips, "📂 विभाग" 2-column gradient tiles
  * (each module once, its count inside the tile — replaces the old count strip + फर्द card + category list) and "⭐ सहेजे गए".
  * Lists come from src/lib/knowledge/knowledgeVisits.ts (this phone only). THEME colours for text / cards; tiles = module colours,
- * deeper in dark mode. Gradients drawn by react-native-svg at the tile's measured size (Android "100%" Svg bug, see SummaryBento).
+ * deeper in dark mode. Gradients drawn by react-native-svg at the tile's measured size (Android "100%" Svg bug — CLAUDE.md "Gradient tiles").
  */
 import { memo, useState, type ComponentType, type ReactNode } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';

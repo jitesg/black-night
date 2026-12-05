@@ -16,10 +16,10 @@ import { useTranslation } from 'react-i18next';
 import {
   BookOpen, FileText,
   BookMarked, ShieldAlert, Scroll, Scale,
-  Clock,
-  CalendarDays, Zap,
+  CalendarDays, MapPin,
   ChevronRight,
 } from 'lucide-react-native';
+import { ROLES, TYPE, MIN_TOUCH, SHAPE, moduleColor, moduleTint, touchSlop, type ModuleKey, type Scheme } from '@/lib/designTokens';
 import { useWorkspace } from '@/context/WorkspaceContext';
 import {
   loadDashboardData, universalSearch, SEARCH_MAX_PER_MODULE,
@@ -34,7 +34,7 @@ import { warmKnowledgeSearch } from '@/lib/db/knowledgeRepo';
 import { perfMarkOnce, perfSet } from '@/lib/perfLog';
 import { SearchBar } from '@/components/SearchBar';
 import { HighlightText } from '@/components/HighlightText';
-import { SectionHeader, EmptyState, SkeletonList } from '@/components/ui/ds';
+import { EmptyState, SkeletonList } from '@/components/ui/ds';
 import { Pill } from '@/components/ui/ds/Pill';
 import { SummaryBento } from '@/components/home/SummaryBento';
 import { ProductivityCard } from '@/components/home/ProductivityCard';
@@ -51,15 +51,6 @@ const C_FIXED = {
   navy:      '#166534',
 } as const;
 
-const MC: Record<string, string> = {
-  Mukadma:          '#16A34A',
-  Nyayalay:         '#15803D',
-  'Prarthna Patra': '#16A34A',
-  GD:               '#D97706',
-  Nirodhatmak:      '#DC2626',
-  Halka:            '#0F766E',
-  Knowledge:        '#16A34A',
-};
 
 // Shadow is applied via Tailwind className="shadow-sm shadow-black/5" — no legacy shadow* props.
 
@@ -82,33 +73,41 @@ function usePalette() {
 }
 
 
-// ── QuickAction — icon + label tile ─────────────────────────────────────────
-function QuickAction({ label, icon: Icon, color, onPress }: {
-  label: string; icon: typeof FileText; color: string; onPress: () => void;
+// ── QuickAction — one tile of the "नया काम शुरू करें" grid (home v3, M3: no own card / shadow — the grid sits in one
+//    surfaceContainer region; 48dp module-tinted icon tile + label; a button with a spoken name) ───────────────────
+function QuickAction({ label, icon: Icon, mod, onPress }: {
+  label: string; icon: typeof FileText; mod: ModuleKey; onPress: () => void;
 }) {
-  const C = usePalette();
+  const { colorScheme } = useColorScheme();
+  const s: Scheme = colorScheme === 'dark' ? 'dark' : 'light';
   return (
     <Pressable
       onPress={onPress}
-      className="flex-1 items-center py-3 active:opacity-70"
-      style={{
-        backgroundColor: `${color}0F`,
-        borderRadius: 16,
-        borderCurve: 'continuous',
-        gap: 6,
-      } as object}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={{ width: '33.33%', alignItems: 'center', paddingVertical: 8, gap: 6, minHeight: MIN_TOUCH + 32 }}
     >
-      <View style={{
-        width: 36, height: 36, borderRadius: 10,
-        backgroundColor: `${color}20`,
-        alignItems: 'center', justifyContent: 'center',
-      }}>
-        <Icon size={18} color={color} />
+      <View style={{ width: 48, height: 48, borderRadius: SHAPE.large, backgroundColor: moduleTint(mod, s), alignItems: 'center', justifyContent: 'center' }}>
+        <Icon size={22} color={moduleColor(mod, s)} />
       </View>
-      <Text style={{ ...T.caption1, fontWeight: '600', color: C.text, textAlign: 'center', lineHeight: 15 }}>
-        {label}
-      </Text>
+      <Text numberOfLines={1} style={{ ...TYPE.label, fontSize: 13, color: THEME[s].foreground, textAlign: 'center' }}>{label}</Text>
     </Pressable>
+  );
+}
+
+/** Home section title (M3 Title role) — the old small grey emoji / icon headings are gone (home v3). */
+function HomeTitle({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
+  const { colorScheme } = useColorScheme();
+  const s: Scheme = colorScheme === 'dark' ? 'dark' : 'light';
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 24 }}>
+      <Text accessibilityRole="header" style={{ ...TYPE.title, color: THEME[s].foreground }}>{title}</Text>
+      {action && onAction ? (
+        <Pressable onPress={onAction} accessibilityRole="button" accessibilityLabel={action} hitSlop={touchSlop(24)} style={{ paddingHorizontal: 6, paddingVertical: 2 }}>
+          <Text style={{ ...TYPE.itemTitle, color: ROLES[s].successText }}>{action}</Text>
+        </Pressable>
+      ) : null}
+    </View>
   );
 }
 
@@ -121,10 +120,23 @@ function heroDate(d: Date, en: boolean): string {
   return `${HI_DAYS[d.getDay()]}, ${d.getDate()} ${HI_MONTHS[d.getMonth()]} ${d.getFullYear()}`;
 }
 
-// ── ContinueRow ──────────────────────────────────────────────────────────────
-function ContinueRow({ item }: { item: RecentActivity }) {
+/** "/(app)/mukadma/…" → 'fir' … (the "कार्य जारी रखें" rows carry only a route) */
+function routeModule(route: string): ModuleKey | null {
+  if (route.includes('/mukadma')) return 'fir';
+  if (route.includes('/nyayalay')) return 'court';
+  if (route.includes('/prarthna-patra')) return 'pp';
+  if (route.includes('/gd')) return 'gd';
+  if (route.includes('/nirodhatmak')) return 'nk';
+  if (route.includes('/halka')) return 'halka';
+  return null;
+}
+
+// ── ContinueRow (home v3: list row, 40dp tile, "subtitle · time ago" on one line, chevron; a button with a spoken name) ──
+function ContinueRow({ item, first }: { item: RecentActivity; first: boolean }) {
   const { t } = useTranslation();
-  const C = usePalette();
+  const { colorScheme } = useColorScheme();
+  const s: Scheme = colorScheme === 'dark' ? 'dark' : 'light';
+  const p = THEME[s];
   const timeAgo = useMemo(() => {
     const diff = Math.floor(Date.now() / 1000) - item.time;
     if (diff < 60) return t('home.justNow');
@@ -132,33 +144,32 @@ function ContinueRow({ item }: { item: RecentActivity }) {
     if (diff < 86400) return t('home.hoursAgo', { count: Math.floor(diff / 3600) });
     return t('home.daysAgo', { count: Math.floor(diff / 86400) });
   }, [item.time, t]);
+  // module colour from the design tokens (theme-aware, readable on its tile) — the route says which module
+  const mod = routeModule(item.route);
+  const color = mod ? moduleColor(mod, s) : item.color;
+  const tint = mod ? moduleTint(mod, s) : `${item.color}14`;
   return (
     <Pressable
       onPress={() => router.push(item.route as never)}
-      className="flex-row items-center gap-3 py-3 active:opacity-70"
-      style={{ borderBottomWidth: 1, borderBottomColor: C.divider }}
+      accessibilityRole="button"
+      accessibilityLabel={`${item.label}, ${item.subtitle}`}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH + 12, paddingVertical: 10,
+        borderTopWidth: first ? 0 : 1, borderTopColor: ROLES[s].outlineVariant }}
     >
       <View style={{
-        width: 36, height: 36, borderRadius: 10,
-        backgroundColor: `${item.color}15`,
+        width: 40, height: 40, borderRadius: SHAPE.medium,
+        backgroundColor: tint,
         alignItems: 'center', justifyContent: 'center',
       }}>
-        <Text style={{ fontSize: 11, fontWeight: '700', color: item.color }}>
+        <Text style={{ ...TYPE.label, color }}>
           {item.badge ?? item.label.slice(0, 2).toUpperCase()}
         </Text>
       </View>
-      <View style={{ flex: 1 }}>
-        <Text style={{ ...T.footnote, fontWeight: '600', color: C.text }} numberOfLines={1}>
-          {item.label}
-        </Text>
-        <Text style={{ ...T.caption1, color: C.textMuted, marginTop: 2 }} numberOfLines={1}>
-          {item.subtitle}
-        </Text>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={{ ...TYPE.itemTitle, color: p.foreground }} numberOfLines={1}>{item.label}</Text>
+        <Text style={{ ...TYPE.bodySmall, color: p.mutedForeground }} numberOfLines={1}>{`${item.subtitle} · ${timeAgo}`}</Text>
       </View>
-      <View style={{ alignItems: 'flex-end', gap: 2 }}>
-        <Text style={{ ...T.caption2, color: C.textMuted }}>{timeAgo}</Text>
-        <ChevronRight size={12} color={C.border} />
-      </View>
+      <ChevronRight size={16} color={p.mutedForeground} />
     </Pressable>
   );
 }
@@ -236,6 +247,8 @@ export default function HomeScreen() {
   const [searchModule, setSearchModule] = useState<string>('all');
   const [expandedModules, setExpandedModules] = useState<Set<string>>(new Set());
   const [drawerOpen, setDrawerOpen] = useState(false);
+  /** कार्य जारी रखें: 3 rows unless opened (home v3) */
+  const [continueOpen, setContinueOpen] = useState(false);
   // Bell badge = सूचनाएँ that need action (overdue / due soon / केस डायरी लंबित).
   const [noticeCount, setNoticeCount] = useState(0);
   useFocusEffect(useCallback(() => {
@@ -403,6 +416,67 @@ export default function HomeScreen() {
   const goRoute = (route: string) => router.push(route as never);
   const showSearch = searchQuery.length > 0;
 
+  // ── Home v3 parts (owner, Material Design 3 sample approved) — used by both layouts ──
+  const R = ROLES[scheme === 'dark' ? 'dark' : 'light'];
+  const heroTitle = workspace.officer_name
+    ? t('home.greetName', { greeting, name: workspace.officer_name })
+    : t('home.greetOfficer', { greeting });
+  const placeLine = workspace.police_station
+    ? `${workspace.police_station}${workspace.district ? `, ${workspace.district}` : ''}`
+    : '';
+  const quickItems: { label: string; icon: typeof FileText; mod: ModuleKey; route: string }[] = [
+    { label: t('home.newFir'), icon: FileText, mod: 'fir', route: '/(app)/mukadma/add-fir' },
+    { label: t('home.newGd'), icon: BookMarked, mod: 'gd', route: '/(app)/gd/add-gd' },
+    { label: t('home.courtWork'), icon: Scale, mod: 'court', route: '/(app)/nyayalay/add' },
+    { label: t('home.petition'), icon: Scroll, mod: 'pp', route: '/(app)/prarthna-patra/add' },
+    { label: t('home.bnss'), icon: ShieldAlert, mod: 'nk', route: '/(app)/nirodhatmak' },
+    { label: t('home.beatBook'), icon: BookOpen, mod: 'halka', route: '/(app)/halka' },
+  ];
+  // all 6 visible at once (was a sideways row that hid 2), one surfaceContainer region, no inner cards / shadows
+  const quickGrid = (
+    <View style={{ gap: 10 }}>
+      <HomeTitle title={t('home.startNew')} />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', backgroundColor: R.surfaceContainer, borderRadius: SHAPE.large, paddingVertical: 8 }}>
+        {quickItems.map((q) => (
+          <QuickAction key={q.route} label={q.label} icon={q.icon} mod={q.mod} onPress={() => router.push(q.route as never)} />
+        ))}
+      </View>
+    </View>
+  );
+  const productivity = (
+    <ProductivityCard
+      stats={data.prod}
+      pending={{ fir: today.activeCase, firTotal: data.mukadma?.total ?? 0, court: today.activeCourtDocs, pp: today.pendingPrarthnaPatra }}
+      go={goRoute}
+    />
+  );
+  const moreWork = (
+    <View style={{ gap: 10 }}>
+      <HomeTitle title={t('home.summary.title')} />
+      <SummaryBento
+        nkTotal={nirodhatmak?.total ?? 0}
+        reportsWeek={recentCounts.week}
+        reportsToday={recentCounts.today}
+        gdToday={today.todayGD}
+        go={goRoute}
+      />
+    </View>
+  );
+  // कार्य जारी रखें: 3 rows, "सब देखें" opens the rest here (up to 6, as before) — "कम दिखाएँ" folds it again
+  const shownActivity = recentActivity.slice(0, continueOpen ? 6 : 3);
+  const continueList = recentActivity.length > 0 ? (
+    <View style={{ gap: 10 }}>
+      <HomeTitle
+        title={t('home.continueWorking')}
+        action={recentActivity.length > 3 ? (continueOpen ? t('home.showLess') : t('home.seeAll')) : undefined}
+        onAction={() => setContinueOpen((o) => !o)}
+      />
+      <View style={{ backgroundColor: C.surface, borderRadius: SHAPE.large, paddingHorizontal: 16 }}>
+        {shownActivity.map((a, idx) => <ContinueRow key={`${a.id}-${idx}`} item={a} first={idx === 0} />)}
+      </View>
+    </View>
+  ) : null;
+
   return (
     <View className="flex-1 bg-background">
       <StatusBar style={statusBarStyle} backgroundColor={C.surface} />
@@ -505,174 +579,47 @@ export default function HomeScreen() {
           contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 20, paddingBottom: 60, gap: 24 }}
         >
 
-          {/* ── Hero Banner ─────────────────────────────────────── */}
+          {/* ── Hero (home v3, owner): primaryContainer + onPrimaryContainer (M3 — no big saturated area; text 9:1+), greeting =
+               Headline, date and थाना on their own lines with plain icons (decorative, hidden from TalkBack) ── */}
           <View
-            className="shadow-md shadow-black/20"
-            style={{
-              backgroundColor: C.action,
-              borderRadius: 20,
-              paddingHorizontal: 16,
-              paddingVertical: 14,
-              borderCurve: 'continuous',
-              gap: 4,
-            } as object}
+            accessible
+            accessibilityLabel={`${heroTitle}. ${todayFmt}${placeLine ? `. ${placeLine}` : ''}`}
+            style={{ backgroundColor: R.primaryContainer, borderRadius: SHAPE.large, paddingHorizontal: 16, paddingVertical: 14, gap: 2 }}
           >
-            {/* Greeting (owner, design C — the "सक्रिय जांच" box + "सभी देखें" are gone: the same count is the लंबित FIR tile below) */}
-            <Text style={{ fontSize: 19, fontWeight: '700', color: palette.primaryForeground, letterSpacing: -0.3, lineHeight: 26 }}>
-              {workspace.officer_name
-                ? t('home.greetName', { greeting, name: workspace.officer_name })
-                : t('home.greetOfficer', { greeting })}
-            </Text>
-            <Text style={{ fontSize: 12.5, fontWeight: '500', color: palette.primaryForeground, opacity: 0.95, lineHeight: 19 }}>
-              {`📅 ${todayFmt}`}
-              {workspace.police_station
-                ? `  ·  📍 ${workspace.police_station}${workspace.district ? `, ${workspace.district}` : ''}`
-                : ''}
-            </Text>
+            <Text style={{ ...TYPE.headline, color: R.onPrimaryContainer }}>{heroTitle}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <CalendarDays size={15} color={R.onPrimaryContainer} />
+              <Text style={{ ...TYPE.body, color: R.onPrimaryContainer }}>{todayFmt}</Text>
+            </View>
+            {placeLine ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <MapPin size={15} color={R.onPrimaryContainer} />
+                <Text style={{ ...TYPE.body, color: R.onPrimaryContainer }}>{placeLine}</Text>
+              </View>
+            ) : null}
           </View>
 
           {twoCol ? (
-            // ── Tablet (design B): left = मेरा काम + त्वरित कार्य, right = और काम + कार्य जारी रखें + स्मरणपत्र ──
+            // ── Tablet (design B): left = नया काम + मेरा काम, right = स्मरणपत्र + और काम + कार्य जारी रखें ──
             <View style={{ flexDirection: 'row', gap: 20, alignItems: 'flex-start' }}>
               <View style={{ flex: 1.15, minWidth: 0, gap: 24 }}>
-          {/* ── मेरी उत्पादकता — right under the hero card (owner); design P1: मुकदमा / न्यायालय / प्रार्थना पत्र, मिले vs निस्तारित ── */}
-          <ProductivityCard
-            stats={data.prod}
-            pending={{ fir: today.activeCase, firTotal: data.mukadma?.total ?? 0, court: today.activeCourtDocs, pp: today.pendingPrarthnaPatra }}
-            go={goRoute}
-          />
-
-          {/* ── Quick Actions ── */}
-          <View style={{ gap: 10 }}>
-            <SectionHeader title={t('home.quickActions')} icon={<Zap size={13} color={C.textMuted} />} />
-            {/* Primary module row — horizontal scroll */}
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ gap: 10, paddingRight: 4 }}>
-              {[
-                { label: t('home.newFir'),    icon: FileText,    color: MC.Mukadma,          route: '/(app)/mukadma/add-fir' },
-                { label: t('home.newGd'),     icon: BookMarked,  color: MC.GD,               route: '/(app)/gd/add-gd' },
-                { label: t('home.courtWork'), icon: Scale,       color: MC.Nyayalay,         route: '/(app)/nyayalay/add' },
-                { label: t('home.petition'),  icon: Scroll,      color: MC['Prarthna Patra'],route: '/(app)/prarthna-patra/add' },
-                { label: t('home.bnss'),      icon: ShieldAlert, color: MC.Nirodhatmak,      route: '/(app)/nirodhatmak' },
-                { label: t('home.beatBook'),  icon: BookOpen,    color: MC.Halka,            route: '/(app)/halka' },
-              ].map((item) => (
-                <View key={item.route} style={{ width: 76 }}>
-                  <QuickAction
-                    label={item.label}
-                    icon={item.icon}
-                    color={item.color}
-                    onPress={() => router.push(item.route as never)}
-                  />
-                </View>
-              ))}
-            </ScrollView>
-          </View>
-
+                {quickGrid}
+                {productivity}
               </View>
               <View style={{ flex: 1, minWidth: 0, gap: 24 }}>
-          {/* ── और काम (owner): निरोधात्मक / रिपोर्ट / आज की GD — मुकदमा, न्यायालय, प्रार्थना पत्र are in मेरा काम above ── */}
-          <View style={{ gap: 10 }}>
-            <SectionHeader title={t('home.summary.title')} icon={<CalendarDays size={13} color={C.textMuted} />} />
-            <SummaryBento
-              nkTotal={nirodhatmak?.total ?? 0}
-              reportsWeek={recentCounts.week}
-              reportsToday={recentCounts.today}
-              gdToday={today.todayGD}
-              go={goRoute}
-            />
-          </View>
-
-          {/* ── Continue Working ── */}
-          {recentActivity.length > 0 && (
-            <View style={{ gap: 10 }}>
-              <SectionHeader title={t('home.continueWorking')} icon={<Clock size={13} color={C.textMuted} />} />
-              <View
-                className="shadow-sm shadow-black/5"
-                style={{
-                  backgroundColor: C.surface, borderRadius: 20,
-                  paddingHorizontal: 16, borderCurve: 'continuous',
-                } as object}
-              >
-                {recentActivity.slice(0, 6).map((a, idx) => (
-                  <ContinueRow key={`${a.id}-${idx}`} item={a} />
-                ))}
-              </View>
-            </View>
-          )}
-
-          {/* ── Upcoming Reminders (owner: groups समय निकला / आने वाले — components/home/ReminderCard) ── */}
-          <ReminderCard reminders={reminders} />
-
+                <ReminderCard reminders={reminders} />
+                {moreWork}
+                {continueList}
               </View>
             </View>
           ) : (
             <>
-          {/* ── मेरी उत्पादकता — right under the hero card (owner); design P1: मुकदमा / न्यायालय / प्रार्थना पत्र, मिले vs निस्तारित ── */}
-          <ProductivityCard
-            stats={data.prod}
-            pending={{ fir: today.activeCase, firTotal: data.mukadma?.total ?? 0, court: today.activeCourtDocs, pp: today.pendingPrarthnaPatra }}
-            go={goRoute}
-          />
-
-          {/* ── और काम (owner): निरोधात्मक / रिपोर्ट / आज की GD — मुकदमा, न्यायालय, प्रार्थना पत्र are in मेरा काम above ── */}
-          <View style={{ gap: 10 }}>
-            <SectionHeader title={t('home.summary.title')} icon={<CalendarDays size={13} color={C.textMuted} />} />
-            <SummaryBento
-              nkTotal={nirodhatmak?.total ?? 0}
-              reportsWeek={recentCounts.week}
-              reportsToday={recentCounts.today}
-              gdToday={today.todayGD}
-              go={goRoute}
-            />
-          </View>
-
-          {/* ── Quick Actions ── */}
-          <View style={{ gap: 10 }}>
-            <SectionHeader title={t('home.quickActions')} icon={<Zap size={13} color={C.textMuted} />} />
-            {/* Primary module row — horizontal scroll */}
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ gap: 10, paddingRight: 4 }}>
-              {[
-                { label: t('home.newFir'),    icon: FileText,    color: MC.Mukadma,          route: '/(app)/mukadma/add-fir' },
-                { label: t('home.newGd'),     icon: BookMarked,  color: MC.GD,               route: '/(app)/gd/add-gd' },
-                { label: t('home.courtWork'), icon: Scale,       color: MC.Nyayalay,         route: '/(app)/nyayalay/add' },
-                { label: t('home.petition'),  icon: Scroll,      color: MC['Prarthna Patra'],route: '/(app)/prarthna-patra/add' },
-                { label: t('home.bnss'),      icon: ShieldAlert, color: MC.Nirodhatmak,      route: '/(app)/nirodhatmak' },
-                { label: t('home.beatBook'),  icon: BookOpen,    color: MC.Halka,            route: '/(app)/halka' },
-              ].map((item) => (
-                <View key={item.route} style={{ width: 76 }}>
-                  <QuickAction
-                    label={item.label}
-                    icon={item.icon}
-                    color={item.color}
-                    onPress={() => router.push(item.route as never)}
-                  />
-                </View>
-              ))}
-            </ScrollView>
-          </View>
-
-          {/* ── Continue Working ── */}
-          {recentActivity.length > 0 && (
-            <View style={{ gap: 10 }}>
-              <SectionHeader title={t('home.continueWorking')} icon={<Clock size={13} color={C.textMuted} />} />
-              <View
-                className="shadow-sm shadow-black/5"
-                style={{
-                  backgroundColor: C.surface, borderRadius: 20,
-                  paddingHorizontal: 16, borderCurve: 'continuous',
-                } as object}
-              >
-                {recentActivity.slice(0, 6).map((a, idx) => (
-                  <ContinueRow key={`${a.id}-${idx}`} item={a} />
-                ))}
-              </View>
-            </View>
-          )}
-
-          {/* ── Upcoming Reminders (owner: groups समय निकला / आने वाले — components/home/ReminderCard) ── */}
-          <ReminderCard reminders={reminders} />
-
+              {/* phone order (home v3): नया काम → स्मरणपत्र (समय निकला / आज / आने वाले) → मेरा काम → और काम → कार्य जारी रखें */}
+              {quickGrid}
+              <ReminderCard reminders={reminders} />
+              {productivity}
+              {moreWork}
+              {continueList}
             </>
           )}
 

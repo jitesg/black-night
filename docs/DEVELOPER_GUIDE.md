@@ -3,7 +3,8 @@
 A hand-over guide for a developer or company taking over this code base. It explains **what the app is, how the code is
 organised, how the main parts work, and how to change them safely**. For the full feature-by-feature history (owner's
 decisions, Android pitfalls already fixed, every format change) see `CLAUDE.md` at the repo root — it is the detailed log;
-this file is the map.
+this file is the map. How screens should LOOK (colours, text sizes, spacing, components, do / don't — Material Design 3 with the
+app's own colours) is in `docs/DESIGN.md`; tokens in `src/lib/designTokens.ts`.
 
 ---
 
