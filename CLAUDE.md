@@ -13,6 +13,8 @@ detailed working log. Keep the guide up to date when the architecture changes.
 - **Do NOT build an APK on your own.** Fix bugs, commit, push, then ASK
   "APK बनाऊँ?". Build only after a yes.
 - Work on branch `claude/app-apk-build-upbmwa`.
+- Samples (owner: "सैंपल भी भेजा करो"): every sample / design preview is SENT as a file (SendUserFile, HTML in the scratchpad) — not only
+  described in the reply.
 - Owner's standing prompt (act like this EVERY time) — expert full-stack developer + UI/UX front-end designer for this Android app:
   1. Strict scope: change only the code / logic / UI the owner asked for; never rename existing variables or rework working logic or
      structure without the owner's permission.
