@@ -820,6 +820,12 @@
     },
     "karyvahiDetail": {
       "subtitle": "कार्यवाही विवरण",
+      "subtitleFir": "कार्यवाही विवरण · मु0अ0सं0 {{no}}",
+      "factTimes": "कितनी बार",
+      "factTimesValue": "{{count}} बार",
+      "factLast": "अंतिम",
+      "factDiary": "केस डायरी {{n}}",
+      "execHistoryTitle": "निष्पादन इतिहास",
       "delete": "हटाएं",
       "completed": "पूर्ण · {{count}} निष्पादन",
       "completed_other": "पूर्ण · {{count}} निष्पादन",
@@ -852,6 +858,10 @@
       },
       "evidence": {
         "title": "साक्ष्य",
+        "addPhoto": "फ़ोटो जोड़ें",
+        "photo": "फ़ोटो",
+        "captionTitle": "फ़ोटो का नाम",
+        "save": "सहेजें",
         "attach": "गैलरी",
         "camera": "कैमरा",
         "empty": "अभी तक कोई साक्ष्य संलग्न नहीं। फ़ोटो जोड़ने के लिए कैमरा या गैलरी दबाएं।",

@@ -820,6 +820,12 @@
     },
     "karyvahiDetail": {
       "subtitle": "Karyvahi Detail",
+      "subtitleFir": "Karyvahi detail · FIR {{no}}",
+      "factTimes": "Times done",
+      "factTimesValue": "{{count}}×",
+      "factLast": "Last",
+      "factDiary": "Case diary {{n}}",
+      "execHistoryTitle": "Execution history",
       "delete": "Delete",
       "completed": "Completed · {{count}} execution",
       "completed_other": "Completed · {{count}} executions",
@@ -852,6 +858,10 @@
       },
       "evidence": {
         "title": "Evidence",
+        "addPhoto": "Add photo",
+        "photo": "Photo",
+        "captionTitle": "Photo caption",
+        "save": "Save",
         "attach": "Gallery",
         "camera": "Camera",
         "empty": "No evidence attached yet. Tap Camera or Gallery to add photos.",

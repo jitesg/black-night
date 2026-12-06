@@ -220,6 +220,12 @@ detailed working log. Keep the guide up to date when the architecture changes.
   checklist strip 40 dp radius 10. PrioritySection head = plain ring 30 + label 16 / 600 + n/m (no grey strip, 44 dp). Toolbar: progress 13 / 600,
   🔍 44 dp box (open search box 44 dp), filter chips 36 dp radius 8 (chosen primaryContainer + "✓ "). Segment switch got an outlineVariant border.
   Logic / status rules / filters unchanged.
+- M3 चरण 5 ख — कार्यवाही विवरण (owner, design A of 2 samples; `karyvahi-detail.tsx`): header subtitle "कार्यवाही विवरण · मु0अ0सं0 …"
+  (fir.karyvahiDetail.subtitleFir), 🗑 = HeaderIconBtn (user-added only); hero card = priority kicker (dot + अनिवार्य / सशर्त / अनुशंसित in the tab's
+  colours) + chip "✓ पूर्ण" / warning "विचाराधीन", title 20 / 700, "क्या करना है", ≤ 2 fact boxes कितनी बार n बार · अंतिम केस डायरी NN (from
+  completed_by_diary_id), n× warning (warningContainer), ⓘ note; साक्ष्य = 3-column grid (measured width) of tiles (caption strip, ✕ delete) + dashed fir
+  "+ फ़ोटो" tile → appAlert कैमरा / गैलरी (same two handlers); tap a tile → AppSheet "फ़ोटो का नाम" (caption box + सहेजें); जानकारी = one card per
+  knowledge section (15 / 600 + 14 body); निष्पादन इतिहास = one list surface (fir-tint number circle, template chip). NAVY #6366F1 gone (MODULE_COLORS.fir).
 - Home bell → `(app)/notifications.tsx` (सूचनाएँ): cards `components/notifications/NoticeItem.tsx` (icon tile, title + time, body, extras: progress / meta / action from the card) built live from `src/lib/noticeCards.ts` (pure; केस डायरी लंबित,
   न्यायालय/प्रार्थना पत्र overdue or due in 3 days, reminders due today/missed; tests `scripts/test_notice_cards.ts`),
   data via `src/lib/db/noticeRepo.ts`; bell badge = `noticeBadgeCount`.
