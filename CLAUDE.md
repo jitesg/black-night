@@ -1150,7 +1150,10 @@ detailed working log. Keep the guide up to date when the architecture changes.
   Step 2: मु0अ0सं0 / धारा boxes (format keys whose default is @FIR.fir_number / @FIR.section, 34 + 30 in the seed) → `FormatCaseInput` in
   input.tsx + `components/common/CaseSuggest.tsx`: typing lists cases (`searchCases`: मुकदमे fir_number / section, then न्यायालय fir_number+year /
   apradh_sankhya / applicable_sections; SQL loose → every typed word re-checked in JS; one hit per मु0अ0सं0 + धारा; a box already holding that
-  case shows none); a tap fills BOTH boxes (partner key found via allKeys, `KeyDefForRender.default_value`), nothing else.
+  case shows none); a tap fills BOTH boxes (partner key found via allKeys, `KeyDefForRender.default_value`), nothing else
+  — except a मुकदमा-module hit (owner's bug: "मुकदमा दर्ज की तारीख नहीं भरती"): CaseHit.firId → FormatCaseInput calls FirPeopleContext.onPickFir(getFIRById)
+  = the screen's `pickFir` (applyPickedFir on the LATEST values via setValues(prev => …)) → दर्ज / घटना तारीख, रो0आम रपट नं0 / समय … fill the untouched
+  boxes too (35(3) / 179 FirDate, स्टेटस रिपोर्ट FirDate / IncDate). न्यायालय कागज़ hits = only the two boxes. Not when the form already has a मुकदमा (firId param).
 - न्यायालय के नाम — सुझाव (owner, sample approved; तरीका ख): `src/lib/courtNames.ts` (pure; tests `scripts/test_court_names.ts`) = owner's 24
   courts `COURT_NAMES` + `matchCourtNames` (every typed word, English too: cjm → CJM / ACJM / Special CJM; own names first; max 6) + `addCustomCourt`
   (max 30, list names / < 4 letters skipped); own names on the phone `src/lib/courtNameStore.ts` (localStorage `investsuite:court_names_custom`,
