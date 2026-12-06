@@ -202,7 +202,7 @@ detailed working log. Keep the guide up to date when the architecture changes.
   the places of this मुकदमा's other diaries, newest first, max 6, already added left out); क्र. in the header subtitle; header save → FormSaveBar.
   Save / checks / navigation unchanged.
 - M3 चरण 5 ख — डायरी देखें (owner, design B "पर्चा" of 3 samples; `view-case-diary.tsx`): header "केस डायरी क्र. NN" (fir.viewCaseDiary.titleNo) +
-  "मु0अ0सं0 …" (firSubtitle); FirBasisCard, then ONE paper card `ParchaPaper` = the diary's पर्चा paragraphs from `loadParchaParas(firId, diaryId)` (same
+  "मु0अ0सं0 …" (firSubtitle); NO FirBasisCard (owner removed it), only ONE paper card `ParchaPaper` = the diary's पर्चा paragraphs from `loadParchaParas(firId, diaryId)` (same
   text as Word / A4: yellow-highlight bold पर्चा line, red bold entry names, blank lines, gap between entries) — the old summary card + per-entry
   timeline cards (KaryvahiEntryCard / NarrativeEntryCard, NAVY #6366F1) are gone; no entries → the old empty note. The 34 dp button row under the
   header → bottom bar of 48 dp buttons जानकारी · प्रविष्टियाँ (filled fir purple) · A4 · Word (barInfo / barEntries; Word only with entries; same handlers).

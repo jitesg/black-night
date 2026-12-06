@@ -18,7 +18,6 @@ import {
   type CaseDiary,
 } from '@/lib/db/caseDiaryRepo';
 import { getFIRById, type FIR } from '@/lib/db/firRepo';
-import { FirBasisCard } from '@/components/caseDiary/FirBasisCard';
 import { CaseDiaryA4Preview } from '@/components/caseDiary/CaseDiaryA4Preview';
 import { parchaHtml, type ParchaPara } from '@/lib/caseDiaryParcha';
 import { useColorScheme } from 'nativewind';
@@ -39,7 +38,7 @@ function ParchaPaper({ paras, dark }: { paras: ParchaPara[]; dark: boolean }) {
   return (
     <View
       className="bg-card border border-border"
-      style={{ borderRadius: 12, padding: 14, marginTop: 12, borderCurve: 'continuous' }}
+      style={{ borderRadius: 12, padding: 14, borderCurve: 'continuous' }}
     >
       {paras.map((p, i) => ('blank' in p
         ? <View key={i} style={{ height: LINE }} />
@@ -182,11 +181,9 @@ export default function ViewCaseDiaryScreen() {
         showsVerticalScrollIndicator={false}
         contentInsetAdjustmentBehavior="automatic"
       >
-        <FirBasisCard fir={fir} />
-
         {/* Export error banner */}
         {exportError ? (
-          <View className="rounded-xl px-4 py-3 mt-3 flex-row items-center gap-2" style={{ backgroundColor: R.errorContainer }}>
+          <View className="rounded-xl px-4 py-3 mb-3 flex-row items-center gap-2" style={{ backgroundColor: R.errorContainer }}>
             <Text className="text-sm text-destructive flex-1">{exportError}</Text>
             <Pressable onPress={() => setExportError('')} className="p-1 active:opacity-60" accessibilityRole="button" accessibilityLabel="✕">
               <Text className="text-xs text-muted-foreground">✕</Text>
