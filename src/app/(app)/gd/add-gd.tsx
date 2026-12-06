@@ -4,7 +4,7 @@ import { logger } from '@/lib/logger';
 import { BackHandler, KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
-import { Calendar, ChevronDown, Save, AlertCircle } from 'lucide-react-native';
+import { Calendar, ChevronDown, AlertCircle } from 'lucide-react-native';
 import { DatePickerModal, dateStrToObj } from '@/components/common/DatePickerModal';
 import {
   createGdEntry, updateGdEntry, getGdById, getOpenRawangis, GD_TYPES, type GdType,
@@ -22,10 +22,14 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction,
 } from '@/components/ui/alert-dialog';
 import { AppHeader } from '@/components/ui/ds/AppHeader';
+import { FormSection, FormSaveBar } from '@/components/common/FormParts';
+import { MODULE_COLORS } from '@/lib/designTokens';
 import { AddFromFormatCard } from '@/components/ui/ds/AddFromFormatCard';
 import { isoToDmy as fmtDate } from '@/lib/dateDisplay';
 
 const GD_COLOR = '#D97706';
+/** M3 चरण 4 ख: number circle of the form cards = GD module colour */
+const ACCENT = MODULE_COLORS.gd.light;
 
 const TYPE_COLORS: Record<string, string> = {
   'रवानगी': '#6366F1',
@@ -470,12 +474,6 @@ export default function AddGdScreen() {
       <AppHeader
         title={isEdit ? t('gd.form.editTitle') : t('gd.form.newTitle')}
         onBack={handleBack}
-        rightActions={
-          <Pressable onPress={handleSave} disabled={saving} className="flex-row items-center gap-1.5 px-4 py-2 rounded-xl active:opacity-70" style={{ backgroundColor: GD_COLOR, borderCurve: 'continuous' }}>
-            <Save size={15} color="#fff" />
-            <Text className="text-sm font-bold text-white">{saving ? t('common.saving') : t('common.save')}</Text>
-          </Pressable>
-        }
       />
       <KeyboardAvoidingView
         behavior={process.env.EXPO_OS === 'ios' ? 'padding' : process.env.EXPO_OS === 'web' ? undefined : 'height'}
@@ -484,20 +482,22 @@ export default function AddGdScreen() {
       >
 
         <ScrollView
-          contentContainerClassName="px-6 py-5 gap-5 pb-16"
+          contentContainerClassName="px-4 pb-6"
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
 
-          {/* ── Preparation Date ─────────────────────────────────── */}
+          {/* ── 1 GD की जानकारी: तारीख, TA/DA, प्रकार, रपट नं0, बाहर की रवानगी (M3 चरण 4 ख numbered card) ── */}
+          <FormSection no={1} title="GD की जानकारी" accent={ACCENT}>
+          <View className="gap-4">
           <View className="gap-1.5">
-            <Text className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+            <Text className="text-[13px] font-semibold text-foreground">
               {t('gd.form.prepDate')} <Text className="text-destructive">*</Text>
             </Text>
             <Pressable
               onPress={() => setShowDatePicker(true)}
               className="flex-row items-center gap-3 border border-border rounded-xl px-4 py-3 bg-card active:opacity-70"
-              style={{ borderCurve: 'continuous' }}
+              style={{ borderCurve: 'continuous', minHeight: 48 }}
             >
               <Calendar size={16} color={GD_COLOR} />
               <Text className="flex-1 text-base text-foreground">
@@ -540,7 +540,7 @@ export default function AddGdScreen() {
 
           {/* ── GD Type ──────────────────────────────────────────── */}
           <View className="gap-1.5">
-            <Text className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+            <Text className="text-[13px] font-semibold text-foreground">
               {t('gd.form.gdType')} <Text className="text-destructive">*</Text>
             </Text>
             <Pressable
@@ -594,7 +594,7 @@ export default function AddGdScreen() {
 
           {/* ── रपट नं0 (owner, optional) ── */}
           <View className="gap-1.5">
-            <Text className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">रपट नं0 (वैकल्पिक)</Text>
+            <Text className="text-[13px] font-semibold text-foreground">रपट नं0 (वैकल्पिक)</Text>
             <TextInput
               value={rapatNo}
               onChangeText={(v) => { setRapatNo(v.replace(/[^0-9]/g, '').slice(0, 6)); isDirty.current = true; }}
@@ -632,8 +632,12 @@ export default function AddGdScreen() {
               </Pressable>
             );
           })() : null}
+          </View>
+          </FormSection>
 
-          {/* ── Add From Format ──────────────────────────────────── */}
+          {/* ── 2 विवरण: प्रारूप से जोड़ें + editor ── */}
+          <FormSection no={2} title={t('gd.form.vivranLabel')} accent={ACCENT}>
+          <View className="gap-4">
           <AddFromFormatCard
             title={t('gd.form.addFromFormat')}
             subtitle={t('gd.form.addFromFormatHint')}
@@ -643,7 +647,7 @@ export default function AddGdScreen() {
 
           {/* ── Vivran Editor ────────────────────────────────────── */}
           <View className="gap-1.5">
-            <Text className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+            <Text className="text-[13px] font-semibold text-foreground">
               {t('gd.form.vivranLabel')} <Text className="text-destructive">*</Text>
             </Text>
             <DocumentEditor
@@ -655,28 +659,20 @@ export default function AddGdScreen() {
               blankFill
             />
           </View>
+          </View>
+          </FormSection>
 
           {/* ── Error ────────────────────────────────────────────── */}
           {error.length > 0 && (
-            <View className="flex-row items-center gap-2 bg-destructive/10 rounded-xl px-4 py-3">
+            <View className="flex-row items-center gap-2 bg-destructive/10 rounded-xl px-4 py-3 mt-3">
               <AlertCircle size={14} color="#DC2626" />
               <Text className="text-sm text-destructive flex-1">{error}</Text>
             </View>
           )}
 
-          {/* ── Save Button ──────────────────────────────────────── */}
-          <Pressable
-            onPress={handleSave}
-            disabled={saving}
-            className="rounded-xl py-4 items-center justify-center active:opacity-80 mt-2"
-            style={{ backgroundColor: GD_COLOR, borderCurve: 'continuous' }}
-          >
-            <Text className="text-base font-bold text-white">
-              {saving ? t('common.saving') : isEdit ? t('gd.form.updateBtn') : t('gd.form.saveBtn')}
-            </Text>
-          </Pressable>
-
         </ScrollView>
+        {/* M3 चरण 4 ख: ONE save button, fixed at the bottom (was in the header AND at the end of the page) */}
+        <FormSaveBar label={saving ? t('common.saving') : `✓ ${isEdit ? t('gd.form.updateBtn') : t('gd.form.saveBtn')}`} onPress={handleSave} disabled={saving} />
       </KeyboardAvoidingView>
 
       {/* ── Unsaved Changes Dialog ───────────────────────────────────────── */}

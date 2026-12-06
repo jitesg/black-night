@@ -179,7 +179,16 @@ detailed working log. Keep the guide up to date when the architecture changes.
   report button (NBW / सम्मन / मृत्यु आख्या / अन्य) in the bar (outline once निस्तारित), report card stays; HC / जमानत workflows unchanged. GD detail:
   hero (type · रपट, date-time once, TA/DA / प्रारूप chips), विवरण 15 / 27, बनाई · बदली line, bar संपादित (gd colour) / कॉपी / साझा / 🗑 (was a row under
   the header). मुकदमा विवरण tab (still the edit form): hero on top (मु0अ0सं0 · अपराध, status, सूचना / घटना date, वादी), field labels 13 / 600 (were
-  uppercase 12), save button in the bar (fir colour; hidden while the keyboard is up). Next: चरण 4 ख (add forms).
+  uppercase 12), save button in the bar (fir colour; hidden while the keyboard is up).
+- M3 चरण 4 ख — add / edit forms (owner, sample approved with चरण 4): shared `components/common/FormParts.tsx` — `FormSection` (numbered card like
+  formats/fill FillSection: circle in MODULE_COLORS.<m>.light, title 16 / 700, outlineVariant border, radius 16), `FormLabel` (13 / 600 foreground),
+  `FormSaveBar` (full-width THEME primary "✓ सहेजें" 48 dp under the ScrollView, hidden while the keyboard is up — `useKeyboardUp`). The small save
+  button in the header corner is GONE on all five: प्रार्थना पत्र add (1 प्रकार और तिथियाँ · 2 आवेदक · 3 विवरण · 4 विपक्षी, संलग्न कागज़ below),
+  मुकदमा add-fir (its 6 old SectionHeader parts = 6 cards; field labels 13 / 600, not uppercase), न्यायालय add (cards numbered at render by `nx()` —
+  1 प्रकार (+ HC जमानत / रिट, रिट प्रकार, अन्य दस्तावेज़ का नाम), कोर्ट का विवरण, अभियुक्त / व्यक्ति, अपीलकर्ता, Checklist, FIR विवरण (FirSection `no`), विवरण,
+  last "अंतिम तिथि व संलग्न कागज़"; Picker `dialogTitle` when its label is empty), GD add-gd (1 GD की जानकारी · 2 विवरण; also the old save at the page
+  end removed — one save), निरोधात्मक add-proceeding (1 कार्यवाही दिनांक · 2 विवरण; .doc ⬇ stays in the header). Picker / date boxes minHeight 48.
+  Logic, fields and validation unchanged. Next: हल्का forms (only when the owner asks).
 - Home bell → `(app)/notifications.tsx` (सूचनाएँ): cards `components/notifications/NoticeItem.tsx` (icon tile, title + time, body, extras: progress / meta / action from the card) built live from `src/lib/noticeCards.ts` (pure; केस डायरी लंबित,
   न्यायालय/प्रार्थना पत्र overdue or due in 3 days, reminders due today/missed; tests `scripts/test_notice_cards.ts`),
   data via `src/lib/db/noticeRepo.ts`; bell badge = `noticeBadgeCount`.

@@ -26,6 +26,8 @@ import {
   type PetitionType,
 } from '@/lib/db/prarthnaPatraRepo';
 import { AppHeader } from '@/components/ui/ds/AppHeader';
+import { FormSection, FormLabel, FormSaveBar } from '@/components/common/FormParts';
+import { MODULE_COLORS } from '@/lib/designTokens';
 import { useWorkspace } from '@/context/WorkspaceContext';
 
 // ── Constants ─────────────────────────────────────────────────────────────────
@@ -48,27 +50,10 @@ function rowsToGroup(rows: Array<Parameters<typeof cardFromPPRow>[0]>): string {
 
 // ── UI atoms ───────────────────────────────────────────────────────────────────
 
-function useMuted(): string {
-  const { colorScheme } = useColorScheme();
-  return (colorScheme === 'dark' ? THEME.dark : THEME.light).mutedForeground;
-}
-
 /** owner: less empty space — smaller gap above a heading (none for the first one) */
-function Section({ title, first }: { title: string; first?: boolean }) {
-  const muted = useMuted();
-  return (
-    <Text style={{
-      ...T.micro, letterSpacing: 1.2, textTransform: 'uppercase',
-      color: muted, marginTop: first ? T.space.sm : T.space.md, marginBottom: T.space.xs + 2,
-    }}>
-      {title}
-    </Text>
-  );
-}
-
+/** M3 चरण 4 ख: field names 13 / 600 (shared FormLabel); the sections are numbered FormSection cards. */
 function FieldLabel({ label }: { label: string }) {
-  const muted = useMuted();
-  return <Text style={{ ...T.caption1, color: muted, fontWeight: T.weight.medium, marginBottom: T.space.xs }}>{label}</Text>;
+  return <FormLabel label={label} />;
 }
 
 import { Input } from '@/components/ui/input';
@@ -119,7 +104,7 @@ function TypePicker({
         onPress={() => setOpen(true)}
         style={{
           borderWidth: 1, borderColor: error ? '#DC2626' : BORDER,
-          borderRadius: 10, paddingHorizontal: T.space.md - 4, paddingVertical: T.space.sm + 2,
+          borderRadius: 12, paddingHorizontal: T.space.md - 4, minHeight: T.minTouchTarget,
           flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
           backgroundColor: SURFACE,
         }}
@@ -160,6 +145,9 @@ function TypePicker({
     </>
   );
 }
+
+/** number circle colour = प्रार्थना पत्र module colour (white number readable in both themes) */
+const ACCENT = MODULE_COLORS.pp.light;
 
 // ── Main Screen ───────────────────────────────────────────────────────────────
 
@@ -336,25 +324,10 @@ export default function AddPrarthnaPatraScreen() {
           title={isEdit ? t('prarthnaPatra.form.editTitle') : t('prarthnaPatra.form.addTitle')}
           subtitle={t('prarthnaPatra.form.subtitle')}
           onBack={handleBack}
-          rightActions={
-            <Pressable
-              onPress={handleSave}
-              disabled={saving}
-              style={{
-                backgroundColor: '#1E3A5F', borderRadius: 10,
-                paddingHorizontal: T.space.md - 2, paddingVertical: T.space.xs + 3,
-                opacity: saving ? 0.6 : 1,
-              }}
-            >
-              <Text style={{ ...T.footnote, fontWeight: T.weight.bold, color: '#fff' }}>
-                {saving ? t('common.saving') : t('common.save')}
-              </Text>
-            </Pressable>
-          }
         />
 
         <ScrollView
-          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 40, paddingTop: 4 }}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24, paddingTop: 2 }}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
@@ -362,11 +335,10 @@ export default function AddPrarthnaPatraScreen() {
             <Text style={{ ...T.footnote, color: '#DC2626', marginTop: T.space.sm }}>{errors.general}</Text>
           ) : null}
 
-          {/* ── Petition Type ── */}
-          <Section title={t('prarthnaPatra.form.sectionPetitionType')} first />
+          {/* ── 1 प्रकार और तिथियाँ: type, जांचकर्ता (settings' अधिकारी का नाम by default), dates ── */}
+          <FormSection no={1} title="प्रकार और तिथियाँ" accent={ACCENT}>
+          <FieldLabel label={t('prarthnaPatra.form.sectionPetitionType')} />
           <TypePicker value={petitionType} onChange={handleTypeChange} error={errors.petitionType} />
-
-          {/* ── जांचकर्ता (owner: no separate "प्रार्थना पत्र विवरण" heading; settings' अधिकारी का नाम by default) ── */}
           <View style={{ height: T.space.md }} />
           <Field label="जांचकर्ता का नाम">
             <Input
@@ -399,9 +371,10 @@ export default function AddPrarthnaPatraScreen() {
               />
             </View>
           </View>
+          </FormSection>
 
-          {/* ── Complainants ── */}
-          <Section title={petitionType === 'बीट सूचना' ? t('prarthnaPatra.form.sectionComplainantSourceDetails') : t('prarthnaPatra.form.sectionComplainantDetails')} />
+          {/* ── 2 आवेदक ── */}
+          <FormSection no={2} accent={ACCENT} title={petitionType === 'बीट सूचना' ? t('prarthnaPatra.form.sectionComplainantSourceDetails') : t('prarthnaPatra.form.sectionComplainantDetails')}>
           {errors.complainant0 ? (
             <Text style={{ ...T.caption2, color: '#DC2626', marginBottom: 4 }}>{errors.complainant0}</Text>
           ) : null}
@@ -417,10 +390,11 @@ export default function AddPrarthnaPatraScreen() {
               addressOptional
             />
           </View>
+          </FormSection>
 
-          {/* ── Matter ── */}
-          <Section title={petitionType === 'NCR' ? t('prarthnaPatra.form.sectionComplaintDetails') : t('prarthnaPatra.form.sectionMatter')} />
-          <View style={{ marginBottom: T.space.xs }}>
+          {/* ── 3 विवरण ── */}
+          <FormSection no={3} accent={ACCENT} title={petitionType === 'NCR' ? t('prarthnaPatra.form.sectionComplaintDetails') : t('prarthnaPatra.form.sectionMatter')}>
+          <View>
             <DocumentEditor
               value={matter}
               onChangeText={(v) => {
@@ -436,10 +410,11 @@ export default function AddPrarthnaPatraScreen() {
             />
             {errors.matter ? <Text style={{ ...T.caption2, color: '#DC2626', marginTop: 3 }}>{errors.matter}</Text> : null}
           </View>
+          </FormSection>
 
-          {/* ── Accused ── */}
-          <Section title={t('prarthnaPatra.form.sectionAccusedDetails')} />
-          <View style={{ marginBottom: T.space.xs }}>
+          {/* ── 4 विपक्षी ── */}
+          <FormSection no={4} accent={ACCENT} title={t('prarthnaPatra.form.sectionAccusedDetails')}>
+          <View>
             <PersonGroupInput
               keyName="pp_vipakshi"
               value={accused}
@@ -448,6 +423,7 @@ export default function AddPrarthnaPatraScreen() {
               addressOptional
             />
           </View>
+          </FormSection>
 
           {/* ── संलग्न कागज़ (owner: at the very bottom, after विपक्षी) — edit: saved at once; new: kept until सहेजें ── */}
           <View style={{ marginTop: T.space.md, marginBottom: T.space.xs }}>
@@ -467,6 +443,8 @@ export default function AddPrarthnaPatraScreen() {
             </Text>
           </View>
         </ScrollView>
+        {/* M3 चरण 4 ख: the save button sits at the bottom (was a small "सहेजें" in the header corner) */}
+        <FormSaveBar label={saving ? t('common.saving') : `✓ ${t('common.save')}`} onPress={handleSave} disabled={saving} />
       </View>
 
       {/* Back protection dialog */}

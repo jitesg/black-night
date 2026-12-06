@@ -7,7 +7,7 @@ colours, text roles, touch size; tested in `scripts/test_design_tokens.ts`).
 
 > Status: चरण 0 (this file + tokens) and चरण 1 (home screen v3) are done; चरण 2 done for sheets (AppSheet), dialogs (appAlert),
 > formats/fill, the header (64 dp, title 20) and the मुकदमा / न्यायालय / प्रार्थना पत्र list cards; चरण 3 done for the GD, निरोधात्मक, हल्का
-> and ज्ञानकोष lists (no module tiles on list cards — owner); चरण 4 क done for the 4 detail screens (components/common/DetailParts.tsx). Other screens move to it step by step (owner's plan:
+> and ज्ञानकोष lists (no module tiles on list cards — owner); चरण 4 क done for the 4 detail screens (components/common/DetailParts.tsx). चरण 4 ख done for the 5 add forms (components/common/FormParts.tsx: numbered FormSection cards, 13 / 600 labels, bottom FormSaveBar). Other screens move to it step by step (owner's plan:
 > चरण 2 shared pieces — header, sheets, dialogs, format boxes, list rows; चरण 3 each module's list screen; चरण 4 detail / add screens).
 > Until a screen is moved, do not "half-move" it — change it only when that step is done, with a sample first.
 

@@ -30,6 +30,8 @@ import { FIRSectionAssistant, FIRSuggesterButton } from '@/components/law/FIRSec
 import { PersonGroupInput, initPersonGroup, parsePersonGroup, type PersonEntry } from '@/components/ui/PersonGroupInput';
 import { accusedCardHasData, firAccusedFromCard, type AccusedCard } from '@/lib/personCard';
 import { complainantToGroup, groupToComplainant } from '@/lib/firComplainant';
+import { FormSection, FormSaveBar } from '@/components/common/FormParts';
+import { MODULE_COLORS } from '@/lib/designTokens';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -39,7 +41,7 @@ function Field({ label, children, rightAction }: { label: string; children: Reac
   return (
     <View className="gap-1.5">
       <View className="flex-row items-center justify-between">
-        <Text className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{label}</Text>
+        <Text className="text-[13px] font-semibold text-foreground">{label}</Text>
         {rightAction}
       </View>
       {children}
@@ -96,13 +98,8 @@ function CollapsibleDocumentBox({
 
 // StyledInput removed — all fields use universal <Input>
 
-function SectionHeader({ title }: { title: string }) {
-  return (
-    <View className="py-3 border-b border-border mb-4">
-      <Text className="text-base font-bold text-foreground">{title}</Text>
-    </View>
-  );
-}
+/** M3 चरण 4 ख: sections = numbered FormSection cards; number circle in the मुकदमा module colour. */
+const ACCENT = MODULE_COLORS.fir.light;
 
 function SelectDropdown({
   label, value, options, placeholder, onSelect,
@@ -118,6 +115,7 @@ function SelectDropdown({
       <Pressable
         onPress={() => { if (options.length > 0) setOpen(!open); }}
         className="flex-row items-center justify-between bg-secondary rounded-xl px-4 py-3 active:opacity-70"
+        style={{ minHeight: 48 }}
       >
         <Text className={`text-sm ${value ? 'text-foreground' : 'text-muted-foreground'}`}>
           {value || displayPlaceholder}
@@ -174,6 +172,7 @@ function FlatCrimeTypeSelect({
       <Pressable
         onPress={() => { if (options.length > 0) setOpen((o) => !o); }}
         className="flex-row items-center justify-between bg-secondary rounded-xl px-4 py-3 active:opacity-70"
+        style={{ minHeight: 48 }}
       >
         <Text className={`text-sm ${selectedIds.length > 0 ? 'text-foreground' : 'text-muted-foreground'}`}>
           {selectedIds.length > 0
@@ -566,15 +565,10 @@ export default function AddFIRScreen() {
       <AppHeader
         title={t('fir.addFir.title')}
         onBack={handleBackPress}
-        rightActions={
-          <Pressable onPress={handleSave} disabled={saving} className="rounded-xl px-4 py-2 active:opacity-70" style={{ backgroundColor: '#6366F1' }}>
-            <Text className="text-white text-sm font-bold">{saving ? t('fir.addFir.saving') : t('fir.addFir.saveFIR')}</Text>
-          </Pressable>
-        }
       />
 
       <ScrollView
-        contentContainerClassName="px-6 py-6 gap-6 pb-20"
+        contentContainerClassName="px-4 pt-1 pb-6"
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
@@ -585,8 +579,7 @@ export default function AddFIRScreen() {
         ) : null}
 
         {/* Basic Info */}
-        <View>
-          <SectionHeader title={t('fir.addFir.sectionBasic')} />
+        <FormSection no={1} title={t('fir.addFir.sectionBasic')} accent={ACCENT}>
           <View className="gap-4">
             <Field label={t('fir.addFir.fieldFIRNumber')}>
               <Input value={firNumber} onChangeText={(v) => { isDirty.current = true; setFirNumber(v); }} placeholder={t('fir.addFir.firNumberPlaceholder')} />
@@ -622,11 +615,10 @@ export default function AddFIRScreen() {
               />
             </Field>
           </View>
-        </View>
+        </FormSection>
 
         {/* Complainant */}
-        <View>
-          <SectionHeader title={t('fir.addFir.sectionComplainant')} />
+        <FormSection no={2} title={t('fir.addFir.sectionComplainant')} accent={ACCENT}>
           <View className="gap-4">
             <PersonGroupInput
               single
@@ -639,11 +631,10 @@ export default function AddFIRScreen() {
               <Input type="mobile" value={cAltMobile} onChangeText={(v) => { isDirty.current = true; setCAltMobile(v); }} placeholder={t('fir.addFir.altMobilePlaceholder')} />
             </Field>
           </View>
-        </View>
+        </FormSection>
 
         {/* Incident */}
-        <View>
-          <SectionHeader title={t('fir.addFir.sectionIncident')} />
+        <FormSection no={3} title={t('fir.addFir.sectionIncident')} accent={ACCENT}>
           <View className="gap-4">
             <Field label={t('fir.addFir.fieldGhatnasthal')}>
               <Input type="multiline" value={ghatnasthal} onChangeText={(v) => { isDirty.current = true; setGhatnasthal(v); }}
@@ -696,11 +687,10 @@ export default function AddFIRScreen() {
               </View>
             </View>
           </View>
-        </View>
+        </FormSection>
 
         {/* Accused */}
-        <View>
-          <SectionHeader title={t('fir.addFir.sectionAccused')} />
+        <FormSection no={4} title={t('fir.addFir.sectionAccused')} accent={ACCENT}>
           <View className="flex-row gap-3 mb-4">
             {(['known', 'unknown'] as const).map((type) => (
               <Pressable
@@ -737,11 +727,10 @@ export default function AddFIRScreen() {
               <Input type="number" value={unknownCount} onChangeText={(v) => { isDirty.current = true; setUnknownCount(v); }} placeholder={t('fir.addFir.totalUnknownPlaceholder')} />
             </Field>
           )}
-        </View>
+        </FormSection>
 
         {/* Nakal Forms */}
-        <View>
-          <SectionHeader title={t('fir.addFir.sectionNakal')} />
+        <FormSection no={5} title={t('fir.addFir.sectionNakal')} accent={ACCENT}>
           <View className="gap-4">
             <Field label={t('fir.addFir.fieldNakalChick')}>
               <DocumentEditor
@@ -764,11 +753,10 @@ export default function AddFIRScreen() {
               />
             </Field>
           </View>
-        </View>
+        </FormSection>
 
         {/* मुकदमा सारांश */}
-        <View>
-          <SectionHeader title="मुकदमा सारांश" />
+        <FormSection no={6} title="मुकदमा सारांश" accent={ACCENT}>
           <Text className="text-xs text-muted-foreground mb-3 -mt-1">
             यही सारांश केस डायरी के हर पर्चा में &quot;मुकदमा साराशः-&quot; के बाद छपेगा।
           </Text>
@@ -778,8 +766,10 @@ export default function AddFIRScreen() {
             onChangeText={(v) => { isDirty.current = true; setMukadmaSaransh(v); }}
             placeholder="मुकदमे की संक्षिप्त कहानी / घटनाक्रम यहाँ लिखें…"
           />
-        </View>
+        </FormSection>
       </ScrollView>
+      {/* M3 चरण 4 ख: save at the bottom (was the small purple button in the header) */}
+      <FormSaveBar label={saving ? t('fir.addFir.saving') : `✓ ${t('fir.addFir.saveFIR')}`} onPress={handleSave} disabled={saving} />
 
     </KeyboardAvoidingView>
   );

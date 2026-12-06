@@ -18,7 +18,7 @@ import { BackHandler, KeyboardAvoidingView, Pressable, ScrollView, Text, View } 
 import { router, useLocalSearchParams } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
 import {
-  Calendar, ChevronDown, LayoutTemplate, Save, AlertCircle, FileDown,
+  Calendar, ChevronDown, LayoutTemplate, AlertCircle, FileDown,
 } from 'lucide-react-native';
 import {
   createNirodhatmakKaryvahi, updateNirodhatmakKaryvahi,
@@ -35,6 +35,8 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction,
 } from '@/components/ui/alert-dialog';
 import { AppHeader, HeaderIconBtn } from '@/components/ui/ds/AppHeader';
+import { FormSection, FormSaveBar } from '@/components/common/FormParts';
+import { MODULE_COLORS } from '@/lib/designTokens';
 import { exportKaryvahiDocx } from '@/lib/nirodhatmak/karyvahiDocx';
 import { AddFromFormatCard } from '@/components/ui/ds/AddFromFormatCard';
 import { cleanFormatTitle, NK_NO_FORMAT_TYPE } from '@/lib/nirodhatmak/nkCardMeta';
@@ -42,6 +44,8 @@ import { getFormatById } from '@/lib/db/predefinedFormatRepo';
 import { isoToDmy as fmtDate } from '@/lib/dateDisplay';
 
 const MODULE_COLOR = '#DC2626';
+/** M3 चरण 4 ख: number circle of the form cards = निरोधात्मक module colour */
+const ACCENT = MODULE_COLORS.nk.light;
 
 
 // ─── Helpers ──────────────────────────────────────────────────────────────
@@ -336,15 +340,6 @@ export default function AddProceedingScreen() {
               label="Word (.docx) में export करें"
             />
           ) : null}
-          <Pressable
-            onPress={handleSave}
-            disabled={saving}
-            className="flex-row items-center gap-1.5 px-4 py-2 rounded-xl active:opacity-70"
-            style={{ backgroundColor: '#6366F1', borderCurve: 'continuous', opacity: saving ? 0.6 : 1 }}
-          >
-            <Save size={15} color="#fff" />
-            <Text className="text-sm font-bold text-white">{saving ? t('common.saving') : t('common.save')}</Text>
-          </Pressable>
           </View>
         }
       />
@@ -354,19 +349,17 @@ export default function AddProceedingScreen() {
       >
 
         <ScrollView
-          contentContainerClassName="px-6 py-5 gap-5 pb-32"
+          contentContainerClassName="px-4 pb-6"
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          {/* ── Proceeding Date ───────────────────────────────── */}
+          {/* ── 1 कार्यवाही दिनांक (M3 चरण 4 ख numbered card) ── */}
+          <FormSection no={1} title={t('nirodhatmak.form.proceedingDate')} accent={ACCENT}>
           <View className="gap-1.5">
-            <Text className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              {t('nirodhatmak.form.proceedingDate')} <Text className="text-destructive">*</Text>
-            </Text>
             <Pressable
               onPress={() => setShowDatePicker(true)}
               className="flex-row items-center gap-3 border border-border rounded-xl px-4 py-3 bg-card active:opacity-70"
-              style={{ borderCurve: 'continuous' }}
+              style={{ borderCurve: 'continuous', minHeight: 48 }}
             >
               <Calendar size={16} color={MODULE_COLOR} />
               <Text className="flex-1 text-base text-foreground">
@@ -386,8 +379,11 @@ export default function AddProceedingScreen() {
               onClose={() => setShowDatePicker(false)}
             />
           </View>
+          </FormSection>
 
-          {/* ── Add From Format Button (above the editor) ──────────────────────── */}
+          {/* ── 2 विवरण: प्रारूप से जोड़ें + editor ── */}
+          <FormSection no={2} title={t('nirodhatmak.form.contentLabel')} accent={ACCENT}>
+          <View className="gap-4">
           <AddFromFormatCard
             title={t('nirodhatmak.form.addFromFormat')}
             onPress={handleAddFromFormat}
@@ -396,19 +392,17 @@ export default function AddProceedingScreen() {
 
           {/* ── Editor ────────────────────────────────────────── */}
           <View className="gap-1.5">
-            <View className="flex-row items-center justify-between">
-              <Text className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                {t('nirodhatmak.form.contentLabel')} <Text className="text-destructive">*</Text>
-              </Text>
-              {formatTitle && (
+            {/* the card title says "विवरण"; the chosen format's name stays as a small chip on the right */}
+            {formatTitle ? (
+            <View className="flex-row items-center justify-end">
                 <View className="flex-row items-center gap-1.5 bg-secondary rounded-full px-2.5 py-1">
                   <LayoutTemplate size={10} color={MODULE_COLOR} />
                   <Text textBreakStrategy="simple" className="text-xs text-muted-foreground" numberOfLines={1} style={{ maxWidth: 120 }}>
                     {formatTitle}
                   </Text>
                 </View>
-              )}
             </View>
+            ) : null}
             <DocumentEditor
               value={editorContent}
               onChangeText={(v) => { setEditorContent(v); setError(''); }}
@@ -418,10 +412,12 @@ export default function AddProceedingScreen() {
             />
             <FardCheckButton text={editorContent} title={formatTitle || proceedingType} className="mt-1" />
           </View>
+          </View>
+          </FormSection>
 
           {/* ── Error ─────────────────────────────────────────── */}
           {error ? (
-            <View className="bg-destructive/10 rounded-xl px-4 py-3">
+            <View className="bg-destructive/10 rounded-xl px-4 py-3 mt-3">
               <View className="flex-row items-center gap-2">
                 <AlertCircle size={14} color="#DC2626" />
                 <Text className="text-sm text-destructive flex-1">{error}</Text>
@@ -429,6 +425,8 @@ export default function AddProceedingScreen() {
             </View>
           ) : null}
         </ScrollView>
+        {/* M3 चरण 4 ख: save at the bottom (was the small purple button in the header) */}
+        <FormSaveBar label={saving ? t('common.saving') : `✓ ${t('common.save')}`} onPress={handleSave} disabled={saving} />
       </KeyboardAvoidingView>
 
       {/* ── Unsaved Changes Dialog ────────────────────────────── */}

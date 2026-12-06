@@ -7,7 +7,7 @@ import {
 import { DocumentEditor } from '@/components/common/DocumentEditor';
 import { FardCheckButton } from '@/components/fard/FardCheckButton';
 import { router, useLocalSearchParams } from 'expo-router';
-import { CheckSquare, ChevronDown, FileText, Plus, Scale, Square, Trash2 } from 'lucide-react-native';
+import { CheckSquare, ChevronDown, Plus, Square, Trash2 } from 'lucide-react-native';
 import { DateField as SharedDateField } from '@/components/common/DateField';
 import {
   AlertDialog,
@@ -26,21 +26,19 @@ import { CourtSuggest } from '@/components/common/CourtSuggest';
 import { PersonGroupInput, initPersonGroup, parsePersonGroup, type PersonEntry } from '@/components/ui/PersonGroupInput';
 import { cardFromCourtRow, courtRowFromCard, type CourtPersonRow } from '@/lib/personCard';
 import { rememberCourtName } from '@/lib/courtNameStore';
+import { FormSection, FormSaveBar } from '@/components/common/FormParts';
+import { MODULE_COLORS } from '@/lib/designTokens';
 
 // ── Shared form primitives ─────────────────────────────────────────────────
 
-function Section({ title }: { title: string }) {
-  return (
-    <Text className="text-xs font-semibold text-muted-foreground tracking-widest uppercase mt-6 mb-3">
-      {title}
-    </Text>
-  );
-}
+// M3 चरण 4 ख: every part of the form is a numbered FormSection card (number = न्यायालय module colour);
+// field names 13 / 600 in the foreground colour (were small grey).
+const ACCENT = MODULE_COLORS.court.light;
 
 function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
   return (
     <View className="mb-4">
-      <Text className="text-xs text-muted-foreground font-medium mb-1.5">{label}</Text>
+      {label ? <Text className="text-[13px] font-semibold text-foreground mb-1.5">{label}</Text> : null}
       {children}
       {error ? <Text className="text-xs text-destructive mt-1">{error}</Text> : null}
     </View>
@@ -64,9 +62,9 @@ function DatePickerField({
 // ── Dropdown picker (reusable) ─────────────────────────────────────────────
 
 function Picker<T extends string>({
-  label, value, options, optionLabels, onChange, error, placeholder,
+  label, dialogTitle, value, options, optionLabels, onChange, error, placeholder,
 }: {
-  label: string; value: T | null; options: T[];
+  label: string; dialogTitle?: string; value: T | null; options: T[];
   optionLabels?: Partial<Record<T, string>>;
   onChange: (v: T) => void; error?: string; placeholder?: string;
 }) {
@@ -77,7 +75,7 @@ function Picker<T extends string>({
       <Pressable
         onPress={() => setOpen(true)}
         className="border border-border rounded-xl px-3 py-3 flex-row items-center justify-between bg-card active:opacity-70"
-        style={{ borderCurve: 'continuous' }}
+        style={{ borderCurve: 'continuous', minHeight: 48 }}
       >
         {/* THEME colours (was #111827 — dark text on the dark card in dark mode) */}
         <Text className={`text-sm flex-1 ${value ? 'text-foreground' : 'text-muted-foreground'}`}>
@@ -89,7 +87,7 @@ function Picker<T extends string>({
       <AlertDialog open={open} onOpenChange={setOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{label}</AlertDialogTitle>
+            <AlertDialogTitle>{dialogTitle ?? label}</AlertDialogTitle>
           </AlertDialogHeader>
           {options.map((opt) => (
             <Pressable
@@ -113,8 +111,6 @@ function Picker<T extends string>({
 // ── Persons (accused / appellant) — the group person card (owner, like प्रार्थना पत्र) ────────────
 // Value = PersonGroupInput JSON; saved rows via personCard.ts courtRowFromCard (address = full address, rest in extra_json).
 const ACCUSED_WORD = 'अभियुक्त';
-/** न्यायालय module colour (⚖️ on the कोर्ट का विवरण card) */
-const COURT_BLUE = '#3B82F6'; // readable on the light and the dark card
 const APPELLANT_WORD = 'अपीलकर्ता';
 /** First card's name (the required one). */
 const firstName = (json: string) => (parsePersonGroup(json)[0]?.name ?? '').trim();
@@ -126,25 +122,22 @@ interface FirForm { number: string; year: string; ps: string; }
 function emptyFir(): FirForm { return { number: '', year: String(new Date().getFullYear()), ps: '' }; }
 
 function FirSection({
-  fir, onChange, errors, optional,
-}: { fir: FirForm; onChange: (f: FirForm) => void; errors?: Record<string, string>; optional?: boolean }) {
+  no, fir, onChange, errors, optional,
+}: { no: number; fir: FirForm; onChange: (f: FirForm) => void; errors?: Record<string, string>; optional?: boolean }) {
   const { t } = useTranslation();
   // one card like कोर्ट का विवरण (owner, design A); optional (अन्य) → "वैकल्पिक" chip and no * on any box
   const req = (label: string) => (optional ? label.replace(/\s*\*\s*$/, '') : label);
   return (
-    <View
-      className="bg-card border border-border rounded-2xl px-4 pt-3.5 pb-1 mt-6 mb-1 shadow-sm shadow-black/5"
-      style={{ borderCurve: 'continuous' }}
+    <FormSection
+      no={no}
+      title={t('nyayalay.form.sectionFirDetails')}
+      accent={ACCENT}
+      right={optional ? (
+        <View className="bg-muted rounded-full px-2 py-0.5">
+          <Text textBreakStrategy="simple" className="text-xs text-muted-foreground">वैकल्पिक</Text>
+        </View>
+      ) : undefined}
     >
-      <View className="flex-row items-center gap-2 mb-1">
-        <FileText size={16} color={COURT_BLUE} />
-        <Text className="text-[15px] font-bold text-foreground">{t('nyayalay.form.sectionFirDetails')}</Text>
-        {optional ? (
-          <View className="bg-muted rounded-full px-2 py-0.5">
-            <Text textBreakStrategy="simple" className="text-xs text-muted-foreground">वैकल्पिक</Text>
-          </View>
-        ) : null}
-      </View>
       <View className="flex-row gap-3">
         <View className="flex-1">
           <Field label={optional ? t('nyayalay.form.firNumber') : t('nyayalay.form.firNumberRequired')} error={errors?.fir_number}>
@@ -160,7 +153,7 @@ function FirSection({
       <Field label={req(t('nyayalay.form.policeStationRequired'))} error={errors?.fir_ps}>
         <Input value={fir.ps} onChangeText={(v) => onChange({ ...fir, ps: v })} placeholder={t('nyayalay.form.policeStationPlaceholder')} />
       </Field>
-    </View>
+    </FormSection>
   );
 }
 
@@ -177,8 +170,8 @@ const DEFAULT_CHECKLIST: ChecklistItem[] = [
 const MODULE_COLOR_FORM = '#1D4ED8';
 
 function ChecklistSection({
-  items, onChange,
-}: { items: ChecklistItem[]; onChange: (items: ChecklistItem[]) => void }) {
+  no, items, onChange,
+}: { no: number; items: ChecklistItem[]; onChange: (items: ChecklistItem[]) => void }) {
   const [newLabel, setNewLabel] = useState('');
   const [addOpen, setAddOpen] = useState(false);
 
@@ -198,8 +191,7 @@ function ChecklistSection({
   const pct = total ? Math.round((done / total) * 100) : 0;
 
   return (
-    <>
-      <Section title="Checklist" />
+    <FormSection no={no} title="Checklist" accent={ACCENT}>
 
       {/* Progress bar */}
       <View className="flex-row items-center justify-between mb-2">
@@ -273,7 +265,7 @@ function ChecklistSection({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </>
+    </FormSection>
   );
 }
 
@@ -538,6 +530,9 @@ export default function AddNyayalayScreen() {
   const showHCBail = showHC && subType === 'Bail';
   const showHCWrit = showHC && subType === 'Writ';
   const showAnya = docType === 'Anya';
+  // running number of the form's cards (the parts differ per कागज़ प्रकार)
+  let secNo = 0;
+  const nx = () => ++secNo;
 
   return (
     <KeyboardAvoidingView
@@ -550,15 +545,10 @@ export default function AddNyayalayScreen() {
           title={t('nyayalay.form.title')}
           subtitle={isEdit ? t('nyayalay.form.editTitle') : t('nyayalay.form.newTitle')}
           onBack={handleBack}
-          rightActions={
-            <Pressable onPress={handleSave} disabled={saving} className="bg-primary rounded-xl px-4 py-2 active:opacity-70" style={{ marginRight: 8 }}>
-              <Text className="text-sm font-semibold text-primary-foreground">{saving ? t('common.saving') : t('common.save')}</Text>
-            </Pressable>
-          }
         />
 
         <ScrollView
-          contentContainerClassName="px-5 pb-12"
+          contentContainerClassName="px-4 pb-6"
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
@@ -566,10 +556,11 @@ export default function AddNyayalayScreen() {
             <Text className="text-sm text-destructive mt-3">{errors.general}</Text>
           ) : null}
 
-          {/* ── Document Type — the box's own label (owner: the heading above + an empty label made a blank gap) ── */}
-          <View className="mt-4" />
+          {/* ── 1 कागज़ का प्रकार (+ HC: जमानत / रिट, रिट का प्रकार; अन्य: दस्तावेज़ का नाम) ── */}
+          <FormSection no={nx()} title={t('nyayalay.form.sectionDocType')} accent={ACCENT}>
           <Picker
-            label={`${t('nyayalay.form.sectionDocType')} *`}
+            label=""
+            dialogTitle={t('nyayalay.form.sectionDocType')}
             value={docType}
             options={DOC_TYPES}
             optionLabels={{
@@ -584,19 +575,42 @@ export default function AddNyayalayScreen() {
             error={errors.docType}
             placeholder={t('nyayalay.form.selectDocTypePlaceholder')}
           />
+          {showHC && (
+            <Picker
+              label={t('nyayalay.form.sectionHighCourtDocType')}
+              value={subType}
+              options={['Bail', 'Writ']}
+              optionLabels={{
+                Bail: t('nyayalay.form.subTypeBail'),
+                Writ: t('nyayalay.form.subTypeWrit'),
+              }}
+              onChange={handleSubTypeChange}
+              error={errors.subType}
+              placeholder={t('nyayalay.form.selectBailOrWritPlaceholder')}
+            />
+          )}
+          {showHCWrit && (
+            <Picker
+              label={t('nyayalay.form.sectionWritType')}
+              value={writType}
+              options={WRIT_TYPES}
+              onChange={(v) => { setWritType(v); markDirty(); }}
+              error={errors.writType}
+              placeholder={t('nyayalay.form.selectWritPlaceholder')}
+            />
+          )}
+          {showAnya && (
+            <Field label={t('nyayalay.form.documentTitleRequired')} error={errors.documentTitle}>
+              <Input value={documentTitle} onChangeText={(v) => { setDocumentTitle(v); markDirty(); }} placeholder={t('nyayalay.form.documentTitlePlaceholder')} />
+            </Field>
+          )}
+          </FormSection>
 
           {/* ── NBW / Summons fields ── */}
           {showCourtFields && (
             <>
-              {/* कोर्ट का विवरण in one card (owner, design A — like the person card): heading inside, THEME card colours */}
-              <View
-                className="bg-card border border-border rounded-2xl px-4 pt-3.5 pb-1 mt-6 mb-1 shadow-sm shadow-black/5"
-                style={{ borderCurve: 'continuous' }}
-              >
-              <View className="flex-row items-center gap-2 mb-1">
-                <Scale size={16} color={COURT_BLUE} />
-                <Text className="text-[15px] font-bold text-foreground">{t('nyayalay.form.sectionCourtDetails')}</Text>
-              </View>
+              {/* कोर्ट का विवरण in one numbered card (M3 चरण 4 ख) */}
+              <FormSection no={nx()} title={t('nyayalay.form.sectionCourtDetails')} accent={ACCENT}>
               <Field label={t('nyayalay.form.courtNameRequired')} error={errors.courtName}>
                 <Input
                   value={courtName}
@@ -622,10 +636,10 @@ export default function AddNyayalayScreen() {
               <Field label={isDeath ? t('nyayalay.form.applicableSectionsOptional') : t('nyayalay.form.applicableSectionsRequired')} error={errors.applicableSections}>
                 <Input type="multiline" autoGrow value={applicableSections} onChangeText={(v) => { setApplicableSections(v); markDirty(); }} placeholder={t('nyayalay.form.applicableSectionsPlaceholder')} numberOfLines={2} />
               </Field>
-              </View>
+              </FormSection>
 
-              <Section title={isDeath ? t('nyayalay.form.sectionDeathPerson') : t('nyayalay.form.sectionAccusedDetails')} />
-              <View className="mb-2">
+              <FormSection no={nx()} title={isDeath ? t('nyayalay.form.sectionDeathPerson') : t('nyayalay.form.sectionAccusedDetails')} accent={ACCENT}>
+              <View>
                 <PersonGroupInput
                   keyName="nyl_accused"
                   value={accused}
@@ -637,60 +651,39 @@ export default function AddNyayalayScreen() {
                   hideLabel
                 />
               </View>
+              </FormSection>
             </>
           )}
 
           {/* ── Bail Lower Court ── */}
           {showBailLower && (
             <>
-              <Section title={t('nyayalay.form.sectionAppellantDetails')} />
+              <FormSection no={nx()} title={t('nyayalay.form.sectionAppellantDetails')} accent={ACCENT}>
               {appellantGroup(APPELLANT_WORD, `+ ${APPELLANT_WORD} जोड़ें`)}
-              <FirSection fir={fir} onChange={(f) => { setFir(f); markDirty(); }} errors={errors} />
+              </FormSection>
+              <FirSection no={nx()} fir={fir} onChange={(f) => { setFir(f); markDirty(); }} errors={errors} />
             </>
           )}
 
           {/* ── High Court Documents ── */}
           {showHC && (
             <>
-              <Section title={t('nyayalay.form.sectionHighCourtDocType')} />
-              <Picker
-                label=""
-                value={subType}
-                options={['Bail', 'Writ']}
-                optionLabels={{
-                  Bail: t('nyayalay.form.subTypeBail'),
-                  Writ: t('nyayalay.form.subTypeWrit'),
-                }}
-                onChange={handleSubTypeChange}
-                error={errors.subType}
-                placeholder={t('nyayalay.form.selectBailOrWritPlaceholder')}
-              />
-
               {/* HC Bail */}
               {showHCBail && (
                 <>
-                  <ChecklistSection items={checklist} onChange={(items) => { setChecklist(items); markDirty(); }} />
-                  <FirSection fir={fir} onChange={(f) => { setFir(f); markDirty(); }} errors={errors} />
+                  <ChecklistSection no={nx()} items={checklist} onChange={(items) => { setChecklist(items); markDirty(); }} />
+                  <FirSection no={nx()} fir={fir} onChange={(f) => { setFir(f); markDirty(); }} errors={errors} />
                 </>
               )}
 
               {/* HC Writ */}
               {showHCWrit && (
                 <>
-                  <Section title={t('nyayalay.form.sectionWritType')} />
-                  <Picker
-                    label=""
-                    value={writType}
-                    options={WRIT_TYPES}
-                    onChange={(v) => { setWritType(v); markDirty(); }}
-                    error={errors.writType}
-                    placeholder={t('nyayalay.form.selectWritPlaceholder')}
-                  />
-
-                  <Section title={t('nyayalay.form.sectionAppellantDetails')} />
+                  <FormSection no={nx()} title={t('nyayalay.form.sectionAppellantDetails')} accent={ACCENT}>
                   {appellantGroup(APPELLANT_WORD, `+ ${APPELLANT_WORD} जोड़ें`)}
+                  </FormSection>
 
-                  <Section title={t('nyayalay.form.sectionMatter')} />
+                  <FormSection no={nx()} title={t('nyayalay.form.sectionMatter')} accent={ACCENT}>
                   <Field label="" error={errors.matter}>
                     <DocumentEditor
                       value={matter}
@@ -703,6 +696,7 @@ export default function AddNyayalayScreen() {
                     />
                     <FardCheckButton text={matter} title={documentTitle} className="mt-1" />
                   </Field>
+                  </FormSection>
                 </>
               )}
             </>
@@ -711,24 +705,20 @@ export default function AddNyayalayScreen() {
           {/* ── Anya ── */}
           {showAnya && (
             <>
-              {/* no "दस्तावेज विवरण" heading — the box label says it (owner) */}
-              <View className="mt-2" />
-              <Field label={t('nyayalay.form.documentTitleRequired')} error={errors.documentTitle}>
-                <Input value={documentTitle} onChangeText={(v) => { setDocumentTitle(v); markDirty(); }} placeholder={t('nyayalay.form.documentTitlePlaceholder')} />
-              </Field>
-
-              <Section title={t('nyayalay.form.sectionPersonDetails')} />
+              {/* दस्तावेज़ का नाम sits in card 1 (under the type) */}
+              <FormSection no={nx()} title={t('nyayalay.form.sectionPersonDetails')} accent={ACCENT}>
               {appellantGroup(undefined, '+ व्यक्ति जोड़ें')}
+              </FormSection>
 
-              <FirSection fir={fir} onChange={(f) => { setFir(f); markDirty(); }} errors={errors} optional />
+              <FirSection no={nx()} fir={fir} onChange={(f) => { setFir(f); markDirty(); }} errors={errors} optional />
             </>
           )}
 
           {/* ── Deadline Date (all types) — DateTimePicker ── */}
           {docType && (
             <>
-              {/* no "अंतिम तिथि" heading above — the box label says it (owner) */}
-              <View className="mt-5" />
+              {/* last card: अंतिम तिथि + संलग्न कागज़ (its own small heading) */}
+              <FormSection no={nx()} title="अंतिम तिथि व संलग्न कागज़" accent={ACCENT}>
               <DatePickerField
                 label={t('nyayalay.form.deadlineDateRequired')}
                 value={deadlineDate}
@@ -747,9 +737,12 @@ export default function AddNyayalayScreen() {
                   accent="#1D4ED8"
                 />
               </View>
+              </FormSection>
             </>
           )}
         </ScrollView>
+        {/* M3 चरण 4 ख: save at the bottom (was a small button in the header corner) */}
+        <FormSaveBar label={saving ? t('common.saving') : `✓ ${t('common.save')}`} onPress={handleSave} disabled={saving} />
 
         {/* Back dialog */}
         <AlertDialog open={backDialog} onOpenChange={setBackDialog}>
