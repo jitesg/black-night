@@ -301,6 +301,13 @@ detailed working log. Keep the guide up to date when the architecture changes.
   beside किता (key option row "h2cnt" on h2Kita + h2Memo; min 1, pad2; empty → h2Names#cnt) with key option {"countFrom": "h2Names"} → formats/fill
   setValue makes the box follow the filled card count until the officer types another number (`countFromOf` / `groupCardCount` / `followCount` in
   formatDerived.ts; tests test_format_derived.ts). Later keys' sort_order +1.
+- वापसी उ0नि0 थाने पर गिरफ्तारी 170 (owner, 3-box sample approved; seed_version 31, backup docs/format-backups/gd_wapsi_v30_before_thana_170_boxes.json):
+  वापसी off + h2 → own paragraph "इस समय उ0नि0 X थाना उपस्थित आकर मय गिरफ्तारशुदा NN नफर अभियुक्त {{h2Names#num}} के जेर निगरानी व हिरासत खुद के मय NN
+  किता चालानी रिपोर्ट अन्तर्गत धारा 170/126/135 भा0ना0सु0सं0 मय NN अदद गिरफ्तारी प्रपत्र के दाखिला किये।" + 3 multiline boxes (showIf "h2 & !doWapsi",
+  defaults = owner's words, ……… for names / समय / सूचना; empty box → its part left out): h2Jama "जामा तलाशी व चोट", h2Vivran "गिरफ्तारी विवरण" (after
+  "विवरण गिरफ्तारी इस प्रकार है - "; default starts "मै उ0नि0 {{OfficerName}}" — filled on open), h2Suchna "गिरफ्तारी की सूचना". The usual "इस समय मुझ …
+  द्वारा तस्करा अंकित किया जाता है कि –" is left out when h2 is the only h-work (`{{if:h1,h3,…|…}}`; ticks tokens can't hold {{…}} inside). वापसी on
+  keeps the old short h2 paragraph. Test in test_template_adi.ts.
 - Home bell → `(app)/notifications.tsx` (सूचनाएँ): cards `components/notifications/NoticeItem.tsx` (icon tile, title + time, body, extras: progress / meta / action from the card) built live from `src/lib/noticeCards.ts` (pure; केस डायरी लंबित,
   न्यायालय/प्रार्थना पत्र overdue or due in 3 days, reminders due today/missed; tests `scripts/test_notice_cards.ts`),
   data via `src/lib/db/noticeRepo.ts`; bell badge = `noticeBadgeCount`.

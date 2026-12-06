@@ -846,3 +846,28 @@ test('183 बयान v14 (owner): all 3 letters close "अतः प्रा�
   assert.ok(!f.vivran.includes('[[समापन]] सादर।') && !f.vivran.includes('रिपोर्ट सादर सेवा'));
   assert.equal(f.vivran.split('[[समापन]] अतः प्रार्थना-पत्र सादर सेवा में प्रेषित है।').length - 1, 3);
 });
+
+test('GD वापसी 170 थाने पर गिरफ्तारी (owner, 3 boxes): तस्करा पैरा = "थाना उपस्थित आकर …" + जामा तलाशी / विवरण गिरफ्तारी / सूचना', () => {
+  const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
+  const f = d.formats.find((x: { id: string }) => x.id === 'sys-gd-fmt-wapsi');
+  const v: Record<string, string> = {};
+  for (const k of f.keys) v[k.key_name] = k.default_value && !/^(__|@)/.test(k.default_value) ? k.default_value : '';
+  v.OfficerName = 'राजेश कुमार';
+  v.h2Vivran = v.h2Vivran.replace('{{OfficerName}}', v.OfficerName); // formats/fill: fillWorkspaceDefault on open
+  const one = JSON.stringify([{ name: 'नितेश गौतम', relationType: 'पुत्र', fatherOrHusbandName: 'श्री कृष्ण', fullAddress: 'ग्राम दोस्तपुर', age: '24', gender: 'पुरुष' }]);
+  const t = generateReport(f.vivran, { ...v, doWapsi: '', h2: 'हाँ', h2Names: one }, f.keys);
+  assert.doesNotMatch(t, /\{\{|तस्करा अंकित किया जाता है कि/);
+  assert.match(t, /बीएनएसएस मय 01 अदद गिरफ्तारी मेमो ।\n\nइस समय उ0नि0 राजेश कुमार थाना उपस्थित आकर मय गिरफ्तारशुदा 01 नफर अभियुक्त 1\.नितेश गौतम पुत्र श्री कृष्ण उम्र करीब 24 वर्ष निवासी ग्राम दोस्तपुर के जेर निगरानी व हिरासत खुद के मय 01 किता चालानी रिपोर्ट अन्तर्गत धारा 170\/126\/135 भा0ना0सु0सं0 मय 01 अदद गिरफ्तारी प्रपत्र के दाखिला किये। अभियुक्त की जामा तलाशी/);
+  assert.match(t, /चाबी पूर्ववत है। विवरण गिरफ्तारी इस प्रकार है - मै उ0नि0 .*भंग कर सकता था। दौराने गिरफ्तारी .*न्यायालय भेजना सुनिश्चित करें।$/);
+  // empty boxes → their parts left out
+  const e = generateReport(f.vivran, { ...v, doWapsi: '', h2: 'हाँ', h2Names: one, h2Jama: '', h2Vivran: '', h2Suchna: '' }, f.keys);
+  assert.match(e, /प्रपत्र के दाखिला किये।$/);
+  // with another work: the usual opening stays, h2 paragraph after it
+  const t2 = generateReport(f.vivran, { ...v, doWapsi: '', h2: 'हाँ', h1: 'हाँ', h2Names: one, WorkOrder: 'h1,h2' }, f.keys);
+  assert.match(t2, /तस्करा अंकित किया जाता है कि –\n\nशान्ति व्यवस्था बनाये रखने .*की गयी।\n\nइस समय उ0नि0 राजेश कुमार थाना उपस्थित आकर/);
+  // वापसी on: old short paragraph, the 3 boxes not printed
+  const w = generateReport(f.vivran, { ...v, h2: 'हाँ', h2Names: one }, f.keys);
+  assert.match(w, /कार्य विवरण इस प्रकार है – शान्ति व्यवस्था भंग होने की प्रबल आशंका पर 01 नफर/);
+  assert.doesNotMatch(w, /जामा तलाशी|थाना उपस्थित आकर/);
+  for (const k of ['h2Jama', 'h2Vivran', 'h2Suchna']) assert.equal(JSON.parse(f.keys.find((x: { key_name: string }) => x.key_name === k).dropdown_options).showIf, 'h2 & !doWapsi');
+});
