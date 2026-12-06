@@ -29,7 +29,7 @@ import {
   AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle,
   AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction,
 } from '@/components/ui/alert-dialog';
-import { Plus, X, ChevronDown, LayoutTemplate, Zap, AlertCircle, FileText, CheckSquare, ChevronRight, GripVertical, CheckCircle2, CalendarDays, Pencil } from 'lucide-react-native';
+import { Plus, X, ChevronDown, LayoutTemplate, Zap, AlertCircle, FileText, CheckSquare, CheckCircle2, CalendarDays } from 'lucide-react-native';
 import {
   getCaseDiaryById, addEntry, updateEntry as updateEntryInDB, deleteEntry as deleteEntryInDB,
   getNextSequenceOrder, getEntriesByDiary,
@@ -52,9 +52,23 @@ import { isKeyVisible } from '@/lib/formatShowIf';
 import { useWorkspace } from '@/context/WorkspaceContext';
 import { AppHeader } from '@/components/ui/ds/AppHeader';
 import { isoToDmy } from '@/lib/dateDisplay';
+import { FormLabel, FormSaveBar } from '@/components/common/FormParts';
+import { MODULE_COLORS, ROLES } from '@/lib/designTokens';
+import { THEME } from '@/lib/theme';
+import { useColorScheme } from 'nativewind';
 
 // ─── Design tokens ───────────────────────────────────────────────────────────
-const INDIGO = '#6366F1';
+// मुकदमा module colour (M3 चरण 5 ख, owner design A) — was indigo #6366F1.
+const INDIGO = MODULE_COLORS.fir.light;
+
+/** Theme colours for this screen's cards (light / dark). */
+function useEntryColors() {
+  const dark = useColorScheme().colorScheme === 'dark';
+  const tc = dark ? THEME.dark : THEME.light;
+  const R = dark ? ROLES.dark : ROLES.light;
+  const acc = dark ? MODULE_COLORS.fir.dark : MODULE_COLORS.fir.light;
+  return { dark, tc, R, acc, tint: `${acc}${dark ? '29' : '14'}`, red: dark ? '#F87171' : '#C81E1E' };
+}
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -338,27 +352,32 @@ function FormatPickerList({ formats, label, onSelect, onClose }: {
 
 function EntryTypeToggle({ kind, onChange }: { kind: EntryKind; onChange: (k: EntryKind) => void }) {
   const { t } = useTranslation();
+  const c = useEntryColors();
+  // Segment bar (owner, design A): grey bar, the chosen part a raised card-coloured segment with mukadma-colour text.
   return (
-    <View className="flex-row bg-secondary rounded-xl p-1 gap-1">
-      {(['karyvahi', 'narrative'] as EntryKind[]).map((k) => (
-        <Pressable
-          key={k}
-          onPress={() => onChange(k)}
-          className="flex-1 flex-row items-center justify-center gap-1.5 rounded-lg py-2 active:opacity-80"
-          style={{ backgroundColor: kind === k ? INDIGO : 'transparent' }}
-        >
-          {k === 'karyvahi'
-            ? <CheckSquare size={13} color={kind === k ? '#fff' : '#6B7280'} />
-            : <FileText size={13} color={kind === k ? '#fff' : '#6B7280'} />
-          }
-          <Text
-            className="text-xs font-semibold capitalize"
-            style={{ color: kind === k ? '#fff' : '#6B7280' }}
+    <View
+      className="flex-row"
+      style={{ backgroundColor: c.dark ? c.tc.background : c.tc.secondary, borderWidth: 1, borderColor: c.R.outlineVariant, borderRadius: 10, padding: 3 }}
+    >
+      {(['karyvahi', 'narrative'] as EntryKind[]).map((k) => {
+        const on = kind === k;
+        const col = on ? c.acc : c.tc.mutedForeground;
+        return (
+          <Pressable
+            key={k}
+            onPress={() => onChange(k)}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: on }}
+            className="flex-1 flex-row items-center justify-center gap-1.5"
+            style={{ height: 38, borderRadius: 8, ...(on ? { backgroundColor: c.tc.card, elevation: 1 } : {}) }}
           >
-            {k === 'karyvahi' ? t('fir.addCaseDiaryEntry.tabKaryvahi') : t('fir.addCaseDiaryEntry.tabNarrative')}
-          </Text>
-        </Pressable>
-      ))}
+            {k === 'karyvahi' ? <CheckSquare size={14} color={col} /> : <FileText size={14} color={col} />}
+            <Text style={{ fontSize: 13.5, fontWeight: on ? '700' : '600', color: col }}>
+              {k === 'karyvahi' ? t('fir.addCaseDiaryEntry.tabKaryvahi') : t('fir.addCaseDiaryEntry.tabNarrative')}
+            </Text>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
@@ -417,7 +436,10 @@ const DiaryEntryCard = memo(function DiaryEntryCard({
     && (entry.narrativeTemplate === SARANSH_LABEL || entry.narrativeTemplate === OPENING_LABEL);
   const formatLabel = entry.kind === 'narrative' ? 'Narrative' : 'Case Diary';
 
-  // ── Collapsed strip: 3-line summary view ──────────────────────────────
+  const c = useEntryColors();
+
+  // ── Collapsed card (owner, design A): 4 dp left edge (green = done, else mukadma purple), number circle, small
+  //    "कार्यवाही / नैरेटिव" kicker, name, 2-line preview; ✓ / ✕ on the right. Tap = open.
   if (!entry.isExpanded) {
     const entryTitle = entry.kind === 'karyvahi'
       ? (entry.karyvahiName || 'अनाम कार्यवाही')
@@ -425,58 +447,54 @@ const DiaryEntryCard = memo(function DiaryEntryCard({
     const entryPreview = entry.kind === 'karyvahi'
       ? stripHtmlTags(entry.vivran || '...')
       : stripHtmlTags(entry.narrativeText || '...');
-    const accentColor = entry.kind === 'karyvahi' ? '#6366F1' : '#6B7280';
-    const bgColor     = entry.kind === 'karyvahi' ? '#EEF2FF' : '#F3F4F6';
     return (
       <View
-        className="bg-card border border-border rounded-2xl flex-row items-stretch mb-0 overflow-hidden"
-        style={{ borderCurve: 'continuous', borderColor: entry.isDone ? '#16A34A' : undefined }}
+        className="bg-card flex-row items-stretch overflow-hidden"
+        style={{
+          borderCurve: 'continuous', borderRadius: 16, borderWidth: 1, borderColor: c.R.outlineVariant,
+          borderLeftWidth: 4, borderLeftColor: entry.isDone ? c.tc.primary : c.acc,
+        }}
       >
-        {/* Drag handle — left strip */}
-        <Pressable
-          className="w-9 items-center justify-center bg-secondary active:opacity-60"
-          onPress={() => updateEntry(entry.uid, { isExpanded: true })}
-          onLongPress={() => {/* reorder via long-press drag — visual affordance */}}
-          delayLongPress={150}
-        >
-          <GripVertical size={16} color="#9CA3AF" />
-        </Pressable>
-
-        {/* Main tappable content */}
         <Pressable
           onPress={() => updateEntry(entry.uid, { isExpanded: true })}
-          className="flex-1 p-4 flex-row items-start justify-between active:opacity-70"
+          accessibilityRole="button"
+          accessibilityLabel={entryTitle}
+          className="flex-1 flex-row items-start gap-3"
+          style={{ paddingVertical: 12, paddingLeft: 12, paddingRight: 4 }}
         >
-          <View className="flex-row items-start gap-3 flex-1">
-            {/* index badge */}
-            <View
-              className="w-6 h-6 rounded-full items-center justify-center mt-0.5"
-              style={{ backgroundColor: bgColor }}
-            >
-              <Text className="text-xs font-bold" style={{ color: accentColor }}>{idx + 1}</Text>
-            </View>
-            <View className="flex-1 gap-0.5">
-              <Text className="text-sm font-semibold text-foreground" numberOfLines={1}>{entryTitle}</Text>
-              <Text className="text-xs text-muted-foreground" numberOfLines={2}>{entryPreview}</Text>
-            </View>
+          <View className="items-center justify-center" style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: c.tint, marginTop: 2 }}>
+            <Text style={{ fontSize: 12, fontWeight: '700', color: c.acc }}>{idx + 1}</Text>
           </View>
-          <View className="flex-row items-center gap-1 ml-2">
-            <ChevronRight size={15} color="#9CA3AF" />
+          <View className="flex-1" style={{ minWidth: 0 }}>
+            <Text style={{ fontSize: 12, fontWeight: '600', color: c.acc }}>
+              {entry.kind === 'karyvahi' ? t('fir.addCaseDiaryEntry.tabKaryvahi') : t('fir.addCaseDiaryEntry.tabNarrative')}
+            </Text>
+            <Text className="text-foreground" numberOfLines={1} style={{ fontSize: 14, fontWeight: '600' }}>{entryTitle}</Text>
+            <Text className="text-muted-foreground" numberOfLines={2} style={{ fontSize: 13 }}>{entryPreview}</Text>
           </View>
         </Pressable>
 
-        {/* Right action strip: done tick + delete */}
-        <View className="items-center justify-around py-2 px-1 gap-1">
+        {/* Right: done tick + delete */}
+        <View className="items-center justify-center" style={{ paddingHorizontal: 4, gap: 2 }}>
           <Pressable
             onPress={() => updateEntry(entry.uid, { isDone: !entry.isDone })}
-            className="p-1.5 rounded-lg active:opacity-60"
-            style={{ backgroundColor: entry.isDone ? '#DCFCE7' : '#F3F4F6' }}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: !!entry.isDone }}
+            accessibilityLabel="पूरी"
+            className="items-center justify-center"
+            style={{ width: 40, height: 40, borderRadius: 10, ...(entry.isDone ? { backgroundColor: c.R.primaryContainer } : {}) }}
           >
-            <CheckCircle2 size={16} color={entry.isDone ? '#16A34A' : '#9CA3AF'} />
+            <CheckCircle2 size={18} color={entry.isDone ? c.tc.primary : c.tc.mutedForeground} />
           </Pressable>
           {totalEntries > 1 && (
-            <Pressable onPress={() => removeEntry(entry.uid)} className="p-1.5 active:opacity-60">
-              <X size={14} color="#DC2626" />
+            <Pressable
+              onPress={() => removeEntry(entry.uid)}
+              accessibilityRole="button"
+              accessibilityLabel="हटाएँ"
+              className="items-center justify-center"
+              style={{ width: 40, height: 40 }}
+            >
+              <X size={16} color={c.red} />
             </Pressable>
           )}
         </View>
@@ -488,15 +506,26 @@ const DiaryEntryCard = memo(function DiaryEntryCard({
   return (
     <View
       key={entry.uid}
-      className="bg-card border border-border rounded-2xl p-4 gap-4"
-      style={{ borderCurve: 'continuous' }}
+      className="bg-card gap-3"
+      style={{ borderCurve: 'continuous', borderRadius: 16, borderWidth: 1, borderColor: c.R.outlineVariant, padding: 14 }}
     >
       {/* Header */}
-      <View className="flex-row items-center justify-between">
-        <Text className="text-sm font-bold text-foreground">Entry #{idx + 1}</Text>
+      <View className="flex-row items-center gap-3">
+        <View className="items-center justify-center" style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: c.tint }}>
+          <Text style={{ fontSize: 12, fontWeight: '700', color: c.acc }}>{idx + 1}</Text>
+        </View>
+        <Text className="flex-1 text-foreground" style={{ fontSize: 16, fontWeight: '700' }}>
+          {t('fir.addCaseDiaryEntry.entryNo', { n: idx + 1 })}
+        </Text>
         {totalEntries > 1 && (
-          <Pressable onPress={() => removeEntry(entry.uid)} className="p-1 active:opacity-60">
-            <X size={16} color="#DC2626" />
+          <Pressable
+            onPress={() => removeEntry(entry.uid)}
+            accessibilityRole="button"
+            accessibilityLabel="हटाएँ"
+            className="items-center justify-center"
+            style={{ width: 40, height: 40 }}
+          >
+            <X size={18} color={c.red} />
           </Pressable>
         )}
       </View>
@@ -510,14 +539,13 @@ const DiaryEntryCard = memo(function DiaryEntryCard({
       {/* Karyvahi picker */}
       {entry.kind === 'karyvahi' && (
         <View className="gap-1.5">
-          <Text className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-            {t('fir.addCaseDiaryEntry.tabKaryvahi')}
-          </Text>
+          <FormLabel label={t('fir.addCaseDiaryEntry.tabKaryvahi')} />
           <Pressable
             onPress={() => setShowKaryvahiDropdown(
               showKaryvahiDropdown === entry.uid ? null : entry.uid
             )}
-            className="flex-row items-center justify-between bg-secondary border border-border rounded-xl px-4 py-3 active:opacity-70"
+            className="flex-row items-center justify-between bg-card px-4"
+            style={{ minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: c.R.outlineVariant }}
           >
             <Text
               className={`text-sm flex-1 ${entry.karyvahiName ? 'text-foreground font-medium' : 'text-muted-foreground'}`}
@@ -603,11 +631,11 @@ const DiaryEntryCard = memo(function DiaryEntryCard({
                           ? { ckPart: null, ckDirty: true, karyvahiName: card.name }
                           : { ckPart: st.id, ckDirty: true, karyvahiName: partEntryName(st) })}
                         className="rounded-full px-3 py-1.5 border border-border bg-secondary"
-                        style={sel ? { backgroundColor: `${INDIGO}1A`, borderColor: INDIGO } : {}}
+                        style={sel ? { backgroundColor: c.tint, borderColor: c.acc } : {}}
                         accessibilityRole="radio"
                         accessibilityState={{ selected: sel }}
                       >
-                        <Text className="text-xs text-foreground" style={sel ? { color: INDIGO, fontWeight: '700' } : {}}>
+                        <Text className="text-xs text-foreground" style={sel ? { color: c.acc, fontWeight: '700' } : {}}>
                           {done ? '✓ ' : ''}{st.label}{st.optional ? ' (वैकल्पिक)' : ''}
                         </Text>
                       </Pressable>
@@ -626,10 +654,11 @@ const DiaryEntryCard = memo(function DiaryEntryCard({
         <Pressable
           disabled={lockedLabel}
           onPress={() => { setActiveFillPanel(null); setShowFormatList(showFormatList === entry.uid ? null : entry.uid); }}
-          className="flex-row items-center gap-2 border border-dashed border-border rounded-xl px-4 py-3 active:opacity-70"
+          className="flex-row items-center gap-2 px-4"
+          style={{ minHeight: 44, borderRadius: 12, borderWidth: 1, borderStyle: 'dashed', borderColor: c.acc }}
         >
-          <LayoutTemplate size={14} color="#7C3AED" />
-          <Text className="text-sm font-semibold flex-1" style={{ color: '#7C3AED' }}>
+          <LayoutTemplate size={14} color={c.acc} />
+          <Text className="text-sm font-semibold flex-1" style={{ color: c.acc }}>
             {entry.formatUsed || entry.narrativeTemplate
               ? `${t('fir.addCaseDiaryEntry.formatLabel')}: ${entry.formatUsed || entry.narrativeTemplate}`
               : t('fir.addCaseDiaryEntry.useFormat')}
@@ -677,9 +706,7 @@ const DiaryEntryCard = memo(function DiaryEntryCard({
 
       {/* Content editor */}
       <View className="gap-1.5">
-        <Text className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-          {entry.kind === 'karyvahi' ? t('fir.addCaseDiaryEntry.fieldVivran') : t('fir.addCaseDiaryEntry.fieldNarrative')}
-        </Text>
+        <FormLabel label={entry.kind === 'karyvahi' ? t('fir.addCaseDiaryEntry.fieldVivran') : t('fir.addCaseDiaryEntry.fieldNarrative')} />
         <DocumentEditor
           value={entry.kind === 'karyvahi' ? entry.vivran : entry.narrativeText}
           onChangeText={(v) => updateEntry(
@@ -715,9 +742,11 @@ const DiaryEntryCard = memo(function DiaryEntryCard({
       {/* Save / Minimize button */}
       <Pressable
         onPress={() => updateEntry(entry.uid, { isExpanded: false })}
-        className="bg-secondary rounded-xl py-3 items-center justify-center active:opacity-70"
+        accessibilityRole="button"
+        className="items-center justify-center"
+        style={{ minHeight: 44 }}
       >
-        <Text className="text-sm font-semibold text-muted-foreground">सहेजें / छोटा करें</Text>
+        <Text className="text-muted-foreground" style={{ fontSize: 13.5, fontWeight: '600' }}>▴ {t('fir.addCaseDiaryEntry.collapse')}</Text>
       </Pressable>
     </View>
   );
@@ -728,10 +757,12 @@ const DiaryEntryCard = memo(function DiaryEntryCard({
 export default function AddCaseDiaryKaryvahiScreen() {
   const { firId, diaryId, karyvahiId } = useLocalSearchParams<{ firId: string; diaryId: string; karyvahiId?: string }>();
   const { workspace } = useWorkspace();
+  const EC = useEntryColors();
   const { t } = useTranslation();
 
   const [diary, setDiary]                 = useState<CaseDiary | null>(null);
   const [fir, setFir]                     = useState<FIR | null>(null);
+  const [diaryNo, setDiaryNo]             = useState<number | null>(null);
   const [firKaryvahi, setFirKaryvahi]     = useState<FIRKaryvahi[]>([]);
   const [caseDiaryFormats, setCaseDiaryFormats] = useState<FormatWithMeta[]>([]);
   const [narrativeFormats, setNarrativeFormats] = useState<FormatWithMeta[]>([]);
@@ -785,6 +816,10 @@ export default function AddCaseDiaryKaryvahiScreen() {
       if (isMounted) {
         setDiary(d);
         if (f) setFir(f);
+        {
+          const pos = [...allDiaries].sort((a, b) => a.created_at - b.created_at).findIndex((x) => x.id === diaryId);
+          setDiaryNo(pos >= 0 ? pos + 1 : null);
+        }
         setFirKaryvahi(k);
         setCaseDiaryFormats(cdFmts);
         setNarrativeFormats(narFmts);
@@ -1066,22 +1101,15 @@ export default function AddCaseDiaryKaryvahiScreen() {
 
       <AppHeader
         title={t('fir.addCaseDiaryEntry.title')}
-        subtitle={diary ? diary.preparation_date : undefined}
+        subtitle={[
+          diaryNo ? t('fir.viewCaseDiary.titleNo', { no: String(diaryNo).padStart(2, '0') }) : t('fir.addCaseDiaryEntry.subtitle'),
+          fir?.fir_number ? t('fir.viewCaseDiary.firSubtitle', { no: fir.fir_number }) : '',
+        ].filter(Boolean).join(' · ')}
         onBack={handleBackPress}
-        rightActions={
-          <Pressable
-            onPress={handleSave}
-            disabled={saving}
-            className="rounded-xl px-4 py-2 active:opacity-70"
-            style={{ backgroundColor: INDIGO }}
-          >
-            <Text className="text-white text-sm font-bold">{saving ? t('fir.addCaseDiaryEntry.saving') : t('fir.addCaseDiaryEntry.save')}</Text>
-          </Pressable>
-        }
       />
 
       <ScrollView
-        contentContainerClassName="px-5 py-5 gap-4 pb-24"
+        contentContainerClassName="px-4 pt-3 pb-6 gap-3"
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
@@ -1091,33 +1119,29 @@ export default function AddCaseDiaryKaryvahiScreen() {
           </View>
         ) : null}
 
-        {/* ── Diary metadata summary + quick-edit button ───────────────── */}
+        {/* ── Diary date / time in one line + "बदलें ›" (owner, design A) ───── */}
         {diary ? (
           <View
-            className="flex-row items-center justify-between bg-secondary border border-border rounded-2xl px-4 py-3"
-            style={{ borderCurve: 'continuous' }}
+            className="flex-row items-center bg-card"
+            style={{ borderCurve: 'continuous', borderRadius: 12, borderWidth: 1, borderColor: EC.R.outlineVariant, paddingLeft: 12, minHeight: 48 }}
           >
-            <View className="flex-row items-center gap-2 flex-1">
-              <CalendarDays size={14} color="#6B7280" />
-              <View className="flex-1 gap-0.5">
-                <Text className="text-xs font-bold text-foreground">
-                  {t('fir.addCaseDiaryEntry.metaDate')}: {diary.preparation_date ? isoToDmy(diary.preparation_date) : 'N/A'}
-                </Text>
-                <Text className="text-xs text-muted-foreground">
-                  {t('fir.addCaseDiaryEntry.metaTime')}: {diary.start_time ?? '--'}{diary.end_time ? ` → ${diary.end_time}` : ''}
-                </Text>
-              </View>
-            </View>
+            <CalendarDays size={15} color={EC.tc.mutedForeground} />
+            <Text className="flex-1 text-foreground" numberOfLines={1} style={{ fontSize: 13.5, marginLeft: 8 }}>
+              <Text style={{ fontWeight: '700' }}>{diary.preparation_date ? isoToDmy(diary.preparation_date) : 'N/A'}</Text>
+              {diary.start_time ? ` · ${diary.start_time}${diary.end_time ? `–${diary.end_time}` : ''}` : ''}
+            </Text>
             <Pressable
               onPress={() => router.push({
                 pathname: '/(app)/mukadma/[firId]/add-case-diary' as never,
                 params: { firId, diaryId },
               })}
-              className="flex-row items-center gap-1.5 bg-card border border-border rounded-xl px-3 py-2 active:opacity-70 ml-3"
+              accessibilityRole="button"
+              accessibilityLabel={t('fir.addCaseDiaryEntry.editMetadata')}
+              className="items-center justify-center"
+              style={{ minHeight: 48, paddingHorizontal: 12 }}
             >
-              <Pencil size={12} color="#6366F1" />
-              <Text className="text-xs font-bold" style={{ color: '#6366F1' }}>
-                {t('fir.addCaseDiaryEntry.editMetadata')}
+              <Text textBreakStrategy="simple" numberOfLines={1} style={{ fontSize: 13.5, fontWeight: '700', color: EC.acc }}>
+                {t('fir.addCaseDiaryEntry.changeShort')} ›
               </Text>
             </Pressable>
           </View>
@@ -1154,12 +1178,19 @@ export default function AddCaseDiaryKaryvahiScreen() {
             ...prev.map((e) => ({ ...e, isExpanded: false })),
             mkEntry('karyvahi'),
           ])}
-          className="flex-row items-center justify-center gap-2 border-2 border-dashed border-border rounded-2xl py-4 active:opacity-70"
+          accessibilityRole="button"
+          className="flex-row items-center justify-center gap-2 border-2 border-dashed border-border rounded-2xl"
+          style={{ minHeight: 48 }}
         >
-          <Plus size={16} color="#6B7280" />
+          <Plus size={16} color={EC.tc.mutedForeground} />
           <Text className="text-sm text-muted-foreground font-medium">{t('fir.addCaseDiaryEntry.addAnotherEntry')}</Text>
         </Pressable>
       </ScrollView>
+      <FormSaveBar
+        label={saving ? t('fir.addCaseDiaryEntry.saving') : `✓ ${t('fir.addCaseDiaryEntry.save')}`}
+        onPress={handleSave}
+        disabled={saving}
+      />
     </KeyboardAvoidingView>
   );
 }

@@ -931,7 +931,7 @@
       "narrativePlaceholder": "अवलोकन, निष्कर्ष या प्रक्रियात्मक नोट दर्ज करें…",
       "vivranAccessibility": "विवरण संपादक",
       "narrativeAccessibility": "नैरेटिव संपादक",
-      "useFormat": "प्रारूप उपयोग करें",
+      "useFormat": "प्रारूप से भरें",
       "noFormatSelected": "कोई प्रारूप नहीं",
       "addAnotherEntry": "और प्रविष्टि जोड़ें",
       "errorNoEntries": "कम से कम एक प्रविष्टि जोड़ें।",
@@ -945,7 +945,10 @@
       "cancel": "रद्द करें",
       "discardTitle": "परिवर्तन छोड़ें?",
       "discardDesc": "बिना सहेजे बाहर जाएं या ड्राफ्ट के रूप में सहेजें?",
-      "errorSelectKaryvahi": "कृपया सभी भरी हुई प्रविष्टियों के लिए ड्रॉपडाउन से कार्यवाही प्रकार चुनें।"
+      "errorSelectKaryvahi": "कृपया सभी भरी हुई प्रविष्टियों के लिए ड्रॉपडाउन से कार्यवाही प्रकार चुनें।",
+      "entryNo": "प्रविष्टि {{n}}",
+      "collapse": "छोटा करें",
+      "changeShort": "बदलें"
     },
     "viewCaseDiary": {
       "subtitle": "केस डायरी",

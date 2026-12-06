@@ -206,6 +206,13 @@ detailed working log. Keep the guide up to date when the architecture changes.
   text as Word / A4: yellow-highlight bold पर्चा line, red bold entry names, blank lines, gap between entries) — the old summary card + per-entry
   timeline cards (KaryvahiEntryCard / NarrativeEntryCard, NAVY #6366F1) are gone; no entries → the old empty note. The 34 dp button row under the
   header → bottom bar of 48 dp buttons जानकारी · प्रविष्टियाँ (filled fir purple) · A4 · Word (barInfo / barEntries; Word only with entries; same handlers).
+- M3 चरण 5 ख — प्रविष्टि जोड़ें (owner, design A of 2 samples; `add-case-diary-karyvahi.tsx`): header subtitle "केस डायरी क्र. NN · मु0अ0सं0 …" (diaryNo
+  from the FIR's diaries), header save GONE → `FormSaveBar` "✓ प्रविष्टियाँ सहेजें"; date strip ONE line "📅 dd/mm/yyyy · start–end" + "बदलें ›" (48 dp);
+  closed entry = card with 4 dp left edge (THEME primary when done, else MODULE_COLORS.fir), number circle in fir tint, kicker कार्यवाही / नैरेटिव,
+  name 14 / 600, 2-line preview, ✓ (40 dp, primaryContainer when done) + ✕ on the right (the grey grip strip, which only opened the card, is gone);
+  open entry: number circle + "प्रविष्टि n" 16 / 700 + ✕ 40 dp, कार्यवाही / नैरेटिव = segment bar (raised card segment, fir text), FormLabel labels,
+  कार्यवाही box 48 dp, part chips fir tint, dashed fir "प्रारूप से भरें" (useFormat), "▴ छोटा करें" (was "सहेजें / छोटा करें"). `useEntryColors()` =
+  THEME / ROLES / fir light + dark; INDIGO now = MODULE_COLORS.fir.light. Logic, save, checks unchanged.
 - Home bell → `(app)/notifications.tsx` (सूचनाएँ): cards `components/notifications/NoticeItem.tsx` (icon tile, title + time, body, extras: progress / meta / action from the card) built live from `src/lib/noticeCards.ts` (pure; केस डायरी लंबित,
   न्यायालय/प्रार्थना पत्र overdue or due in 3 days, reminders due today/missed; tests `scripts/test_notice_cards.ts`),
   data via `src/lib/db/noticeRepo.ts`; bell badge = `noticeBadgeCount`.

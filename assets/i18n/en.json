@@ -945,7 +945,10 @@
       "cancel": "Cancel",
       "discardTitle": "Discard Changes?",
       "discardDesc": "Leave without saving or save as draft?",
-      "errorSelectKaryvahi": "Please select a Karyvahi Type from the dropdown for all filled entries."
+      "errorSelectKaryvahi": "Please select a Karyvahi Type from the dropdown for all filled entries.",
+      "entryNo": "Entry {{n}}",
+      "collapse": "Collapse",
+      "changeShort": "Change"
     },
     "viewCaseDiary": {
       "subtitle": "Case Diary",
