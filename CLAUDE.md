@@ -265,6 +265,15 @@ detailed working log. Keep the guide up to date when the architecture changes.
   records loaded once, tabs filter by rangeStart), 44 dp search, day group heads 14 / 600 primary "· n", ONE list surface per day: kicker in
   MODULE_COLORS (module · time · संपादित; draft "अधूरा" warningText), title 15 / 600, पहचान 13 (2 lines), ⋮ 44 dp (and long press) → appAlert menu
   👁 खोलें / 📄 Word / 🗑 हटाएँ (draft ✎ आगे भरें / 🗑); draft row keeps a tonal warning "✎ आगे भरें". The old button row is gone. Logic unchanged.
+- M3 बैच 2 — सेटिंग्स (owner chose 1B 2A 3A 4B): सेटिंग्स मुख्य (`settings/index.tsx`, 1B) = ProfileCard on primaryContainer (name / drawer.officerDefault,
+  "थाना X · जनपद Y" or drawer.fillProfile → workspace-setup; the प्रोफ़ाइल row left the खाता group, still found by search) → 3 QuickTiles भाषा / थीम
+  (settings.tileSystem) / ऐप लॉक (on = primaryContainer) opening their screens (replaced the 3-part summary strip) → KaryalayCard (60 dp row, outlineVariant
+  border, successText when joined) → groups: head 14 / 600 THEME primary (was tiny uppercase), ONE surface of 60 dp rows (40 dp round tint icon, title 15 / 600,
+  desc 13, ›). सूचनाएँ सेटिंग (`settings/notifications.tsx`, 2A) = the 9 switches in 4 groups सामान्य / न्यायालय व प्रार्थना पत्र / मुकदमा / निरोधात्मक
+  (settings.notifications.group*), desc 2 lines, warning chip "सुबह 9 बजे" (nineAm: case diary gap, scene gap, PM बयान, चलानी), switch THEME primary
+  (was amber), note on secondary. दिखावट (`appearance.tsx`, 3A) = 3 tiles in one line with a `MiniPhone` picture (system = half light / half dark),
+  chosen = 2 dp primary border + "✓ ", chosen desc under them; "आगामी" = one faded list with "शीघ्र" chips. भाषा (`language.tsx`, 4B) = one list,
+  हिन्दी first, 40 dp "अ" / "A" tile, radio right, chosen row primaryContainer. Logic (theme set, language switch + back) unchanged.
 - Home bell → `(app)/notifications.tsx` (सूचनाएँ): cards `components/notifications/NoticeItem.tsx` (icon tile, title + time, body, extras: progress / meta / action from the card) built live from `src/lib/noticeCards.ts` (pure; केस डायरी लंबित,
   न्यायालय/प्रार्थना पत्र overdue or due in 3 days, reminders due today/missed; tests `scripts/test_notice_cards.ts`),
   data via `src/lib/db/noticeRepo.ts`; bell badge = `noticeBadgeCount`.

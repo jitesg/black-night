@@ -338,6 +338,7 @@
     "summaryAppLock": "App Lock",
     "summaryOn": "On",
     "summaryOff": "Off",
+    "tileSystem": "System",
     "groups": {
       "account": "Account",
       "alertsSearch": "Alerts & Search",
@@ -462,6 +463,11 @@
       "pmBayanDesc": "Daily 9 AM reminder from day 7 after the panchayatnama until all 6 parts of the panchnama & post-mortem checklist are done",
       "sceneGap": "Crime scene pending alert",
       "sceneGapDesc": "Daily 9 AM reminder from day 3 after the FIR (up to 30 days) until the scene inspection (e-Sakshya / site map) is written in the case diary",
+      "groupGeneral": "General",
+      "groupCourtPp": "Court & petitions",
+      "groupFir": "FIR cases",
+      "groupNk": "Preventive action",
+      "nineAm": "9 AM daily",
       "disclaimer": "Notifications require device permission. If notifications are not appearing, enable them in your device Settings → InvestSuite → Notifications."
     },
     "search": {
