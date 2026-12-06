@@ -94,6 +94,8 @@ detailed working log. Keep the guide up to date when the architecture changes.
   designTokens `scaleType`, `useHomeScale`). Other modules get their own list pane later, one by one with a sample (owner).
   Hindi cut on home (owner's tablet photo "मेरा", "✓ मही…", "बीट बु…"): HomeTitle / QuickAction / segment / ReminderCard one-line texts now
   numberOfLines 1 + textBreakStrategy "simple" (QuickAction label alignSelf stretch).
+  Home section names NOW (owner): "त्वरित कार्य" (home.startNew, was नया काम शुरू करें), "मेरी प्रगति" (home.prod.title, was मेरा काम),
+  "दैनिक कार्यवाही" (home.summary.title, was और काम); en Quick actions / My progress / Daily work.
 - App icon (owner chose B of 3 flat samples, from the owner's "officer at desk" picture): officer with star cap behind a laptop, cup + files,
   brown gradient — source `assets/icon.svg` → icon.png (1024), adaptive-icon-bg.png (gradient), adaptive-icon.png (figure scaled 0.66 into the
   safe zone, transparent), favicon.png (48). Rendered with Playwright (file:// svg with width/height). Office app keeps its own icon.

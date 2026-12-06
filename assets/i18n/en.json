@@ -1676,7 +1676,7 @@
     "lastDate": "Last date",
     "seeAllShort": "See all ›",
     "seeAll": "See all",
-    "startNew": "Start new work",
+    "startNew": "Quick actions",
     "showLess": "Show less",
     "allClearTitle": "Nothing pending today",
     "allClearDesc": "No paper is late and no last date in the next 14 days.",
@@ -1711,7 +1711,7 @@
     "greetOfficer": "{{greeting}}, Officer 👋",
     "helloWord": "Hello",
     "summary": {
-      "title": "Other work",
+      "title": "Daily work",
       "cases": "Pending cases",
       "casesOf": "of {{total}} total",
       "court": "Active court papers",
@@ -1723,7 +1723,7 @@
       "nkShort": "Preventive"
     },
     "prod": {
-      "title": "My work",
+      "title": "My progress",
       "weekShort": "Week",
       "monthShort": "Month",
       "week": "This week",
