@@ -166,7 +166,19 @@ detailed working log. Keep the guide up to date when the architecture changes.
   (hidden at 3/3), tick rows open below (40 dp). हल्का GP list = `GPRow` rows on ONE surface (first / last rounded, outlineVariant divider, 60 dp,
   name 16 + tehsil · district 13, ›), headings 16 / 600 (were tiny uppercase). ज्ञानकोष list (`knowledge/list.tsx`): RecordCard rows of one group
   on one surface (`first` / `last`), kicker "<परिपत्र no> · <date>" in the category colour (the 📅 line + 11px chip gone), title 14 / 600, preview
-  13 muted, "नया" chip warningContainer 12 at the right; group heads 16 / 600 + "· n"; list header wrapped with 12 dp gap. Next: चरण 4.
+  13 muted, "नया" chip warningContainer 12 at the right; group heads 16 / 600 + "· n"; list header wrapped with 12 dp gap.
+- M3 चरण 4 क — detail screens (owner, sample approved; text fix: the hero has 2 EQUAL fact boxes, value one line, + one plain line under them —
+  3 boxes made "राजेश कुमार" wrap): shared `components/common/DetailParts.tsx` — `DetailHero` (kicker + StatusChip, title 20, day line, ≤ 2 facts,
+  `line` "👮 जांचकर्ता: …"), `DetailSection` (16 / 600 + "· n"), `InfoList` (label 13 / value 14 rows, dividers, EMPTY rows hidden), `PersonList`
+  ("नाम <सम्बन्ध> पिता" 16, 📞, 📍 full address, extra line), `DetailCard`, `DetailBar` + `BarButton` (48 dp action strip after the ScrollView).
+  प्रार्थना पत्र detail: header "प्रार्थना पत्र", hero (type · status · "रामपाल व n अन्य" · day · प्राप्ति / अंतिम तिथि · जांचकर्ता · निस्तारण), आवेदक /
+  विपक्षी = PersonList (old rows without सम्बन्ध → "नाम (पिता/पति: X)"), विवरण card, attachments, आख्या / कार्यवाही cards (16 headings), आख्या /
+  कार्यवाही button in the bar. न्यायालय detail: ONE renderDetails for every type (the NBW / सम्मन / मृत्यु compact card + the long DetailRow list
+  are gone): hero (type · sub type, court / title, वाद सं0 / अपराध सं0 or मु0अ0सं0, अंतिम तिथि), "विवरण" InfoList, persons via cardFromCourtRow;
+  report button (NBW / सम्मन / मृत्यु आख्या / अन्य) in the bar (outline once निस्तारित), report card stays; HC / जमानत workflows unchanged. GD detail:
+  hero (type · रपट, date-time once, TA/DA / प्रारूप chips), विवरण 15 / 27, बनाई · बदली line, bar संपादित (gd colour) / कॉपी / साझा / 🗑 (was a row under
+  the header). मुकदमा विवरण tab (still the edit form): hero on top (मु0अ0सं0 · अपराध, status, सूचना / घटना date, वादी), field labels 13 / 600 (were
+  uppercase 12), save button in the bar (fir colour; hidden while the keyboard is up). Next: चरण 4 ख (add forms).
 - Home bell → `(app)/notifications.tsx` (सूचनाएँ): cards `components/notifications/NoticeItem.tsx` (icon tile, title + time, body, extras: progress / meta / action from the card) built live from `src/lib/noticeCards.ts` (pure; केस डायरी लंबित,
   न्यायालय/प्रार्थना पत्र overdue or due in 3 days, reminders due today/missed; tests `scripts/test_notice_cards.ts`),
   data via `src/lib/db/noticeRepo.ts`; bell badge = `noticeBadgeCount`.

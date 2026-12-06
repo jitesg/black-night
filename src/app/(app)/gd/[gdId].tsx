@@ -4,7 +4,11 @@ import { stripHtmlTags } from '@/lib/stringUtils';
 import { Pressable, ScrollView, Share, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
-import { Calendar, Clock, Copy, Edit2, LayoutTemplate, Share2, Star, Trash2 } from 'lucide-react-native';
+import { Copy, Edit2, Share2, Star, Trash2 } from 'lucide-react-native';
+import { useColorScheme } from 'nativewind';
+import { THEME } from '@/lib/theme';
+import { MODULE_COLORS, ROLES } from '@/lib/designTokens';
+import { BarButton, DetailBar, DetailCard, DetailHero, DetailSection, StatusChip } from '@/components/common/DetailParts';
 import * as Clipboard from 'expo-clipboard';
 import {
   getGdById, toggleGdFavorite, deleteGdEntry, type GdEntry,
@@ -15,15 +19,6 @@ import {
 } from '@/components/ui/alert-dialog';
 import { AppHeader } from '@/components/ui/ds/AppHeader';
 import { isoToDmy as fmtDate, tsToDmyTime as fmtTs } from '@/lib/dateDisplay';
-
-const GD_COLOR = '#D97706';
-
-const TYPE_COLORS: Record<string, string> = {
-  'रवानगी': '#6366F1',
-  'वापसी':  '#059669',
-  'तस्करा': '#DC2626',
-  'अन्य':   '#6B7280',
-};
 
 const GD_TYPE_KEYS: Record<string, string> = {
   'रवानगी': 'departure',
@@ -37,6 +32,10 @@ const GD_TYPE_KEYS: Record<string, string> = {
 export default function GdDetailScreen() {
   const { gdId } = useLocalSearchParams<{ gdId: string }>();
   const { t } = useTranslation();
+  const { colorScheme } = useColorScheme();
+  const scheme = colorScheme === 'dark' ? 'dark' : 'light';
+  const P = THEME[scheme];
+  const accent = MODULE_COLORS.gd[scheme];
 
   const [entry, setEntry] = useState<GdEntry | null>(null);
   const [loading, setLoading] = useState(true);
@@ -108,121 +107,76 @@ export default function GdDetailScreen() {
     );
   }
 
-  const typeColor = TYPE_COLORS[entry.gd_type] ?? '#6B7280';
+  const typeWord = GD_TYPE_KEYS[entry.gd_type] ? t('gd.type.' + GD_TYPE_KEYS[entry.gd_type]) : entry.gd_type;
+  const made = fmtTs(entry.created_at);
+  const changed = fmtTs(entry.updated_at);
+  const iconC = P.foreground;
 
   return (
     <View className="flex-1 bg-background">
       <AppHeader
-        title={GD_TYPE_KEYS[entry.gd_type] ? t('gd.type.' + GD_TYPE_KEYS[entry.gd_type]) : entry.gd_type}
-        subtitle={fmtDate(entry.preparation_date)}
+        title="GD"
+        subtitle={typeWord}
         showBack
         actions={
-          <Pressable onPress={async () => { try { await toggleGdFavorite(entry.id, entry.is_favorite); setEntry((prev) => prev ? { ...prev, is_favorite: prev.is_favorite ? 0 : 1 } : prev); } catch {} }} className="w-9 h-9 items-center justify-center rounded-xl active:opacity-60" accessibilityLabel={t('gd.card.toggleFavorite')}>
-            <Star size={20} color={entry.is_favorite ? '#D97706' : '#D1D5DB'} fill={entry.is_favorite ? '#D97706' : 'none'} />
+          <Pressable onPress={async () => { try { await toggleGdFavorite(entry.id, entry.is_favorite); setEntry((prev) => prev ? { ...prev, is_favorite: prev.is_favorite ? 0 : 1 } : prev); } catch {} }} style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel={t('gd.card.toggleFavorite')}>
+            <Star size={22} color={entry.is_favorite ? accent : P.mutedForeground} fill={entry.is_favorite ? accent : 'none'} />
           </Pressable>
         }
       />
-      <View className="px-4 pt-3 pb-2 gap-2 border-b border-border bg-background">
-
-        {/* Action bar */}
-        <View className="flex-row gap-2">
-          <Pressable
-            onPress={() => router.push(`/(app)/gd/add-gd?editId=${entry.id}` as never)}
-            className="flex-1 flex-row items-center justify-center gap-1.5 py-2.5 rounded-xl active:opacity-70 border border-border bg-card"
-            style={{ borderCurve: 'continuous' }}
-          >
-            <Edit2 size={14} color="#374151" />
-            <Text className="text-sm font-medium text-foreground">{t('common.edit')}</Text>
-          </Pressable>
-          <Pressable
-            onPress={handleCopy}
-            className="flex-1 flex-row items-center justify-center gap-1.5 py-2.5 rounded-xl active:opacity-70 border border-border bg-card"
-            style={{ borderCurve: 'continuous' }}
-          >
-            <Copy size={14} color={copied ? '#059669' : '#374151'} />
-            <Text className={`text-sm font-medium ${copied ? 'text-[#059669]' : 'text-foreground'}`}>
-              {copied ? t('common.copied') : t('common.copy')}
-            </Text>
-          </Pressable>
-          <Pressable
-            onPress={handleShare}
-            className="flex-1 flex-row items-center justify-center gap-1.5 py-2.5 rounded-xl active:opacity-70 border border-border bg-card"
-            style={{ borderCurve: 'continuous' }}
-          >
-            <Share2 size={14} color="#374151" />
-            <Text className="text-sm font-medium text-foreground">{t('common.share')}</Text>
-          </Pressable>
-          <Pressable
-            onPress={() => setShowDelete(true)}
-            className="w-10 items-center justify-center rounded-xl active:opacity-70 border border-border bg-card"
-            style={{ borderCurve: 'continuous' }}
-            accessibilityLabel={t('gd.card.deleteAccessibility')}
-          >
-            <Trash2 size={14} color="#DC2626" />
-          </Pressable>
-        </View>
-      </View>
 
       <ScrollView
-        contentContainerClassName="px-6 py-5 gap-4 pb-12"
+        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 32 }}
         showsVerticalScrollIndicator={false}
       >
-        {/* Meta row */}
-        <View className="flex-row flex-wrap gap-2">
-          <View
-            className="rounded-full px-2.5 py-1"
-            style={{ backgroundColor: `${typeColor}15` }}
-          >
-            <Text textBreakStrategy="simple" className="text-xs font-semibold" style={{ color: typeColor }}>
-              {GD_TYPE_KEYS[entry.gd_type] ? t('gd.type.' + GD_TYPE_KEYS[entry.gd_type]) : entry.gd_type}
-            </Text>
-          </View>
-          {entry.ta_da_flag === 1 && (
-            <View className="rounded-full bg-amber-50 border border-amber-200 px-2.5 py-1 dark:bg-amber-500/15 dark:border-amber-500/30">
-              <Text textBreakStrategy="simple" className="text-xs font-medium text-amber-700 dark:text-amber-300">TA/DA</Text>
+        {/* Main card (owner, M3 चरण 4): type (+ रपट नं0) · date-time once · TA/DA / प्रारूप chips */}
+        <DetailHero
+          kicker={[typeWord, entry.rapat_no ? `रपट ${entry.rapat_no}` : ''].filter(Boolean).join(' · ')}
+          accent={accent}
+          title={[fmtDate(entry.preparation_date), made ? made.split(', ')[1] : ''].filter(Boolean).join(', ')}
+        >
+          {entry.ta_da_flag === 1 || entry.format_id ? (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+              {entry.ta_da_flag === 1 ? <StatusChip text="TA/DA" kind="warn" /> : null}
+              {entry.format_id ? <StatusChip text={t('gd.detail.fromTemplate')} kind="plain" /> : null}
             </View>
-          )}
-          {entry.format_id && (
-            <View className="rounded-full flex-row items-center gap-1 px-2.5 py-1" style={{ backgroundColor: '#0891B210' }}>
-              <LayoutTemplate size={10} color="#0891B2" />
-              <Text textBreakStrategy="simple" className="text-xs font-medium text-[#0891B2]">{t('gd.detail.fromTemplate')}</Text>
-            </View>
-          )}
-        </View>
-
-        {/* Date info */}
-        <View className="bg-card border border-border rounded-2xl p-4 gap-3" style={{ borderCurve: 'continuous' }}>
-          <View className="flex-row items-center gap-2">
-            <Calendar size={14} color={GD_COLOR} />
-            <Text className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              {t('gd.detail.prepDate')}
-            </Text>
-          </View>
-          <Text className="text-base font-medium text-foreground">{fmtDate(entry.preparation_date)}</Text>
-        </View>
+          ) : null}
+        </DetailHero>
 
         {/* Vivran */}
-        <View className="bg-card border border-border rounded-2xl p-4 gap-3" style={{ borderCurve: 'continuous' }}>
-          <Text className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-            {t('gd.detail.vivranLabel')}
-          </Text>
-          <Text className="text-base text-foreground leading-7" selectable>
-            {stripHtmlTags(entry.vivran_content)}
-          </Text>
-        </View>
+        <DetailSection title={t('gd.detail.vivranLabel')}>
+          <DetailCard padded>
+            <Text style={{ fontSize: 15, lineHeight: 27, color: P.cardForeground }} selectable>
+              {stripHtmlTags(entry.vivran_content)}
+            </Text>
+          </DetailCard>
+        </DetailSection>
 
         {/* Audit info */}
-        <View className="gap-2">
-          <View className="flex-row items-center gap-2">
-            <Clock size={12} color="#9CA3AF" />
-            <Text className="text-xs text-muted-foreground">{t('gd.detail.created', { date: fmtTs(entry.created_at) })}</Text>
-          </View>
-          <View className="flex-row items-center gap-2">
-            <Clock size={12} color="#9CA3AF" />
-            <Text className="text-xs text-muted-foreground">{t('gd.detail.modified', { date: fmtTs(entry.updated_at) })}</Text>
-          </View>
-        </View>
+        <Text style={{ fontSize: 13, color: P.mutedForeground, marginTop: 12 }}>
+          {t('gd.detail.created', { date: made })}{changed && changed !== made ? `  ·  ${t('gd.detail.modified', { date: changed })}` : ''}
+        </Text>
       </ScrollView>
+
+      {/* Actions fixed at the bottom (owner, M3 चरण 4; were a row under the header) */}
+      <DetailBar>
+        <BarButton label="संपादित" icon={<Edit2 size={16} color="#fff" />} color={MODULE_COLORS.gd.light} onPress={() => router.push(`/(app)/gd/add-gd?editId=${entry.id}` as never)} />
+        <BarButton
+          label={copied ? '✓ कॉपी' : 'कॉपी'}
+          icon={<Copy size={16} color={copied ? ROLES[scheme].successText : iconC} />}
+          outline
+          onPress={handleCopy}
+        />
+        <BarButton label="साझा" icon={<Share2 size={16} color={iconC} />} outline onPress={handleShare} />
+        <Pressable
+          onPress={() => setShowDelete(true)}
+          accessibilityRole="button"
+          accessibilityLabel={t('gd.card.deleteAccessibility')}
+          style={{ width: 48, height: 48, borderRadius: 12, borderWidth: 1, borderColor: P.border, alignItems: 'center', justifyContent: 'center' }}
+        >
+          <Trash2 size={18} color={P.destructive} />
+        </Pressable>
+      </DetailBar>
 
       {/* Delete confirmation */}
       <AlertDialog open={showDelete} onOpenChange={setShowDelete}>

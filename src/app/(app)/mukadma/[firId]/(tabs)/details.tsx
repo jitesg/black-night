@@ -4,7 +4,7 @@ import { ErrorBoundary } from '@/components/common/ErrorBoundary';
 import { crimeTypeLabel } from '@/lib/db/checklistRepo';
 import { logger } from '@/lib/logger';
 import {
-  View, Text, ScrollView, Pressable, TextInput, KeyboardAvoidingView, ActivityIndicator,
+  View, Text, ScrollView, Pressable, TextInput, KeyboardAvoidingView, ActivityIndicator, Keyboard,
 } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
@@ -27,11 +27,15 @@ import { AppSheet } from '@/components/common/AppSheet';
 import { PersonGroupInput, initPersonGroup, parsePersonGroup, type PersonEntry } from '@/components/ui/PersonGroupInput';
 import { cardFromFirAccused, firAccusedFromCard, type AccusedCard } from '@/lib/personCard';
 import { complainantToGroup, groupToComplainant } from '@/lib/firComplainant';
+import { useColorScheme } from 'nativewind';
+import { MODULE_COLORS } from '@/lib/designTokens';
+import { isoToDmy } from '@/lib/dateDisplay';
+import { BarButton, DetailBar, DetailHero } from '@/components/common/DetailParts';
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <View className="gap-1.5">
-      <Text className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{label}</Text>
+      <Text className="text-foreground" style={{ fontSize: 13, fontWeight: '600' }}>{label}</Text>
       {children}
     </View>
   );
@@ -63,7 +67,7 @@ function CollapsibleDocumentBox({
         style={{ borderCurve: 'continuous' }}
       >
         <View className="flex-row items-center justify-between">
-          <Text className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{label}</Text>
+          <Text className="text-foreground" style={{ fontSize: 13, fontWeight: '600' }}>{label}</Text>
           <Edit2 size={13} color="#9CA3AF" />
         </View>
         <Text className="text-sm text-foreground leading-5" numberOfLines={3}>
@@ -76,7 +80,7 @@ function CollapsibleDocumentBox({
 
   return (
     <View className="bg-card border border-border rounded-2xl p-4 gap-3" style={{ borderCurve: 'continuous' }}>
-      <Text className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{label}</Text>
+      <Text className="text-foreground" style={{ fontSize: 13, fontWeight: '600' }}>{label}</Text>
       <DocumentEditor
         value={value}
         onChangeText={onChangeText}
@@ -118,6 +122,15 @@ function StatusBadge({ status }: { status: string }) {
 
 function FIRDetailsTab() {
   const params = useLocalSearchParams<{ firId: string }>();
+  const { colorScheme } = useColorScheme();
+  const scheme = colorScheme === 'dark' ? 'dark' : 'light';
+  // the save bar hides while the keyboard is up (like the प्रारूप भरें screen)
+  const [kbUp, setKbUp] = useState(false);
+  useEffect(() => {
+    const a = Keyboard.addListener('keyboardDidShow', () => setKbUp(true));
+    const b = Keyboard.addListener('keyboardDidHide', () => setKbUp(false));
+    return () => { a.remove(); b.remove(); };
+  }, []);
   const { activeFirId } = useFIRContext();
   const { t } = useTranslation();
 
@@ -408,7 +421,7 @@ function FIRDetailsTab() {
   if (loading) {
     return (
       <View className="flex-1 bg-background items-center justify-center">
-        <ActivityIndicator size="large" color="#6366F1" />
+        <ActivityIndicator size="large" color={MODULE_COLORS.fir[scheme]} />
       </View>
     );
   }
@@ -418,7 +431,7 @@ function FIRDetailsTab() {
       <AppHeader title={fir?.complainant_name ?? t('fir.firDetails')} subtitle={fir?.fir_number ? `${t('fir.firNoPrefix')} ${fir.fir_number}` : undefined} showBack />
 
       <ScrollView
-        contentContainerClassName="px-6 py-5 gap-6 pb-24"
+        contentContainerClassName="px-4 py-5 gap-6 pb-8"
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
@@ -427,6 +440,23 @@ function FIRDetailsTab() {
             <Text className="text-sm text-destructive">{error}</Text>
           </View>
         ) : null}
+
+        {/* Main card (owner, M3 चरण 4): मु0अ0सं0 · अपराध, status, सूचना / घटना date, वादी — the edit form follows below */}
+        <View style={{ marginTop: -16 }}>
+          <DetailHero
+            kicker={[t('fir.list.firNoLabel'), crimeTypeLabel(crimeType)].filter(Boolean).join(' · ')}
+            accent={MODULE_COLORS.fir[scheme]}
+            chip={fir?.status === 'Finished'
+              ? { text: `✓ ${t('fir.statusFinished')}`, kind: 'done' }
+              : { text: t('fir.statusPending'), kind: 'warn' }}
+            title={fir?.fir_number || '—'}
+            facts={[
+              { label: t('fir.dateOfInformation'), value: isoToDmy(fir?.date_of_information ?? '') },
+              { label: t('fir.dateOfOccurrence'), value: isoToDmy(fir?.date_of_occurrence ?? '') },
+            ]}
+            line={{ icon: '👤', label: 'वादी', value: fir?.complainant_name }}
+          />
+        </View>
 
         {/* Checklist Progress Card */}
         {karyvahiStats.total > 0 && (
@@ -491,21 +521,21 @@ function FIRDetailsTab() {
 
         {/* Basic */}
         <View className="gap-4">
-          <Text className="text-base font-bold text-foreground border-b border-border pb-2">{t('fir.basicInfo')}</Text>
+          <Text className="text-base font-semibold text-foreground border-b border-border pb-2">{t('fir.basicInfo')}</Text>
           <Field label={t('fir.firNumber')}><Input value={firNumber} onChangeText={setFirNumber} /></Field>
           <Field label={t('fir.section')}><Input value={section} onChangeText={setSection} /></Field>
         </View>
 
         {/* Complainant */}
         <View className="gap-4">
-          <Text className="text-base font-bold text-foreground border-b border-border pb-2">{t('fir.complainantDetails')}</Text>
+          <Text className="text-base font-semibold text-foreground border-b border-border pb-2">{t('fir.complainantDetails')}</Text>
           <PersonGroupInput single keyName="vadi" label="वादी / वादिनी" value={cPerson} onChange={(_k, v) => setCPerson(v)} />
           <Field label={t('fir.altMobile')}><Input type="mobile" value={cAltMobile} onChangeText={setCAltMobile} /></Field>
         </View>
 
         {/* Incident */}
         <View className="gap-4">
-          <Text className="text-base font-bold text-foreground border-b border-border pb-2">{t('fir.incidentDetails')}</Text>
+          <Text className="text-base font-semibold text-foreground border-b border-border pb-2">{t('fir.incidentDetails')}</Text>
           <Field label={t('fir.ghatnasthal')}>
             <Input type="multiline" value={ghatnasthal} onChangeText={setGhatnasthal} leftIcon={<MapPin size={14} color="#6B7280" />} numberOfLines={2} />
           </Field>
@@ -535,7 +565,7 @@ function FIRDetailsTab() {
 
         {/* Accused */}
         <View className="gap-3">
-          <Text className="text-base font-bold text-foreground border-b border-border pb-2">
+          <Text className="text-base font-semibold text-foreground border-b border-border pb-2">
             {t('fir.accusedSectionTitle', { count: accused.filter((a) => a.is_known !== 0).length })}
           </Text>
           <PersonGroupInput
@@ -556,7 +586,7 @@ function FIRDetailsTab() {
 
         {/* Detailed Reports & Summary */}
         <View className="gap-4">
-          <Text className="text-base font-bold text-foreground border-b border-border pb-2">{t('fir.detailedReportsAndSummary')}</Text>
+          <Text className="text-base font-semibold text-foreground border-b border-border pb-2">{t('fir.detailedReportsAndSummary')}</Text>
           <Text className="text-xs text-muted-foreground -mt-2">
             {t('fir.summaryAutoAddNotice')}
           </Text>
@@ -659,7 +689,7 @@ function FIRDetailsTab() {
 
         {/* Status info */}
         <View className="bg-secondary rounded-2xl p-4 gap-1" style={{ borderCurve: 'continuous' }}>
-          <Text className="text-xs text-muted-foreground uppercase font-semibold tracking-wider">{t('fir.statusTitle')}</Text>
+          <Text className="text-foreground" style={{ fontSize: 16, fontWeight: '600' }}>{t('fir.statusTitle')}</Text>
           <Text className="text-sm text-foreground">
             {t('fir.statusAutoComputedNotice')}
           </Text>
@@ -671,25 +701,19 @@ function FIRDetailsTab() {
           </View>
         </View>
 
-        {/* Save button */}
-        <Pressable
-          onPress={handleSave}
-          disabled={saving}
-          className="rounded-2xl py-4 items-center active:opacity-80"
-          style={{ backgroundColor: '#6366F1', borderCurve: 'continuous' }}
-        >
-          {/* Android: the 2-word Hindi label was measured too narrow → "सहेजें" wrapped onto a hidden 2nd line and "बदलाव" sat
-              off-centre (owner). One line, full width, centred. */}
-          <Text
-            numberOfLines={1}
-            textBreakStrategy="simple"
-            className="text-white font-bold text-base"
-            style={{ alignSelf: 'stretch', textAlign: 'center' }}
-          >
-            {saving ? t('common.saving') : t('common.saveChanges')}
-          </Text>
-        </Pressable>
       </ScrollView>
+
+      {/* Save fixed at the bottom (owner, M3 चरण 4); hidden while the keyboard is up */}
+      {!kbUp ? (
+        <DetailBar>
+          <BarButton
+            label={saving ? t('common.saving') : t('common.saveChanges')}
+            color={MODULE_COLORS.fir.light}
+            disabled={saving}
+            onPress={handleSave}
+          />
+        </DetailBar>
+      ) : null}
 
       {/* ── SOP Picker Modal (+ SOP जोड़ें) ── */}
       <AppSheet

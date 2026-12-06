@@ -33,45 +33,15 @@ import { AttachmentsSection } from '@/components/common/AttachmentsSection';
 import { OfficeOriginBanner, isFromOffice } from '@/office/OfficeOrigin';
 import { AddFromFormatCard } from '@/components/ui/ds/AddFromFormatCard';
 import { isoToDmy } from '@/lib/dateDisplay';
+import { useColorScheme } from 'nativewind';
+import { THEME } from '@/lib/theme';
+import { MODULE_COLORS } from '@/lib/designTokens';
+import { cardFromCourtRow } from '@/lib/personCard';
+import { BarButton, DetailBar, DetailHero, DetailSection, InfoList, PersonList, type DetailPerson } from '@/components/common/DetailParts';
 
 const MODULE_COLOR = '#1D4ED8';
 
 // ── Shared UI helpers ────────────────────────────────────────────────────
-
-function DetailRow({ label, value }: { label: string; value?: string | null }) {
-  if (!value) return null;
-  return (
-    <View className="mb-4">
-      <Text className="text-xs text-muted-foreground uppercase tracking-widest mb-1">{label}</Text>
-      <Text className="text-sm text-foreground leading-6">{value}</Text>
-    </View>
-  );
-}
-
-function PersonSection({
-  persons, label,
-}: { persons: NyayalayDocWithDetails['persons']; label: string }) {
-  const { t } = useTranslation();
-  if (!persons.length) return null;
-  return (
-    <View className="mb-4">
-      <Text className="text-xs text-muted-foreground uppercase tracking-widest mb-3">
-        {label} ({persons.length})
-      </Text>
-      {persons.map((p, i) => (
-        <View key={p.id}
-          className="bg-card border border-border rounded-2xl p-4 mb-3"
-          style={{ borderCurve: 'continuous' }}>
-          <Text className="text-sm font-semibold text-foreground mb-1">{i + 1}. {p.name}</Text>
-          {p.father_name ? <Text className="text-xs text-muted-foreground">{t('nyayalay.detail.fatherPrefix')}: {p.father_name}</Text> : null}
-          {p.mobile ? <Text className="text-xs text-muted-foreground">{t('nyayalay.detail.mobilePrefix')}: {p.mobile}</Text> : null}
-          {p.address ? <Text className="text-xs text-muted-foreground">{t('nyayalay.detail.addressPrefix')}: {p.address}</Text> : null}
-          {p.remarks ? <Text className="text-xs text-muted-foreground">{t('nyayalay.detail.remarksPrefix')}: {p.remarks}</Text> : null}
-        </View>
-      ))}
-    </View>
-  );
-}
 
 function ReminderPanel({
   doc,
@@ -101,7 +71,7 @@ function ReminderPanel({
       style={{ backgroundColor: bg, borderWidth: 1, borderColor, borderCurve: 'continuous' }}>
       <View className="flex-row items-center gap-2 mb-2">
         <Bell size={14} color={textColor} />
-        <Text className="text-xs font-semibold uppercase tracking-widest" style={{ color: textColor }}>
+        <Text className="text-sm font-semibold" style={{ color: textColor }}>
           {t('nyayalay.reminder.title')}
         </Text>
       </View>
@@ -129,7 +99,7 @@ function ReportCard({ report }: { report: NyayalayReport }) {
       style={{ borderCurve: 'continuous' }}>
       <View className="flex-row items-center gap-2 mb-3">
         <FileText size={14} color={MODULE_COLOR} />
-        <Text className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
+        <Text className="text-base font-semibold text-foreground">
           {t('nyayalay.report.attachedReport')}
         </Text>
         <View className="rounded-full ml-auto px-2.5 py-1" style={{ backgroundColor: '#D1FAE5' }}>
@@ -176,7 +146,7 @@ function ChecklistSection({
   return (
     <View className="mb-4">
       <View className="flex-row items-center justify-between mb-2">
-        <Text className="text-xs text-muted-foreground uppercase tracking-widest">
+        <Text className="text-base font-semibold text-foreground">
           {t('nyayalay.checklist.title')}
         </Text>
         <Text className="text-xs text-muted-foreground">{done}/{total} · {pct}%</Text>
@@ -220,6 +190,9 @@ function ChecklistSection({
 export default function NyayalayDocDetailScreen() {
   const { docId } = useLocalSearchParams<{ docId: string }>();
   const { t } = useTranslation();
+  const { colorScheme } = useColorScheme();
+  const scheme = colorScheme === 'dark' ? 'dark' : 'light';
+  const P = THEME[scheme];
 
   const [doc, setDoc] = useState<NyayalayDocWithDetails | null>(null);
   const [report, setReport] = useState<NyayalayReport | null>(null);
@@ -356,116 +329,64 @@ export default function NyayalayDocDetailScreen() {
   const accused = doc.persons.filter((p) => p.person_type === 'accused');
   const appellants = doc.persons.filter((p) => p.person_type === 'appellant');
 
-  // ── Common document details ──────────────────────────────────────────
-  // BUG-6 fix: use renderXxx() function-call pattern instead of <XxxComponent />
-  // Hidden entirely for NBW — NBW uses renderNBWDetails() instead.
+  // ── Main card + details (owner, M3 चरण 4 — every type) ─────────────
+  const typeWord = DOC_TYPE_LABELS[doc.doc_type] ? t(`nyayalay.docType.${doc.doc_type}`) : doc.doc_type;
+  const heroTitle = doc.court_name || doc.document_title || typeWord;
+  const firText = doc.fir_number ? `${doc.fir_number}/${doc.fir_year}${doc.fir_ps ? ` — ${doc.fir_ps}` : ''}` : '';
+  const toPeople = (list: typeof accused, tag: string): DetailPerson[] => list.map((p) => {
+    const c = cardFromCourtRow(p);
+    const rel = (c.relationType ?? '').trim();
+    const father = (c.fatherOrHusbandName ?? '').trim();
+    return {
+      key: p.id,
+      tag,
+      name: father ? (rel ? `${c.name} ${rel} ${father}` : `${c.name} (${t('nyayalay.detail.fatherPrefix')}: ${father})`) : c.name,
+      phone: [c.mobile, c.altMobile].filter(Boolean).join(', '),
+      address: c.fullAddress,
+      extra: [c.age ? `उम्र ${c.age}` : '', c.remarks].filter(Boolean).join(' · '),
+    };
+  });
+  const personTag = doc.doc_type === 'Death_Report' ? 'व्यक्ति' : t('nyayalay.form.accused');
 
-  const renderCommonDetails = () => {
-    if (doc.doc_type === 'NBW') return null;
-    return (
-      <>
-        {/* Status bar */}
-        <View className="flex-row items-center gap-3 mb-6">
-          <View className="rounded-full px-2.5 py-1"
-            style={{ backgroundColor: isFinished ? '#D1FAE5' : isOverdue ? '#FEE2E2' : '#FEF3C7' }}>
-            <Text textBreakStrategy="simple" className="text-sm font-semibold"
-              style={{ color: isFinished ? '#065F46' : isOverdue ? '#991B1B' : '#92400E' }}>
-              {statusLabel}
-            </Text>
-          </View>
-          <Calendar size={14} color="#9CA3AF" />
-          <Text className="text-sm text-muted-foreground">{isoToDmy(doc.deadline_date)}</Text>
-          <Text className="text-sm font-medium ml-auto"
-            style={{ color: isFinished ? '#065F46' : days > 0 ? MODULE_COLOR : '#DC2626' }}>
-            {dayLabel}
-          </Text>
-        </View>
-
-        <DetailRow label={t('nyayalay.detail.courtName')} value={doc.court_name} />
-        <DetailRow label={t('nyayalay.detail.vadSankhya')} value={doc.vad_sankhya} />
-        <DetailRow label={t('nyayalay.detail.apradhSankhya')} value={doc.apradh_sankhya} />
-        <DetailRow label={t('nyayalay.detail.applicableSections')} value={doc.applicable_sections} />
-        <DetailRow
-          label={t('nyayalay.detail.fir')}
-          value={doc.fir_number
-            ? `${doc.fir_number}/${doc.fir_year}${doc.fir_ps ? ` — ${doc.fir_ps}` : ''}`
-            : null}
-        />
-        <DetailRow label={t('nyayalay.detail.matter')} value={doc.matter} />
-        <DetailRow label={t('nyayalay.detail.documentTitle')} value={doc.document_title} />
-        <DetailRow label={t('nyayalay.detail.writType')} value={doc.writ_type} />
-        <PersonSection persons={accused} label={t('nyayalay.form.accused')} />
-        <PersonSection persons={appellants} label={t('nyayalay.form.appellants')} />
-      </>
-    );
-  };
-
-  // ── Compact detail card — shared by NBW and Summons ─────────────────
-  // Shows the 4 fields essential to both report workflows. The section title
-  // is parameterised so NBW gets "NBW Details" and Summons gets "Summons Details".
-  // Uses flex-row + flex-wrap + numberOfLines={1} to prevent horizontal overflow
-  // on small Android screens.
-
-  const renderCompactDetails = (sectionTitleKey: string, personsKey = 'nbw.accusedDetails') => {
-    const accusedNames = accused.map((a) => a.name).join(', ') || t('nbw.noAccused');
-    return (
-      <View
-        className="bg-card border border-border rounded-2xl p-4 mb-4"
-        style={{ borderCurve: 'continuous' }}
-      >
-        <Text className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-3">
-          {t(sectionTitleKey)}
-        </Text>
-
-        {/* Row: court name + status badge */}
-        <View className="flex-row flex-wrap items-center gap-2 mb-3">
-          <View className="flex-1">
-            <Text className="text-xs text-muted-foreground mb-0.5">{t('nbw.courtName')}</Text>
-            <Text className="text-sm font-semibold text-foreground" numberOfLines={1}>
-              {doc.court_name || '—'}
-            </Text>
-          </View>
-          <View className="rounded-full px-2.5 py-1"
-            style={{ backgroundColor: isFinished ? '#D1FAE5' : isOverdue ? '#FEE2E2' : '#FEF3C7' }}>
-            <Text textBreakStrategy="simple" className="text-xs font-semibold"
-              style={{ color: isFinished ? '#065F46' : isOverdue ? '#991B1B' : '#92400E' }}>
-              {statusLabel}
-            </Text>
-          </View>
-        </View>
-
-        {/* Row: case no + FIR / apradh no */}
-        <View className="flex-row flex-wrap gap-4 mb-3">
-          <View className="flex-1">
-            <Text className="text-xs text-muted-foreground mb-0.5">{t('nbw.caseStNo')}</Text>
-            <Text className="text-sm text-foreground font-medium" numberOfLines={1}>
-              {doc.vad_sankhya || '—'}
-            </Text>
-          </View>
-          <View className="flex-1">
-            <Text className="text-xs text-muted-foreground mb-0.5">{t('nbw.firNumber')}</Text>
-            <Text className="text-sm text-foreground font-medium" numberOfLines={1}>
-              {doc.apradh_sankhya || doc.fir_number || '—'}
-            </Text>
-          </View>
-        </View>
-
-        {/* Accused names — comma-separated inline */}
-        <View>
-          <Text className="text-xs text-muted-foreground mb-0.5">{t(personsKey)}</Text>
-          <Text className="text-sm text-foreground leading-5" numberOfLines={2}>
-            {accusedNames}
-          </Text>
-        </View>
-      </View>
-    );
-  };
-
-  // Convenience wrappers so call-sites remain self-documenting.
-  const renderNBWDetails     = () => renderCompactDetails('nbw.nbwDetails');
-  const renderSummonsDetails = () => renderCompactDetails('nbw.summonsDetails');
-  // मृत्यु आख्या (owner): same card as सम्मन, person heading "जिसकी मृत्यु आख्या माँगी गई"
-  const renderDeathDetails   = () => renderCompactDetails('nbw.deathDetails', 'nyayalay.form.sectionDeathPerson');
+  const renderDetails = () => (
+    <>
+      <DetailHero
+        kicker={[typeWord, doc.sub_type].filter(Boolean).join(' · ')}
+        accent={MODULE_COLORS.court[scheme]}
+        chip={{ text: isFinished ? `✓ ${statusLabel}` : statusLabel, kind: isFinished ? 'done' : isOverdue ? 'error' : 'warn' }}
+        title={heroTitle}
+        day={isFinished ? null : { text: dayLabel, kind: days > 0 ? 'plain' : days === 0 ? 'warn' : 'error' }}
+        facts={[
+          { label: t('nyayalay.detail.vadSankhya'), value: doc.vad_sankhya },
+          { label: doc.apradh_sankhya ? t('nyayalay.detail.apradhSankhya') : t('nyayalay.detail.fir'), value: doc.apradh_sankhya || firText },
+        ]}
+        line={{ icon: '📅', label: 'अंतिम तिथि', value: isoToDmy(doc.deadline_date) }}
+      />
+      {(() => {
+        const rows = [
+          { label: t('nyayalay.detail.courtName'), value: heroTitle === doc.court_name ? '' : doc.court_name },
+          { label: t('nyayalay.detail.applicableSections'), value: doc.applicable_sections },
+          { label: t('nyayalay.detail.fir'), value: doc.apradh_sankhya ? firText : '' },
+          { label: t('nyayalay.detail.documentTitle'), value: heroTitle === doc.document_title ? '' : doc.document_title },
+          { label: t('nyayalay.detail.writType'), value: doc.writ_type },
+          { label: t('nyayalay.detail.matter'), value: doc.matter },
+        ];
+        return rows.some((r) => (r.value ?? '').trim())
+          ? <DetailSection title="विवरण"><InfoList rows={rows} /></DetailSection>
+          : null;
+      })()}
+      {accused.length ? (
+        <DetailSection title={doc.doc_type === 'Death_Report' ? t('nyayalay.form.sectionDeathPerson') : t('nyayalay.form.accused')} count={accused.length}>
+          <PersonList accent={MODULE_COLORS.court[scheme]} people={toPeople(accused, personTag)} />
+        </DetailSection>
+      ) : null}
+      {appellants.length ? (
+        <DetailSection title={t('nyayalay.form.appellants')} count={appellants.length}>
+          <PersonList accent={MODULE_COLORS.court[scheme]} people={toPeople(appellants, 'अपीलकर्ता')} />
+        </DetailSection>
+      ) : null}
+    </>
+  );
 
   // ── Report workflow — shared by NBW and Summons ──────────────────────
   // Streamlined: Generate button FIRST, ReportCard BELOW.
@@ -473,33 +394,13 @@ export default function NyayalayDocDetailScreen() {
   // renderNBWWorkflow layout exactly).
   // Button label uses i18n keys so both types get the same translation coverage.
 
-  const renderReportWorkflow = () => (
-    <View className="mt-2">
-      {!isFinished ? (
-        <Pressable
-          onPress={goToReport}
-          className="rounded-xl py-4 px-5 items-center flex-row justify-center gap-2 active:opacity-80 mb-3"
-          style={{ backgroundColor: MODULE_COLOR, borderCurve: 'continuous' }}
-        >
-          <FileText size={16} color="#fff" />
-          <Text className="text-white font-semibold text-sm">
-            {report ? t('nbw.editReport') : t('nbw.generateReport')}
-          </Text>
-        </Pressable>
-      ) : (
-        <Pressable
-          onPress={goToReport}
-          className="border border-border rounded-xl py-4 px-5 items-center flex-row justify-center gap-2 active:opacity-70 mb-3"
-        >
-          <FileText size={16} color="#6B7280" />
-          <Text className="text-sm text-muted-foreground font-medium">{t('nbw.viewEditReport')}</Text>
-        </Pressable>
-      )}
-
-      {/* Saved report card appears BELOW the action button */}
-      {report && <ReportCard report={report} />}
-    </View>
-  );
+  // Report button lives in the bottom bar (owner, M3 चरण 4); the saved report card stays here.
+  const renderReportWorkflow = () => (report ? <View className="mt-2"><ReportCard report={report} /></View> : null);
+  const reportBtnLabel = (anya: boolean) => isFinished
+    ? (anya ? t('nyayalay.report.viewEditReport') : t('nbw.viewEditReport'))
+    : report
+      ? (anya ? t('nyayalay.report.editReport') : t('nbw.editReport'))
+      : (anya ? t('nyayalay.report.createReport') : t('nbw.generateReport'));
 
   // Keep the old name as a direct alias so the NBW call-site below is unchanged.
   const renderNBWWorkflow = renderReportWorkflow;
@@ -575,39 +476,12 @@ export default function NyayalayDocDetailScreen() {
   // ── Anya workflow section ────────────────────────────────────────────
 
   // BUG-1 fix: same double-push fix as renderReportWorkflow above.
-  const renderAnyaWorkflow = () => (
-    <View className="mt-2">
-      {report && <ReportCard report={report} />}
-      {!isFinished ? (
-        <Pressable
-          onPress={() => {
-            // Go to report screen; it has a built-built "Select template" button
-            goToReport();
-          }}
-          className="rounded-xl py-3.5 px-5 items-center flex-row justify-center gap-2 active:opacity-80"
-          style={{ backgroundColor: MODULE_COLOR, borderCurve: 'continuous' }}
-        >
-          <FileText size={16} color="#fff" />
-          <Text className="text-white font-semibold text-sm">
-            {report ? t('nyayalay.report.editReport') : t('nyayalay.report.createReport')}
-          </Text>
-        </Pressable>
-      ) : (
-        <Pressable
-          onPress={goToReport}
-          className="border border-border rounded-xl py-3 px-5 items-center flex-row justify-center gap-2 active:opacity-70"
-        >
-          <FileText size={16} color="#6B7280" />
-          <Text className="text-sm text-muted-foreground font-medium">{t('nyayalay.report.viewEditReport')}</Text>
-        </Pressable>
-      )}
-    </View>
-  );
+  const renderAnyaWorkflow = renderReportWorkflow;
 
   return (
     <View className="flex-1 bg-background">
       <AppHeader
-        title={doc.court_name || doc.document_title || (DOC_TYPE_LABELS[doc.doc_type] ? t(`nyayalay.docType.${doc.doc_type}`) : doc.doc_type)}
+        title={t('nyayalay.title')}
         subtitle={`${DOC_TYPE_LABELS[doc.doc_type] ? t(`nyayalay.docType.${doc.doc_type}`) : doc.doc_type}${doc.sub_type ? ` — ${doc.sub_type}` : ''}`}
         onBack={handleBack}
         rightActions={
@@ -621,28 +495,18 @@ export default function NyayalayDocDetailScreen() {
       />
 
       <ScrollView
-        contentContainerStyle={{ padding: 20, paddingBottom: 56 }}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 32 }}
         showsVerticalScrollIndicator={false}
         contentInsetAdjustmentBehavior="automatic"
       >
         {/* कार्यालय से आया (चरण ग) */}
-        {isFromOffice(doc) ? <View className="mb-4"><OfficeOriginBanner row={doc} /></View> : null}
-        {/* BUG-6 fix: call as plain functions, not JSX components */}
-        {/* NBW + Summons: compact detail card; all other types: generic long-form */}
-        {doc.doc_type === 'NBW'
-          ? renderNBWDetails()
-          : doc.doc_type === 'Summons'
-          ? renderSummonsDetails()
-          : doc.doc_type === 'Death_Report'
-          ? renderDeathDetails()
-          : renderCommonDetails()}
+        {isFromOffice(doc) ? <View className="mt-4"><OfficeOriginBanner row={doc} /></View> : null}
+        {renderDetails()}
 
         {/* संलग्न कागज़ (owner) */}
-        <View className="mt-2">
+        <View className="mt-5">
           <AttachmentsSection module="court" parentId={doc.id} accent={MODULE_COLOR} />
         </View>
-
-        <View className="my-4 border-t border-border" />
 
         {/* Type-dispatched workflow */}
         {doc.doc_type === 'NBW' && renderNBWWorkflow()}
@@ -651,6 +515,19 @@ export default function NyayalayDocDetailScreen() {
         {doc.doc_type === 'High_Court_Documents' && renderHCWorkflow()}
         {doc.doc_type === 'Anya' && renderAnyaWorkflow()}
       </ScrollView>
+
+      {/* Report button fixed at the bottom (owner, M3 चरण 4) — types with a report */}
+      {doc.doc_type === 'NBW' || doc.doc_type === 'Summons' || doc.doc_type === 'Death_Report' || doc.doc_type === 'Anya' ? (
+        <DetailBar>
+          <BarButton
+            label={reportBtnLabel(doc.doc_type === 'Anya')}
+            icon={<FileText size={16} color={isFinished ? P.foreground : '#fff'} />}
+            color={MODULE_COLOR}
+            outline={isFinished}
+            onPress={goToReport}
+          />
+        </DetailBar>
+      ) : null}
 
       {/* Back protection for checklist */}
       <AlertDialog open={backDialog} onOpenChange={setBackDialog}>
