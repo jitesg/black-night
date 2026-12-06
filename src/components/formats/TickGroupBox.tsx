@@ -1,6 +1,8 @@
 /**
  * TickGroupBox — "डिब्बे" for many tick boxes (owner, वापसी GD, design D sample approved).
- *  • TickGroupBox: closed = icon, title, count circle, small names of the chosen works; open = one row per work
+ *  • TickGroupBox: closed = icon, title, count circle and ONE second line (owner, M3 sample approved): grey `sub` while nothing is
+ *    chosen, else the chosen works' short names in green "a · b · c" (+n pill) — the box never grows (were emoji chips on 2–4 lines,
+ *    and a bright solid-green count); count circle = tonal primaryContainer. Open = one row per work
  *    (icon, name, small line, switch), "सब हटाएँ" / "✓ हो गया (n)". Only one box is open at a time (parent holds it).
  *  • TickCards: "✍️ भरें (n)" — one card per chosen work (number, name, box tag, fold ▸, ✕ = untick) with
  *    that work's own fields inside (rendered by the screen, so they behave exactly as before).
@@ -15,6 +17,7 @@ import { THEME } from '@/lib/theme';
 import { HintLink } from '@/components/ui/FieldHintLink';
 import { chosenMembers, rowIdOf, tickGroupConfig, type TickMember } from '@/lib/tickGroup';
 import { isTicked } from '@/lib/templateEngine';
+import { ROLES } from '@/lib/designTokens';
 import type { KeyDefForRender } from '@/lib/templateEngine';
 
 type Key = KeyDefForRender & { id?: string; label?: string | null };
@@ -38,6 +41,9 @@ function Switch({ on }: { on: boolean }) {
   );
 }
 
+/** chosen works named on the closed box's second line; the rest = "+n" */
+const MAX_NAMES = 3;
+
 function hintOf(raw: string | null | undefined): string | undefined {
   try { const v = JSON.parse(String(raw ?? '')) as { hint?: unknown }; return typeof v.hint === 'string' ? v.hint : undefined; } catch { return undefined; }
 }
@@ -49,7 +55,8 @@ export const TickGroupBox = memo(function TickGroupBox({ keyDef, values, onChang
   open: boolean;
   onToggle: (key: string) => void;
 }) {
-  const { c, green, tint, tint2 } = useColors();
+  const { c, dark, green, tint, tint2 } = useColors();
+  const R = ROLES[dark ? 'dark' : 'light'];
   const cfg = tickGroupConfig(keyDef.dropdown_options);
   const chosen = chosenMembers(cfg, values);
   const n = chosen.length;
@@ -63,7 +70,7 @@ export const TickGroupBox = memo(function TickGroupBox({ keyDef, values, onChang
         accessibilityLabel={`${title}, ${n}`}
         style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12 }}
       >
-        <View style={{ width: 38, height: 38, borderRadius: 11, backgroundColor: tint2, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ width: 38, height: 38, borderRadius: 11, backgroundColor: n ? R.primaryContainer : tint2, alignItems: 'center', justifyContent: 'center' }}>
           <Text style={{ fontSize: 18 }}>{cfg.icon || '☑'}</Text>
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
@@ -71,26 +78,29 @@ export const TickGroupBox = memo(function TickGroupBox({ keyDef, values, onChang
             <Text style={{ flexShrink: 1, fontSize: 15, fontWeight: '700', color: c.foreground }}>{title}</Text>
             <HintLink text={hintOf(keyDef.dropdown_options)} title={title} iconOnly />
           </View>
-          {n === 0 && cfg.sub ? <Text style={{ fontSize: 12, color: c.mutedForeground, marginTop: 1 }}>{cfg.sub}</Text> : null}
+          {/* ONE second line, same height chosen or not: grey sub / green chosen names + "+n" */}
+          {n > 0 ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 1, minWidth: 0 }}>
+              <Text numberOfLines={1} textBreakStrategy="simple" style={{ flexShrink: 1, fontSize: 13, fontWeight: '600', color: R.successText }}>
+                {chosen.slice(0, MAX_NAMES).map((m) => m.short).join(' · ')}
+              </Text>
+              {n > MAX_NAMES ? (
+                <View style={{ borderRadius: 999, paddingHorizontal: 7, backgroundColor: R.primaryContainer }}>
+                  <Text numberOfLines={1} textBreakStrategy="simple" style={{ fontSize: 12, fontWeight: '700', color: R.onPrimaryContainer }}>{`+${n - MAX_NAMES}`}</Text>
+                </View>
+              ) : null}
+            </View>
+          ) : cfg.sub ? (
+            <Text numberOfLines={1} style={{ fontSize: 13, color: c.mutedForeground, marginTop: 1 }}>{cfg.sub}</Text>
+          ) : null}
         </View>
-        <View style={{ minWidth: 24, height: 24, borderRadius: 12, paddingHorizontal: 7, alignItems: 'center', justifyContent: 'center', backgroundColor: n ? green : c.secondary }}>
-          <Text style={{ fontSize: 12.5, fontWeight: '700', color: n ? c.primaryForeground : c.mutedForeground }}>{n}</Text>
+        <View style={{ minWidth: 24, height: 24, borderRadius: 12, paddingHorizontal: 7, alignItems: 'center', justifyContent: 'center', backgroundColor: n ? R.primaryContainer : c.secondary }}>
+          <Text style={{ fontSize: 12.5, fontWeight: '700', color: n ? R.onPrimaryContainer : c.mutedForeground }}>{n}</Text>
         </View>
         <View style={{ transform: [{ rotate: open ? '90deg' : '0deg' }] }}>
           <ChevronRight size={18} color={c.mutedForeground} />
         </View>
       </Pressable>
-
-      {/* closed: small names of the chosen works */}
-      {!open && n > 0 ? (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5, paddingLeft: 64, paddingRight: 14, paddingBottom: 12, marginTop: -4 }}>
-          {chosen.map((m) => (
-            <View key={m.key} style={{ backgroundColor: tint, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 2 }}>
-              <Text style={{ fontSize: 11.5, fontWeight: '600', color: green }}>{`${m.icon} ${m.short}`}</Text>
-            </View>
-          ))}
-        </View>
-      ) : null}
 
       {open ? (
         <View style={{ borderTopWidth: 1, borderTopColor: c.border }}>

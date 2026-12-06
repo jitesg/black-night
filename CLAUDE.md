@@ -334,7 +334,8 @@ detailed working log. Keep the guide up to date when the architecture changes.
   डिब्बे + GD नियम (owner, design D + samples approved; seed_version 17, backup docs/format-backups/gd_wapsi_v16_before_boxes.json): the 18 ticks
   are no longer shown one by one — new field_type "tick_group" keys BoxCase "मुकदमा सम्बन्धी वापसी" (h1–h9) + BoxWork "वापसी में किये काम" (doPP…doVistrit,
   showIf doWapsi), options {icon, sub, tag, members:[{key, icon, label, sub, short}]}. `components/formats/TickGroupBox.tsx`: box = icon, title, count circle,
-  small names of the chosen works when closed; open = rows with switch, "सब हटाएँ" / "✓ हो गया (n)", one box open at a time; `TickCards` "✍️ भरें (n)" =
+  closed = ALWAYS 2 lines (owner, M3 sample approved — the emoji chips grew the box to 4–5 lines): grey sub, or the chosen short names in green
+  "a · b · c" (MAX_NAMES 3) + "+n" pill; count circle + icon tile tonal ROLES.primaryContainer (was solid green); open = rows with switch, "सब हटाएँ" / "✓ हो गया (n)", one box open at a time; `TickCards` "✍️ भरें (n)" =
   one card per chosen work (number, name, tag, fold, ✕ = untick) holding the fields whose showIf names that member. Rules pure `src/lib/tickGroup.ts`
   (tests scripts/test_tick_group.ts). Only formats/fill draws boxes (FormatKeyInput returns null for tick_group; other screens show members as ticks).
   Print (owner): वापसी = "इस समय मैं उ0नि0 X{ मय हमराह Y के} रवानाशुदा रो0आम तारीखी इमरोजा से बाद देखभाल क्षेत्र, रोकथाम जुर्म जरायम, चेकिंग संदिग्ध
