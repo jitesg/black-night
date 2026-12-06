@@ -97,7 +97,17 @@ const MAX_SIDE = 140;
 
 /** The sentence holding the current box (from the previous "।" / line start to the next "।" / line end); null when the box
  *  does not reach the report (another choice hides it). Very long sentences are cut around the box with "…". */
-export function sentenceSegments(report: string): Seg[] | null {
+/** A typed part longer than this shows only a window around the cursor (≈ 3 lines in the strip — owner: the strip of a long box
+ *  ran off the screen above the typing line). */
+export const MAX_CUR_SHOW = 150;
+const CUR_BEFORE = 110;
+
+/**
+ * `cursor` (0…1) = where the cursor is in the box (selection end ÷ text length; 1 = at the end). When the box's own text is longer
+ * than MAX_CUR_SHOW, only ~MAX_CUR_SHOW letters around the cursor are shown ("…" at the cut ends, whole words) and the rest of the
+ * sentence is left out, so the strip stays a few lines tall right above the typing line.
+ */
+export function sentenceSegments(report: string, cursor?: number): Seg[] | null {
   const r = clean(report);
   const i = r.indexOf(CUR_OPEN);
   if (i < 0) return null;
@@ -111,6 +121,19 @@ export function sentenceSegments(report: string): Seg[] | null {
   }
   let pre = r.slice(a, i);
   let post = r.slice(end0, b);
+  let cur = r.slice(i + CUR_OPEN.length, end0);
+  if (cur.length > MAX_CUR_SHOW) {
+    const ratio = cursor == null || !Number.isFinite(cursor) ? 1 : Math.min(1, Math.max(0, cursor));
+    const at = Math.round(ratio * cur.length);
+    let from = Math.max(0, at - CUR_BEFORE);
+    let to = Math.min(cur.length, from + MAX_CUR_SHOW);
+    from = Math.max(0, to - MAX_CUR_SHOW);
+    let piece = cur.slice(from, to);
+    if (from > 0) { piece = piece.replace(/^\S*\s/, ''); pre = ''; piece = '…' + piece; }
+    if (to < cur.length) { piece = piece.replace(/\s\S*$/, '') + ' …'; post = ''; }
+    cur = piece;
+    return toSegments(pre.replace(/^\s+/, '') + CUR_OPEN + cur + (j < 0 ? '' : CUR_CLOSE) + post.trimEnd());
+  }
   pre = pre.replace(/^\s+/, '');
   if (pre.length > MAX_SIDE) pre = '…' + pre.slice(pre.length - MAX_SIDE).replace(/^\S*\s/, '');
   if (post.length > MAX_SIDE) post = post.slice(0, MAX_SIDE).replace(/\s\S*$/, '') + ' …';

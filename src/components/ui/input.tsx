@@ -233,6 +233,8 @@ export interface InputProps {
   returnKeyType?: ReturnKeyTypeOptions;
   onFocus?: () => void;
   onBlur?: () => void;
+  /** cursor moves (format boxes: the live sentence strip follows the cursor in a long box) */
+  onSelectionChange?: (e: { nativeEvent: { selection: { start: number; end: number } } }) => void;
   onChangeText?: (v: string) => void;
   onSubmitEditing?: () => void;
 
@@ -292,6 +294,7 @@ export const Input = memo(forwardRef<TextInput, InputProps>(function Input(
     className,
     clearCopy,
     aboveBox,
+    onSelectionChange,
   },
   ref
 ) {
@@ -495,6 +498,7 @@ export const Input = memo(forwardRef<TextInput, InputProps>(function Input(
           returnKeyType={effectiveRK}
           onFocus={handleFocus}
           onBlur={handleBlur}
+          onSelectionChange={onSelectionChange}
           onSubmitEditing={onSubmitEditing}
           accessibilityLabel={accessibilityLabel ?? label}
           accessibilityHint={accessibilityHint}
@@ -913,6 +917,7 @@ const FormatKeyField = forwardRef<View, FormatKeyInputProps>(
           onFocus={live?.onFocus}
           onBlur={live?.onBlur}
           aboveBox={live?.aboveBox}
+          onSelectionChange={live?.onSelectionChange}
           {...growProps}
         />
         <QuickFillChips options={quickOptionsOf(keyDef.dropdown_options)} value={value} onPick={(v) => onChange(keyDef.key_name, v)} />
@@ -1042,6 +1047,7 @@ const FormatCaseInput = forwardRef<View, {
         onBlur={() => { blurTimer.current = setTimeout(() => setFocused(false), 200); live?.onBlur(); }}
         ref={live?.inputRef}
         aboveBox={live?.aboveBox}
+        onSelectionChange={live?.onSelectionChange}
         errorText={error}
         required={required}
         clearCopy
@@ -1077,6 +1083,7 @@ const FormatCourtInput = forwardRef<View, {
         onBlur={() => { blurTimer.current = setTimeout(() => setFocused(false), 200); live?.onBlur(); }}
         ref={live?.inputRef}
         aboveBox={live?.aboveBox}
+        onSelectionChange={live?.onSelectionChange}
         errorText={error}
         required={required}
         clearCopy
@@ -1117,6 +1124,7 @@ const FormatSewaInput = forwardRef<View, {
         onBlur={() => { blurTimer.current = setTimeout(() => setFocused(false), 200); live?.onBlur(); }}
         ref={live?.inputRef}
         aboveBox={live?.aboveBox}
+        onSelectionChange={live?.onSelectionChange}
         errorText={error}
         required={required}
         clearCopy

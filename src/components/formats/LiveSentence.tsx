@@ -65,6 +65,8 @@ export interface LiveSentenceBinding {
   inputRef: React.RefObject<TextInput | null>;
   /** strip shown above the box (null when not typing) + the full-screen sheet */
   aboveBox: React.ReactNode;
+  /** give to the box's onSelectionChange — a long box's strip shows the part around the cursor (owner) */
+  onSelectionChange: (e: { nativeEvent: { selection: { start: number; end: number } } }) => void;
 }
 
 export function useLiveSentence(
@@ -101,6 +103,18 @@ export function useLiveSentence(
     setFocused(true);
   }, []);
   const fullRef = useRef(false);
+  // cursor place in the box (0…1): a long box's strip shows the part around it (sentenceSegments window)
+  const [cursor, setCursor] = useState<number | undefined>(undefined);
+  const valueLen = cellRow >= 0 ? -1 : value.length;
+  const onSelectionChange = useCallback((e: { nativeEvent: { selection: { start: number; end: number } } }) => {
+    const end = e?.nativeEvent?.selection?.end;
+    if (typeof end !== 'number') return;
+    setCursor((prev) => {
+      const len = valueLen > 0 ? valueLen : end;
+      const next = len > 0 ? Math.round((end / len) * 50) / 50 : 1;
+      return prev === next ? prev : next;
+    });
+  }, [valueLen]);
   const onBlur = useCallback(() => {
     if (blurTimer.current) clearTimeout(blurTimer.current);
     blurTimer.current = setTimeout(() => {
@@ -117,11 +131,12 @@ export function useLiveSentence(
   }, []);
 
   if (!enabled) return null;
-  const sentence = report ? sentenceSegments(report) : report === null ? null : undefined;
+  const sentence = report ? sentenceSegments(report, cursor) : report === null ? null : undefined;
   return {
     onFocus,
     onBlur,
     inputRef,
+    onSelectionChange,
     aboveBox: (
       <>
         {focused && sentence !== undefined ? <LiveStrip segs={sentence} onFull={report ? openFull : undefined} /> : null}

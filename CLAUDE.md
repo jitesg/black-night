@@ -1007,6 +1007,10 @@ detailed working log. Keep the guide up to date when the architecture changes.
   Option क (owner): a growing (autoGrow) `<Input>` that has a live sentence strip (`aboveBox`) is capped at TYPING_MAX_LINES 4 lines while focused
   (maxHeight + scrollEnabled = capWhileTyping, scrolls inside) so the strip stays ≤ 3 lines above the typing line; on blur it grows again. Item_group
   multiline cells: maxHeight 4 lines while focused. Boxes without a live strip are unchanged.
+  Strip follows the cursor (owner's APK 60 screenshot: the box was 4 lines but the strip showed the whole 12-line text and ran off the screen):
+  `sentenceSegments(report, cursor)` — a typed part longer than MAX_CUR_SHOW 150 letters shows only a window around the cursor (≈ 3 lines, "…" at the
+  cut ends, whole words, the rest of the sentence left out); cursor = selection end ÷ text length from the box's onSelectionChange (LiveSentenceBinding
+  `onSelectionChange`, passed by FormatKeyField + the Case / Court / Sewa wrappers + ItemTextCell; Input prop `onSelectionChange`). Test in test_live_sentence.ts.
 - Full-screen editor content pushes (owner: first word typed twice, "नकलचिकनकलचिक लिखा"): the WebView starts with the CURRENT text
   (`openHtml`, computed when the modal opens — not the first-mount `initialHtml`), and every setContentHTML goes through `pushContent`, which
   skips it when the words equal what the WebView already shows (`webHtmlRef`; same text in other tags never re-sent — a reset while the

@@ -288,6 +288,7 @@ function ItemTextCell({ label, value, onChange, multiline, keyName, listJson, ro
           onChangeText={onChange}
           onFocus={() => { setFocused(true); live?.onFocus(); }}
           onBlur={() => { setFocused(false); live?.onBlur(); }}
+          onSelectionChange={live?.onSelectionChange}
           placeholder={parts.placeholder}
           placeholderTextColor={c.mutedForeground}
           multiline={multiline}

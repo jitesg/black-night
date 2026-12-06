@@ -88,3 +88,18 @@ test('cell label: "(जैसे: …)" goes into the box only', async () => {
   assert.deepEqual(splitCellLabel('इस दिशा में क्या है (जैसे: साहू रेस्टारेंट)'), { label: 'इस दिशा में क्या है', placeholder: 'जैसे: साहू रेस्टारेंट' });
   assert.deepEqual(splitCellLabel('मोबाइल (वैकल्पिक)'), { label: 'मोबाइल (वैकल्पिक)', placeholder: 'मोबाइल (वैकल्पिक)' });
 });
+
+test('long box: the strip shows only the part around the cursor (owner: it ran off the screen)', () => {
+  const word = 'शब्द ';
+  const long = 'वादी ने बताया कि ' + L.CUR_OPEN + word.repeat(120) + 'अंत' + L.CUR_CLOSE + ' तथा आगे की बात।';
+  const flat = (segs: { t: string }[] | null) => (segs ?? []).map((s) => s.t).join('');
+  const atEnd = L.sentenceSegments(long, 1);
+  assert.ok(flat(atEnd).length <= L.MAX_CUR_SHOW + 20, 'short');
+  assert.ok(flat(atEnd).includes('अंत'), 'cursor at the end → the end is shown');
+  assert.ok(flat(atEnd).startsWith('…'));
+  const atStart = L.sentenceSegments(long, 0);
+  assert.ok(flat(atStart).startsWith('वादी ने बताया'), 'cursor at the start → the sentence start kept');
+  assert.ok(flat(atStart).trimEnd().endsWith('…'));
+  const short = 'क ' + L.CUR_OPEN + 'छोटा' + L.CUR_CLOSE + ' ख।';
+  assert.equal(flat(L.sentenceSegments(short, 0.5)), flat(L.sentenceSegments(short)), 'short box unchanged');
+});
