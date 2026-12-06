@@ -285,6 +285,13 @@ detailed working log. Keep the guide up to date when the architecture changes.
   रिमाइंडर सेटिंग (`settings/reminders.tsx`, 4A): 2 tiles मेरे रिमाइंडर / रिमाइंडर जाँच, then ONE list — `OptionPicker` (same export) is now ONE ValueRow
   (icon + title + green value, sheet 48 dp rows, ✓ primary; was a title row + a blue "value ▾" row), ध्वनि row carries the tonal "ध्वनि टेस्ट करें" button
   (below), privacy = ToggleRow; battery tip = warningContainer box "सेटिंग खोलें ›". Logic unchanged.
+- वापसी उ0नि0 कामों का क्रम (owner, design A of 2 samples: "जो कार्यवाही करुँगा वो order wise"; seed_version 28, backup
+  docs/format-backups/gd_wapsi_v27_before_work_order.json): both डिब्बे have option {"orderKey": "WorkOrder"} → formats/fill keeps values.WorkOrder =
+  the chosen works in TICK order ("doPP,h3,…"; `orderAfterTick` / `orderAfterMove` / `chosenInOrder` in tickGroup.ts, set with `setValuesFrom` from the
+  latest state); TickCards follow it, numbered, with ▲ ▼ (32 dp + hitSlop; box tag hidden then). Template: heading parts and body paragraphs wrapped in
+  `{{order:WorkOrder}} {{part:h1}}… {{part:doPP}}{{if:doWapsi|…}}… {{/order}}` → templateEngine `_applyOrderTokens` (runs FIRST, so {{seq}} words
+  तत्पश्चात / वहाँ से … and the "व …" rule follow the new order; `sortByOrder`: listed first, unlisted after in their own order; no list = old fixed
+  order — old drafts, other screens). Tests in test_template_adi.ts + test_tick_group.ts.
 - Home bell → `(app)/notifications.tsx` (सूचनाएँ): cards `components/notifications/NoticeItem.tsx` (icon tile, title + time, body, extras: progress / meta / action from the card) built live from `src/lib/noticeCards.ts` (pure; केस डायरी लंबित,
   न्यायालय/प्रार्थना पत्र overdue or due in 3 days, reminders due today/missed; tests `scripts/test_notice_cards.ts`),
   data via `src/lib/db/noticeRepo.ts`; bell badge = `noticeBadgeCount`.

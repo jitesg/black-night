@@ -715,6 +715,36 @@ function _applyDharaTokens(template: string, values: Record<string, string>): st
     });
 }
 
+/** "a,b,c" → ['a','b','c'] (the officer's work order, e.g. values.WorkOrder — owner, वापसी GD) */
+export function parseOrderList(raw: string | null | undefined): string[] {
+  return String(raw ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+}
+
+/** Listed items first, in the list's order; the rest keep their own order after them (no list = unchanged). */
+export function sortByOrder<T>(items: T[], keyOf: (t: T) => string, order: string[]): T[] {
+  const pos = new Map(order.map((k, i) => [k, i] as const));
+  return items
+    .map((t, i) => ({ t, i, p: pos.get(keyOf(t)) }))
+    .sort((a, b) => (a.p ?? order.length + a.i) - (b.p ?? order.length + b.i))
+    .map((x) => x.t);
+}
+
+/**
+ * {{order:Key}} … {{part:a}}…{{part:b}}… {{/order}} (owner, वापसी GD: "जो कार्यवाही करुँगा वो order wise") —
+ * the parts are put in the order listed in values[Key] ("b,a"); unlisted parts keep their place after them; text
+ * before the first part stays first. Runs before every other step, so {{seq}} words follow the new order.
+ */
+function _applyOrderTokens(template: string, values: Record<string, string>): string {
+  if (!template.includes('{{order:')) return template;
+  return template.replace(/\{\{order:([A-Za-z0-9_]+)\}\}([\s\S]*?)\{\{\/order\}\}/g, (_m, key: string, body: string) => {
+    const pieces = body.split(/\{\{part:([A-Za-z0-9_]+)\}\}/);
+    const head = pieces[0];
+    const parts: { k: string; text: string }[] = [];
+    for (let i = 1; i < pieces.length; i += 2) parts.push({ k: pieces[i], text: pieces[i + 1] ?? '' });
+    return head + sortByOrder(parts, (p) => p.k, parseOrderList(values[key])).map((p) => p.text).join('');
+  });
+}
+
 function _applySeqTokens(template: string): string {
   if (!template.includes('{{seq')) return template;
   // {{seq|a|b|c}} = one shared counter; {{seq:name|…}} = its own counter (e.g. a heading joined with "व"
@@ -1150,7 +1180,7 @@ export function generateReport(
   // Layout marks ([[शीर्षक]] …) are only for the print pipeline (formats/fill).
   if (!opts?.keepMarkers) return stripFormatMarkers(generateReport(template, values, keyDefs, { keepMarkers: true }));
   values = deriveFormatValues(values, keyDefs); // पहर from a time, picked-person fields (src/lib/formatDerived.ts)
-  let processed = _applySeqTokens(_applyDharaTokens(_applyIfTokens(_applyTickCount(_applyItemTokens(_applySentenceFields(template, values, keyDefs), values), values), values), values)); // Step -3/-2 (item lists, {{if:Key|…}}, {{seq|…}})
+  let processed = _applySeqTokens(_applyDharaTokens(_applyIfTokens(_applyTickCount(_applyItemTokens(_applySentenceFields(_applyOrderTokens(template, values), values, keyDefs), values), values), values), values)); // Step -3/-2 (item lists, {{if:Key|…}}, {{seq|…}})
   if (keyDefs && keyDefs.length > 0) {
     processed = _applyGroupStatus(processed, values, keyDefs);            // Step -1 (accused status)
     processed = _applyFieldProjection(processed, values, keyDefs);        // Step 0

@@ -229,6 +229,37 @@ test('GD वापसी (owner): opening always, "कार्य विवर�
   assert.match(t, /तस्करा अंकित किया जाता है कि –\n\nमु0अ0सं0 1\/26/);
 });
 
+test('{{order:Key}} … {{part:x}} … {{/order}} (owner): parts in the listed order, unlisted after them, no list = unchanged', () => {
+  const T = 'H{{order:O}}<{{part:a}}{{if:a|[{{seq|1|2|3}}A]}}{{part:b}}{{if:b|[{{seq|1|2|3}}B]}}{{part:c}}{{if:c|[{{seq|1|2|3}}C]}}{{/order}}>';
+  const on = { a: 'हाँ', b: 'हाँ', c: 'हाँ' };
+  assert.equal(generateReport(T, on, []), 'H<[1A][2B][3C]>');
+  assert.equal(generateReport(T, { ...on, O: 'c,a' }, []), 'H<[1C][2A][3B]>');
+  assert.equal(generateReport(T, { ...on, O: 'b, c ,a' }, []), 'H<[1B][2C][3A]>');
+});
+
+test('GD वापसी work order (owner, design A): heading + paragraphs follow WorkOrder; words तत्पश्चात … follow the new order', () => {
+  const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
+  const f = d.formats.find((x: { id: string }) => x.id === 'sys-gd-fmt-wapsi');
+  const v: Record<string, string> = {};
+  for (const k of f.keys) v[k.key_name] = k.default_value && !/^(__|@)/.test(k.default_value) ? k.default_value : '';
+  v.OfficerName = 'जीतेश सिंह';
+  const w = { ...v, doBeat: 'हाँ', doVivechana: 'हाँ', FIRNo: '12/26', h1: 'हाँ', h6: 'हाँ', h6FIR: '5/26' };
+  const fixed = generateReport(f.vivran, w, f.keys);
+  const ordered = generateReport(f.vivran, { ...w, WorkOrder: 'doBeat,h6,doVivechana,h1' }, f.keys);
+  // same text, only the order changes
+  assert.equal(ordered.length, fixed.length);
+  assert.match(ordered, /^वापसी उ0नि0 व तस्करा बावत दाखिला गिरफ्तारशुदा .* व दाखिला 02 किता चालानी अंतर्गत धारा 126\/135 BNSS\n/);
+  assert.match(ordered, /कार्य विवरण इस प्रकार है –\n\nअपने बीट क्षेत्र/);
+  assert.match(ordered, /\n\nतत्पश्चात बालाबाला रवाना होकर मु0अ0सं0 5\/26 से सम्बन्धित गिरफ्तारशुदा/);
+  assert.match(ordered, /\n\nवहाँ से बालाबाला रवाना होकर थाना स्थानीय पर पंजीकृत मु0अ0सं0 12\/26/);
+  assert.match(ordered, /\n\nतदोपरान्त बालाबाला रवाना होकर शान्ति व्यवस्था बनाये रखने हेतु 02 किता/);
+  assert.doesNotMatch(ordered, /\{\{|\}\}|\n{3,}/);
+  // a धारा work moved to the front keeps "no word" there; later ones still "व …"
+  const pf = generateReport(f.vivran, { ...v, h4: 'हाँ', h4FIR: '1/26', h4Dhara: '352 BNS', doBeat: 'हाँ', WorkOrder: 'doBeat,h4' }, f.keys);
+  assert.match(pf, /–\n\nअपने बीट/);
+  assert.match(pf, /\n\nव मु0अ0सं0 1\/26/);
+});
+
 test('{{seq:name!|…}} keeps the word list; {{ticks:…}} counts ticks', () => {
   const T = '{{if:a|[{{seq:w|1|त|व2|त3}}A]}}{{if:b|[{{seq:w!|1|व}}B]}}{{if:c|[{{seq:w|1|त|व2|त3}}C]}}';
   assert.equal(generateReport(T, { a: 'हाँ', b: 'हाँ', c: 'हाँ' }, []), '[1A][वB][तC]');

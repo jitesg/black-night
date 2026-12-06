@@ -6,16 +6,18 @@
  *    (icon, name, small line, switch), "सब हटाएँ" / "✓ हो गया (n)". Only one box is open at a time (parent holds it).
  *  • TickCards: "✍️ भरें (n)" — one card per chosen work (number, name, box tag, fold ▸, ✕ = untick) with
  *    that work's own fields inside (rendered by the screen, so they behave exactly as before).
+ *  • कामों का क्रम (owner, design A): with the box option "orderKey" the cards follow the officer's order (tick order) and
+ *    each card has ▲ ▼ — the GD prints the works in the same order (template {{order:…}} parts; src/lib/tickGroup.ts).
  * Values stay the member checkbox keys ("हाँ" / '') — print unchanged. Rules: src/lib/tickGroup.ts
  */
 import React, { memo, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { ChevronRight, X } from 'lucide-react-native';
+import { ChevronDown, ChevronRight, ChevronUp, X } from 'lucide-react-native';
 import { useColorScheme } from 'nativewind';
 import { Text } from '@/components/ui/text';
 import { THEME } from '@/lib/theme';
 import { HintLink } from '@/components/ui/FieldHintLink';
-import { chosenMembers, rowIdOf, tickGroupConfig, type TickMember } from '@/lib/tickGroup';
+import { chosenInOrder, chosenMembers, rowIdOf, tickGroupConfig } from '@/lib/tickGroup';
 import { isTicked } from '@/lib/templateEngine';
 import { ROLES } from '@/lib/designTokens';
 import type { KeyDefForRender } from '@/lib/templateEngine';
@@ -48,13 +50,16 @@ function hintOf(raw: string | null | undefined): string | undefined {
   try { const v = JSON.parse(String(raw ?? '')) as { hint?: unknown }; return typeof v.hint === 'string' ? v.hint : undefined; } catch { return undefined; }
 }
 
-export const TickGroupBox = memo(function TickGroupBox({ keyDef, values, onChange, open, onToggle }: {
+export const TickGroupBox = memo(function TickGroupBox({ keyDef, values, onChange, onTick, open, onToggle }: {
   keyDef: Key;
   values: Record<string, string>;
   onChange: (key: string, value: string) => void;
+  /** tick / untick a work (also keeps the work order) — else onChange(key, 'हाँ' | '') */
+  onTick?: (key: string, on: boolean) => void;
   open: boolean;
   onToggle: (key: string) => void;
 }) {
+  const setTick = (k: string, on: boolean) => (onTick ? onTick(k, on) : onChange(k, on ? 'हाँ' : ''));
   const { c, dark, green, tint, tint2 } = useColors();
   const R = ROLES[dark ? 'dark' : 'light'];
   const cfg = tickGroupConfig(keyDef.dropdown_options);
@@ -109,7 +114,7 @@ export const TickGroupBox = memo(function TickGroupBox({ keyDef, values, onChang
             return (
               <Pressable
                 key={m.key}
-                onPress={() => onChange(m.key, on ? '' : 'हाँ')}
+                onPress={() => setTick(m.key, !on)}
                 accessibilityRole="switch"
                 accessibilityState={{ checked: on }}
                 accessibilityLabel={m.label}
@@ -131,7 +136,7 @@ export const TickGroupBox = memo(function TickGroupBox({ keyDef, values, onChang
           })}
           <View style={{ flexDirection: 'row', gap: 8, padding: 10, borderTopWidth: 1, borderTopColor: c.border, backgroundColor: c.secondary }}>
             <Pressable
-              onPress={() => cfg.members.forEach((m) => { if (isTicked(values[m.key])) onChange(m.key, ''); })}
+              onPress={() => cfg.members.forEach((m) => { if (isTicked(values[m.key])) setTick(m.key, false); })}
               style={{ borderWidth: 1, borderColor: c.border, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10, alignItems: 'center', justifyContent: 'center' }}
             >
               <Text style={{ fontSize: 13.5, fontWeight: '700', color: c.mutedForeground }}>सब हटाएँ</Text>
@@ -150,20 +155,20 @@ export const TickGroupBox = memo(function TickGroupBox({ keyDef, values, onChang
 });
 
 /** "✍️ भरें (n)" — one card per chosen work with its own fields inside. */
-export function TickCards<K extends Key>({ groups, values, onChange, fieldsOf, renderField }: {
+export function TickCards<K extends Key>({ groups, values, onChange, onTick, onMove, fieldsOf, renderField }: {
   groups: K[];
   values: Record<string, string>;
   onChange: (key: string, value: string) => void;
+  onTick?: (key: string, on: boolean) => void;
+  /** ▲ (-1) / ▼ (+1) — shown only when the boxes keep a work order */
+  onMove?: (key: string, dir: -1 | 1) => void;
   fieldsOf: (member: string) => K[];
   renderField: (key: K) => React.ReactNode;
 }) {
   const { c, green } = useColors();
   const [fold, setFold] = useState<Record<string, boolean>>({});
-  const items: { m: TickMember; tag: string }[] = [];
-  for (const g of groups) {
-    const cfg = tickGroupConfig(g.dropdown_options);
-    for (const m of chosenMembers(cfg, values)) items.push({ m, tag: cfg.tag });
-  }
+  const { items, orderKey } = chosenInOrder(groups.map((g) => g.dropdown_options), values);
+  const canMove = !!orderKey && !!onMove && items.length > 1;
   return (
     <View style={{ gap: 10 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 }}>
@@ -189,7 +194,7 @@ export function TickCards<K extends Key>({ groups, values, onChange, fieldsOf, r
                 <Text style={{ fontSize: 12, fontWeight: '700', color: c.primaryForeground }}>{i + 1}</Text>
               </View>
               <Text style={{ flex: 1, fontSize: 14.5, fontWeight: '700', color: c.foreground }}>{`${m.icon} ${m.label}`}</Text>
-              {tag ? (
+              {tag && !canMove ? (
                 <View style={{ backgroundColor: c.secondary, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}>
                   <Text style={{ fontSize: 11, color: c.mutedForeground }}>{tag}</Text>
                 </View>
@@ -199,8 +204,30 @@ export function TickCards<K extends Key>({ groups, values, onChange, fieldsOf, r
                   <ChevronRight size={16} color={c.mutedForeground} />
                 </View>
               ) : null}
+              {canMove ? (
+                <View style={{ flexDirection: 'row', gap: 6 }}>
+                  {([-1, 1] as const).map((dir) => {
+                    const off = dir === -1 ? i === 0 : i === items.length - 1;
+                    const Icon = dir === -1 ? ChevronUp : ChevronDown;
+                    return (
+                      <Pressable
+                        key={dir}
+                        onPress={() => onMove?.(m.key, dir)}
+                        disabled={off}
+                        hitSlop={8}
+                        accessibilityRole="button"
+                        accessibilityState={{ disabled: off }}
+                        accessibilityLabel={`${m.label} ${dir === -1 ? 'ऊपर करें' : 'नीचे करें'}`}
+                        style={{ width: 32, height: 32, borderRadius: 8, borderWidth: 1, borderColor: c.border, backgroundColor: c.secondary, alignItems: 'center', justifyContent: 'center', opacity: off ? 0.3 : 1 }}
+                      >
+                        <Icon size={16} color={c.foreground} />
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              ) : null}
               <Pressable
-                onPress={() => onChange(m.key, '')}
+                onPress={() => (onTick ? onTick(m.key, false) : onChange(m.key, ''))}
                 hitSlop={8}
                 accessibilityRole="button"
                 accessibilityLabel={`${m.label} हटाएँ`}

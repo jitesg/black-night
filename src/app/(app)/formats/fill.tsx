@@ -41,7 +41,7 @@ import { validateRequiredFields, clearFieldError } from '@/lib/templateValidatio
 import { FormatKeyInput, keyHint } from '@/components/ui/input';
 import { LiveTemplateProvider } from '@/components/formats/LiveSentence';
 import { TickCards, TickGroupBox } from '@/components/formats/TickGroupBox';
-import { cardMemberOf, chosenMembers, isTickGroup, rowIdOf, tickGroupConfig, tickMemberMap } from '@/lib/tickGroup';
+import { cardMemberOf, chosenMembers, isTickGroup, orderAfterMove, orderAfterTick, orderKeyOf, rowIdOf, tickGroupConfig, tickMemberMap } from '@/lib/tickGroup';
 import { ROLES } from '@/lib/designTokens';
 import { StrongLabelContext } from '@/components/ui/input';
 import { getOpenRawangis } from '@/lib/db/gdRepo';
@@ -261,6 +261,17 @@ export default function FillScreen() {
       return next;
     });
     setFieldErrors((prev) => clearFieldError(prev, keyName));
+    setBannerError('');
+  };
+
+  /** several values at once from the latest state (डिब्बे: a work tick + the work order — owner, वापसी GD) */
+  const setValuesFrom = (fn: (prev: Record<string, string>) => Record<string, string>) => {
+    isDirty.current = true;
+    setValues((prev) => {
+      const next = { ...prev, ...fn(prev) };
+      if (formatId) saveDraft(next, formatId);
+      return next;
+    });
     setBannerError('');
   };
 
@@ -651,6 +662,14 @@ export default function FillScreen() {
                 const members = tickMemberMap(dynamicKeys);
                 const groups = visible.filter(isTickGroup);
                 const lastGroup = groups[groups.length - 1];
+                // कामों का क्रम (owner, design A): tick order = print order, ▲ ▼ on the cards
+                const groupOpts = groups.map((g) => g.dropdown_options);
+                const orderKey = groupOpts.map(orderKeyOf).find(Boolean) ?? '';
+                const onTick = (k: string, on: boolean) => setValuesFrom((prev) => ({
+                  [k]: on ? 'हाँ' : '',
+                  ...(orderKey ? { [orderKey]: orderAfterTick(groupOpts, prev, k, on) } : {}),
+                }));
+                const onMove = (k: string, dir: -1 | 1) => setValuesFrom((prev) => (orderKey ? { [orderKey]: orderAfterMove(groupOpts, prev, k, dir) } : {}));
                 const fieldsOf = (m: string) => visible.filter((k) => cardMemberOf(k, members) === m);
                 const top = visible.filter((k) => !members.has(k.key_name) && !cardMemberOf(k, members));
                 // runs of plain boxes / of डिब्बे → one section card each
@@ -687,10 +706,10 @@ export default function FillScreen() {
                   if (!isTickGroup(key)) { push('f', renderKey(key)); return; }
                   push('g', (
                     <View key={key.id} style={{ gap: 12 }}>
-                      <TickGroupBox keyDef={key} values={values} onChange={setValue} open={openBox === key.key_name}
+                      <TickGroupBox keyDef={key} values={values} onChange={setValue} onTick={onTick} open={openBox === key.key_name}
                         onToggle={(k) => setOpenBox((o) => (o === k ? '' : k))} />
                       {key === lastGroup ? (
-                        <TickCards groups={groups} values={values} onChange={setValue} fieldsOf={fieldsOf} renderField={renderKey} />
+                        <TickCards groups={groups} values={values} onChange={setValue} onTick={onTick} onMove={onMove} fieldsOf={fieldsOf} renderField={renderKey} />
                       ) : null}
                     </View>
                   ));
