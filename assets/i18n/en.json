@@ -1773,6 +1773,7 @@
     "officerProfileAria": "Officer profile",
     "officerDefault": "Officer",
     "quickAccess": "Quick Access",
+    "fillProfile": "Fill your profile",
     "pinHint": "Long press to pin to Home or unpin",
     "pinnedToast": "Pinned to Home: {{name}}",
     "unpinnedToast": "Removed from Home: {{name}}",

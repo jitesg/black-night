@@ -92,6 +92,9 @@ detailed working log. Keep the guide up to date when the architecture changes.
   greeting left + date / थाना right, 6 quick actions in one line, two equal columns (मेरा काम + और काम | स्मरणपत्र + कार्य जारी रखें; empty →
   `EmptyNote` home.allClearTitle / noContinueTitle), text / icons × SPLIT_HOME_SCALE 1.15 via `components/home/HomeScale.tsx` (`useHomeType` =
   designTokens `scaleType`, `useHomeScale`). Other modules get their own list pane later, one by one with a sample (owner).
+  AppMenuPane = the phone drawer's parts too (owner): profile card ALWAYS (name + "थाना · जनपद", empty settings → officerDefault + green
+  "प्रोफ़ाइल भरें" drawer.fillProfile → सेटिंग्स), "त्वरित पहुँच" ⭐ chips = usePinnedItems (shared with the drawer; tap opens, long press unpins),
+  long press on a module row pins / unpins it (ids as the drawer: prarthna-patra → 'prarthna'; toast drawer.pinnedToast / unpinnedToast; ⭐ on the row).
   Hindi cut on home (owner's tablet photo "मेरा", "✓ मही…", "बीट बु…"): HomeTitle / QuickAction / segment / ReminderCard one-line texts now
   numberOfLines 1 + textBreakStrategy "simple" (QuickAction label alignSelf stretch).
   Home section names NOW (owner): "त्वरित कार्य" (home.startNew, was नया काम शुरू करें), "मेरी प्रगति" (home.prod.title, was मेरा काम),
