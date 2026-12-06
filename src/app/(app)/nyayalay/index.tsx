@@ -36,6 +36,7 @@ import {
 import { useSettingsStore } from '@/hooks/useSettingsStore';
 import { useListBottomPadding } from '@/hooks/useListBottomPadding';
 import { THEME } from '@/lib/theme';
+import { MODULE_COLORS, ROLES, moduleTint } from '@/lib/designTokens';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -48,7 +49,6 @@ const NYL_COLOR = '#1D4ED8';
 // Chip inactive tokens — readable on bg-background in both themes
 
 // Status badge tokens — theme-aware
-const STATUS_BG   = { light: { Finished: '#D1FAE5', Overdue: '#FEE2E2', Pending: '#FEF3C7' }, dark: { Finished: '#052E16', Overdue: '#450A0A', Pending: '#451A03' } } as const;
 const STATUS_TEXT = { light: { Finished: '#065F46', Overdue: '#991B1B', Pending: '#92400E' }, dark: { Finished: '#6EE7B7', Overdue: '#FCA5A5', Pending: '#FCD34D' } } as const;
 const DAY_COLOR   = { light: { finished: '#065F46', positive: '#1D4ED8', overdue: '#DC2626' }, dark: { finished: '#6EE7B7', positive: '#93C5FD', overdue: '#F87171' } } as const;
 
@@ -150,15 +150,10 @@ const DocCard = memo(function DocCard({
   const dayColor = DAY_COLOR[scheme][dayColorKey];
 
   const statusKey: 'Finished' | 'Overdue' | 'Pending' = isFinished ? 'Finished' : isOverdue ? 'Overdue' : 'Pending';
-  const statusBg    = STATUS_BG[scheme][statusKey];
-  const statusColor = STATUS_TEXT[scheme][statusKey];
   const statusLabel = t(STATUS_LABEL_KEY[statusKey]);
 
-  // Type badge — use accent token so it adapts to both themes
-  const typeBadgeBg   = palette.accent;
-  const typeBadgeText = palette.accentForeground;
   // owner (card design B, same as प्रार्थना पत्र): लंबित / समय निकला / निस्तारित, "n दिन ऊपर", ⋮ menu instead of ✏️ 🗑
-  const statusWord = isFinished ? statusLabel : isOverdue ? 'समय निकला' : 'लंबित';
+  const statusWord = isFinished ? `✓ ${statusLabel}` : isOverdue ? 'समय निकला' : 'लंबित';
   const dayWord = !isFinished && days < 0 ? `${Math.abs(days)} दिन ऊपर` : dayLabel;
   const title = doc.court_name || doc.document_title || '';
   const subLine = [
@@ -166,7 +161,11 @@ const DocCard = memo(function DocCard({
     doc.fir_number ? `मु0अ0सं0 ${doc.fir_number}` : '',
   ].filter(Boolean).join(' · ');
   const menu = useCardMenu();
-  const titleStyle = { fontSize: 16, fontWeight: '700' as const, lineHeight: 24, color: palette.cardForeground, marginTop: 8 };
+  const titleStyle = { fontSize: 16, fontWeight: '600' as const, lineHeight: 24, color: palette.cardForeground };
+  // M3 status chip: समय निकला = errorContainer, लंबित = warningContainer, निस्तारित = primaryContainer + ✓
+  const R = ROLES[scheme];
+  const chip = isFinished ? { bg: R.primaryContainer, fg: R.onPrimaryContainer }
+    : isOverdue ? { bg: R.errorContainer, fg: R.onErrorContainer } : { bg: R.warningContainer, fg: R.onWarningContainer };
 
   return (
     <Pressable
@@ -183,39 +182,36 @@ const DocCard = memo(function DocCard({
       }}
       accessibilityState={selecting ? { selected: !!selected } : undefined}
     >
-      {/* Top: type (+ sub type) · status · ⋮ */}
-      <View className="flex-row items-center gap-2">
-        <View className="rounded-full px-2.5 py-1" style={{ backgroundColor: typeBadgeBg }}>
-          <Text textBreakStrategy="simple" className="text-xs font-semibold" style={{ color: typeBadgeText }}>
-            {t(DOC_TYPE_I18N_KEYS[doc.doc_type])}
-          </Text>
+      {/* Top (owner, M3 चरण 2): module tile · type (+ sub type) kicker over the big name · status chip · ⋮ */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <View style={{ width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: moduleTint('court', scheme) }}>
+          <Text textBreakStrategy="simple" numberOfLines={1} style={{ fontSize: 13, fontWeight: '700', color: MODULE_COLORS.court[scheme] }}>न्या</Text>
         </View>
-        {doc.sub_type ? (
-          <View className="rounded-full px-2.5 py-1" style={{ backgroundColor: palette.muted, flexShrink: 1 }}>
-            <Text textBreakStrategy="simple" numberOfLines={1} className="text-xs" style={{ color: palette.mutedForeground }}>{doc.sub_type}</Text>
-          </View>
-        ) : null}
-        <View className="rounded-full px-2.5 py-1" style={{ backgroundColor: statusBg, marginLeft: 'auto' }}>
-          <Text textBreakStrategy="simple" className="text-xs font-semibold" style={{ color: statusColor }}>{statusWord}</Text>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text numberOfLines={1} style={{ fontSize: 12, fontWeight: '600', color: MODULE_COLORS.court[scheme] }}>
+            {[t(DOC_TYPE_I18N_KEYS[doc.doc_type]), doc.sub_type].filter(Boolean).join(' · ')}
+          </Text>
+          {title ? (
+            highlight
+              ? <HighlightText text={title} query={query} style={titleStyle} numberOfLines={1} typoTolerant={typoTolerant} />
+              : <Text style={titleStyle} numberOfLines={1}>{title}</Text>
+          ) : null}
+        </View>
+        <View style={{ borderRadius: 8, paddingHorizontal: 10, paddingVertical: 2, backgroundColor: chip.bg }}>
+          <Text textBreakStrategy="simple" numberOfLines={1} style={{ fontSize: 12, fontWeight: '600', color: chip.fg }}>{statusWord}</Text>
         </View>
         {selecting
           ? <SelectTick selected={!!selected} accent={NYL_COLOR} />
           : <CardMenuButton btnRef={menu.btnRef} onPress={menu.openAt} />}
       </View>
 
-      {/* Big name = न्यायालय (else the कागज़ title) */}
-      {title ? (
-        highlight
-          ? <HighlightText text={title} query={query} style={titleStyle} numberOfLines={1} typoTolerant={typoTolerant} />
-          : <Text style={titleStyle} numberOfLines={1}>{title}</Text>
-      ) : null}
-      {subLine ? <Text className="text-xs text-muted-foreground" numberOfLines={1} style={{ marginTop: 1 }}>{subLine}</Text> : null}
+      {subLine ? <Text numberOfLines={1} style={{ fontSize: 14, color: palette.cardForeground, marginTop: 10 }}>{subLine}</Text> : null}
 
       {/* Bottom strip: days · 📎 · अंतिम तिथि */}
-      <View className="flex-row items-center gap-3 border-t border-border" style={{ marginTop: 10, paddingTop: 9 }}>
-        <Text className="text-xs font-semibold" style={{ color: dayColor }}>{dayWord}</Text>
-        {attachCount ? <Text className="text-xs text-muted-foreground">📎 {attachCount}</Text> : null}
-        <Text className="text-xs text-muted-foreground ml-auto">अंतिम {dmy(doc.deadline_date)}</Text>
+      <View className="flex-row items-center gap-3 border-t border-border" style={{ marginTop: 10, paddingTop: 10 }}>
+        <Text style={{ fontSize: 13, fontWeight: '600', color: dayColor }}>{dayWord}</Text>
+        {attachCount ? <Text style={{ fontSize: 13, color: palette.mutedForeground }}>📎 {attachCount}</Text> : null}
+        <Text style={{ fontSize: 13, color: palette.mutedForeground, marginLeft: 'auto' }}>अंतिम {dmy(doc.deadline_date)}</Text>
       </View>
       {/* कार्यालय से आया (चरण ग) */}
       <OfficeCardTag row={doc} />

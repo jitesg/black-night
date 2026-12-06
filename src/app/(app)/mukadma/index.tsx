@@ -11,8 +11,10 @@ import { useColorScheme } from 'nativewind';
 import { AppHeader, HeaderIconBtn } from '@/components/ui/ds/AppHeader';
 import { AppDrawer } from '@/components/common/AppDrawer';
 import {
-  Plus, Pencil, Trash2, FileText, Sparkles, NotebookPen,
+  Plus, FileText, Sparkles, NotebookPen,
 } from 'lucide-react-native';
+import { CardActionMenu, CardMenuButton, useCardMenu } from '@/components/common/CardActionMenu';
+import { MODULE_COLORS, ROLES, moduleTint } from '@/lib/designTokens';
 import { SearchBar } from '@/components/SearchBar';
 import { ActiveFilterChips, FilterSearchButton, FilterSheet, activeFilterCount, type FilterGroupDef, type FilterValues } from '@/components/common/FilterSheet';
 import { matchesQuery, fuzzyMatch } from '@/lib/searchUtils';
@@ -33,53 +35,46 @@ const ACCENT = '#6366F1';
 const STATUS_FILTER_KEYS = ['All', 'Pending', 'Finished'] as const;
 type StatusFilter = (typeof STATUS_FILTER_KEYS)[number];
 
-// Status badge — semantic tokens (theme-aware Pending/Finished palette)
-// Using accent + accentForeground from THEME so both light/dark render clearly.
-// Pending  → amber-tinted; Finished → green-tinted.
-// Light: Pending bg #FEF3C7 (amber-100), text #92400E; Finished bg #D1FAE5, text #065F46
-// Dark:  Pending bg #451A03 (amber-950), text #FCD34D; Finished bg #052E16 (green-950), text #6EE7B7
-const STATUS_BG   = { light: { Pending: '#FEF3C7', Finished: '#D1FAE5' }, dark: { Pending: '#451A03', Finished: '#052E16' } } as const;
-const STATUS_TEXT = { light: { Pending: '#92400E', Finished: '#065F46' }, dark: { Pending: '#FCD34D', Finished: '#6EE7B7' } } as const;
-
+// Status chip (owner, M3 चरण 2): warningContainer = विचाराधीन, primaryContainer + ✓ = समाप्त; radius 8 like every M3 chip.
 function StatusBadge({ status, scheme }: { status: string; scheme: 'light' | 'dark' }) {
-  const key = status === 'Finished' ? 'Finished' : 'Pending';
+  const { t } = useTranslation();
+  const R = ROLES[scheme];
+  const done = status === 'Finished';
   return (
-    <View
-      className="rounded-full px-2.5 py-1"
-      style={{ backgroundColor: STATUS_BG[scheme][key] }}
-    >
-      <Text textBreakStrategy="simple"
-        className="text-xs font-semibold"
-        style={{ color: STATUS_TEXT[scheme][key] }}
-      >
-        {key === 'Finished' ? 'समाप्त' : 'विचाराधीन'}
+    <View style={{ borderRadius: 8, paddingHorizontal: 10, paddingVertical: 2, backgroundColor: done ? R.primaryContainer : R.warningContainer }}>
+      <Text textBreakStrategy="simple" numberOfLines={1}
+        style={{ fontSize: 12, fontWeight: '600', color: done ? R.onPrimaryContainer : R.onWarningContainer }}>
+        {done ? `✓ ${t('fir.list.filterFinished')}` : t('fir.list.filterPending')}
       </Text>
     </View>
   );
 }
 
-// "केस डायरी लंबित" badge: amber from day 7, red after the 15-day limit.
-const CD_BADGE = {
-  light: { warn: { bg: '#FEF3C7', fg: '#92400E' }, over: { bg: '#FEE2E2', fg: '#B91C1C' } },
-  dark:  { warn: { bg: '#451A03', fg: '#FCD34D' }, over: { bg: '#450A0A', fg: '#FCA5A5' } },
-} as const;
-
+// "केस डायरी लंबित" chip: amber from day 7, red after the 15-day limit (M3 warning / error containers).
 function CdGapBadge({ fir, scheme }: { fir: FIR; scheme: 'light' | 'dark' }) {
   if (fir.status === 'Finished') return null;
   const days = cdGapDays(fir);
   if (days == null || days < CD_ALERT_AFTER_DAYS) return null;
-  const c = CD_BADGE[scheme][days > CD_MAX_GAP_DAYS ? 'over' : 'warn'];
+  const R = ROLES[scheme];
+  const over = days > CD_MAX_GAP_DAYS;
   const label = fir.last_diary_date
     ? `केस डायरी लंबित · ${days} दिन`
     : `कोई केस डायरी नहीं · ${days} दिन`;
+  const fg = over ? R.onErrorContainer : R.onWarningContainer;
   return (
-    <View className="self-start flex-row items-center rounded-full px-2.5 py-1 mt-2" style={{ backgroundColor: c.bg, gap: 4 }}>
-      <NotebookPen size={12} color={c.fg} />
-      <Text textBreakStrategy="simple" style={{ fontSize: 12, fontWeight: '700', color: c.fg }}>{label}</Text>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 2,
+      backgroundColor: over ? R.errorContainer : R.warningContainer }}>
+      <NotebookPen size={12} color={fg} />
+      <Text textBreakStrategy="simple" numberOfLines={1} style={{ fontSize: 12, fontWeight: '600', color: fg }}>{label}</Text>
     </View>
   );
 }
 
+/**
+ * मुकदमा list card (owner, M3 चरण 2 sample approved — same design as न्यायालय / प्रार्थना पत्र): 40dp module tile,
+ * "FIR क्र." kicker + मु0अ0सं0 (16), status chip, ⋮ menu (देखें / संपादित करें / AI से पूछें / हटाएँ — was a 3-button row),
+ * वादी (14) + अपराध · धारा (13 muted), thin divider, दर्ज date + केस डायरी chip.
+ */
 const FIRCard = memo(function FIRCard({
   fir, query, onDelete, highlight, scheme, typoTolerant,
 }: {
@@ -88,13 +83,16 @@ const FIRCard = memo(function FIRCard({
 }) {
   const { t } = useTranslation();
   const palette = THEME[scheme];
+  const accent = MODULE_COLORS.fir[scheme];
+  const menu = useCardMenu();
   const crimeLabel = crimeTypeLabel(fir.crime_type);
   // created_at is stored in seconds (older rows may be in ms).
   const createdMs = fir.created_at < 10000000000 ? fir.created_at * 1000 : fir.created_at;
   const registrationDate = dateToDmy(new Date(createdMs));
+  const meta = [crimeLabel, fir.section ? t('fir.list.sectionLabel', { section: fir.section }) : ''].filter(Boolean).join(' · ');
+  const openFir = () => router.push({ pathname: '/(app)/mukadma/[firId]/(tabs)/details' as never, params: { firId: fir.id } });
 
-  const handleAskAI = async (e?: any) => {
-    e?.stopPropagation?.();
+  const handleAskAI = async () => {
     const prompt = `Suggest an important investigation checklist for a "${crimeLabel || fir.crime_type}" case.`;
     try {
       await Share.share({ message: prompt });
@@ -103,98 +101,63 @@ const FIRCard = memo(function FIRCard({
     }
   };
 
+  const nameStyle = { fontSize: 16, fontWeight: '600' as const, lineHeight: 24, color: palette.cardForeground };
+  const bodyStyle = { fontSize: 14, color: palette.cardForeground };
+  const metaStyle = { fontSize: 13, color: palette.mutedForeground };
+
   return (
     <Pressable
-      onPress={() => router.push({ pathname: '/(app)/mukadma/[firId]/(tabs)/details' as never, params: { firId: fir.id } })}
-      className="bg-card border border-border rounded-2xl p-4 mb-3 active:opacity-70"
-      style={{ borderCurve: 'continuous' }}
+      onPress={openFir}
+      accessibilityRole="button"
+      accessibilityLabel={`${t('fir.list.firNoLabel')} ${fir.fir_number}`}
+      className="bg-card border border-border rounded-2xl p-4 mb-3"
+      style={{ borderCurve: 'continuous', gap: 10 }}
     >
-      <View className="flex-row items-start justify-between gap-3 mb-2">
-        <View className="flex-1">
-          <Text className="text-xs text-muted-foreground font-medium tracking-widest uppercase">
-            {t('fir.list.firNoLabel')}
-          </Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <View style={{ width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: moduleTint('fir', scheme) }}>
+          <Text textBreakStrategy="simple" numberOfLines={1} style={{ fontSize: 13, fontWeight: '700', color: accent }}>मु</Text>
+        </View>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text numberOfLines={1} style={{ fontSize: 12, fontWeight: '600', color: accent }}>{t('fir.list.firNoLabel')}</Text>
           {highlight ? (
-            <HighlightText
-              text={fir.fir_number}
-              query={query}
-              style={{ fontSize: 16, fontWeight: '700', marginTop: 2, color: palette.cardForeground }}
-              typoTolerant={typoTolerant}
-            />
+            <HighlightText text={fir.fir_number} query={query} style={nameStyle} typoTolerant={typoTolerant} />
           ) : (
-            <Text style={{ fontSize: 16, fontWeight: '700', marginTop: 2, color: palette.cardForeground }}>{fir.fir_number}</Text>
+            <Text style={nameStyle}>{fir.fir_number}</Text>
           )}
         </View>
         <StatusBadge status={fir.status} scheme={scheme} />
+        <CardMenuButton btnRef={menu.btnRef} onPress={menu.openAt} />
       </View>
 
-      {highlight ? (
-        <HighlightText
-          text={fir.complainant_name}
-          query={query}
-          style={{ fontSize: 14, fontWeight: '500', color: palette.cardForeground }}
-          numberOfLines={1}
-          typoTolerant={typoTolerant}
-        />
-      ) : (
-        <Text style={{ fontSize: 14, fontWeight: '500', color: palette.cardForeground }} numberOfLines={1}>{fir.complainant_name}</Text>
-      )}
-      {highlight ? (
-        <HighlightText
-          text={crimeLabel}
-          query={query}
-          style={{ fontSize: 12, marginTop: 2, color: palette.mutedForeground }}
-          numberOfLines={1}
-          typoTolerant={typoTolerant}
-        />
-      ) : (
-        <Text style={{ fontSize: 12, marginTop: 2, color: palette.mutedForeground }} numberOfLines={1}>{crimeLabel}</Text>
-      )}
-      {fir.section ? (
-        <Text className="text-xs text-muted-foreground">
-          {t('fir.list.sectionLabel', { section: fir.section })}
-        </Text>
-      ) : null}
-      <Text className="text-xs text-muted-foreground mt-0.5">
-        {t('fir.list.registeredLabel', { date: registrationDate })}
-      </Text>
-      <CdGapBadge fir={fir} scheme={scheme} />
-
-      {/* Action row: 36×36dp + hitSlop 4 = 44dp minimum touch target */}
-      <View className="flex-row gap-3 mt-3 pt-3 border-t border-border">
-        <Pressable
-          onPress={() => router.push({ pathname: '/(app)/mukadma/[firId]/(tabs)/details' as never, params: { firId: fir.id } })}
-          className="flex-row items-center gap-1.5 active:opacity-60"
-          style={{ minWidth: 44, minHeight: 44, alignItems: 'center' }}
-          hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
-          accessibilityRole="button"
-          accessibilityLabel="FIR संपादित करें"
-        >
-          <Pencil size={14} color="#2D52B8" />
-          <Text className="text-xs font-semibold" style={{ color: '#2D52B8' }}>{t('fir.list.edit')}</Text>
-        </Pressable>
-        <Pressable
-          onPress={() => onDelete(fir.id)}
-          className="flex-row items-center gap-1.5 active:opacity-60"
-          style={{ minWidth: 44, minHeight: 44, alignItems: 'center' }}
-          hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
-          accessibilityRole="button"
-          accessibilityLabel="FIR हटाएं"
-        >
-          <Trash2 size={14} color={palette.destructive} />
-          <Text className="text-xs font-semibold text-destructive">{t('fir.list.delete')}</Text>
-        </Pressable>
-        <Pressable
-          onPress={handleAskAI}
-          className="flex-row items-center gap-1.5 active:opacity-60"
-          style={{ minWidth: 44, minHeight: 44, alignItems: 'center' }}
-          accessibilityRole="button"
-          accessibilityLabel="AI से पूछें"
-        >
-          <Sparkles size={14} color={palette.primary} />
-          <Text style={{ fontSize: 12, fontWeight: '600', color: palette.primary }}>AI से पूछें</Text>
-        </Pressable>
+      <View>
+        {highlight ? (
+          <HighlightText text={fir.complainant_name} query={query} style={bodyStyle} numberOfLines={1} typoTolerant={typoTolerant} />
+        ) : (
+          <Text style={bodyStyle} numberOfLines={1}>{fir.complainant_name}</Text>
+        )}
+        {meta ? (
+          highlight ? (
+            <HighlightText text={meta} query={query} style={metaStyle} numberOfLines={2} typoTolerant={typoTolerant} />
+          ) : (
+            <Text style={metaStyle} numberOfLines={2}>{meta}</Text>
+          )
+        ) : null}
       </View>
+
+      <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, borderTopWidth: 1, borderTopColor: palette.border, paddingTop: 10 }}>
+        <Text style={metaStyle}>{t('fir.list.registeredLabel', { date: registrationDate })}</Text>
+        <View style={{ flex: 1 }} />
+        <CdGapBadge fir={fir} scheme={scheme} />
+      </View>
+
+      <CardActionMenu
+        anchor={menu.anchor}
+        onClose={menu.close}
+        onView={openFir}
+        onEdit={openFir}
+        onDelete={() => onDelete(fir.id)}
+        extra={{ icon: <Sparkles size={16} color={palette.primary} />, label: 'AI से पूछें', onPress: () => { void handleAskAI(); } }}
+      />
     </Pressable>
   );
 });

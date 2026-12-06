@@ -43,6 +43,7 @@ import {
 } from '@/lib/db/prarthnaPatraRepo';
 import { useColorScheme } from 'nativewind';
 import { THEME } from '@/lib/theme';
+import { MODULE_COLORS, ROLES, moduleTint } from '@/lib/designTokens';
 import { useTranslation } from 'react-i18next';
 import { useSettingsStore } from '@/hooks/useSettingsStore';
 import { useGoHome } from '@/lib/goHome';
@@ -131,11 +132,6 @@ function AnalyticsCard({
 
 // ── Petition card ─────────────────────────────────────────────────────────
 
-// owner (card design B — same as न्यायालय): status colours per theme, लंबित / समय निकला / निस्तारित
-const PP_STATUS = {
-  light: { done: ['#D1FAE5', '#065F46'], over: ['#FEE2E2', '#991B1B'], pend: ['#FEF3C7', '#92400E'] },
-  dark: { done: ['#052E16', '#6EE7B7'], over: ['#450A0A', '#FCA5A5'], pend: ['#451A03', '#FCD34D'] },
-} as const;
 const PP_DAY = { light: { done: '#065F46', left: '#1D4ED8', over: '#DC2626' }, dark: { done: '#6EE7B7', left: '#93C5FD', over: '#F87171' } } as const;
 
 const PPCard = memo(function PPCard({
@@ -161,8 +157,11 @@ const PPCard = memo(function PPCard({
   const done = pp.status === 'Nistarit' || pp.status === 'Finished';
   // same rule as before: समय निकला from the deadline day on (the old "अतिदेय" badge)
   const state: 'done' | 'over' | 'pend' = done ? 'done' : days <= 0 ? 'over' : 'pend';
-  const [badgeBg, badgeFg] = PP_STATUS[scheme][state];
-  const statusWord = done ? t('prarthnaPatra.status.nistarit') : state === 'over' ? 'समय निकला' : 'लंबित';
+  // M3 status chip: समय निकला = errorContainer, लंबित = warningContainer, निस्तारित = primaryContainer + ✓
+  const R = ROLES[scheme];
+  const chip = state === 'done' ? { bg: R.primaryContainer, fg: R.onPrimaryContainer }
+    : state === 'over' ? { bg: R.errorContainer, fg: R.onErrorContainer } : { bg: R.warningContainer, fg: R.onWarningContainer };
+  const statusWord = done ? `✓ ${t('prarthnaPatra.status.nistarit')}` : state === 'over' ? 'समय निकला' : 'लंबित';
 
   const dayLabel = done
     ? t('prarthnaPatra.status.nistarit')
@@ -176,7 +175,7 @@ const PPCard = memo(function PPCard({
     ? (person.count > 1 ? `${person.name} व ${person.count - 1} अन्य` : person.name)
     : PETITION_TYPE_LABELS[pp.petition_type];
   const subLine = [person?.village ? `ग्राम ${person.village}` : '', `प्राप्ति ${dmy(pp.date_of_receipt)}`].filter(Boolean).join(' · ');
-  const titleStyle = { fontSize: 16, fontWeight: '700' as const, lineHeight: 24, color: C.cardForeground, marginTop: 8 };
+  const titleStyle = { fontSize: 16, fontWeight: '600' as const, lineHeight: 24, color: C.cardForeground };
   const view = () => router.push(`/(app)/prarthna-patra/${pp.id}` as never);
   const toggle = () => onToggle?.(pp.id);
 
@@ -196,29 +195,32 @@ const PPCard = memo(function PPCard({
         }}
         accessibilityState={selecting ? { selected: !!selected } : undefined}
       >
-        {/* Top: type · status · ⋮ */}
-        <View className="flex-row items-center gap-2">
-          <View className="rounded-full px-2.5 py-1" style={{ backgroundColor: C.accent, flexShrink: 1 }}>
-            <Text textBreakStrategy="simple" numberOfLines={1} className="text-xs font-semibold" style={{ color: C.accentForeground }}>{pp.petition_type}</Text>
+        {/* Top (owner, M3 चरण 2): module tile · type kicker over the big name · status chip · ⋮ */}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: moduleTint('pp', scheme) }}>
+            <Text textBreakStrategy="simple" numberOfLines={1} style={{ fontSize: 13, fontWeight: '700', color: MODULE_COLORS.pp[scheme] }}>प्रा</Text>
           </View>
-          <View className="rounded-full px-2.5 py-1" style={{ backgroundColor: badgeBg, marginLeft: 'auto' }}>
-            <Text textBreakStrategy="simple" className="text-xs font-semibold" style={{ color: badgeFg }}>{statusWord}</Text>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text numberOfLines={1} style={{ fontSize: 12, fontWeight: '600', color: MODULE_COLORS.pp[scheme] }}>{pp.petition_type}</Text>
+            {highlight
+              ? <HighlightText text={name} query={query} style={titleStyle} numberOfLines={1} typoTolerant={typoTolerant} />
+              : <Text style={titleStyle} numberOfLines={1}>{name}</Text>}
+          </View>
+          <View style={{ borderRadius: 8, paddingHorizontal: 10, paddingVertical: 2, backgroundColor: chip.bg }}>
+            <Text textBreakStrategy="simple" numberOfLines={1} style={{ fontSize: 12, fontWeight: '600', color: chip.fg }}>{statusWord}</Text>
           </View>
           {selecting
             ? <SelectTick selected={!!selected} accent={PP_FILTER_ACCENT} />
             : <CardMenuButton btnRef={menu.btnRef} onPress={menu.openAt} />}
         </View>
 
-        {highlight
-          ? <HighlightText text={name} query={query} style={titleStyle} numberOfLines={1} typoTolerant={typoTolerant} />
-          : <Text style={titleStyle} numberOfLines={1}>{name}</Text>}
-        <Text className="text-xs text-muted-foreground" numberOfLines={1} style={{ marginTop: 1 }}>{subLine}</Text>
+        <Text numberOfLines={1} style={{ fontSize: 13, color: C.mutedForeground, marginTop: 10 }}>{subLine}</Text>
 
         {/* Bottom strip: days · 📎 · अंतिम तिथि */}
-        <View className="flex-row items-center gap-3 border-t border-border" style={{ marginTop: 10, paddingTop: 9 }}>
-          <Text className="text-xs font-semibold" style={{ color: dayColor }}>{dayLabel}</Text>
-          {attachCount ? <Text className="text-xs text-muted-foreground">📎 {attachCount}</Text> : null}
-          <Text className="text-xs text-muted-foreground ml-auto">अंतिम {dmy(pp.deadline_date)}</Text>
+        <View className="flex-row items-center gap-3 border-t border-border" style={{ marginTop: 10, paddingTop: 10 }}>
+          <Text style={{ fontSize: 13, fontWeight: '600', color: dayColor }}>{dayLabel}</Text>
+          {attachCount ? <Text style={{ fontSize: 13, color: C.mutedForeground }}>📎 {attachCount}</Text> : null}
+          <Text style={{ fontSize: 13, color: C.mutedForeground, marginLeft: 'auto' }}>अंतिम {dmy(pp.deadline_date)}</Text>
         </View>
         {/* कार्यालय से आया (चरण ग) */}
         <OfficeCardTag row={pp} />

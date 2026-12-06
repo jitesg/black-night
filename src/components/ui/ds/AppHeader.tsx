@@ -162,7 +162,7 @@ export const AppHeader = memo(function AppHeader({
     >
       <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
       <View style={{
-        height: 56,
+        height: 64, // M3 small top app bar (owner, M3 चरण 2; was 56)
         flexDirection: 'row',
         alignItems: 'center',
         paddingHorizontal: 4,
@@ -177,7 +177,7 @@ export const AppHeader = memo(function AppHeader({
               <Text
                 numberOfLines={1}
                 style={{
-                  fontSize: 17, fontWeight: '600',
+                  fontSize: 20, fontWeight: '600',
                   color: c.foreground, letterSpacing: -0.2,
                 }}
               >
@@ -186,7 +186,7 @@ export const AppHeader = memo(function AppHeader({
               {effectiveSubtitle ? (
                 <Text
                   numberOfLines={1}
-                  style={{ fontSize: 11, fontWeight: '500', color: c.mutedForeground, marginTop: 1 }}
+                  style={{ fontSize: 13, fontWeight: '500', color: c.mutedForeground, marginTop: 1 }}
                 >
                   {effectiveSubtitle}
                 </Text>

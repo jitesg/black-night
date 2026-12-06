@@ -5,7 +5,8 @@ Based on **Material Design 3 (M3)** — Android's own design system — with the
 (CLAUDE.md is the detailed log). Code tokens: `src/lib/theme.ts` (base colours) + `src/lib/designTokens.ts` (M3 roles, module
 colours, text roles, touch size; tested in `scripts/test_design_tokens.ts`).
 
-> Status: चरण 0 (this file + tokens) and चरण 1 (home screen v3) are done. Other screens move to it step by step (owner's plan:
+> Status: चरण 0 (this file + tokens) and चरण 1 (home screen v3) are done; चरण 2 done for sheets (AppSheet), dialogs (appAlert),
+> formats/fill, the header (64 dp, title 20) and the मुकदमा / न्यायालय / प्रार्थना पत्र list cards. Other screens move to it step by step (owner's plan:
 > चरण 2 shared pieces — header, sheets, dialogs, format boxes, list rows; चरण 3 each module's list screen; चरण 4 detail / add screens).
 > Until a screen is moved, do not "half-move" it — change it only when that step is done, with a sample first.
 
