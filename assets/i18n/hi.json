@@ -1834,7 +1834,7 @@
     "navSettings": "सेटिंग्स",
     "navHelp": "सहायता",
     "navAbout": "इन्वेस्टसूट के बारे में",
-    "navRecent": "हाल के कार्य"
+    "navRecent": "मेरी रिपोर्टें"
   },
   "header": {
     "openMenu": "नेविगेशन मेनू खोलें",
@@ -3051,6 +3051,10 @@
     "hNone": "कोई आने वाला रिमाइंडर नहीं",
     "hRepair": "अभी ठीक करें",
     "hRepaired": "सभी रिमाइंडर फिर से सेट हो गए",
+    "hAllOk": "सब ठीक है",
+    "hProblems": "{{n}} दिक्कत मिली",
+    "hPhoneSettings": "फ़ोन की सेटिंग",
+    "hOk": "✓ ठीक है",
     "hExact": "Alarms & reminders अनुमति",
     "hExactDesc": "चालू होनी चाहिए ताकि रिमाइंडर ठीक मिनट पर बजे",
     "hBattery": "बैटरी: Unrestricted",

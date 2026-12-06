@@ -64,7 +64,7 @@ export const MODULE_ICON: Record<PeopleSourceModule, string> = {
   fir: '📁', pp: '📨', court: '⚖️', nk: '🛡', halka: '🏘', recent: '📝',
 };
 export const MODULE_WORD: Record<PeopleSourceModule, string> = {
-  fir: 'मुकदमा', pp: 'प्रार्थना पत्र', court: 'न्यायालय', nk: 'निरोधात्मक', halka: 'हल्का', recent: 'हाल के कार्य',
+  fir: 'मुकदमा', pp: 'प्रार्थना पत्र', court: 'न्यायालय', nk: 'निरोधात्मक', halka: 'हल्का', recent: 'मेरी रिपोर्टें',
 };
 
 const s = (v: unknown) => String(v ?? '').trim();

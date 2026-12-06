@@ -2,14 +2,15 @@
  * NoticeItem — one card on the सूचनाएँ screen.
  * Look: big coloured icon tile, bold title with the time label on the right,
  * body text, then one extra row by kind — progress bar (केस डायरी), small info
- * items (सं0 / अंतिम तिथि / time) and an action chip. Rounded white card with
- * a soft shadow (owner's reference design).
+ * items (सं0 / अंतिम तिथि / time) and an action chip. M3 flat card with a 4 dp
+ * urgency edge (owner, design 2B).
  */
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { ArrowRight, Bell, CalendarClock, Car, ClipboardList, MapPin, FileText, FileWarning, Landmark, NotebookPen, Scale, Scroll } from 'lucide-react-native';
 import { THEME } from '@/lib/theme';
+import { ROLES } from '@/lib/designTokens';
 import type { NoticeCard, NoticeKind, NoticeLevel } from '@/lib/noticeCards';
 
 export const KIND_META: Record<NoticeKind, { label: string; icon: typeof Bell; tile: string; soft: { light: string; dark: string } }> = {
@@ -39,7 +40,11 @@ export function NoticeItem({ card, isDark }: { card: NoticeCard; isDark: boolean
   const go = () => router.push(card.route as never);
   const items = card.meta ?? [];
   const [pressed, setPressed] = useState(false);
+  const roles = ROLES[isDark ? 'dark' : 'light'];
 
+  // M3 (owner, design 2B): flat card (outlineVariant border, no shadow) with a 4 dp left edge by urgency —
+  // red = समय निकला, amber = जल्द, outline = info; small icon tile on secondary; title 15 / 600 + when on the right.
+  const edge = card.level === 'info' ? roles.outlineVariant : levelColor;
   return (
     <Pressable
       onPress={go}
@@ -47,28 +52,25 @@ export function NoticeItem({ card, isDark }: { card: NoticeCard; isDark: boolean
       onPressOut={() => setPressed(false)}
       accessibilityRole="button"
       accessibilityLabel={`${card.title}. ${card.body}`}
-      // Plain style object (not a function): on the phone the function form was ignored —
-      // the card lost its background, border and the icon-beside-text row.
+      // Plain style object (not a function): on the phone the function form was ignored.
       style={{
-        flexDirection: 'row', gap: 12, padding: 16, borderRadius: 22,
-        backgroundColor: isDark ? '#1E2530' : palette.card,
-        borderWidth: 1.5, borderColor: isDark ? '#3A4556' : '#D6DEEA',
-        shadowColor: isDark ? '#000' : '#1E3A8A', shadowOpacity: isDark ? 0.3 : 0.08,
-        shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 3,
+        flexDirection: 'row', gap: 12, padding: 14, paddingLeft: 12, borderRadius: 16,
+        backgroundColor: palette.card, borderWidth: 1, borderColor: roles.outlineVariant,
+        borderLeftWidth: 4, borderLeftColor: edge,
         opacity: pressed ? 0.85 : 1,
       }}
     >
       {/* Icon tile */}
       <View style={{
-        width: 28, height: 28, borderRadius: 8, marginTop: 2, alignItems: 'center', justifyContent: 'center', backgroundColor: meta.tile,
+        width: 32, height: 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.secondary,
       }}>
-        <Icon size={14} color="#FFFFFF" strokeWidth={2.4} />
+        <Icon size={16} color={accent} strokeWidth={2.2} />
       </View>
 
-      <View style={{ flex: 1, minWidth: 0, gap: 6 }}>
+      <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
         {/* Title + time */}
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
-          <Text numberOfLines={2} style={{ flex: 1, fontSize: 15.5, lineHeight: 23, fontWeight: '800', color: palette.foreground }}>
+          <Text numberOfLines={2} style={{ flex: 1, fontSize: 15, lineHeight: 22, fontWeight: '600', color: palette.foreground }}>
             {card.title}
           </Text>
           <Text style={{ fontSize: 12.5, lineHeight: 20, fontWeight: card.level === 'info' ? '500' : '700', color: levelColor }}>
@@ -77,13 +79,13 @@ export function NoticeItem({ card, isDark }: { card: NoticeCard; isDark: boolean
         </View>
 
         {/* Body */}
-        <Text style={{ fontSize: 13.5, lineHeight: 21, color: palette.mutedForeground }}>{card.body}</Text>
+        <Text style={{ fontSize: 13, lineHeight: 20, color: palette.mutedForeground }}>{card.body}</Text>
 
         {/* Progress (केस डायरी gap) */}
         {card.progress ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 2 }}>
-            <View style={{ flex: 1, height: 8, borderRadius: 4, backgroundColor: `${accent}${isDark ? '33' : '22'}`, overflow: 'hidden' }}>
-              <View style={{ width: `${Math.round(card.progress.value * 100)}%`, height: 8, borderRadius: 4, backgroundColor: card.level === 'over' ? levelColor : accent }} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4 }}>
+            <View style={{ flex: 1, height: 5, borderRadius: 3, backgroundColor: palette.secondary, overflow: 'hidden' }}>
+              <View style={{ width: `${Math.round(card.progress.value * 100)}%`, height: 5, borderRadius: 3, backgroundColor: card.level === 'over' ? levelColor : accent }} />
             </View>
             <Text style={{ fontSize: 12, lineHeight: 18, fontWeight: '700', color: card.level === 'over' ? levelColor : accent }}>{card.progress.label}</Text>
           </View>
@@ -105,18 +107,18 @@ export function NoticeItem({ card, isDark }: { card: NoticeCard; isDark: boolean
           </View>
         ) : null}
 
-        {/* Action chip + kind label */}
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 2 }}>
+        {/* Action chip (tonal) + kind label */}
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 }}>
           {card.action ? (
             <View style={{
-              flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 6,
-              borderRadius: 10, backgroundColor: `${accent}${isDark ? '26' : '14'}`,
+              flexDirection: 'row', alignItems: 'center', gap: 4, height: 28, paddingHorizontal: 10,
+              borderRadius: 8, backgroundColor: roles.primaryContainer,
             }}>
-              <Text style={{ fontSize: 13, lineHeight: 19, fontWeight: '700', color: accent }}>{card.action}</Text>
-              <ArrowRight size={14} color={accent} />
+              <Text style={{ fontSize: 12.5, lineHeight: 18, fontWeight: '600', color: roles.onPrimaryContainer }}>{card.action}</Text>
+              <ArrowRight size={13} color={roles.onPrimaryContainer} />
             </View>
           ) : <View />}
-          <Text style={{ fontSize: 11.5, lineHeight: 17, fontWeight: '600', color: accent }}>{meta.label}</Text>
+          <Text style={{ fontSize: 12, lineHeight: 17, fontWeight: '600', color: accent }}>{meta.label}</Text>
         </View>
       </View>
     </Pressable>

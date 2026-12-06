@@ -11,8 +11,8 @@ import { useColorScheme } from 'nativewind';
 import { BellOff } from 'lucide-react-native';
 import { KIND_META, NoticeItem } from '@/components/notifications/NoticeItem';
 import { AppHeader } from '@/components/ui/ds/AppHeader';
-import { Pill } from '@/components/ui/ds/Pill';
 import { THEME } from '@/lib/theme';
+import { ROLES } from '@/lib/designTokens';
 import { loadNoticeCards } from '@/lib/db/noticeRepo';
 import { refreshAppBadge } from '@/lib/appBadge';
 import type { NoticeCard, NoticeKind } from '@/lib/noticeCards';
@@ -24,6 +24,7 @@ export default function NotificationsScreen() {
   const { colorScheme } = useColorScheme();
   const isDark = colorScheme === 'dark';
   const palette = THEME[isDark ? 'dark' : 'light'];
+  const roles = ROLES[isDark ? 'dark' : 'light'];
   const [cards, setCards] = useState<NoticeCard[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -48,27 +49,36 @@ export default function NotificationsScreen() {
   return (
     <View className="flex-1 bg-background">
       <AppHeader title="सूचनाएँ" subtitle={loading ? undefined : `${cards.length} सूचना`} showBack />
-      <View style={{ borderBottomWidth: 1, borderBottomColor: palette.border }}>
+      <View style={{ borderBottomWidth: 1, borderBottomColor: roles.outlineVariant, backgroundColor: palette.card }}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingHorizontal: 16, paddingVertical: 10 }}>
-          {FILTERS.map((f) => (
-            <Pill
-              key={f}
-              size="md"
-              label={f === 'all' ? 'सभी' : KIND_META[f].label}
-              count={counts[f]}
-              selected={filter === f}
-              outline={filter !== f}
-              tone="primary"
-              onPress={() => setFilter(f)}
-            />
-          ))}
+          {FILTERS.map((f) => {
+            const on = filter === f;
+            // M3 filter chip (owner, design 2B): 36 dp, radius 8; chosen = primaryContainer + "✓ ".
+            return (
+              <Pressable
+                key={f}
+                onPress={() => setFilter(f)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: on }}
+                style={{
+                  height: 36, paddingHorizontal: 12, borderRadius: 8, justifyContent: 'center',
+                  backgroundColor: on ? roles.primaryContainer : palette.card,
+                  borderWidth: 1, borderColor: on ? roles.primaryContainer : roles.outlineVariant,
+                }}
+              >
+                <Text numberOfLines={1} textBreakStrategy="simple" style={{ fontSize: 13.5, fontWeight: '600', color: on ? roles.onPrimaryContainer : palette.foreground }}>
+                  {on ? '✓ ' : ''}{f === 'all' ? 'सभी' : KIND_META[f].label} {counts[f]}
+                </Text>
+              </Pressable>
+            );
+          })}
         </ScrollView>
       </View>
       <FlatList
         data={shown}
         keyExtractor={(c) => c.id}
         renderItem={({ item }) => <NoticeItem card={item} isDark={isDark} />}
-        contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 120 }}
+        contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: 120 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} />}
         ListEmptyComponent={loading ? null : (
           <View style={{ alignItems: 'center', paddingVertical: 48, gap: 10 }}>

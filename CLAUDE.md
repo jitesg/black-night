@@ -13,6 +13,8 @@ detailed working log. Keep the guide up to date when the architecture changes.
 - **Do NOT build an APK on your own.** Fix bugs, commit, push, then ASK
   "APK बनाऊँ?". Build only after a yes.
 - Work on branch `claude/app-apk-build-upbmwa`.
+- Samples in BATCHES (owner: "एक बार में करो कई काम"): ONE HTML with several screens, each A / B (+ 🌗 dark toggle); the owner answers
+  once ("1A 2B 3A"); apply all, run the checks, ONE commit + push, then ask "APK बनाऊँ?" once.
 - Samples (owner: "सैंपल भी भेजा करो"): every sample / design preview is SENT as a file (SendUserFile, HTML in the scratchpad) — not only
   described in the reply.
 - Owner's standing prompt (act like this EVERY time) — expert full-stack developer + UI/UX front-end designer for this Android app:
@@ -252,6 +254,17 @@ detailed working log. Keep the guide up to date when the architecture changes.
   सो, बु"), पहले भी बताएँ, पूरा होने तक, प्रकार, प्राथमिकता, केस (FIR) (opens FirPickerModal directly, ✕ clears), ध्वनि — each other row opens ONE AppSheet
   with its chips (+ day circles / nag hint / "टेस्ट करें"), footer "ठीक है". Chips M3 (36 dp, radius 8, chosen primaryContainer + "✓ ", colour chips own
   tint); error box = errorContainer; delete (edit) stays at the end. Logic / save / validation unchanged.
+- M3 बैच 1 (owner chose 1A 2B 3A + new name in ONE message): रिमाइंडर जाँच (`reminders/health.tsx`, 1A) = status box on top (errorContainer
+  "n दिक्कत मिली" when notifications are off / reminders missing from the phone, else primaryContainer "सब ठीक है"; line = scheduled count or
+  "सूचनाएँ बंद हैं"; THEME primary "⟳ अभी ठीक करें" inside), then "फ़ोन की सेटिंग" = ONE list surface of 64 dp rows (40 dp round icon tile, title 15 /
+  600, line 13, small outlined "खोलें" / "अनुमति दें"), tonal "▶ अभी टेस्ट करें" + hTestDesc at the end (i18n reminders.hAllOk / hProblems / hPhoneSettings /
+  hOk). सूचनाएँ (2B): NoticeItem = flat card (outlineVariant, radius 16, NO shadow) with a 4 dp left edge — red over / amber warn / outline info —,
+  32 dp icon tile on secondary (module-colour icon), title 15 / 600, body 13, 5 dp progress, action chip primaryContainer radius 8; filter row =
+  M3 chips 36 dp radius 8 ("✓ सभी 7", Pill gone). "हाल के कार्य" RENAMED "मेरी रिपोर्टें" (header, drawer.navRecent "My reports", tablet menu,
+  person-suggest source chip, delete dialog; route stays recent-tasks) + 3A: M3 tabs आज / इस हफ़्ते / सभी with count badges under the header (all
+  records loaded once, tabs filter by rangeStart), 44 dp search, day group heads 14 / 600 primary "· n", ONE list surface per day: kicker in
+  MODULE_COLORS (module · time · संपादित; draft "अधूरा" warningText), title 15 / 600, पहचान 13 (2 lines), ⋮ 44 dp (and long press) → appAlert menu
+  👁 खोलें / 📄 Word / 🗑 हटाएँ (draft ✎ आगे भरें / 🗑); draft row keeps a tonal warning "✎ आगे भरें". The old button row is gone. Logic unchanged.
 - Home bell → `(app)/notifications.tsx` (सूचनाएँ): cards `components/notifications/NoticeItem.tsx` (icon tile, title + time, body, extras: progress / meta / action from the card) built live from `src/lib/noticeCards.ts` (pure; केस डायरी लंबित,
   न्यायालय/प्रार्थना पत्र overdue or due in 3 days, reminders due today/missed; tests `scripts/test_notice_cards.ts`),
   data via `src/lib/db/noticeRepo.ts`; bell badge = `noticeBadgeCount`.

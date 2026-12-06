@@ -1834,7 +1834,7 @@
     "navSettings": "Settings",
     "navHelp": "Help",
     "navAbout": "About InvestSuite",
-    "navRecent": "Recent work"
+    "navRecent": "My reports"
   },
   "header": {
     "openMenu": "Open navigation menu",
@@ -3051,6 +3051,10 @@
     "hNone": "No upcoming reminders",
     "hRepair": "Repair now",
     "hRepaired": "All reminders set again",
+    "hAllOk": "All good",
+    "hProblems": "{{n}} problem(s) found",
+    "hPhoneSettings": "Phone settings",
+    "hOk": "✓ OK",
     "hExact": "Alarms & reminders permission",
     "hExactDesc": "Must be ON so reminders ring at the exact minute",
     "hBattery": "Battery: Unrestricted",
