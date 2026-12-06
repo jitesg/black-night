@@ -895,6 +895,7 @@
       "saving": "Saving…",
       "save": "Save",
       "sectionBasicInfo": "Basic Information",
+      "sectionDateTime": "Date and time",
       "diaryNoLabel": "Case Diary No: {{n}}",
       "fieldPrepDate": "Preparation Date *",
       "fieldStartTime": "Start Time",

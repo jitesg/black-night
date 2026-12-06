@@ -38,15 +38,24 @@ import { recordFieldValues, FIELD_KEYS } from '@/lib/db/fieldValueHistoryRepo';
 import { getFIRById, type FIR } from '@/lib/db/firRepo';
 import { FirBasisCard } from '@/components/caseDiary/FirBasisCard';
 import { isoToDmy } from '@/lib/dateDisplay';
+import { FormSection, FormLabel, FormSaveBar } from '@/components/common/FormParts';
+import { MODULE_COLORS } from '@/lib/designTokens';
+import { useColorScheme } from 'nativewind';
+import { THEME } from '@/lib/theme';
+
+// M3 चरण 5 क (owner, form "B"): two numbered cards — 1 तारीख व समय, 2 दौरे के स्थान (+ quick chips) — and the green save bar.
+const ACCENT = MODULE_COLORS.fir.light;
+/** Quick place chips always offered first (owner, form B); places of this मुकदमा's earlier diaries follow. */
+const QUICK_PLACES = ['थाना कार्यालय', 'घटना स्थल'];
+const MAX_QUICK = 6;
 
 // ─── UI helpers ───────────────────────────────────────────────────────────────
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  const required = /\*\s*$/.test(label);
   return (
-    <View className="gap-1.5">
-      <Text className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-        {label}
-      </Text>
+    <View>
+      <FormLabel label={label.replace(/\s*\*+\s*$/, '')} required={required} />
       {children}
     </View>
   );
@@ -63,16 +72,20 @@ function DateField({ label, value, onChange }: { label: string; value: string; o
 
 // ─── Places Visited ───────────────────────────────────────────────────────────
 
-function PlacesField({ places, onChange }: { places: string[]; onChange: (p: string[]) => void }) {
+function PlacesField({ places, onChange, quick }: { places: string[]; onChange: (p: string[]) => void; quick: string[] }) {
   const { t } = useTranslation();
+  const { colorScheme } = useColorScheme();
+  const P = THEME[colorScheme === 'dark' ? 'dark' : 'light'];
+  const acc = MODULE_COLORS.fir[colorScheme === 'dark' ? 'dark' : 'light'];
   const [input, setInput] = useState('');
-  const addPlace = () => {
-    const v = input.trim();
+  const add = (raw: string) => {
+    const v = raw.trim();
     if (v && !places.includes(v)) onChange([...places, v]);
-    setInput('');
   };
+  const addPlace = () => { add(input); setInput(''); };
+  const chips = quick.filter((q) => !places.includes(q)).slice(0, MAX_QUICK);
   return (
-    <Field label={t('fir.addCaseDiary.fieldPlaces')}>
+    <View>
       <View className="flex-row gap-2">
         <Input
           placeholder={t('fir.addCaseDiary.addPlacePlaceholder')}
@@ -84,29 +97,52 @@ function PlacesField({ places, onChange }: { places: string[]; onChange: (p: str
         />
         <Pressable
           onPress={addPlace}
-          className="rounded-xl px-4 py-3 items-center justify-center active:opacity-70"
-          style={{ backgroundColor: '#6366F1' }}
+          accessibilityRole="button"
+          accessibilityLabel={t('fir.addCaseDiary.addPlacePlaceholder')}
+          style={{ width: 48, height: 48, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: ACCENT }}
         >
-          <Plus size={16} color="#fff" />
+          <Plus size={20} color="#fff" />
         </Pressable>
       </View>
       {places.length > 0 && (
-        <View className="flex-row flex-wrap gap-2 mt-1">
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
           {places.map((p) => (
             <View
               key={p}
-              className="flex-row items-center gap-1 bg-secondary rounded-full px-3 py-1.5"
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: P.secondary, borderRadius: 999, paddingLeft: 10, paddingRight: 4, paddingVertical: 2 }}
             >
-              <MapPin size={11} color="#6B7280" />
-              <Text textBreakStrategy="simple" className="text-xs text-foreground">{p}</Text>
-              <Pressable onPress={() => onChange(places.filter((x) => x !== p))} className="ml-0.5 active:opacity-60">
-                <X size={11} color="#9CA3AF" />
+              <MapPin size={12} color={P.mutedForeground} />
+              <Text textBreakStrategy="simple" numberOfLines={1} style={{ fontSize: 13, color: P.foreground }}>{p}</Text>
+              <Pressable
+                onPress={() => onChange(places.filter((x) => x !== p))}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel={`${p} हटाएँ`}
+                style={{ width: 28, height: 28, alignItems: 'center', justifyContent: 'center' }}
+              >
+                <X size={13} color={P.mutedForeground} />
               </Pressable>
             </View>
           ))}
         </View>
       )}
-    </Field>
+      {chips.length > 0 && (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+          {chips.map((q) => (
+            <Pressable
+              key={q}
+              onPress={() => add(q)}
+              hitSlop={4}
+              accessibilityRole="button"
+              accessibilityLabel={`${q} जोड़ें`}
+              style={{ borderWidth: 1, borderStyle: 'dashed', borderColor: acc, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5 }}
+            >
+              <Text textBreakStrategy="simple" numberOfLines={1} style={{ fontSize: 13, fontWeight: '600', color: acc }}>+ {q}</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
+    </View>
   );
 }
 
@@ -133,6 +169,8 @@ export default function AddCaseDiaryScreen() {
   const [diaryNumber, setDiaryNumber] = useState<number | null>(null);
   const [fir, setFir] = useState<FIR | null>(null);
   const [isFirstDiary, setIsFirstDiary] = useState(false);
+  // places of this मुकदमा's other diaries, newest first (quick chips)
+  const [pastPlaces, setPastPlaces] = useState<string[]>([]);
 
   const [diary, setDiary]   = useState<CaseDiary | null>(null);
   const [loading, setLoading] = useState(isEdit);
@@ -167,6 +205,12 @@ export default function AddCaseDiaryScreen() {
           getCaseDiariesByFIR(firId),
         ]);
         if (firRecord) setFir(firRecord);
+        const seen: string[] = [];
+        [...allDiaries]
+          .filter((d) => d.id !== paramDiaryId)
+          .sort((a, b) => b.created_at - a.created_at)
+          .forEach((d) => deserializePlaces(d.places_visited).forEach((p) => { if (p && !seen.includes(p)) seen.push(p); }));
+        setPastPlaces(seen);
         if (isEdit && paramDiaryId) {
           const sorted = [...allDiaries].sort((a, b) => a.created_at - b.created_at);
           const pos = sorted.findIndex((d) => d.id === paramDiaryId);
@@ -302,7 +346,7 @@ export default function AddCaseDiaryScreen() {
   if (loading) {
     return (
       <View className="flex-1 bg-background items-center justify-center">
-        <ActivityIndicator size="large" color="#6366F1" />
+        <ActivityIndicator size="large" color={ACCENT} />
       </View>
     );
   }
@@ -332,22 +376,14 @@ export default function AddCaseDiaryScreen() {
 
       <AppHeader
         title={isEdit ? t('fir.addCaseDiary.titleEdit') : t('fir.addCaseDiary.titleNew')}
-        subtitle={t('fir.addCaseDiary.subtitle')}
+        subtitle={diaryNumber !== null
+          ? `${t('fir.addCaseDiary.subtitle')} · ${t('fir.caseDiary.diaryNo')} ${String(diaryNumber).padStart(2, '0')}`
+          : t('fir.addCaseDiary.subtitle')}
         onBack={handleBackPress}
-        rightActions={
-          <Pressable
-            onPress={handleSave}
-            disabled={saving}
-            className="rounded-xl px-4 py-2 active:opacity-70"
-            style={{ backgroundColor: '#6366F1' }}
-          >
-            <Text className="text-white text-sm font-bold">{saving ? t('fir.addCaseDiary.saving') : t('fir.addCaseDiary.save')}</Text>
-          </Pressable>
-        }
       />
 
       <ScrollView
-        contentContainerClassName="px-5 py-5 gap-5 pb-28"
+        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 24 }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
@@ -355,59 +391,59 @@ export default function AddCaseDiaryScreen() {
         <FirBasisCard fir={fir} />
 
         {error ? (
-          <View className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 flex-row items-center gap-2">
+          <View className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 flex-row items-center gap-2 mt-3">
             <AlertCircle size={14} color="#DC2626" />
             <Text className="text-sm text-destructive flex-1">{error}</Text>
           </View>
         ) : null}
 
-        <View className="gap-4">
-          <View className="flex-row items-center justify-between">
-            <Text className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
-              {t('fir.addCaseDiary.sectionBasicInfo')}
-            </Text>
-            {diaryNumber !== null && (
-              <View className="bg-secondary rounded-full px-2.5 py-1">
-                <Text textBreakStrategy="simple" className="text-xs font-bold text-foreground">
-                  {t('fir.addCaseDiary.diaryNoLabel', { n: String(diaryNumber).padStart(2, '0') })}
-                </Text>
+        <FormSection no={1} title={t('fir.addCaseDiary.sectionDateTime')} accent={ACCENT}>
+          <View style={{ gap: 14 }}>
+            <DateField label={t('fir.addCaseDiary.fieldPrepDate')} value={prepDate} onChange={(v) => { isDirty.current = true; setPrepDate(v); }} />
+            {!isEdit && isFirstDiary && fir?.date_of_information ? (
+              <Text className="text-xs text-muted-foreground" style={{ marginTop: -8 }}>
+                पहली केस डायरी — तारीख मुकदमा दर्ज होने की तारीख से भरी गयी
+                {fir.time_of_information ? ` (समय ${fir.time_of_information} से पहले का समय नहीं चलेगा)` : ''}
+              </Text>
+            ) : null}
+            <View className="flex-row gap-3">
+              <View className="flex-1">
+                <Field label={t('fir.addCaseDiary.fieldStartTime')}>
+                  <Input type="time" value={startTime} onChangeText={(v) => { isDirty.current = true; setStartTime(v); }} />
+                </Field>
               </View>
-            )}
-          </View>
-
-          <DateField label={t('fir.addCaseDiary.fieldPrepDate')} value={prepDate} onChange={(v) => { isDirty.current = true; setPrepDate(v); }} />
-          {!isEdit && isFirstDiary && fir?.date_of_information ? (
-            <Text className="text-xs text-muted-foreground -mt-2">
-              पहली केस डायरी — तारीख मुकदमा दर्ज होने की तारीख से भरी गयी
-              {fir.time_of_information ? ` (समय ${fir.time_of_information} से पहले का समय नहीं चलेगा)` : ''}
-            </Text>
-          ) : null}
-
-          <View className="flex-row gap-3">
-            <View className="flex-1">
-              <Field label={t('fir.addCaseDiary.fieldStartTime')}>
-                <Input type="time" value={startTime} onChangeText={(v) => { isDirty.current = true; setStartTime(v); }} />
-              </Field>
-            </View>
-            <View className="flex-1">
-              <Field label={t('fir.addCaseDiary.fieldEndTime')}>
-                <Input type="time" value={endTime} onChangeText={(v) => { isDirty.current = true; setEndTime(v); }} />
-              </Field>
+              <View className="flex-1">
+                <Field label={t('fir.addCaseDiary.fieldEndTime')}>
+                  <Input type="time" value={endTime} onChangeText={(v) => { isDirty.current = true; setEndTime(v); }} />
+                </Field>
+              </View>
             </View>
           </View>
+        </FormSection>
 
-          <PlacesField places={places} onChange={(p) => { isDirty.current = true; setPlaces(p); }} />
-        </View>
+        <FormSection no={2} title={t('fir.addCaseDiary.fieldPlaces')} accent={ACCENT}>
+          <PlacesField
+            places={places}
+            onChange={(p) => { isDirty.current = true; setPlaces(p); }}
+            quick={[...QUICK_PLACES, ...pastPlaces.filter((p) => !QUICK_PLACES.includes(p))]}
+          />
+        </FormSection>
 
         {/* Guidance note: entries are added in view-case-diary */}
-        <View className="bg-secondary rounded-2xl px-4 py-4 gap-1" style={{ borderCurve: 'continuous' }}>
-          <Text className="text-xs font-semibold text-foreground">{t('fir.addCaseDiary.nextStepTitle')}</Text>
+        <View className="bg-secondary rounded-2xl px-4 py-3 mt-3.5" style={{ borderCurve: 'continuous' }}>
           <Text className="text-xs text-muted-foreground leading-5">
-            {t('fir.addCaseDiary.nextStepDesc')}{' '}
+            <Text className="font-semibold text-foreground">{t('fir.addCaseDiary.nextStepTitle')}</Text>
+            {' — '}{t('fir.addCaseDiary.nextStepDesc')}{' '}
             <Text className="font-semibold text-foreground">{t('fir.addCaseDiary.nextStepHighlight')}</Text>
           </Text>
         </View>
       </ScrollView>
+
+      <FormSaveBar
+        label={saving ? t('fir.addCaseDiary.saving') : `✓ ${t('fir.addCaseDiary.save')}`}
+        onPress={handleSave}
+        disabled={saving}
+      />
     </KeyboardAvoidingView>
   );
 }
