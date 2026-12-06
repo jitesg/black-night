@@ -122,9 +122,11 @@ export async function searchPeople(query: string, limit = 5): Promise<PersonHit[
 
 // ── मु0अ0सं0 / धारा सुझाव (owner, step 2) ────────────────────────────────────────────────────────────
 
-/** One case for the मु0अ0सं0 / धारा boxes: picking it fills BOTH boxes, nothing else. */
+/** One case for the मु0अ0सं0 / धारा boxes: picking it fills BOTH boxes; a मुकदमा (firId) also fills the form's other @FIR boxes. */
 export interface CaseHit {
   key: string;
+  /** मुकदमा module row → the fill screen picks the whole मुकदमा (दर्ज / घटना तारीख, रो0आम …); none for न्यायालय कागज़ */
+  firId?: string;
   firNumber: string;
   section: string;
   /** "वादी रामपाल · 12/11/2026" / "वाद 412/26" */
@@ -153,11 +155,11 @@ export async function searchCases(query: string, limit = 5): Promise<CaseHit[]> 
   };
   const fw = sqlWordFilter(['f.fir_number', 'f.section'], q);
   for (const r of await safe(() => db.getAllAsync<Record<string, string | number>>(
-    `SELECT f.fir_number, f.section, f.complainant_name, f.date_of_information FROM firs f
+    `SELECT f.id, f.fir_number, f.section, f.complainant_name, f.date_of_information FROM firs f
       WHERE f.deleted_at IS NULL AND ${fw.sql} ORDER BY f.updated_at DESC LIMIT 200`, fw.params,
   ))) {
     add({
-      key: '', module: 'fir', firNumber: String(r.fir_number ?? ''), section: String(r.section ?? ''),
+      key: '', module: 'fir', firId: String(r.id ?? '') || undefined, firNumber: String(r.fir_number ?? ''), section: String(r.section ?? ''),
       detail: [r.complainant_name ? `वादी ${r.complainant_name}` : '', dmy(r.date_of_information)].filter(Boolean).join(' · '),
     });
   }

@@ -441,9 +441,12 @@ export default function FillScreen() {
   // "📁 मुकदमे से भरें" (owner): the group fields' button reads the form's मुकदमा from here
   const pickFir = async (fir: FIR) => {
     const ctx = await resolveContextDefaults(dynamicKeys, fir.id);
-    const r = applyPickedFir(values, ctx, initialValuesRef.current, pickedValuesRef.current);
-    setValues(r.next);
-    pickedValuesRef.current = r.picked;
+    // latest values (owner: a मु0अ0सं0 suggestion tap sets the two boxes just before this)
+    setValues((prev) => {
+      const r = applyPickedFir(prev, ctx, initialValuesRef.current, pickedValuesRef.current);
+      pickedValuesRef.current = r.picked;
+      return r.next;
+    });
     isDirty.current = true;
     setPickedFir(fir);
   };

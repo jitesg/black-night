@@ -27,7 +27,7 @@ import { NkChalaniPick } from '@/components/formats/NkChalaniPick';
 import { DharaCalcStrip } from '@/components/formats/DharaCalcStrip';
 import { isMarkerDefault } from '@/lib/firFill';
 import React, {
-  forwardRef, memo, useEffect, useRef, useState, useCallback, useImperativeHandle,
+  forwardRef, memo, useContext, useEffect, useRef, useState, useCallback, useImperativeHandle,
 } from 'react';
 import {
   Platform, Pressable, ScrollView, Text, TextInput, View,
@@ -52,6 +52,8 @@ import { CourtSuggest } from '@/components/common/CourtSuggest';
 import { isCourtKey } from '@/lib/courtNames';
 import { changedLineIndex, isSewaKey, replaceLine } from '@/lib/sewaNames';
 import type { CaseHit } from '@/lib/db/peopleRegistryRepo';
+import { FirPeopleContext } from '@/components/formats/FirPeopleButton';
+import { getFIRById } from '@/lib/db/firRepo';
 import { useLiveSentence, type LiveSentenceBinding } from '@/components/formats/LiveSentence';
 import { TickTilesRow } from '@/components/formats/TickTiles';
 import { tileGroupOf } from '@/lib/tickTiles';
@@ -1028,11 +1030,17 @@ const FormatCaseInput = forwardRef<View, {
   const [focused, setFocused] = useState(false);
   const blurTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (blurTimer.current) clearTimeout(blurTimer.current); }, []);
+  const firCtx = useContext(FirPeopleContext);
   const pick = (h: CaseHit) => {
     setFocused(false);
     // both boxes together (owner): this one and its partner
     onChange(keyDef.key_name, role === 'no' ? h.firNumber : h.section);
     if (partnerKey) onChange(partnerKey, role === 'no' ? h.section : h.firNumber);
+    // a मुकदमा (owner): pick the whole मुकदमा → दर्ज / घटना तारीख, रो0आम … fill the untouched boxes too (not for न्यायालय कागज़)
+    const onPickFir = firCtx?.onPickFir;
+    if (h.firId && onPickFir) {
+      void getFIRById(h.firId).then((fir) => { if (fir) onPickFir(fir); }).catch(() => { /* boxes already filled */ });
+    }
   };
   return (
     <View ref={ref}>
