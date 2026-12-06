@@ -165,7 +165,7 @@ function LiveStrip({ segs, onFull }: { segs: Seg[] | null; onFull?: () => void }
         ) : null}
       </View>
       {segs ? (
-        <Text style={{ fontSize: 13.5, lineHeight: 22, color: fg }}>
+        <Text style={{ fontSize: 13.5, lineHeight: 22, color: fg, textAlign: 'justify' }}>
           {segs.map((s, i) => <SegText key={i} s={s} hl={c.hl} hlText={c.hlText} blank={c.blank} fill={null} />)}
         </Text>
       ) : (

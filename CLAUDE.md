@@ -1001,6 +1001,12 @@ detailed working log. Keep the guide up to date when the architecture changes.
   न्यायालय checklists, sys-format menu, प्रार्थना पत्र report rows + editor); light header strips → `bg-secondary`. view-case-diary
   actions (जानकारी / प्रविष्टियाँ / A4 / निर्यात) sit in ONE row under the header (in the header they ran off-screen): 4 equal flex-1 buttons,
   height 34, radius 10, label numberOfLines 1 + simple (Android measured the Hindi labels too wide), colours per theme (owner).
+- Justify while typing (owner, sample approved): DocumentEditor EDITOR_CSS `text-align: justify` (lines with their own inline alignment — format
+  marks centre / right / सूची left — keep it; `.pell-content td` left; indent stays print-only); every MULTILINE `<Input>` / AutocompleteInput /
+  item_group multiline cell → TextInput `textAlign: 'justify'` (Android 8+ justificationMode; older = left); LiveStrip sentence justify.
+  Option क (owner): a growing (autoGrow) `<Input>` that has a live sentence strip (`aboveBox`) is capped at TYPING_MAX_LINES 4 lines while focused
+  (maxHeight + scrollEnabled = capWhileTyping, scrolls inside) so the strip stays ≤ 3 lines above the typing line; on blur it grows again. Item_group
+  multiline cells: maxHeight 4 lines while focused. Boxes without a live strip are unchanged.
 - Full-screen editor content pushes (owner: first word typed twice, "नकलचिकनकलचिक लिखा"): the WebView starts with the CURRENT text
   (`openHtml`, computed when the modal opens — not the first-mount `initialHtml`), and every setContentHTML goes through `pushContent`, which
   skips it when the words equal what the WebView already shows (`webHtmlRef`; same text in other tags never re-sent — a reset while the

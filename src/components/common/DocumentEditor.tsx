@@ -458,7 +458,10 @@ const EDITOR_CSS = `
     font-size: 16px;
     line-height: 1.7;
     padding: 0 4px;
+    text-align: justify;
   `;
+// ↑ text-align: justify (owner) — while typing the paragraphs already look like the A4 / Word print (both edges even). A line that has its
+//   own alignment (centre / right marks) keeps it; the first-line indent stays print-only.
 // Scroll the page itself, not pell's inner overflow <div>: Android WebView painted
 // the inner-div scroll in late tiles, so lines below blinked blank while scrolling.
 const PAGE_SCROLL_CSS = `
@@ -466,6 +469,8 @@ const PAGE_SCROLL_CSS = `
   body { overflow-y: auto !important; }
   .content, .pell { height: auto !important; min-height: 100%; }
   .pell-content { height: auto !important; min-height: 100vh; overflow-y: visible !important; }
+  /* table cells stay left (as in the print) under the editor's justify */
+  .pell-content td { text-align: left; }
 `;
 const RICH_EDITOR_STYLE = {
   light: { backgroundColor: '#FFFFFF', color: '#111827', placeholderColor: '#9CA3AF', caretColor: '#1E3A5F', contentCSSText: `${EDITOR_CSS} color: #111827;`, cssText: PAGE_SCROLL_CSS },

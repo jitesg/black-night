@@ -61,6 +61,9 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 // ─── Input Type Definitions ───────────────────────────────────────────────────
 
+/** growing box while typing with the live sentence strip: this many lines, then it scrolls inside (owner, option क) */
+const TYPING_MAX_LINES = 4;
+
 export type InputType =
   | 'text' | 'multiline' | 'number' | 'decimal' | 'mobile' | 'telephone'
   | 'age' | 'time' | 'date' | 'datetime' | 'email' | 'password' | 'otp'
@@ -415,10 +418,17 @@ export const Input = memo(forwardRef<TextInput, InputProps>(function Input(
   // multi-line box: ✕ / 📋 go under the box (owner) — beside the text they took a full-height column and squeezed it
   if (tools.icons && !isMultiline) rightSlot = rightSlot ? <>{rightSlot}{tools.icons}</> : tools.icons;
 
+  // While typing in a growing box that shows the live report sentence ("प्रारूप में ऐसे छपेगा" strip above it), the box stays
+  // 4 lines tall and scrolls inside (owner, option क) — so the strip is never more than 3 lines above the typing line. Keyboard
+  // closed / box left → it grows with its text again.
+  const capWhileTyping = isMultiline && autoGrow && focused && aboveBox != null;
   const inputStyle: TextStyle = {
     flex: 1,
     ...T.subhead,
     color: C.text,
+    // multi-line boxes: both edges even (justify), like the printed report (owner) — Android 8+; older phones stay left
+    ...(isMultiline ? { textAlign: 'justify' as const } : {}),
+    ...(capWhileTyping ? { maxHeight: TYPING_MAX_LINES * (T.subhead.lineHeight ?? 20) + 4 } : {}),
     paddingVertical: 0,
     backgroundColor: 'transparent',
     borderWidth: 0,
@@ -476,7 +486,7 @@ export const Input = memo(forwardRef<TextInput, InputProps>(function Input(
           multiline={isMultiline}
           numberOfLines={isMultiline && !autoGrow ? numberOfLines : undefined}
           // grow with the text instead of scrolling inside the box (the page scrolls)
-          scrollEnabled={isMultiline && autoGrow ? false : undefined}
+          scrollEnabled={isMultiline && autoGrow ? capWhileTyping : undefined}
           textAlignVertical={isMultiline ? 'top' : 'center'}
           editable={!isDisabled}
           maxLength={effectiveMaxLength}
