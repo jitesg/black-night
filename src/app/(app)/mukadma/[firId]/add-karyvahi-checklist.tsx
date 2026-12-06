@@ -13,9 +13,12 @@ import {
 import { useLocalSearchParams, router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useColorScheme } from 'nativewind';
-import { Check, CheckCircle2, Search, X, ListChecks } from 'lucide-react-native';
+import { Check, Search, X } from 'lucide-react-native';
 import { AppHeader } from '@/components/ui/ds/AppHeader';
 import { THEME } from '@/lib/theme';
+import { MODULE_COLORS, ROLES } from '@/lib/designTokens';
+import { FormSaveBar } from '@/components/common/FormParts';
+import { getFIRById } from '@/lib/db/firRepo';
 import { logger } from '@/lib/logger';
 import {
   getKaryvahiByFIR,
@@ -30,6 +33,11 @@ export default function AddKaryvahiChecklistScreen() {
   const { t } = useTranslation();
   const { colorScheme } = useColorScheme();
   const c = THEME[colorScheme ?? 'light'];
+  const dark = colorScheme === 'dark';
+  // M3 (design A): fir colour for ticks / selection, primaryContainer chip for already-added rows.
+  const acc = dark ? MODULE_COLORS.fir.dark : MODULE_COLORS.fir.light;
+  const R = dark ? ROLES.dark : ROLES.light;
+  const [firNo, setFirNo] = useState('');
 
   const [loading, setLoading]         = useState(true);
   const [saving, setSaving]           = useState(false);
@@ -62,6 +70,12 @@ export default function AddKaryvahiChecklistScreen() {
   useEffect(() => {
     loadExisting();
   }, [loadExisting]);
+
+  // Header subtitle "मु0अ0सं0 …"
+  useEffect(() => {
+    if (!firId) return;
+    getFIRById(firId).then((f) => setFirNo(f?.fir_number ?? '')).catch(() => {});
+  }, [firId]);
 
   // ── Toggle an available item ────────────────────────────────────────────────
   const toggleItem = (name: string) => {
@@ -147,38 +161,20 @@ export default function AddKaryvahiChecklistScreen() {
     <View className="flex-1 bg-background">
       <AppHeader
         title={t('fir.karyvahi.commonChecklistTitle', 'सामान्य विवेचना चेकलिस्ट')}
-        subtitle={t('fir.karyvahi.commonChecklistSubtitle', 'मानक विवेचना चेकलिस्ट')}
+        subtitle={firNo ? t('fir.addKaryvahiSubtitle', { no: firNo }) : t('fir.karyvahi.commonChecklistSubtitle', 'मानक विवेचना चेकलिस्ट')}
         showBack
-        rightActions={
-          <Pressable
-            onPress={handleSave}
-            disabled={selectedCount === 0 || saving}
-            className="rounded-xl px-4 py-2 active:opacity-70"
-            style={{
-              backgroundColor: selectedCount > 0 && !saving ? '#6366F1' : '#9CA3AF',
-            }}
-          >
-            {saving ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
-            ) : (
-              <Text className="text-white text-sm font-bold">
-                {selectedCount > 0 ? `${t('common.save')} (${selectedCount})` : t('common.save')}
-              </Text>
-            )}
-          </Pressable>
-        }
       />
 
       {/* ── Search and Quick Actions Bar ──────────────────────────────────── */}
-      <View className="px-4 pt-3 pb-2 bg-background border-b border-border/60 gap-2.5">
-        <View className="flex-row items-center bg-card border border-border rounded-xl px-3 h-10 gap-2">
+      <View className="px-4 pt-3 pb-2 bg-background gap-2.5">
+        <View className="flex-row items-center bg-card border border-border rounded-xl px-3 gap-2" style={{ height: 44 }}>
           <Search size={16} color={c.mutedForeground} />
           <TextInput
             value={query}
             onChangeText={setQuery}
             placeholder={t('fir.karyvahi.searchPlaceholder', 'कार्य नाम खोजें…')}
             placeholderTextColor={c.mutedForeground}
-            className="flex-1 text-sm text-foreground py-0"
+            className="flex-1 text-foreground py-0" style={{ fontSize: 14 }}
             returnKeyType="search"
           />
           {query.length > 0 && (
@@ -189,23 +185,21 @@ export default function AddKaryvahiChecklistScreen() {
         </View>
 
         <View className="flex-row items-center justify-between">
-          <View className="flex-row items-center gap-1.5">
-            <ListChecks size={14} color={c.primary} />
-            <Text className="text-xs text-muted-foreground">
-              {COMMON_INVESTIGATION_CHECKLIST.length} कार्य · {alreadyAddedCount} जोड़े गए · {selectedCount} चयनित
-            </Text>
-          </View>
+          <Text className="text-muted-foreground flex-1" style={{ fontSize: 13 }}>
+            {t('fir.karyvahi.checklistMeta', { total: COMMON_INVESTIGATION_CHECKLIST.length, added: alreadyAddedCount })}
+            <Text style={{ color: acc, fontWeight: '700' }}>{t('fir.karyvahi.checklistChosen', { n: selectedCount })}</Text>
+          </Text>
           <View className="flex-row items-center gap-3">
             {availableItems.length > 0 && (
               selectedCount < availableItems.length ? (
-                <Pressable onPress={handleSelectAll} hitSlop={8}>
-                  <Text className="text-xs font-semibold" style={{ color: c.primary }}>
+                <Pressable onPress={handleSelectAll} hitSlop={12}>
+                  <Text style={{ color: acc, fontSize: 13, fontWeight: '700' }}>
                     {t('fir.karyvahi.selectAll', 'सभी चुनें')}
                   </Text>
                 </Pressable>
               ) : (
-                <Pressable onPress={handleDeselectAll} hitSlop={8}>
-                  <Text className="text-xs font-semibold text-muted-foreground">
+                <Pressable onPress={handleDeselectAll} hitSlop={12}>
+                  <Text className="text-muted-foreground" style={{ fontSize: 13, fontWeight: '700' }}>
                     {t('fir.karyvahi.deselectAll', 'चयन हटाएं')}
                   </Text>
                 </Pressable>
@@ -225,13 +219,13 @@ export default function AddKaryvahiChecklistScreen() {
       {/* ── Main Checklist Content ────────────────────────────────────────── */}
       {loading ? (
         <View className="flex-1 items-center justify-center py-20">
-          <ActivityIndicator size="large" color={c.primary} />
+          <ActivityIndicator size="large" color={acc} />
         </View>
       ) : (
         <ScrollView
           showsVerticalScrollIndicator={false}
           contentInsetAdjustmentBehavior="automatic"
-          contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 100 }}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24 }}
           keyboardShouldPersistTaps="handled"
         >
           <View
@@ -243,80 +237,58 @@ export default function AddKaryvahiChecklistScreen() {
               const isSelected = selectedNames.has(item.name);
               const isLast = index === filteredItems.length - 1;
 
+              const rowLine = isLast ? undefined : { borderBottomWidth: 1, borderBottomColor: c.border };
+              const texts = (
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text className="text-foreground" style={{ fontSize: 15, fontWeight: '600' }}>{item.name}</Text>
+                  {item.precautions ? (
+                    <Text className="text-muted-foreground" style={{ fontSize: 13 }}>{item.precautions}</Text>
+                  ) : null}
+                </View>
+              );
+
               if (isAlreadyAdded) {
-                // Disabled row for items already added to this FIR
+                // Already in this FIR: faded row, green tick, "✓ जुड़ी" chip (not tappable)
                 return (
                   <View
                     key={item.name}
-                    className={`flex-row items-start gap-3 px-4 py-3.5 bg-secondary/30 ${
-                      isLast ? '' : 'border-b border-border/60'
-                    }`}
+                    style={[{ flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingHorizontal: 14, paddingVertical: 12, minHeight: 60 }, rowLine]}
                   >
-                    <View
-                      className="w-5 h-5 rounded items-center justify-center mt-0.5 opacity-60"
-                      style={{
-                        backgroundColor: `${c.primary}20`,
-                        borderWidth: 1.5,
-                        borderColor: c.primary,
-                      }}
-                    >
-                      <Check size={12} color={c.primary} strokeWidth={3} />
-                    </View>
-
-                    <View className="flex-1 gap-1">
-                      <View className="flex-row items-center justify-between gap-2 flex-wrap">
-                        <Text className="text-sm font-semibold text-foreground/80 leading-5">
-                          {item.name}
-                        </Text>
-                        <View className="flex-row items-center gap-1 bg-emerald-500/10 border border-emerald-500/25 rounded-full px-2.5 py-1">
-                          <CheckCircle2 size={11} color="#059669" />
-                          <Text textBreakStrategy="simple" className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
-                            {t('fir.karyvahi.alreadyAdded', 'पहले से जुड़ा हुआ')}
-                          </Text>
-                        </View>
+                    <View style={{ flex: 1, flexDirection: 'row', alignItems: 'flex-start', gap: 12, opacity: 0.62 }}>
+                      <View style={{ width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: c.primary, alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
+                        <Check size={13} color={c.primary} strokeWidth={3} />
                       </View>
-                      <Text className="text-xs text-muted-foreground leading-4">
-                        {item.precautions}
+                      {texts}
+                    </View>
+                    <View style={{ backgroundColor: R.primaryContainer, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 }}>
+                      <Text numberOfLines={1} textBreakStrategy="simple" style={{ color: R.onPrimaryContainer, fontSize: 12, fontWeight: '600' }}>
+                        ✓ {t('fir.karyvahi.addedChip', 'जुड़ी')}
                       </Text>
                     </View>
                   </View>
                 );
               }
 
-              // Interactive selectable row
+              // Selectable row
               return (
                 <Pressable
                   key={item.name}
                   onPress={() => toggleItem(item.name)}
-                  className={`flex-row items-start gap-3 px-4 py-3.5 active:bg-secondary/50 ${
-                    isSelected ? 'bg-primary/5' : ''
-                  } ${isLast ? '' : 'border-b border-border/60'}`}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: isSelected }}
+                  accessibilityLabel={item.name}
+                  style={[{
+                    flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingHorizontal: 14, paddingVertical: 12, minHeight: 60,
+                    backgroundColor: isSelected ? `${acc}14` : 'transparent',
+                  }, rowLine]}
                 >
-                  <View
-                    className="w-5 h-5 rounded items-center justify-center mt-0.5"
-                    style={{
-                      backgroundColor: isSelected ? c.primary : c.card,
-                      borderWidth: 1.5,
-                      borderColor: isSelected ? c.primary : c.border,
-                    }}
-                  >
-                    {isSelected && (
-                      <Check size={12} color={c.primaryForeground} strokeWidth={3} />
-                    )}
+                  <View style={{
+                    width: 22, height: 22, borderRadius: 6, borderWidth: 2, marginTop: 1, alignItems: 'center', justifyContent: 'center',
+                    borderColor: isSelected ? acc : c.border, backgroundColor: isSelected ? acc : 'transparent',
+                  }}>
+                    {isSelected && <Check size={13} color={dark ? '#1C1530' : '#FFFFFF'} strokeWidth={3} />}
                   </View>
-
-                  <View className="flex-1 gap-1">
-                    <Text
-                      className={`text-sm leading-5 ${
-                        isSelected ? 'font-bold text-foreground' : 'font-semibold text-foreground'
-                      }`}
-                    >
-                      {item.name}
-                    </Text>
-                    <Text className="text-xs text-muted-foreground leading-4">
-                      {item.precautions}
-                    </Text>
-                  </View>
+                  {texts}
                 </Pressable>
               );
             })}
@@ -331,6 +303,15 @@ export default function AddKaryvahiChecklistScreen() {
           </View>
         </ScrollView>
       )}
+
+      {/* ── Save bar (was the small purple button in the header) ─────────── */}
+      <FormSaveBar
+        label={saving
+          ? t('common.saving')
+          : selectedCount > 0 ? t('fir.karyvahi.addN', { n: selectedCount }) : `✓ ${t('common.save')}`}
+        onPress={handleSave}
+        disabled={selectedCount === 0 || saving}
+      />
     </View>
   );
 }

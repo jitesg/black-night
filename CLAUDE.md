@@ -233,6 +233,10 @@ detailed working log. Keep the guide up to date when the architecture changes.
 - M3 चरण 5 ख — कार्यवाही जोड़ें (owner, design B of 2 samples; `add-karyvahi.tsx`): header subtitle "मु0अ0सं0 …" (fir.addKaryvahiSubtitle), info line
   fir.addKaryvahiInfo (a user-added karyvahi gets the column DEFAULT priority 'MANDATORY' → "अनिवार्य" भाग; the sample said अनुशंसित — corrected), ONE card
   (FormLabel नाम * + Input, संक्षिप्त विवरण + DocumentEditor + फर्द जाँचें), header save (#6366F1) → FormSaveBar "✓ सहेजें". Save / checks unchanged.
+- M3 चरण 5 ख — सामान्य विवेचना चेकलिस्ट (owner, design A of 2 samples; `add-karyvahi-checklist.tsx`): header subtitle "मु0अ0सं0 …" (fir.addKaryvahiSubtitle),
+  header save (#6366F1) → `FormSaveBar` "✓ n कार्यवाही जोड़ें" (fir.karyvahi.addN); search box 44 dp; line "34 कार्य · n जुड़ी · m चुनी" 13 (checklistMeta /
+  checklistChosen in fir colour) + "सभी चुनें"; ONE list surface, rows 60 dp: 22 dp tick in MODULE_COLORS.fir (selected row fir tint 8 %), name 15 / 600,
+  precaution 13 muted; already-added rows faded with a green tick + primaryContainer chip "✓ जुड़ी" (addedChip). Select / save logic unchanged.
 - Home bell → `(app)/notifications.tsx` (सूचनाएँ): cards `components/notifications/NoticeItem.tsx` (icon tile, title + time, body, extras: progress / meta / action from the card) built live from `src/lib/noticeCards.ts` (pure; केस डायरी लंबित,
   न्यायालय/प्रार्थना पत्र overdue or due in 3 days, reminders due today/missed; tests `scripts/test_notice_cards.ts`),
   data via `src/lib/db/noticeRepo.ts`; bell badge = `noticeBadgeCount`.
