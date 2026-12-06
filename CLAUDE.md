@@ -226,6 +226,10 @@ detailed working log. Keep the guide up to date when the architecture changes.
   completed_by_diary_id), n× warning (warningContainer), ⓘ note; साक्ष्य = 3-column grid (measured width) of tiles (caption strip, ✕ delete) + dashed fir
   "+ फ़ोटो" tile → appAlert कैमरा / गैलरी (same two handlers); tap a tile → AppSheet "फ़ोटो का नाम" (caption box + सहेजें); जानकारी = one card per
   knowledge section (15 / 600 + 14 body); निष्पादन इतिहास = one list surface (fir-tint number circle, template chip). NAVY #6366F1 gone (MODULE_COLORS.fir).
+- M3 चरण 5 ख — लंबित कार्यवाही (owner, design B of 2 samples; `pending-actions.tsx`): header subtitle "अनिवार्य · मु0अ0सं0 …"
+  (fir.pendingActions.subtitleFir); top 3 count boxes समय निकला (errorContainer when > 0) / आने वाले / बिना तारीख; then groups "⚠ समय निकला · n"
+  (one surface, red border, red names + "dd/mm/yyyy · n दिन ऊपर" / आज), "📅 आने वाले" ("· n दिन बाकी" up to 14 days), "बिना तारीख"; row = name 15 / 600 +
+  "<स्थिति> · ⏳ n/6 · <date>" 13 + बाकी line + ›, 60 dp. Same list / order rules (MANDATORY, not done, overdue first); loader fir colour (NAVY gone).
 - Home bell → `(app)/notifications.tsx` (सूचनाएँ): cards `components/notifications/NoticeItem.tsx` (icon tile, title + time, body, extras: progress / meta / action from the card) built live from `src/lib/noticeCards.ts` (pure; केस डायरी लंबित,
   न्यायालय/प्रार्थना पत्र overdue or due in 3 days, reminders due today/missed; tests `scripts/test_notice_cards.ts`),
   data via `src/lib/db/noticeRepo.ts`; bell badge = `noticeBadgeCount`.

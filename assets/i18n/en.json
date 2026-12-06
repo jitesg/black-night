@@ -1010,7 +1010,11 @@
       "subtitle": "Mandatory karyvahi not yet completed",
       "count": "{{count}} action(s) pending",
       "allDone": "All Clear!",
-      "allDoneDesc": "All mandatory karyvahi have been completed."
+      "allDoneDesc": "All mandatory karyvahi have been completed.",
+      "subtitleFir": "Mandatory · FIR {{no}}",
+      "groupOver": "Overdue",
+      "groupUp": "Upcoming",
+      "groupNone": "No date"
     },
     "addKaryvahi": "Add Action",
     "details": {
