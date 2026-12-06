@@ -2984,6 +2984,7 @@
     "heroDone": "{{done}} of {{total}} done",
     "heroMissed": "{{n}} missed",
     "heroNext": "Next",
+    "menu": "Options",
     "heroFree": "Nothing left for today",
     "search": "Search reminders",
     "noResults": "No matching reminders",

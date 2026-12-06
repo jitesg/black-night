@@ -1,16 +1,19 @@
 /**
  * Reminders — list screen.
- * Today summary card · tabs (आज / आगे / सभी / पूरे) · search · grouped
- * cards (छूटे, आज, कल, अगले 7 दिन, बाद में) · undo bar · add button.
+ * M3 design C (owner): tabs under the header (सभी / आज / आगे / पूरे, count badge, green indicator) ·
+ * today summary (ring n/m + "अगला …") · search · groups (छूटे, आज, कल, अगले 7 दिन, बाद में) as ONE
+ * surface each with ReminderCard rows · undo bar · tonal add button.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
 import { useFocusEffect, useRouter, type RelativePathString } from 'expo-router';
-import { AlarmClock, BellOff, Plus, Search, ShieldCheck, Undo2, X } from 'lucide-react-native';
+import { AlarmClock, AlertTriangle, BellOff, Plus, Search, ShieldCheck, Undo2, X } from 'lucide-react-native';
+import Svg, { Circle } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 import { useColorScheme } from 'nativewind';
 import { AppHeader, HeaderIconBtn } from '@/components/ui/ds/AppHeader';
 import { THEME } from '@/lib/theme';
+import { ROLES } from '@/lib/designTokens';
 import * as reminderRepo from '@/lib/db/reminderRepo';
 import { hasNotificationPermission, requestReminderPermissions, openAppNotificationSettings } from '@/lib/reminderNotifications';
 import {
@@ -62,6 +65,7 @@ export default function RemindersScreen() {
   const { colorScheme } = useColorScheme();
   const isDark = colorScheme === 'dark';
   const c = THEME[colorScheme ?? 'light'];
+  const R = isDark ? ROLES.dark : ROLES.light;
 
   const [items, setItems] = useState<Reminder[]>([]);
   const [loading, setLoading] = useState(true);
@@ -284,6 +288,36 @@ export default function RemindersScreen() {
         }
       />
 
+      {/* M3 primary tabs (count badge, green indicator) */}
+      {items.length > 0 ? (
+        <View style={{ flexDirection: 'row', backgroundColor: c.card, borderBottomWidth: 1, borderBottomColor: R.outlineVariant }}>
+          {tabs.map((x) => {
+            const active = tab === x.key;
+            return (
+              <Pressable
+                key={x.key}
+                onPress={() => setTab(x.key)}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: active }}
+                style={{ flex: 1, height: 48, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 }}
+              >
+                <Text textBreakStrategy="simple" numberOfLines={1} style={{ color: active ? c.primary : c.mutedForeground, fontWeight: active ? '700' : '600', fontSize: 14 }}>
+                  {x.label}
+                </Text>
+                {x.n > 0 ? (
+                  <View style={{ minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? c.primary : c.secondary }}>
+                    <Text style={{ color: active ? c.primaryForeground : c.foreground, fontWeight: '700', fontSize: 11, lineHeight: 14 }}>{x.n}</Text>
+                  </View>
+                ) : null}
+                {active ? (
+                  <View style={{ position: 'absolute', bottom: 0, left: '22%', right: '22%', height: 3, borderTopLeftRadius: 3, borderTopRightRadius: 3, backgroundColor: c.primary }} />
+                ) : null}
+              </Pressable>
+            );
+          })}
+        </View>
+      ) : null}
+
       <ScrollView
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); loadData(); }} tintColor={c.primary} />}
         contentContainerStyle={{ padding: 16, paddingBottom: 120 }}
@@ -303,45 +337,36 @@ export default function RemindersScreen() {
           </Pressable>
         ) : null}
 
-        {/* Today summary */}
+        {/* Today summary: ring n/m + "अगला …" (M3 surfaceContainer) */}
         {items.length > 0 ? (
-          <View
-            style={{
-              borderRadius: 20, padding: 16, marginBottom: 14,
-              backgroundColor: isDark ? '#1E293B' : '#EEF2FF',
-              borderWidth: 1, borderColor: isDark ? '#334155' : '#E0E7FF',
-            }}
-          >
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-              <View style={{ flex: 1 }}>
-                <Text style={{ color: c.mutedForeground, fontSize: 12.5, fontWeight: '600' }}>{t('reminders.heroToday')}</Text>
-                <Text style={{ color: c.foreground, fontSize: 22, fontWeight: '800', marginTop: 2 }}>
-                  {stats.total > 0 ? t('reminders.heroDone', { done: stats.doneToday, total: stats.total }) : t('reminders.heroFree')}
-                </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 12, padding: 14, marginBottom: 14, backgroundColor: R.surfaceContainer }}>
+            {stats.total > 0 ? (
+              <View style={{ width: 46, height: 46, alignItems: 'center', justifyContent: 'center' }}>
+                <Svg width={46} height={46} style={{ position: 'absolute' }}>
+                  <Circle cx={23} cy={23} r={19} stroke={R.primaryContainer} strokeWidth={5} fill="none" />
+                  <Circle
+                    cx={23} cy={23} r={19} stroke={c.primary} strokeWidth={5} fill="none" strokeLinecap="round"
+                    strokeDasharray={`${2 * Math.PI * 19}`} strokeDashoffset={2 * Math.PI * 19 * (1 - progress)}
+                    transform="rotate(-90 23 23)"
+                  />
+                </Svg>
+                <Text style={{ color: c.foreground, fontSize: 12, fontWeight: '700' }}>{stats.doneToday}/{stats.total}</Text>
               </View>
-              {stats.overdue > 0 ? (
-                <Pressable
-                  onPress={() => setTab('today')}
-                  style={{ paddingHorizontal: 10, height: 30, borderRadius: 999, backgroundColor: `${OVERDUE_COLOR}1F`, justifyContent: 'center' }}
-                >
-                  <Text style={{ color: OVERDUE_COLOR, fontWeight: '700', fontSize: 12.5 }}>⚠ {t('reminders.heroMissed', { n: stats.overdue })}</Text>
-                </Pressable>
+            ) : (
+              <View style={{ width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: R.primaryContainer }}>
+                <AlarmClock size={22} color={c.primary} />
+              </View>
+            )}
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={{ color: c.foreground, fontSize: 15, fontWeight: '600' }}>
+                {stats.total > 0 ? `${t('reminders.tabToday')} ${t('reminders.heroDone', { done: stats.doneToday, total: stats.total })}` : t('reminders.heroFree')}
+              </Text>
+              {stats.next ? (
+                <Text numberOfLines={1} style={{ color: c.mutedForeground, fontSize: 13, marginTop: 2 }}>
+                  {t('reminders.heroNext')} {dayLabel(stats.next.at, t, i18n.language)} {fmtTime(stats.next.at)} · {stats.next.r.title}
+                </Text>
               ) : null}
             </View>
-            {stats.total > 0 ? (
-              <View style={{ height: 6, borderRadius: 3, backgroundColor: isDark ? '#334155' : '#C7D2FE', marginTop: 12, overflow: 'hidden' }}>
-                <View style={{ width: `${Math.round(progress * 100)}%`, height: 6, borderRadius: 3, backgroundColor: '#4F46E5' }} />
-              </View>
-            ) : null}
-            {stats.next ? (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12 }}>
-                <AlarmClock size={14} color={c.primary} />
-                <Text numberOfLines={1} style={{ flex: 1, color: c.foreground, fontSize: 13 }}>
-                  <Text style={{ fontWeight: '700' }}>{t('reminders.heroNext')}: </Text>
-                  {dayLabel(stats.next.at, t, i18n.language)} {fmtTime(stats.next.at)} · {stats.next.r.title}
-                </Text>
-              </View>
-            ) : null}
           </View>
         ) : null}
 
@@ -363,29 +388,6 @@ export default function RemindersScreen() {
           </View>
         ) : null}
 
-        {/* Tabs */}
-        {items.length > 0 ? (
-          <View style={{ flexDirection: 'row', backgroundColor: c.secondary, borderRadius: 14, padding: 4, marginBottom: 14 }}>
-            {tabs.map((x) => {
-              const active = tab === x.key;
-              return (
-                <Pressable
-                  key={x.key}
-                  onPress={() => setTab(x.key)}
-                  style={{ flex: 1, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 4, backgroundColor: active ? c.card : 'transparent' }}
-                >
-                  <Text textBreakStrategy="simple" numberOfLines={1} style={{ color: active ? c.foreground : c.mutedForeground, fontWeight: active ? '700' : '600', fontSize: 13 }}>
-                    {x.label}
-                  </Text>
-                  {x.n > 0 ? (
-                    <Text style={{ color: active ? c.primary : c.mutedForeground, fontWeight: '700', fontSize: 11.5 }}>{x.n}</Text>
-                  ) : null}
-                </Pressable>
-              );
-            })}
-          </View>
-        ) : null}
-
         {/* Empty states */}
         {!loading && items.length === 0 ? (
           <View className="py-16 items-center justify-center">
@@ -404,33 +406,43 @@ export default function RemindersScreen() {
           <Text style={{ color: c.mutedForeground, textAlign: 'center', marginTop: 32, fontSize: 14 }}>{emptyText}</Text>
         ) : null}
 
-        {/* Sections */}
+        {/* Sections: heading + ONE surface of rows per group */}
         {sections.map(({ g, list }) => (
-          <View key={g} style={{ marginBottom: 8 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8, paddingHorizontal: 2 }}>
-              <Text style={{ color: g === 'overdue' ? OVERDUE_COLOR : c.foreground, fontSize: 14, fontWeight: '800' }}>{t(GROUP_LABEL[g])}</Text>
-              <Text style={{ color: c.mutedForeground, fontSize: 12.5, fontWeight: '700', flex: 1 }}>{list.length}</Text>
+          <View key={g} style={{ marginBottom: 14 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8, paddingHorizontal: 2 }}>
+              {g === 'overdue' ? <AlertTriangle size={15} color={OVERDUE_COLOR} /> : null}
+              <Text style={{ color: g === 'overdue' ? OVERDUE_COLOR : c.primary, fontSize: 14, fontWeight: '600', flex: 1 }}>
+                {t(GROUP_LABEL[g])} · {list.length}
+              </Text>
               {g === 'done' ? (
-                <Pressable onPress={handleClearDone} hitSlop={8}>
-                  <Text style={{ color: c.destructive, fontSize: 12.5, fontWeight: '600' }}>{t('reminders.clearDone')}</Text>
+                <Pressable onPress={handleClearDone} hitSlop={10}>
+                  <Text style={{ color: c.destructive, fontSize: 13, fontWeight: '600' }}>{t('reminders.clearDone')}</Text>
                 </Pressable>
               ) : null}
             </View>
-            {list.map(({ r, at }) => (
-              <ReminderCard
-                key={r.id}
-                reminder={r}
-                at={at}
-                state={g === 'done' ? 'done' : g === 'overdue' ? 'overdue' : 'pending'}
-                showDay={g !== 'today'}
-                onPress={openEdit}
-                onToggleDone={handleToggleDone}
-                onDelete={handleDelete}
-                onSnooze={handleSnooze}
-                onOpenCase={openCase}
-                onMenu={handleMenu}
-              />
-            ))}
+            <View
+              style={{
+                borderRadius: 16, overflow: 'hidden', borderWidth: 1, backgroundColor: c.card,
+                borderColor: g === 'overdue' ? `${OVERDUE_COLOR}73` : R.outlineVariant,
+              }}
+            >
+              {list.map(({ r, at }, i) => (
+                <ReminderCard
+                  key={r.id}
+                  reminder={r}
+                  at={at}
+                  state={g === 'done' ? 'done' : g === 'overdue' ? 'overdue' : 'pending'}
+                  showDay={g !== 'today'}
+                  last={i === list.length - 1}
+                  onPress={openEdit}
+                  onToggleDone={handleToggleDone}
+                  onDelete={handleDelete}
+                  onSnooze={handleSnooze}
+                  onOpenCase={openCase}
+                  onMenu={handleMenu}
+                />
+              ))}
+            </View>
           </View>
         ))}
       </ScrollView>
@@ -443,13 +455,13 @@ export default function RemindersScreen() {
         className="active:opacity-85"
         style={{
           position: 'absolute', right: 20, bottom: 32,
-          height: 56, paddingHorizontal: 20, borderRadius: 28, backgroundColor: c.primary,
-          flexDirection: 'row', alignItems: 'center', gap: 8, elevation: 6,
+          height: 56, paddingHorizontal: 20, borderRadius: 16, backgroundColor: R.primaryContainer,
+          flexDirection: 'row', alignItems: 'center', gap: 8, elevation: 4,
           shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 8, shadowOffset: { width: 0, height: 3 },
         }}
       >
-        <Plus size={22} color={c.primaryForeground} strokeWidth={2.5} />
-        <Text style={{ color: c.primaryForeground, fontWeight: '700', fontSize: 15 }}>{t('reminders.newReminder')}</Text>
+        <Plus size={22} color={R.onPrimaryContainer} strokeWidth={2.5} />
+        <Text style={{ color: R.onPrimaryContainer, fontWeight: '700', fontSize: 15 }}>{t('reminders.newReminder')}</Text>
       </Pressable>
 
       {/* Undo bar */}

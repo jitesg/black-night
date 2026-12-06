@@ -237,6 +237,14 @@ detailed working log. Keep the guide up to date when the architecture changes.
   header save (#6366F1) → `FormSaveBar` "✓ n कार्यवाही जोड़ें" (fir.karyvahi.addN); search box 44 dp; line "34 कार्य · n जुड़ी · m चुनी" 13 (checklistMeta /
   checklistChosen in fir colour) + "सभी चुनें"; ONE list surface, rows 60 dp: 22 dp tick in MODULE_COLORS.fir (selected row fir tint 8 %), name 15 / 600,
   precaution 13 muted; already-added rows faded with a green tick + primaryContainer chip "✓ जुड़ी" (addedChip). Select / save logic unchanged.
+- M3 चरण 6 — रिमाइंडर सूची (owner, design C after 4 samples; `reminders/index.tsx` + `components/reminders/ReminderCard.tsx`): M3 primary tabs right
+  under the header (सभी / आज / आगे / पूरे, count badge, 3 dp green indicator; were a grey segment inside the scroll); today summary = surfaceContainer box
+  with an svg ring "n/m" + "आज m में से n पूरे" + "अगला …" (the indigo hero, its bar and the "⚠ n छूटे" chip are gone); group heads 14 / 600 green (छूटे
+  red + ⚠) "label · n"; each group = ONE surface (red border for छूटे) of ReminderCard ROWS (`last` = no divider): 40 dp round type icon (category tint;
+  red tint when missed; green ✓ when done; red dot = high priority), title 15 / 600, note 13, ONE line of radius-8 chips — time (errorContainer missed /
+  warningContainer snoozed / blue), repeat, case (fir colour, shrinks with "…"); "आज," left out of today's time; ⋮ top-right (reminders.menu) → the
+  same menu as long press. REMOVED from the card (owner): the round check, the right type icon + 🗑, the "+10 मि / +1 घं / कल सुबह" buttons — done /
+  snooze / delete stay in ⋮, long press and swipe. Add button = tonal primaryContainer, radius 16. Logic unchanged.
 - Home bell → `(app)/notifications.tsx` (सूचनाएँ): cards `components/notifications/NoticeItem.tsx` (icon tile, title + time, body, extras: progress / meta / action from the card) built live from `src/lib/noticeCards.ts` (pure; केस डायरी लंबित,
   न्यायालय/प्रार्थना पत्र overdue or due in 3 days, reminders due today/missed; tests `scripts/test_notice_cards.ts`),
   data via `src/lib/db/noticeRepo.ts`; bell badge = `noticeBadgeCount`.
