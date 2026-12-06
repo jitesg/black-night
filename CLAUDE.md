@@ -308,6 +308,15 @@ detailed working log. Keep the guide up to date when the architecture changes.
   "विवरण गिरफ्तारी इस प्रकार है - "; default starts "मै उ0नि0 {{OfficerName}}" — filled on open), h2Suchna "गिरफ्तारी की सूचना". The usual "इस समय मुझ …
   द्वारा तस्करा अंकित किया जाता है कि –" is left out when h2 is the only h-work (`{{if:h1,h3,…|…}}`; ticks tokens can't hold {{…}} inside). वापसी on
   keeps the old short h2 paragraph. Test in test_template_adi.ts.
+- वापसी उ0नि0 h6 मुकदमे में दाखिला (owner, 3-box sample approved, "01 नफर" both places; seed_version 32, backup
+  docs/format-backups/gd_wapsi_v31_before_h6_boxes.json): heading थाने से "तस्करा दाखिला 01 नफर अभियुक्त सम्बन्धित मु0अ0सं0 … धारा … मय NN किता गिरफ्तारी
+  मेमो" ("तस्करा" only when h6 is the first heading part) / वापसी "वापसी उ0नि0 व दाखिला 01 नफर अभियुक्त सम्बन्धित मु0अ0सं0 …"; वापसी opening "…दीगर कार्य
+  सरकार मय 01 नफर अभियुक्त सम्बन्धित मु0अ0सं0 … मय NN किता गिरफ्तारी मेमो{, अभियुक्त की जामा तलाशी से प्राप्त <h6Mal>} के वापस थाना आया।" (joins h2 / h3 with
+  "व"). New keys after h6Names: h6Memo (number, countFrom h6Names, pad2), h6Mal (showIf "h6 & doWapsi", default "……… रुपये चिटबन्दीशुदा थाना {{PoliceStation}}
+  जनपद {{District}}"), h6Jama / h6Vivran / h6Suchna (showIf h6, owner's words with ……… for the case facts; empty → left out). थाने से paragraph "इस समय उ0नि0 X
+  थाना उपस्थित आकर मय गिरफ्तारशुदा 01 नफर अभियुक्त {{h6Names#num}} सम्बन्धित मु0अ0सं0 … के जेर निगरानी व हिरासत खुद के मय NN किता गिरफ्तारी मेमो के दाखिला
+  किये।" + the 3 boxes; वापसी paragraph = the 3 boxes (all empty → the old "…को मय गिरफ्तारी प्रपत्र दाखिल हवालात किया गया।"). The "तस्करा अंकित किया जाता है कि"
+  line is left out when only h2 / h6 are ticked; their thana paragraphs are spaced by `{{seq:t|…}}`. Test in test_template_adi.ts.
 - Home bell → `(app)/notifications.tsx` (सूचनाएँ): cards `components/notifications/NoticeItem.tsx` (icon tile, title + time, body, extras: progress / meta / action from the card) built live from `src/lib/noticeCards.ts` (pure; केस डायरी लंबित,
   न्यायालय/प्रार्थना पत्र overdue or due in 3 days, reminders due today/missed; tests `scripts/test_notice_cards.ts`),
   data via `src/lib/db/noticeRepo.ts`; bell badge = `noticeBadgeCount`.

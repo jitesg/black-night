@@ -5370,13 +5370,13 @@
       "id": "sys-gd-fmt-wapsi",
       "title": "वापसी उ0नि0 / तस्करा (हैडिंग सहित)",
       "format_type": "GD",
-      "vivran": "{{if:doWapsi|वापसी {{if:pad=उपनिरीक्षक|उ0नि0}}{{if:pad=निरीक्षक|निरीक्षक}}}}{{order:WorkOrder}}{{part:h1}}{{if:h1|{{seq:h|{{if:doWapsi| व }}| व }}दाखिला {{h1Kita}} किता चालानी अंतर्गत धारा 126/135 BNSS}}{{part:h2}}{{if:h2|{{seq:h|{{if:doWapsi| व }}| व }}{{ifnot:doWapsi|तस्करा }}दाखिला {{h2Names#cnt}} नफर {{h2Names#n|अभियुक्त|अभियुक्तगण}} {{if:doWapsi|अन्तर्गत धारा 170 बीएनएसएस}}{{ifnot:doWapsi|मय {{h2Kita}} किता चालानी रिपोर्ट अन्तर्गत धारा 170/126/135 बीएनएसएस मय {{if:h2Memo|{{h2Memo}}}}{{ifnot:h2Memo|{{h2Names#cnt}}}} अदद गिरफ्तारी मेमो}}}}{{part:h3}}{{if:h3|{{seq:h|{{if:doWapsi| व }}| व }}{{if:h3Why=मुकदमा|दाखिला {{h3Count}} अदद वाहन सम्बन्धित मु0अ0सं0 {{h3FIR}}{{if:h3Sec| धारा {{h3Sec}}}}}}{{if:h3Why=लावारिस|दाखिला {{h3Count}} अदद लावारिस वाहन}}{{if:h3Why=सुरक्षार्थ|दाखिला {{h3Count}} अदद वाहन सुरक्षार्थ}}}}{{part:h4}}{{if:h4|{{seq:h|{{if:doWapsi| व }}| व }}तस्करा बावत धारा {{if:h4Dhara|घटोत्तरी}}{{if:h4Dhara|{{if:h4PlusSec| व }}}}{{if:h4PlusSec|बढ़ोत्तरी}} सम्बन्धित मु0अ0सं0 {{h4FIR}}{{if:h4Sec| धारा {{h4Sec}}}}}}{{part:h6}}{{if:h6|{{seq:h|{{if:doWapsi| व }}| व }}तस्करा बावत दाखिला गिरफ्तारशुदा {{h6Names#cnt}} नफर {{h6Names#n|अभियुक्त|अभियुक्तगण}} सम्बन्धित मु0अ0सं0 {{h6FIR}}{{if:h6Sec| धारा {{h6Sec}}}}}}{{part:h7}}{{if:h7|{{seq:h|{{if:doWapsi| व }}| व }}तस्करा बावत अवमुक्त किये जाने {{h7Names#n|आरोपी|आरोपीगण}} सम्बन्धित मु0अ0सं0 {{h7FIR}}{{if:h7Sec| धारा {{h7Sec}}}}}}{{part:h8}}{{if:h8|{{seq:h|{{if:doWapsi| व }}| व }}तस्करा बावत प्रकाश में लाये जाने {{h8Names#n|अभियुक्त|अभियुक्तगण}} सम्बन्धित मु0अ0सं0 {{h8FIR}}{{if:h8Sec| धारा {{h8Sec}}}}}}{{part:h9}}{{if:h9|{{seq:h|{{if:doWapsi| व }}| व }}तस्करा बावत नामजदगी गलत पाये जाने के सम्बन्ध में सम्बन्धित मु0अ0सं0 {{h9FIR}}{{if:h9Sec| धारा {{h9Sec}}}}}}{{/order}}{{ifnot:doWapsi|{{if:h2| ।}}}}\n\n{{if:doWapsi|इस समय मैं {{if:pad=उपनिरीक्षक|उ0नि0}}{{if:pad=निरीक्षक|निरीक्षक}} {{OfficerName}}{{if:Hamrah| मय हमराह {{Hamrah}} के}} रवानाशुदा रो0आम{{if:RawangiNo| रपट नं0 {{RawangiNo}}}} {{RawangiWord}} से बाद देखभाल क्षेत्र, चेकिंग संदिग्ध व्यक्ति व वाहन, रोकथाम जुर्म जरायम, जाँच पेण्डिंग विवेचना, तलाश वांछित वारण्टी व अन्य दीगर कार्य सरकार{{if:h2| मय {{h2Names#cnt}} नफर {{h2Names#n|अभियुक्त|अभियुक्तगण}} मय {{h2Kita}} किता चालानी रिपोर्ट अन्तर्गत धारा 170/126/135 बीएनएसएस मय {{if:h2Memo|{{h2Memo}}}}{{ifnot:h2Memo|{{h2Names#cnt}}}} अदद गिरफ्तारी मेमो}}{{if:h3|{{if:h2| व}}{{ifnot:h2| मय}} {{h3Count}} अदद {{if:h3Count=01|वाहन}}{{ifnot:h3Count=01|वाहनों}}}} के वापस थाना आया।{{ticks:h1,h2,h3,h4,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| कार्य विवरण इस प्रकार है –| कार्य विवरण इस प्रकार है –}}}}{{ifnot:doWapsi|{{ifnot:h2|इस समय मुझ {{pad}} {{OfficerName}} द्वारा तस्करा अंकित किया जाता है कि –}}{{if:h2|{{if:h1,h3,h4,h6,h7,h8,h9|इस समय मुझ {{pad}} {{OfficerName}} द्वारा तस्करा अंकित किया जाता है कि –}}}}}}{{order:WorkOrder}}{{part:h1}}{{if:h1|{{if:doWapsi|{{seq:w|{{ticks:h1,h2,h3,h4,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nतत्पश्चात बालाबाला रवाना होकर |\n\nवहाँ से बालाबाला रवाना होकर |\n\nतदोपरान्त बालाबाला रवाना होकर |\n\nपुनः बालाबाला रवाना होकर }}}}{{ifnot:doWapsi|\n\n}}{{if:h1Detail|{{h1Detail}}}}{{ifnot:h1Detail|शान्ति व्यवस्था बनाये रखने हेतु {{h1Kita}} किता चालानी रिपोर्ट अन्तर्गत धारा 126/135 BNSS तैयार कर दाखिल दफ्तर की गयी।}}}}{{part:h2}}{{if:h2|{{if:doWapsi|{{seq:w|{{ticks:h1,h2,h3,h4,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nतत्पश्चात बालाबाला रवाना होकर |\n\nवहाँ से बालाबाला रवाना होकर |\n\nतदोपरान्त बालाबाला रवाना होकर |\n\nपुनः बालाबाला रवाना होकर }}}}{{ifnot:doWapsi|{{if:h1,h3,h4,h6,h7,h8,h9|\n\n}}}}{{if:doWapsi|शान्ति व्यवस्था भंग होने की प्रबल आशंका पर {{h2Names#cnt}} नफर {{h2Names#n|अभियुक्त|अभियुक्तगण}} {{h2Names#prose}} को धारा 170 BNSS के अन्तर्गत गिरफ्तार कर {{h2Kita}} किता चालानी रिपोर्ट अन्तर्गत धारा 170/135 BNSS तैयार की गयी तथा {{h2Names#n|अभियुक्त|अभियुक्तगण}} को मय चालानी रिपोर्ट दाखिल किया गया।}}{{ifnot:doWapsi|इस समय {{if:pad=उपनिरीक्षक|उ0नि0}}{{if:pad=निरीक्षक|निरीक्षक}} {{OfficerName}} थाना उपस्थित आकर मय गिरफ्तारशुदा {{h2Names#cnt}} नफर {{h2Names#n|अभियुक्त|अभियुक्तगण}} {{h2Names#num}} के जेर निगरानी व हिरासत खुद के मय {{h2Kita}} किता चालानी रिपोर्ट अन्तर्गत धारा 170/126/135 भा0ना0सु0सं0 मय {{if:h2Memo|{{h2Memo}}}}{{ifnot:h2Memo|{{h2Names#cnt}}}} अदद गिरफ्तारी प्रपत्र के दाखिला किये।{{if:h2Jama| {{h2Jama}}}}{{if:h2Vivran| विवरण गिरफ्तारी इस प्रकार है - {{h2Vivran}}}}{{if:h2Suchna| {{h2Suchna}}}}}}{{if:h2Extra| {{h2Extra}}}}}}{{part:h3}}{{if:h3|{{if:doWapsi|{{seq:w|{{ticks:h1,h2,h3,h4,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nतत्पश्चात बालाबाला रवाना होकर |\n\nवहाँ से बालाबाला रवाना होकर |\n\nतदोपरान्त बालाबाला रवाना होकर |\n\nपुनः बालाबाला रवाना होकर }}}}{{ifnot:doWapsi|\n\n}}{{if:h3Why=मुकदमा|मु0अ0सं0 {{h3FIR}}{{if:h3Sec| धारा {{h3Sec}}}} से सम्बन्धित {{h3Detail}} को {{h3How}}।}}{{if:h3Why=लावारिस|{{h3LText}}}}{{if:h3Why=सुरक्षार्थ|{{h3SText}}}} {{h3Place}} {{if:h3Count=01|वाहन}}{{ifnot:h3Count=01|वाहनों}} के दाखिला के सम्बन्ध में हे0मो0 को अवगत कराया गया। विस्तृत विवरण जरिये सीडी प्रेषित किया जाएगा।}}{{part:h4}}{{if:h4|{{if:doWapsi|{{seq:w!|{{ticks:h1,h2,h3,h4,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nव }}}}{{ifnot:doWapsi|\n\n}}मु0अ0सं0 {{h4FIR}}{{if:h4Sec| धारा {{h4Sec}}}} {{if:h4Extra|{{h4Extra}}}}{{ifnot:h4Extra|की विवेचना में संकलित साक्ष्यों के आधार पर}} अभियोग में {{if:h4Dhara|धारा {{h4Dhara}} के अंतर्गत अपराध का घटित होना नहीं पाया गया}}{{if:h4Dhara|{{if:h4PlusSec| तथा }}}}{{if:h4PlusSec|धारा {{h4PlusSec}} के अंतर्गत अपराध का घटित होना पाया गया}}। अतः विवेचना से {{if:h4Dhara|धारा {{h4Dhara}} का लोप}}{{if:h4Dhara|{{if:h4PlusSec| तथा }}}}{{if:h4PlusSec|धारा {{h4PlusSec}} की बढ़ोत्तरी}} {{if:h4PlusSec|की जाती है}}{{ifnot:h4PlusSec|किया जाता है}}।{{dhara~:h4Sec|h4Dhara|h4PlusSec| अभियोग की अग्रिम विवेचना अंतर्गत धारा | में संपादित की जाएगी।}} तस्करा अंकित किया गया।}}{{part:h6}}{{if:h6|{{if:doWapsi|{{seq:w|{{ticks:h1,h2,h3,h4,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nतत्पश्चात बालाबाला रवाना होकर |\n\nवहाँ से बालाबाला रवाना होकर |\n\nतदोपरान्त बालाबाला रवाना होकर |\n\nपुनः बालाबाला रवाना होकर }}}}{{ifnot:doWapsi|\n\n}}मु0अ0सं0 {{h6FIR}}{{if:h6Sec| धारा {{h6Sec}}}} से सम्बन्धित गिरफ्तारशुदा {{h6Names#cnt}} नफर {{h6Names#n|अभियुक्त|अभियुक्तगण}} {{h6Names#prose}} को मय गिरफ्तारी प्रपत्र दाखिल हवालात किया गया।{{if:h6Extra| {{h6Extra}}}}}}{{part:h7}}{{if:h7|{{if:doWapsi|{{seq:w!|{{ticks:h1,h2,h3,h4,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nव }}}}{{ifnot:doWapsi|\n\n}}मु0अ0सं0 {{h7FIR}}{{if:h7Sec| धारा {{h7Sec}}}} की विवेचना से प्राप्त नये तथ्यों के आधार पर {{h7Names#n|आरोपी|आरोपीगण}} {{h7Names#prose}} के विरुद्ध पर्याप्त साक्ष्य न पाये जाने पर {{h7Names#n|उसे|उन्हें}} धारा 480(2) BNSS के अन्तर्गत व्यक्तिगत बंध पत्र के आधार पर अवमुक्त किया गया।{{if:h7Extra| {{h7Extra}}}}}}{{part:h8}}{{if:h8|{{if:doWapsi|{{seq:w!|{{ticks:h1,h2,h3,h4,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nव }}}}{{ifnot:doWapsi|\n\n}}मु0अ0सं0 {{h8FIR}}{{if:h8Sec| धारा {{h8Sec}}}}{{if:h8Extra| {{h8Extra}}}}{{ifnot:h8Extra| की विवेचना से}} {{h8Names#n|अभियुक्त|अभियुक्तगण}} {{h8Names#prose}} {{h8Names#n|का नाम प्रकाश में आया है।|के नाम प्रकाश में आये हैं।}} मुकदमा उपरोक्त की अग्रिम विवेचना{{if:h8Sec| अन्तर्गत धारा {{h8Sec}}}} बनाम {{h8Names#n|अभियुक्त|अभियुक्तगण}} {{h8Names#nimo}} के विरुद्ध सम्पादित की जायेगी ।}}{{part:h9}}{{if:h9|{{if:doWapsi|{{seq:w!|{{ticks:h1,h2,h3,h4,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nव }}}}{{ifnot:doWapsi|\n\n}}मु0अ0सं0 {{h9FIR}}{{if:h9Sec| धारा {{h9Sec}}}}{{if:h9Extra| {{h9Extra}}}}{{ifnot:h9Extra| की विवेचना से}} नामजद {{h9Names#prose}} की नामजदगी गलत पायी गयी है। अतः मुकदमा उपरोक्त से {{h9Names#n|अभियुक्त|अभियुक्तगण}} {{h9Names#shortp}} {{h9Names#n|का नाम पृथक किया जाता है।|के नाम पृथक किये जाते हैं।}} तस्करा अंकित किया जाता है।}}{{part:doPP}}{{if:doWapsi|{{if:doPP|{{if:doWapsi|{{seq:w|{{ticks:h1,h2,h3,h4,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nतत्पश्चात बालाबाला रवाना होकर |\n\nवहाँ से बालाबाला रवाना होकर |\n\nतदोपरान्त बालाबाला रवाना होकर |\n\nपुनः बालाबाला रवाना होकर }}}}{{ifnot:doWapsi|\n\n}}{{PrarthnaPatraJanch}}}}}}{{part:doVivechana}}{{if:doWapsi|{{if:doVivechana|{{if:doWapsi|{{seq:w|{{ticks:h1,h2,h3,h4,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nतत्पश्चात बालाबाला रवाना होकर |\n\nवहाँ से बालाबाला रवाना होकर |\n\nतदोपरान्त बालाबाला रवाना होकर |\n\nपुनः बालाबाला रवाना होकर }}}}{{ifnot:doWapsi|\n\n}}थाना स्थानीय पर पंजीकृत {{if:FIRNo|मु0अ0सं0 {{FIRNo}}{{if:Sections| धारा {{Sections}}}}}}{{ifnot:FIRNo|पेंडिंग मुकदमात}} की विवेचना के क्रम में {{VivechanaKaryawahi}}}}}}{{part:doGumshuda}}{{if:doWapsi|{{if:doGumshuda|{{if:doWapsi|{{seq:w|{{ticks:h1,h2,h3,h4,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nतत्पश्चात बालाबाला रवाना होकर |\n\nवहाँ से बालाबाला रवाना होकर |\n\nतदोपरान्त बालाबाला रवाना होकर |\n\nपुनः बालाबाला रवाना होकर }}}}{{ifnot:doWapsi|\n\n}}{{GumshudaTalash}}}}}}{{part:doBeat}}{{if:doWapsi|{{if:doBeat|{{if:doWapsi|{{seq:w|{{ticks:h1,h2,h3,h4,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nतत्पश्चात बालाबाला रवाना होकर |\n\nवहाँ से बालाबाला रवाना होकर |\n\nतदोपरान्त बालाबाला रवाना होकर |\n\nपुनः बालाबाला रवाना होकर }}}}{{ifnot:doWapsi|\n\n}}{{BeatSuchna}}}}}}{{part:doHS}}{{if:doWapsi|{{if:doHS|{{if:doWapsi|{{seq:w|{{ticks:h1,h2,h3,h4,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nतत्पश्चात बालाबाला रवाना होकर |\n\nवहाँ से बालाबाला रवाना होकर |\n\nतदोपरान्त बालाबाला रवाना होकर |\n\nपुनः बालाबाला रवाना होकर }}}}{{ifnot:doWapsi|\n\n}}{{HSNigrani}}}}}}{{part:doVishesh}}{{if:doWapsi|{{if:doVishesh|{{if:doWapsi|{{seq:w|{{ticks:h1,h2,h3,h4,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nतत्पश्चात बालाबाला रवाना होकर |\n\nवहाँ से बालाबाला रवाना होकर |\n\nतदोपरान्त बालाबाला रवाना होकर |\n\nपुनः बालाबाला रवाना होकर }}}}{{ifnot:doWapsi|\n\n}}{{VisheshAbhiyan}}}}}}{{part:doSuraksha}}{{if:doWapsi|{{if:doSuraksha|{{if:doWapsi|{{seq:w|{{ticks:h1,h2,h3,h4,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nतत्पश्चात बालाबाला रवाना होकर |\n\nवहाँ से बालाबाला रवाना होकर |\n\nतदोपरान्त बालाबाला रवाना होकर |\n\nपुनः बालाबाला रवाना होकर }}}}{{ifnot:doWapsi|\n\n}}{{SurakshaChecking}}}}}}{{part:doCourt}}{{if:doWapsi|{{if:doCourt|{{if:doWapsi|{{seq:w|{{ticks:h1,h2,h3,h4,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nतत्पश्चात बालाबाला रवाना होकर |\n\nवहाँ से बालाबाला रवाना होकर |\n\nतदोपरान्त बालाबाला रवाना होकर |\n\nपुनः बालाबाला रवाना होकर }}}}{{ifnot:doWapsi|\n\n}}{{CourtTamila}}}}}}{{part:doVistrit}}{{if:doWapsi|{{if:doVistrit|{{if:doWapsi|{{seq:w|{{ticks:h1,h2,h3,h4,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nतत्पश्चात बालाबाला रवाना होकर |\n\nवहाँ से बालाबाला रवाना होकर |\n\nतदोपरान्त बालाबाला रवाना होकर |\n\nपुनः बालाबाला रवाना होकर }}}}{{ifnot:doWapsi|\n\n}}{{VistritKaryawahi}}}}}}{{/order}}",
+      "vivran": "{{if:doWapsi|वापसी {{if:pad=उपनिरीक्षक|उ0नि0}}{{if:pad=निरीक्षक|निरीक्षक}}}}{{order:WorkOrder}}{{part:h1}}{{if:h1|{{seq:h|{{if:doWapsi| व }}| व }}दाखिला {{h1Kita}} किता चालानी अंतर्गत धारा 126/135 BNSS}}{{part:h2}}{{if:h2|{{seq:h|{{if:doWapsi| व }}| व }}{{ifnot:doWapsi|तस्करा }}दाखिला {{h2Names#cnt}} नफर {{h2Names#n|अभियुक्त|अभियुक्तगण}} {{if:doWapsi|अन्तर्गत धारा 170 बीएनएसएस}}{{ifnot:doWapsi|मय {{h2Kita}} किता चालानी रिपोर्ट अन्तर्गत धारा 170/126/135 बीएनएसएस मय {{if:h2Memo|{{h2Memo}}}}{{ifnot:h2Memo|{{h2Names#cnt}}}} अदद गिरफ्तारी मेमो}}}}{{part:h3}}{{if:h3|{{seq:h|{{if:doWapsi| व }}| व }}{{if:h3Why=मुकदमा|दाखिला {{h3Count}} अदद वाहन सम्बन्धित मु0अ0सं0 {{h3FIR}}{{if:h3Sec| धारा {{h3Sec}}}}}}{{if:h3Why=लावारिस|दाखिला {{h3Count}} अदद लावारिस वाहन}}{{if:h3Why=सुरक्षार्थ|दाखिला {{h3Count}} अदद वाहन सुरक्षार्थ}}}}{{part:h4}}{{if:h4|{{seq:h|{{if:doWapsi| व }}| व }}तस्करा बावत धारा {{if:h4Dhara|घटोत्तरी}}{{if:h4Dhara|{{if:h4PlusSec| व }}}}{{if:h4PlusSec|बढ़ोत्तरी}} सम्बन्धित मु0अ0सं0 {{h4FIR}}{{if:h4Sec| धारा {{h4Sec}}}}}}{{part:h6}}{{if:h6|{{seq:h|{{if:doWapsi| व }}{{ifnot:doWapsi|तस्करा }}| व }}दाखिला {{h6Names#cnt}} नफर {{h6Names#n|अभियुक्त|अभियुक्तगण}} सम्बन्धित मु0अ0सं0 {{h6FIR}}{{if:h6Sec| धारा {{h6Sec}}}}{{ifnot:doWapsi| मय {{if:h6Memo|{{h6Memo}}}}{{ifnot:h6Memo|{{h6Names#cnt}}}} किता गिरफ्तारी मेमो}}}}{{part:h7}}{{if:h7|{{seq:h|{{if:doWapsi| व }}| व }}तस्करा बावत अवमुक्त किये जाने {{h7Names#n|आरोपी|आरोपीगण}} सम्बन्धित मु0अ0सं0 {{h7FIR}}{{if:h7Sec| धारा {{h7Sec}}}}}}{{part:h8}}{{if:h8|{{seq:h|{{if:doWapsi| व }}| व }}तस्करा बावत प्रकाश में लाये जाने {{h8Names#n|अभियुक्त|अभियुक्तगण}} सम्बन्धित मु0अ0सं0 {{h8FIR}}{{if:h8Sec| धारा {{h8Sec}}}}}}{{part:h9}}{{if:h9|{{seq:h|{{if:doWapsi| व }}| व }}तस्करा बावत नामजदगी गलत पाये जाने के सम्बन्ध में सम्बन्धित मु0अ0सं0 {{h9FIR}}{{if:h9Sec| धारा {{h9Sec}}}}}}{{/order}}{{ifnot:doWapsi|{{if:h2| ।}}}}\n\n{{if:doWapsi|इस समय मैं {{if:pad=उपनिरीक्षक|उ0नि0}}{{if:pad=निरीक्षक|निरीक्षक}} {{OfficerName}}{{if:Hamrah| मय हमराह {{Hamrah}} के}} रवानाशुदा रो0आम{{if:RawangiNo| रपट नं0 {{RawangiNo}}}} {{RawangiWord}} से बाद देखभाल क्षेत्र, चेकिंग संदिग्ध व्यक्ति व वाहन, रोकथाम जुर्म जरायम, जाँच पेण्डिंग विवेचना, तलाश वांछित वारण्टी व अन्य दीगर कार्य सरकार{{if:h2| मय {{h2Names#cnt}} नफर {{h2Names#n|अभियुक्त|अभियुक्तगण}} मय {{h2Kita}} किता चालानी रिपोर्ट अन्तर्गत धारा 170/126/135 बीएनएसएस मय {{if:h2Memo|{{h2Memo}}}}{{ifnot:h2Memo|{{h2Names#cnt}}}} अदद गिरफ्तारी मेमो}}{{if:h6|{{if:h2| व}}{{ifnot:h2| मय}} {{h6Names#cnt}} नफर {{h6Names#n|अभियुक्त|अभियुक्तगण}} सम्बन्धित मु0अ0सं0 {{h6FIR}}{{if:h6Sec| धारा {{h6Sec}}}} मय {{if:h6Memo|{{h6Memo}}}}{{ifnot:h6Memo|{{h6Names#cnt}}}} किता गिरफ्तारी मेमो{{if:h6Mal|, {{h6Names#n|अभियुक्त|अभियुक्तगण}} की जामा तलाशी से प्राप्त {{h6Mal}}}}}}{{if:h3|{{if:h2,h6| व}}{{ifnot:h2,h6| मय}} {{h3Count}} अदद {{if:h3Count=01|वाहन}}{{ifnot:h3Count=01|वाहनों}}}} के वापस थाना आया।{{ticks:h1,h2,h3,h4,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| कार्य विवरण इस प्रकार है –| कार्य विवरण इस प्रकार है –}}}}{{ifnot:doWapsi|{{ifnot:h2,h6|इस समय मुझ {{pad}} {{OfficerName}} द्वारा तस्करा अंकित किया जाता है कि –}}{{if:h2,h6|{{if:h1,h3,h4,h7,h8,h9|इस समय मुझ {{pad}} {{OfficerName}} द्वारा तस्करा अंकित किया जाता है कि –}}}}}}{{order:WorkOrder}}{{part:h1}}{{if:h1|{{if:doWapsi|{{seq:w|{{ticks:h1,h2,h3,h4,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nतत्पश्चात बालाबाला रवाना होकर |\n\nवहाँ से बालाबाला रवाना होकर |\n\nतदोपरान्त बालाबाला रवाना होकर |\n\nपुनः बालाबाला रवाना होकर }}}}{{ifnot:doWapsi|\n\n}}{{if:h1Detail|{{h1Detail}}}}{{ifnot:h1Detail|शान्ति व्यवस्था बनाये रखने हेतु {{h1Kita}} किता चालानी रिपोर्ट अन्तर्गत धारा 126/135 BNSS तैयार कर दाखिल दफ्तर की गयी।}}}}{{part:h2}}{{if:h2|{{if:doWapsi|{{seq:w|{{ticks:h1,h2,h3,h4,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nतत्पश्चात बालाबाला रवाना होकर |\n\nवहाँ से बालाबाला रवाना होकर |\n\nतदोपरान्त बालाबाला रवाना होकर |\n\nपुनः बालाबाला रवाना होकर }}}}{{ifnot:doWapsi|{{seq:t|{{if:h1,h3,h4,h7,h8,h9|\n\n}}|\n\n}}}}{{if:doWapsi|शान्ति व्यवस्था भंग होने की प्रबल आशंका पर {{h2Names#cnt}} नफर {{h2Names#n|अभियुक्त|अभियुक्तगण}} {{h2Names#prose}} को धारा 170 BNSS के अन्तर्गत गिरफ्तार कर {{h2Kita}} किता चालानी रिपोर्ट अन्तर्गत धारा 170/135 BNSS तैयार की गयी तथा {{h2Names#n|अभियुक्त|अभियुक्तगण}} को मय चालानी रिपोर्ट दाखिल किया गया।}}{{ifnot:doWapsi|इस समय {{if:pad=उपनिरीक्षक|उ0नि0}}{{if:pad=निरीक्षक|निरीक्षक}} {{OfficerName}} थाना उपस्थित आकर मय गिरफ्तारशुदा {{h2Names#cnt}} नफर {{h2Names#n|अभियुक्त|अभियुक्तगण}} {{h2Names#num}} के जेर निगरानी व हिरासत खुद के मय {{h2Kita}} किता चालानी रिपोर्ट अन्तर्गत धारा 170/126/135 भा0ना0सु0सं0 मय {{if:h2Memo|{{h2Memo}}}}{{ifnot:h2Memo|{{h2Names#cnt}}}} अदद गिरफ्तारी प्रपत्र के दाखिला किये।{{if:h2Jama| {{h2Jama}}}}{{if:h2Vivran| विवरण गिरफ्तारी इस प्रकार है - {{h2Vivran}}}}{{if:h2Suchna| {{h2Suchna}}}}}}{{if:h2Extra| {{h2Extra}}}}}}{{part:h3}}{{if:h3|{{if:doWapsi|{{seq:w|{{ticks:h1,h2,h3,h4,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nतत्पश्चात बालाबाला रवाना होकर |\n\nवहाँ से बालाबाला रवाना होकर |\n\nतदोपरान्त बालाबाला रवाना होकर |\n\nपुनः बालाबाला रवाना होकर }}}}{{ifnot:doWapsi|\n\n}}{{if:h3Why=मुकदमा|मु0अ0सं0 {{h3FIR}}{{if:h3Sec| धारा {{h3Sec}}}} से सम्बन्धित {{h3Detail}} को {{h3How}}।}}{{if:h3Why=लावारिस|{{h3LText}}}}{{if:h3Why=सुरक्षार्थ|{{h3SText}}}} {{h3Place}} {{if:h3Count=01|वाहन}}{{ifnot:h3Count=01|वाहनों}} के दाखिला के सम्बन्ध में हे0मो0 को अवगत कराया गया। विस्तृत विवरण जरिये सीडी प्रेषित किया जाएगा।}}{{part:h4}}{{if:h4|{{if:doWapsi|{{seq:w!|{{ticks:h1,h2,h3,h4,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nव }}}}{{ifnot:doWapsi|\n\n}}मु0अ0सं0 {{h4FIR}}{{if:h4Sec| धारा {{h4Sec}}}} {{if:h4Extra|{{h4Extra}}}}{{ifnot:h4Extra|की विवेचना में संकलित साक्ष्यों के आधार पर}} अभियोग में {{if:h4Dhara|धारा {{h4Dhara}} के अंतर्गत अपराध का घटित होना नहीं पाया गया}}{{if:h4Dhara|{{if:h4PlusSec| तथा }}}}{{if:h4PlusSec|धारा {{h4PlusSec}} के अंतर्गत अपराध का घटित होना पाया गया}}। अतः विवेचना से {{if:h4Dhara|धारा {{h4Dhara}} का लोप}}{{if:h4Dhara|{{if:h4PlusSec| तथा }}}}{{if:h4PlusSec|धारा {{h4PlusSec}} की बढ़ोत्तरी}} {{if:h4PlusSec|की जाती है}}{{ifnot:h4PlusSec|किया जाता है}}।{{dhara~:h4Sec|h4Dhara|h4PlusSec| अभियोग की अग्रिम विवेचना अंतर्गत धारा | में संपादित की जाएगी।}} तस्करा अंकित किया गया।}}{{part:h6}}{{if:h6|{{if:doWapsi|{{seq:w|{{ticks:h1,h2,h3,h4,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nतत्पश्चात बालाबाला रवाना होकर |\n\nवहाँ से बालाबाला रवाना होकर |\n\nतदोपरान्त बालाबाला रवाना होकर |\n\nपुनः बालाबाला रवाना होकर }}}}{{ifnot:doWapsi|{{seq:t|{{if:h1,h3,h4,h7,h8,h9|\n\n}}|\n\n}}}}{{if:doWapsi|{{if:h6Jama,h6Vivran,h6Suchna|{{if:h6Jama|{{h6Jama}}}}{{if:h6Vivran|{{if:h6Jama| }}विवरण गिरफ्तारी इस प्रकार है - {{h6Vivran}}}}{{if:h6Suchna|{{if:h6Jama,h6Vivran| }}{{h6Suchna}}}}}}{{ifnot:h6Jama,h6Vivran,h6Suchna|मु0अ0सं0 {{h6FIR}}{{if:h6Sec| धारा {{h6Sec}}}} से सम्बन्धित गिरफ्तारशुदा {{h6Names#cnt}} नफर {{h6Names#n|अभियुक्त|अभियुक्तगण}} {{h6Names#prose}} को मय गिरफ्तारी प्रपत्र दाखिल हवालात किया गया।}}}}{{ifnot:doWapsi|इस समय {{if:pad=उपनिरीक्षक|उ0नि0}}{{if:pad=निरीक्षक|निरीक्षक}} {{OfficerName}} थाना उपस्थित आकर मय गिरफ्तारशुदा {{h6Names#cnt}} नफर {{h6Names#n|अभियुक्त|अभियुक्तगण}} {{h6Names#num}} सम्बन्धित मु0अ0सं0 {{h6FIR}}{{if:h6Sec| धारा {{h6Sec}}}} के जेर निगरानी व हिरासत खुद के मय {{if:h6Memo|{{h6Memo}}}}{{ifnot:h6Memo|{{h6Names#cnt}}}} किता गिरफ्तारी मेमो के दाखिला किये।{{if:h6Jama,h6Vivran,h6Suchna| {{if:h6Jama|{{h6Jama}}}}{{if:h6Vivran|{{if:h6Jama| }}विवरण गिरफ्तारी इस प्रकार है - {{h6Vivran}}}}{{if:h6Suchna|{{if:h6Jama,h6Vivran| }}{{h6Suchna}}}}}}}}{{if:h6Extra| {{h6Extra}}}}}}{{part:h7}}{{if:h7|{{if:doWapsi|{{seq:w!|{{ticks:h1,h2,h3,h4,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nव }}}}{{ifnot:doWapsi|\n\n}}मु0अ0सं0 {{h7FIR}}{{if:h7Sec| धारा {{h7Sec}}}} की विवेचना से प्राप्त नये तथ्यों के आधार पर {{h7Names#n|आरोपी|आरोपीगण}} {{h7Names#prose}} के विरुद्ध पर्याप्त साक्ष्य न पाये जाने पर {{h7Names#n|उसे|उन्हें}} धारा 480(2) BNSS के अन्तर्गत व्यक्तिगत बंध पत्र के आधार पर अवमुक्त किया गया।{{if:h7Extra| {{h7Extra}}}}}}{{part:h8}}{{if:h8|{{if:doWapsi|{{seq:w!|{{ticks:h1,h2,h3,h4,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nव }}}}{{ifnot:doWapsi|\n\n}}मु0अ0सं0 {{h8FIR}}{{if:h8Sec| धारा {{h8Sec}}}}{{if:h8Extra| {{h8Extra}}}}{{ifnot:h8Extra| की विवेचना से}} {{h8Names#n|अभियुक्त|अभियुक्तगण}} {{h8Names#prose}} {{h8Names#n|का नाम प्रकाश में आया है।|के नाम प्रकाश में आये हैं।}} मुकदमा उपरोक्त की अग्रिम विवेचना{{if:h8Sec| अन्तर्गत धारा {{h8Sec}}}} बनाम {{h8Names#n|अभियुक्त|अभियुक्तगण}} {{h8Names#nimo}} के विरुद्ध सम्पादित की जायेगी ।}}{{part:h9}}{{if:h9|{{if:doWapsi|{{seq:w!|{{ticks:h1,h2,h3,h4,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nव }}}}{{ifnot:doWapsi|\n\n}}मु0अ0सं0 {{h9FIR}}{{if:h9Sec| धारा {{h9Sec}}}}{{if:h9Extra| {{h9Extra}}}}{{ifnot:h9Extra| की विवेचना से}} नामजद {{h9Names#prose}} की नामजदगी गलत पायी गयी है। अतः मुकदमा उपरोक्त से {{h9Names#n|अभियुक्त|अभियुक्तगण}} {{h9Names#shortp}} {{h9Names#n|का नाम पृथक किया जाता है।|के नाम पृथक किये जाते हैं।}} तस्करा अंकित किया जाता है।}}{{part:doPP}}{{if:doWapsi|{{if:doPP|{{if:doWapsi|{{seq:w|{{ticks:h1,h2,h3,h4,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nतत्पश्चात बालाबाला रवाना होकर |\n\nवहाँ से बालाबाला रवाना होकर |\n\nतदोपरान्त बालाबाला रवाना होकर |\n\nपुनः बालाबाला रवाना होकर }}}}{{ifnot:doWapsi|\n\n}}{{PrarthnaPatraJanch}}}}}}{{part:doVivechana}}{{if:doWapsi|{{if:doVivechana|{{if:doWapsi|{{seq:w|{{ticks:h1,h2,h3,h4,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nतत्पश्चात बालाबाला रवाना होकर |\n\nवहाँ से बालाबाला रवाना होकर |\n\nतदोपरान्त बालाबाला रवाना होकर |\n\nपुनः बालाबाला रवाना होकर }}}}{{ifnot:doWapsi|\n\n}}थाना स्थानीय पर पंजीकृत {{if:FIRNo|मु0अ0सं0 {{FIRNo}}{{if:Sections| धारा {{Sections}}}}}}{{ifnot:FIRNo|पेंडिंग मुकदमात}} की विवेचना के क्रम में {{VivechanaKaryawahi}}}}}}{{part:doGumshuda}}{{if:doWapsi|{{if:doGumshuda|{{if:doWapsi|{{seq:w|{{ticks:h1,h2,h3,h4,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nतत्पश्चात बालाबाला रवाना होकर |\n\nवहाँ से बालाबाला रवाना होकर |\n\nतदोपरान्त बालाबाला रवाना होकर |\n\nपुनः बालाबाला रवाना होकर }}}}{{ifnot:doWapsi|\n\n}}{{GumshudaTalash}}}}}}{{part:doBeat}}{{if:doWapsi|{{if:doBeat|{{if:doWapsi|{{seq:w|{{ticks:h1,h2,h3,h4,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nतत्पश्चात बालाबाला रवाना होकर |\n\nवहाँ से बालाबाला रवाना होकर |\n\nतदोपरान्त बालाबाला रवाना होकर |\n\nपुनः बालाबाला रवाना होकर }}}}{{ifnot:doWapsi|\n\n}}{{BeatSuchna}}}}}}{{part:doHS}}{{if:doWapsi|{{if:doHS|{{if:doWapsi|{{seq:w|{{ticks:h1,h2,h3,h4,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nतत्पश्चात बालाबाला रवाना होकर |\n\nवहाँ से बालाबाला रवाना होकर |\n\nतदोपरान्त बालाबाला रवाना होकर |\n\nपुनः बालाबाला रवाना होकर }}}}{{ifnot:doWapsi|\n\n}}{{HSNigrani}}}}}}{{part:doVishesh}}{{if:doWapsi|{{if:doVishesh|{{if:doWapsi|{{seq:w|{{ticks:h1,h2,h3,h4,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nतत्पश्चात बालाबाला रवाना होकर |\n\nवहाँ से बालाबाला रवाना होकर |\n\nतदोपरान्त बालाबाला रवाना होकर |\n\nपुनः बालाबाला रवाना होकर }}}}{{ifnot:doWapsi|\n\n}}{{VisheshAbhiyan}}}}}}{{part:doSuraksha}}{{if:doWapsi|{{if:doSuraksha|{{if:doWapsi|{{seq:w|{{ticks:h1,h2,h3,h4,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nतत्पश्चात बालाबाला रवाना होकर |\n\nवहाँ से बालाबाला रवाना होकर |\n\nतदोपरान्त बालाबाला रवाना होकर |\n\nपुनः बालाबाला रवाना होकर }}}}{{ifnot:doWapsi|\n\n}}{{SurakshaChecking}}}}}}{{part:doCourt}}{{if:doWapsi|{{if:doCourt|{{if:doWapsi|{{seq:w|{{ticks:h1,h2,h3,h4,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nतत्पश्चात बालाबाला रवाना होकर |\n\nवहाँ से बालाबाला रवाना होकर |\n\nतदोपरान्त बालाबाला रवाना होकर |\n\nपुनः बालाबाला रवाना होकर }}}}{{ifnot:doWapsi|\n\n}}{{CourtTamila}}}}}}{{part:doVistrit}}{{if:doWapsi|{{if:doVistrit|{{if:doWapsi|{{seq:w|{{ticks:h1,h2,h3,h4,h6,h7,h8,h9,doPP,doVivechana,doGumshuda,doBeat,doHS,doVishesh,doSuraksha,doCourt,doVistrit|| |\n\n}}|\n\nतत्पश्चात बालाबाला रवाना होकर |\n\nवहाँ से बालाबाला रवाना होकर |\n\nतदोपरान्त बालाबाला रवाना होकर |\n\nपुनः बालाबाला रवाना होकर }}}}{{ifnot:doWapsi|\n\n}}{{VistritKaryawahi}}}}}}{{/order}}",
       "is_favorite": 0,
       "created_by": "system",
       "source": "system",
       "editable": 0,
       "content_type": "format",
-      "seed_version": 31,
+      "seed_version": 32,
       "app_version": "1.0.0",
       "tags": [
         "GD",
@@ -5759,13 +5759,58 @@
           "sort_order": 40
         },
         {
+          "key_name": "h6Memo",
+          "label": "गिरफ्तारी मेमो (अदद)",
+          "field_type": "number",
+          "is_required": 0,
+          "default_value": "",
+          "dropdown_options": "{\"showIf\": \"h6\", \"min\": 1, \"pad2\": true, \"countFrom\": \"h6Names\", \"placeholder\": \"जैसे: 1, 2\", \"hint\": \"अभियुक्त कार्ड जोड़ते ही अपने-आप उतनी गिनती भर जाती है — ज़रूरत हो तो बदल दें; दो अंकों में छपेगा (1 → 01)\"}",
+          "sort_order": 41
+        },
+        {
+          "key_name": "h6Mal",
+          "label": "जामा तलाशी से प्राप्त (वापसी लाइन में)",
+          "field_type": "multiline",
+          "is_required": 0,
+          "default_value": "……… रुपये चिटबन्दीशुदा थाना {{PoliceStation}} जनपद {{District}}",
+          "dropdown_options": "{\"showIf\": \"h6 & doWapsi\", \"oneLine\": true, \"placeholder\": \"जैसे: 80 रुपये चिटबन्दीशुदा थाना … जनपद …\", \"hint\": \"वापसी लाइन में \\\"…मय 01 किता गिरफ्तारी मेमो, अभियुक्त की जामा तलाशी से प्राप्त <यह> के वापस थाना आया\\\" छपेगा — कुछ बरामद नहीं हुआ तो खाना खाली कर दें\"}",
+          "sort_order": 42
+        },
+        {
+          "key_name": "h6Jama",
+          "label": "जामा तलाशी व चोट",
+          "field_type": "multiline",
+          "is_required": 0,
+          "default_value": "अभियुक्त की बाद लिवाने जामा तलाशी रूवरू सन्तरी पहरा निगरानी खुद हमराहियान लिवायी गयी तो दौराने गिरफ्तारी ……… से बरामद ……… के अलावा अन्य कोई वस्तु बरामद नही है, जिस्म जरवात ताजा से पाक साफ है, खाना खुराक को पूछा गया तो खाना खाने से मुनकिर है हस्व ख्वाहिश माँगने पर खाना खाने को दिया जायेगा। हुलिया अभियुक्त ……… उपरोक्त- रंग ………, चेहरा ………, कद ……… जिस्म उम्र करीब ……… वर्ष के जिस्म जरवात का मुआयना किया गया कोई जाहिरा चोट नही है को बाद देकर रिहायशी हवालाती इस्तेमाली कम्बल अन्दर मर्दाना हवालात किया गया। जिसमे पूर्व से ……… नफर अभियुक्त मौजूद है अब कुल ……… नफर अभियुक्त मौजूद है ताला हवालात बन्द ठीक संतरी पहरा को दिखाया चाभी पूर्ववत रही। अभियुक्त की जामा तलाशी से प्राप्त ……… चिटबन्दीशुदा अन्दर कार्यालय मे रखवाये गये।",
+          "dropdown_options": "{\"showIf\": \"h6\", \"hint\": \"पहले से भरा है — ……… की जगह बरामद सामान, हुलिया, हवालात की गिनती लिखें। 2+ अभियुक्त हों तो अभियुक्तगण / हैं, महिला हो तो अभियुक्ता कर दें। खाली छोड़ें तो यह हिस्सा नहीं छपेगा\"}",
+          "sort_order": 43
+        },
+        {
+          "key_name": "h6Vivran",
+          "label": "गिरफ्तारी विवरण",
+          "field_type": "multiline",
+          "is_required": 0,
+          "default_value": "मैं उ0नि0 {{OfficerName}} मय हमराह ……… के थाना हाजा से नियमानुसार रवाना होकर मु0अ0सं0 ……… धारा ……… मे वाछिंत अभियुक्त ……… की गिरफ्तारी हेतु उसके घर पर दविश दी गयी तो दस्तयाब नही हुआ। मुखविर खास को तलब कर जानकारी की गयी तो बताया कि साहब मैं पता लगा ही रहा हूँ जल्द ही कोई लाभप्रद जानकारी दूंगा। मुखविर खास को पुनः हिदायत मुनासिब कर मुखविरी हेतु मामूर किया गया। तत्पश्चात मैं उ0नि0 {{OfficerName}} मय हमराह ……… के रवाना होकर संदिग्ध व्यक्ति/वाहन की चेकिग व तलाश अभियुक्त मे ……… पर मामूर था तभी मुखविर खास उपस्थित आया और बताया कि साहब जिस व्यक्ति की तलाश कर रहे है वह इस समय ……… पर खडा है यदि जल्दी किया जाये तो पकडा जा सकता है। इस सूचना पर विश्वास कर मैं उ0नि0 {{OfficerName}} मय हमराह ……… मय मुखविर खास को साथ लेकर मुखविर खास द्वारा बताये गये स्थान की तरफ चल दिये। जैसे ही हम लोग ……… से कुछ दूर पहले पहुचे तो मुखविर खास ने रुकने का इशारा किया और बताया कि ……… पर जो व्यक्ति खडा है यह ……… है जिसको आप ढूँढ रहे हो। मुखविर खास इतना कहकर पीछे मुडकर चला गया। तब मैं उ0नि0 मय हमराही ……… के जैसे ही ……… पर खडे व्यक्ति की तरफ बढे कि अचानक हम पुलिस वालो को आता देखकर सकपका गया और तेज कदमो से भागना चाहा कि हमराहीयान की मदद से एक बारगीय दविश देकर घेरघारकर रोक लिया गया। रोके गये व्यक्ति से नाम पता पूछते हुये जामा तलाशी ली गयी तो उसने अपना नाम ……… बताया। जामा तलाशी से ……… बरामद हुये। नाम पता तस्दीक कर उक्त व्यक्ति ……… उपरोक्त को मुकदमा उपरोक्त व उसके द्वारा कारित कृत्य अपराध जुर्म धारा ……… से अवगत कराते हुये समय ……… बजे हिरासत पुलिस में लिया गया। गिरफ्तारी मेमो मौके पर ही तैयार कर सर्व सम्बन्धित के अलामात बनवाये गये।",
+          "dropdown_options": "{\"showIf\": \"h6\", \"hint\": \"\\\"विवरण गिरफ्तारी इस प्रकार है - \\\" के बाद छपेगा — ……… की जगह हमराह, मु0अ0सं0, अभियुक्त, जगह, समय लिखें; गिरफ्तारी अलग तरह से हुई हो तो अपने शब्दों में लिखें। खाली छोड़ें तो यह हिस्सा नहीं छपेगा\"}",
+          "sort_order": 44
+        },
+        {
+          "key_name": "h6Suchna",
+          "label": "गिरफ्तारी की सूचना",
+          "field_type": "multiline",
+          "is_required": 0,
+          "default_value": "दौराने गिरफ्तारी माननीय सर्वोच्च न्यायालय व मानवाधिकार आयोग के आदेशो निर्देशो का अक्षरशः पालन किया गया तथा गिरफ्तारी की ई-साक्ष्य एप्प के माध्यम से वीडियो ग्राफी व डाटा संरक्षित किया गया। गिरफ्तारी की सूचना अभियुक्त के ……… को जरिये दूरभाष नं0 ……… पर दी गयी। अभियुक्त को नियमानुसार थाना हाजा वापस लाकर दाखिला कराया। HM/CM को हिदायत दी गयी कि अभियुक्त का डाक्टरी परीक्षण कराकर समय से न्यायालय भेजना सुनिश्चित करें।",
+          "dropdown_options": "{\"showIf\": \"h6\", \"hint\": \"……… की जगह जिसे सूचना दी (जैसे: पिता / पड़ोसी … का नाम) और फ़ोन नंबर लिखें। खाली छोड़ें तो यह हिस्सा नहीं छपेगा\"}",
+          "sort_order": 45
+        },
+        {
           "key_name": "h6Extra",
           "label": "और विवरण / कारण — वैकल्पिक (हल्के रंग वाला सिर्फ़ उदाहरण है, छपेगा नहीं)",
           "field_type": "multiline",
           "is_required": 0,
           "default_value": null,
           "dropdown_options": "{\"showIf\": \"h6\", \"placeholder\": \"जैसे: अभियुक्तगण का मेडिकल परीक्षण कराकर मा0 न्यायालय रवाना किया जायेगा।\", \"hint\": \"वैकल्पिक — इस हैडिंग वाले पैराग्राफ के आखिर में जोड़ने को कुछ और हो तो पूरा वाक्य लिखें; हल्के रंग वाला text सिर्फ़ उदाहरण है, छपता नहीं\"}",
-          "sort_order": 41
+          "sort_order": 46
         },
         {
           "key_name": "h7",
@@ -5773,7 +5818,7 @@
           "field_type": "checkbox",
           "is_required": 0,
           "default_value": "",
-          "sort_order": 42,
+          "sort_order": 47,
           "dropdown_options": "{\"hint\": \"आज किसी आरोपी को अवमुक्त किया है तो टिक करें\"}"
         },
         {
@@ -5783,7 +5828,7 @@
           "is_required": 1,
           "default_value": "@FIR.fir_number",
           "dropdown_options": "{\"showIf\": \"h7\", \"placeholder\": \"जैसे: 106/2026\", \"hint\": \"मु0अ0सं0 / वर्ष, जैसे: 106/2026 — मुकदमा चुनने पर अपने आप भरता है\"}",
-          "sort_order": 43
+          "sort_order": 48
         },
         {
           "key_name": "h7Sec",
@@ -5792,7 +5837,7 @@
           "is_required": 0,
           "default_value": "@FIR.section",
           "dropdown_options": "{\"showIf\": \"h7\", \"placeholder\": \"जैसे: 281/125(b)/106(1) BNS\", \"hint\": \"धाराएँ अधिनियम सहित, जैसे: 281/125(b)/106(1) BNS\"}",
-          "sort_order": 44
+          "sort_order": 49
         },
         {
           "key_name": "h7Names",
@@ -5801,7 +5846,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"showIf\": \"h7\", \"hint\": \"हर आरोपी का अलग कार्ड — ऊपर \\\"📁 मुकदमे से भरें\\\" से चुनें या खुद लिखें (नाम, पिता/पति, पता)। गिनती (01 नफर) और आरोपी/आरोपीगण अपने आप बनते हैं।\"}",
-          "sort_order": 45
+          "sort_order": 50
         },
         {
           "key_name": "h7Extra",
@@ -5810,7 +5855,7 @@
           "is_required": 0,
           "default_value": null,
           "dropdown_options": "{\"showIf\": \"h7\", \"placeholder\": \"जैसे: आरोपी को हिदायत दी गयी कि बुलाये जाने पर समय से उपस्थित होगा।\", \"hint\": \"वैकल्पिक — इस हैडिंग वाले पैराग्राफ के आखिर में जोड़ने को कुछ और हो तो पूरा वाक्य लिखें; हल्के रंग वाला text सिर्फ़ उदाहरण है, छपता नहीं\"}",
-          "sort_order": 46
+          "sort_order": 51
         },
         {
           "key_name": "h8",
@@ -5818,7 +5863,7 @@
           "field_type": "checkbox",
           "is_required": 0,
           "default_value": "",
-          "sort_order": 47,
+          "sort_order": 52,
           "dropdown_options": "{\"hint\": \"विवेचना में किसी अभियुक्त का नाम प्रकाश में आया है तो टिक करें\"}"
         },
         {
@@ -5828,7 +5873,7 @@
           "is_required": 1,
           "default_value": "@FIR.fir_number",
           "dropdown_options": "{\"showIf\": \"h8\", \"placeholder\": \"जैसे: 106/2026\", \"hint\": \"मु0अ0सं0 / वर्ष, जैसे: 106/2026 — मुकदमा चुनने पर अपने आप भरता है\"}",
-          "sort_order": 48
+          "sort_order": 53
         },
         {
           "key_name": "h8Sec",
@@ -5837,7 +5882,7 @@
           "is_required": 0,
           "default_value": "@FIR.section",
           "dropdown_options": "{\"showIf\": \"h8\", \"placeholder\": \"जैसे: 281/125(b)/106(1) BNS\", \"hint\": \"धाराएँ अधिनियम सहित, जैसे: 281/125(b)/106(1) BNS\"}",
-          "sort_order": 49
+          "sort_order": 54
         },
         {
           "key_name": "h8Names",
@@ -5846,7 +5891,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"showIf\": \"h8\", \"hint\": \"हर अभियुक्त का अलग कार्ड — ऊपर \\\"📁 मुकदमे से भरें\\\" से चुनें या खुद लिखें (नाम, पिता/पति, पता)। गिनती (01 नफर) और अभियुक्त/अभियुक्तगण अपने आप बनते हैं।\"}",
-          "sort_order": 50
+          "sort_order": 55
         },
         {
           "key_name": "h8Extra",
@@ -5855,7 +5900,7 @@
           "is_required": 0,
           "default_value": "में विवेचना के दौरान की गयी तमामी विवेचनात्मक कार्यवाही, वादी मुकदमा एवं स्वतंत्र गवाहों के बयान तथा संकलित अन्य साक्ष्यों के अवलोकन से",
           "dropdown_options": "{\"showIf\": \"h8\", \"hint\": \"मु0अ0सं0 / धारा के बाद छपता है — पहले से भरा, ज़रूरत हो तो बदलें; खाली छोड़ें तो \\\"की विवेचना से\\\" छपेगा\"}",
-          "sort_order": 51
+          "sort_order": 56
         },
         {
           "key_name": "h9",
@@ -5863,7 +5908,7 @@
           "field_type": "checkbox",
           "is_required": 0,
           "default_value": "",
-          "sort_order": 52,
+          "sort_order": 57,
           "dropdown_options": "{\"hint\": \"किसी की नामजदगी गलत पायी गयी है तो टिक करें\"}"
         },
         {
@@ -5873,7 +5918,7 @@
           "is_required": 1,
           "default_value": "@FIR.fir_number",
           "dropdown_options": "{\"showIf\": \"h9\", \"placeholder\": \"जैसे: 106/2026\", \"hint\": \"मु0अ0सं0 / वर्ष, जैसे: 106/2026 — मुकदमा चुनने पर अपने आप भरता है\"}",
-          "sort_order": 53
+          "sort_order": 58
         },
         {
           "key_name": "h9Sec",
@@ -5882,7 +5927,7 @@
           "is_required": 0,
           "default_value": "@FIR.section",
           "dropdown_options": "{\"showIf\": \"h9\", \"placeholder\": \"जैसे: 281/125(b)/106(1) BNS\", \"hint\": \"धाराएँ अधिनियम सहित, जैसे: 281/125(b)/106(1) BNS\"}",
-          "sort_order": 54
+          "sort_order": 59
         },
         {
           "key_name": "h9Names",
@@ -5891,7 +5936,7 @@
           "is_required": 1,
           "default_value": null,
           "dropdown_options": "{\"showIf\": \"h9\", \"hint\": \"हर अभियुक्त का अलग कार्ड — ऊपर \\\"📁 मुकदमे से भरें\\\" से चुनें या खुद लिखें (नाम, पिता/पति, पता)। गिनती (01 नफर) और अभियुक्त/अभियुक्तगण अपने आप बनते हैं।\"}",
-          "sort_order": 55
+          "sort_order": 60
         },
         {
           "key_name": "h9Extra",
@@ -5900,7 +5945,7 @@
           "is_required": 0,
           "default_value": "में विवेचना के दौरान की गयी तमामी विवेचनात्मक कार्यवाही, वादी मुकदमा एवं स्वतंत्र गवाहों के बयान तथा संकलित अन्य साक्ष्यों के अवलोकन से",
           "dropdown_options": "{\"showIf\": \"h9\", \"hint\": \"मु0अ0सं0 / धारा के बाद छपता है — पहले से भरा, ज़रूरत हो तो बदलें; खाली छोड़ें तो \\\"की विवेचना से\\\" छपेगा\"}",
-          "sort_order": 56
+          "sort_order": 61
         },
         {
           "key_name": "doPP",
@@ -5908,7 +5953,7 @@
           "field_type": "checkbox",
           "is_required": 0,
           "default_value": "",
-          "sort_order": 57,
+          "sort_order": 62,
           "dropdown_options": "{\"showIf\": \"doWapsi\", \"hint\": \"आज यह काम भी किया है तो टिक करें — इसका पैराग्राफ GD में जुड़ेगा और नीचे उसका विवरण बॉक्स खुलेगा\"}"
         },
         {
@@ -5917,7 +5962,7 @@
           "field_type": "multiline",
           "is_required": 0,
           "default_value": "आईजीआरएस एवं थाने पर प्राप्त शिकायती प्रार्थना पत्रों की मौके पर जाकर निष्पक्ष जांच की गयी तथा उभय पक्षों को सुनकर वैधानिक निस्तारण हेतु आख्या प्रेषित की गयी।",
-          "sort_order": 58,
+          "sort_order": 63,
           "dropdown_options": "{\"showIf\": \"doWapsi & doPP\", \"hint\": \"पहले से भरा text ठीक हो तो वैसा ही रहने दें; किसी प्रार्थना पत्र / IGRS की बात लिखनी हो तो उसका विवरण जोड़ें\"}"
         },
         {
@@ -5926,7 +5971,7 @@
           "field_type": "checkbox",
           "is_required": 0,
           "default_value": "",
-          "sort_order": 59,
+          "sort_order": 64,
           "dropdown_options": "{\"showIf\": \"doWapsi\", \"hint\": \"आज यह काम भी किया है तो टिक करें — इसका पैराग्राफ GD में जुड़ेगा और नीचे उसका विवरण बॉक्स खुलेगा\"}"
         },
         {
@@ -5935,7 +5980,7 @@
           "field_type": "text",
           "is_required": 0,
           "default_value": "@FIR.fir_number",
-          "sort_order": 60,
+          "sort_order": 65,
           "dropdown_options": "{\"showIf\": \"doWapsi & doVivechana\", \"hint\": \"जिस मुकदमे की विवेचना में गये, उसका मु0अ0सं0, जैसे: 123/2026 — न हो तो खाली छोड़ें\"}"
         },
         {
@@ -5944,7 +5989,7 @@
           "field_type": "multiline",
           "is_required": 0,
           "default_value": "@FIR.section",
-          "sort_order": 61,
+          "sort_order": 66,
           "dropdown_options": "{\"showIf\": \"doWapsi & doVivechana\", \"hint\": \"उस मुकदमे की धाराएँ, जैसे: 115(2), 352 बीएनएस\"}"
         },
         {
@@ -5953,7 +5998,7 @@
           "field_type": "multiline",
           "is_required": 0,
           "default_value": "घटनास्थल का निरीक्षण, साक्ष्य संकलन व गवाहों के बयान अंकित किये गये।",
-          "sort_order": 62,
+          "sort_order": 67,
           "dropdown_options": "{\"showIf\": \"doWapsi & doVivechana\", \"hint\": \"विवेचना में क्या-क्या किया — पहले से भरा text ठीक हो तो रहने दें, नहीं तो अपने शब्दों में बदलें\"}"
         },
         {
@@ -5962,7 +6007,7 @@
           "field_type": "checkbox",
           "is_required": 0,
           "default_value": "",
-          "sort_order": 63,
+          "sort_order": 68,
           "dropdown_options": "{\"showIf\": \"doWapsi\", \"hint\": \"आज यह काम भी किया है तो टिक करें — इसका पैराग्राफ GD में जुड़ेगा और नीचे उसका विवरण बॉक्स खुलेगा\"}"
         },
         {
@@ -5971,7 +6016,7 @@
           "field_type": "multiline",
           "is_required": 0,
           "default_value": "थाना स्थानीय पर दर्ज गुमशुदगी/अपहरण के सम्बन्ध में गुमशुदा/अपहृत व्यक्ति की पतारसी-सुरागरसी एवं सकुशल बरामदगी हेतु उसके परिजनों, रिश्तेदारों व परिचितों से विस्तृत पूछताछ कर क्षेत्र के सम्भावित स्थानों यथा- रेलवे स्टेशन, बस स्टैंड, टैक्सी स्टैंड, रैन बसेरा, धर्मशालाओं व अस्पतालों में सघन तलाश की गयी। दौरान पतारसी गुमशुदा के फोटोग्राफ/पम्फलेट आमजन, ऑटो चालकों व दुकानदारों को दिखाकर पूछताछ की गयी तथा घटनास्थल व मार्गों पर लगे सीसीटीवी कैमरों की फुटेज का अवलोकन किया गया। साथ ही गोपनीय जानकारी संकलित करने हेतु क्षेत्र के मुखबिरों (खास-व-आम) को सक्रिय कर आवश्यक दिशा-निर्देश दिये गये।",
-          "sort_order": 64,
+          "sort_order": 69,
           "dropdown_options": "{\"showIf\": \"doWapsi & doGumshuda\", \"hint\": \"गुमशुदा / अपहृत की तलाश में क्या किया — पहले से भरा text ठीक हो तो रहने दें\"}"
         },
         {
@@ -5980,7 +6025,7 @@
           "field_type": "checkbox",
           "is_required": 0,
           "default_value": "",
-          "sort_order": 65,
+          "sort_order": 70,
           "dropdown_options": "{\"showIf\": \"doWapsi\", \"hint\": \"आज यह काम भी किया है तो टिक करें — इसका पैराग्राफ GD में जुड़ेगा और नीचे उसका विवरण बॉक्स खुलेगा\"}"
         },
         {
@@ -5989,7 +6034,7 @@
           "field_type": "multiline",
           "is_required": 0,
           "default_value": "अपने बीट क्षेत्र में भ्रमण कर ग्राम प्रहरियों (चौकीदारों) व सम्भ्रान्त व्यक्तियों से वार्ता की गयी एवं क्षेत्र की गोपनीय बीट सूचना/आसूचना संकलित की गयी।",
-          "sort_order": 66,
+          "sort_order": 71,
           "dropdown_options": "{\"showIf\": \"doWapsi & doBeat\", \"hint\": \"बीट भ्रमण में क्या किया — पहले से भरा text ठीक हो तो रहने दें\"}"
         },
         {
@@ -5998,7 +6043,7 @@
           "field_type": "checkbox",
           "is_required": 0,
           "default_value": "",
-          "sort_order": 67,
+          "sort_order": 72,
           "dropdown_options": "{\"showIf\": \"doWapsi\", \"hint\": \"आज यह काम भी किया है तो टिक करें — इसका पैराग्राफ GD में जुड़ेगा और नीचे उसका विवरण बॉक्स खुलेगा\"}"
         },
         {
@@ -6007,7 +6052,7 @@
           "field_type": "multiline",
           "is_required": 0,
           "default_value": "क्षेत्र के सक्रिय हिस्ट्रीशीटरों व निगरानीशुदा व्यक्तियों की भौतिक तस्दीक हेतु उनके घरों पर चेकिंग की गयी। उपस्थित व्यक्तियों की वर्तमान आजीविका की जानकारी लेकर उन्हें सख्त हिदायत दी गयी तथा अनुपस्थित व्यक्तियों के परिजनों से पूछताछ कर उनके ठिकानों का सुराग लगाया गया। मुखबिरों व चौकीदारों को इन अपराधियों की गतिविधियों पर कड़ी नज़र रखने हेतु निर्देशित किया गया।",
-          "sort_order": 68,
+          "sort_order": 73,
           "dropdown_options": "{\"showIf\": \"doWapsi & doHS\", \"hint\": \"हिस्ट्रीशीटर / निगरानीशुदा की चेकिंग में क्या पाया — पहले से भरा text ठीक हो तो रहने दें\"}"
         },
         {
@@ -6016,7 +6061,7 @@
           "field_type": "checkbox",
           "is_required": 0,
           "default_value": "",
-          "sort_order": 69,
+          "sort_order": 74,
           "dropdown_options": "{\"showIf\": \"doWapsi\", \"hint\": \"आज यह काम भी किया है तो टिक करें — इसका पैराग्राफ GD में जुड़ेगा और नीचे उसका विवरण बॉक्स खुलेगा\"}"
         },
         {
@@ -6025,7 +6070,7 @@
           "field_type": "multiline",
           "is_required": 0,
           "default_value": "उच्चाधिकारियों के निर्देशानुसार चलाये जा रहे विशेष अभियान के तहत क्षेत्र में अवैध शराब के निर्माण, बिक्री एवं परिवहन की रोकथाम हेतु सम्भावित स्थानों एवं संदिग्ध वाहनों की सघन चेकिंग की गयी। सार्वजनिक स्थानों पर शराब पीने वाले व्यक्तियों की चेकिंग कर आवश्यक वैधानिक कार्यवाही/चेतावनी दी गयी। जुआ एवं सट्टेबाजी की रोकथाम हेतु सम्भावित स्थानों पर दबिश दी गयी तथा अवैध शराब, जुआ एवं अन्य असामाजिक गतिविधियों के सम्बन्ध में गोपनीय जानकारी संकलित की गयी।",
-          "sort_order": 70,
+          "sort_order": 75,
           "dropdown_options": "{\"showIf\": \"doWapsi & doVishesh\", \"hint\": \"विशेष अभियान में क्या किया — पहले से भरा text ठीक हो तो रहने दें\"}"
         },
         {
@@ -6034,7 +6079,7 @@
           "field_type": "checkbox",
           "is_required": 0,
           "default_value": "",
-          "sort_order": 71,
+          "sort_order": 76,
           "dropdown_options": "{\"showIf\": \"doWapsi\", \"hint\": \"आज यह काम भी किया है तो टिक करें — इसका पैराग्राफ GD में जुड़ेगा और नीचे उसका विवरण बॉक्स खुलेगा\"}"
         },
         {
@@ -6043,7 +6088,7 @@
           "field_type": "multiline",
           "is_required": 0,
           "default_value": "क्षेत्र के बैंक, वित्तीय संस्थानों, एटीएम, सर्राफा दुकानों व अन्य महत्वपूर्ण प्रतिष्ठानों की सुरक्षा व्यवस्था की विधिवत चेकिंग की गयी।",
-          "sort_order": 72,
+          "sort_order": 77,
           "dropdown_options": "{\"showIf\": \"doWapsi & doSuraksha\", \"hint\": \"बैंक / एटीएम / प्रतिष्ठान की चेकिंग का विवरण — पहले से भरा text ठीक हो तो रहने दें\"}"
         },
         {
@@ -6052,7 +6097,7 @@
           "field_type": "checkbox",
           "is_required": 0,
           "default_value": "",
-          "sort_order": 73,
+          "sort_order": 78,
           "dropdown_options": "{\"showIf\": \"doWapsi\", \"hint\": \"आज यह काम भी किया है तो टिक करें — इसका पैराग्राफ GD में जुड़ेगा और नीचे उसका विवरण बॉक्स खुलेगा\"}"
         },
         {
@@ -6061,7 +6106,7 @@
           "field_type": "multiline",
           "is_required": 0,
           "default_value": "माननीय न्यायालय से प्राप्त सम्मन, नोटिस, बी0डब्लू0 तथा एन0बी0डब्लू0 की तामीली हेतु सम्बन्धित व्यक्तियों के निवास स्थानों पर दबिश दी गयी/सम्पर्क किया गया तथा न्यायालय के आदेशों का विधिवत तामीला सुनिश्चित कराया गया।",
-          "sort_order": 74,
+          "sort_order": 79,
           "dropdown_options": "{\"showIf\": \"doWapsi & doCourt\", \"hint\": \"सम्मन / वारंट की तामीली का विवरण — पहले से भरा text ठीक हो तो रहने दें\"}"
         },
         {
@@ -6070,7 +6115,7 @@
           "field_type": "checkbox",
           "is_required": 0,
           "default_value": "",
-          "sort_order": 75,
+          "sort_order": 80,
           "dropdown_options": "{\"showIf\": \"doWapsi\", \"hint\": \"आज यह काम भी किया है तो टिक करें — इसका पैराग्राफ GD में जुड़ेगा और नीचे उसका विवरण बॉक्स खुलेगा\"}"
         },
         {
@@ -6079,7 +6124,7 @@
           "field_type": "multiline",
           "is_required": 0,
           "default_value": "क्षेत्र भ्रमण के दौरान क्षेत्र के सम्भ्रान्त व्यक्तियों एवं आमजन से वार्ता कर कानून-व्यवस्था एवं अपराध सम्बन्धी जानकारी प्राप्त की गयी तथा चोरी की घटनाओं की रोकथाम हेतु ग्राम सुरक्षा समिति को क्रियाशील रहने हेतु उच्चाधिकारियों से प्राप्त आवश्यक दिशा-निर्देश साझा किये गये।",
-          "sort_order": 76,
+          "sort_order": 81,
           "dropdown_options": "{\"showIf\": \"doWapsi & doVistrit\", \"hint\": \"आमजन / ग्राम सुरक्षा समिति से वार्ता का विवरण — पहले से भरा text ठीक हो तो रहने दें\"}"
         }
       ],

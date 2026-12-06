@@ -266,14 +266,15 @@ test('GD वापसी work order (owner, design A): heading + paragraphs foll
   const v: Record<string, string> = {};
   for (const k of f.keys) v[k.key_name] = k.default_value && !/^(__|@)/.test(k.default_value) ? k.default_value : '';
   v.OfficerName = 'जीतेश सिंह';
+  for (const k of ['h6Vivran', 'h6Mal']) v[k] = ''; // their defaults hold {{OfficerName}} / {{PoliceStation}} (filled on open in the app)
   const w = { ...v, doBeat: 'हाँ', doVivechana: 'हाँ', FIRNo: '12/26', h1: 'हाँ', h6: 'हाँ', h6FIR: '5/26' };
   const fixed = generateReport(f.vivran, w, f.keys);
   const ordered = generateReport(f.vivran, { ...w, WorkOrder: 'doBeat,h6,doVivechana,h1' }, f.keys);
   // same text, only the order changes
   assert.equal(ordered.length, fixed.length);
-  assert.match(ordered, /^वापसी उ0नि0 व तस्करा बावत दाखिला गिरफ्तारशुदा .* व दाखिला 02 किता चालानी अंतर्गत धारा 126\/135 BNSS\n/);
+  assert.match(ordered, /^वापसी उ0नि0 व दाखिला 00 नफर अभियुक्त सम्बन्धित मु0अ0सं0 5\/26 व दाखिला 02 किता चालानी अंतर्गत धारा 126\/135 BNSS\n/);
   assert.match(ordered, /कार्य विवरण इस प्रकार है –\n\nअपने बीट क्षेत्र/);
-  assert.match(ordered, /\n\nतत्पश्चात बालाबाला रवाना होकर मु0अ0सं0 5\/26 से सम्बन्धित गिरफ्तारशुदा/);
+  assert.match(ordered, /\n\nतत्पश्चात बालाबाला रवाना होकर अभियुक्त की बाद लिवाने जामा तलाशी/);
   assert.match(ordered, /\n\nवहाँ से बालाबाला रवाना होकर थाना स्थानीय पर पंजीकृत मु0अ0सं0 12\/26/);
   assert.match(ordered, /\n\nतदोपरान्त बालाबाला रवाना होकर शान्ति व्यवस्था बनाये रखने हेतु 02 किता/);
   assert.doesNotMatch(ordered, /\{\{|\}\}|\n{3,}/);
@@ -522,7 +523,7 @@ test('GD वापसी / तस्करा: heading joined with व, था�
   // दाखिला वाहन = one work paragraph like the others (owner, "कार्य विवरण इस प्रकार है –" always)
   assert.match(a, /\n\nतत्पश्चात बालाबाला रवाना होकर मु0अ0सं0 104\/26 से सम्बन्धित बाइक को घटनास्थल से उचित व्यवस्था कर थाना हाजा लाया। उक्त वाहन को थाना परिसर में खड़ा कराया गया। वाहन के दाखिला के सम्बन्ध में हे0मो0 को अवगत कराया गया। विस्तृत विवरण जरिये सीडी प्रेषित किया जाएगा।/);
   const b = generateReport(f.vivran, { ...base, doWapsi: '', h4: 'हाँ', h4FIR: '1/26', h4Dhara: '106 BNS', h6: 'हाँ', h6FIR: '1/26', h6Names: JSON.stringify(['क', 'ख', 'ग'].map((name) => ({ name, fatherOrHusbandName: '', fullAddress: 'ग्राम अ', relationType: 'पुत्र', gender: 'पुरुष' }))) }, f.keys);
-  assert.match(b, /^तस्करा बावत धारा घटोत्तरी सम्बन्धित मु0अ0सं0 1\/26 व तस्करा बावत दाखिला गिरफ्तारशुदा 03 नफर अभियुक्तगण/);
+  assert.match(b, /^तस्करा बावत धारा घटोत्तरी सम्बन्धित मु0अ0सं0 1\/26 व दाखिला 03 नफर अभियुक्तगण सम्बन्धित मु0अ0सं0 1\/26 मय 03 किता गिरफ्तारी मेमो\n/);
   assert.match(b, /तस्करा अंकित किया जाता है कि –/);
   assert.doesNotMatch(b, /रवानाशुदा/);
   const none = generateReport(f.vivran, { ...base, doWapsi: 'हाँ' }, f.keys);
@@ -870,4 +871,32 @@ test('GD वापसी 170 थाने पर गिरफ्तारी (ow
   assert.match(w, /कार्य विवरण इस प्रकार है – शान्ति व्यवस्था भंग होने की प्रबल आशंका पर 01 नफर/);
   assert.doesNotMatch(w, /जामा तलाशी|थाना उपस्थित आकर/);
   for (const k of ['h2Jama', 'h2Vivran', 'h2Suchna']) assert.equal(JSON.parse(f.keys.find((x: { key_name: string }) => x.key_name === k).dropdown_options).showIf, 'h2 & !doWapsi');
+});
+
+test('GD वापसी h6 मुकदमे में दाखिला (owner): हैडिंग / वापसी लाइन "01 नफर … मय 01 किता गिरफ्तारी मेमो" + 3 खाने', () => {
+  const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
+  const f = d.formats.find((x: { id: string }) => x.id === 'sys-gd-fmt-wapsi');
+  const v: Record<string, string> = {};
+  for (const k of f.keys) v[k.key_name] = k.default_value && !/^(__|@)/.test(k.default_value) ? k.default_value : '';
+  v.OfficerName = 'जीतेश सिंह';
+  for (const k of ['h6Vivran', 'h6Mal']) v[k] = v[k].replace(/\{\{OfficerName\}\}/g, 'जीतेश सिंह').replace('{{PoliceStation}}', 'बछरावाँ').replace('{{District}}', 'रायबरेली');
+  const one = JSON.stringify([{ name: 'बसन्त', relationType: 'पुत्र', fatherOrHusbandName: 'स्व0 शंकर', fullAddress: 'ग्राम पश्चिमगांव', age: '34', gender: 'पुरुष' }]);
+  const base = { ...v, h6: 'हाँ', h6Names: one, h6FIR: '548/2024', h6Sec: '115(2)/352 BNS', h6Mal: '80 रुपये चिटबन्दीशुदा थाना बछरावाँ जनपद रायबरेली' };
+  // थाने से (वापसी बंद)
+  const t = generateReport(f.vivran, { ...base, doWapsi: '' }, f.keys);
+  assert.doesNotMatch(t, /\{\{|तस्करा अंकित किया जाता है कि|जामा तलाशी से प्राप्त 80/);
+  assert.match(t, /^तस्करा दाखिला 01 नफर अभियुक्त सम्बन्धित मु0अ0सं0 548\/2024 धारा 115\(2\)\/352 BNS मय 01 किता गिरफ्तारी मेमो\n\nइस समय उ0नि0 जीतेश सिंह थाना उपस्थित आकर मय गिरफ्तारशुदा 01 नफर अभियुक्त 1\.बसन्त पुत्र स्व0 शंकर उम्र करीब 34 वर्ष निवासी ग्राम पश्चिमगांव सम्बन्धित मु0अ0सं0 548\/2024 धारा 115\(2\)\/352 BNS के जेर निगरानी व हिरासत खुद के मय 01 किता गिरफ्तारी मेमो के दाखिला किये। अभियुक्त की बाद लिवाने जामा तलाशी/);
+  assert.match(t, /रखवाये गये। विवरण गिरफ्तारी इस प्रकार है - मैं उ0नि0 जीतेश सिंह .*अलामात बनवाये गये। दौराने गिरफ्तारी .*सुनिश्चित करें।$/);
+  // h2 + h6 थाने से: no opening line, paragraphs one blank line apart
+  const one2 = JSON.stringify([{ name: 'नितेश', relationType: 'पुत्र', fatherOrHusbandName: 'कृष्ण', fullAddress: 'ग्राम दोस्तपुर', age: '24', gender: 'पुरुष' }]);
+  const t2 = generateReport(f.vivran, { ...base, doWapsi: '', h2: 'हाँ', h2Names: one2, h6Jama: '', h6Vivran: '', h6Suchna: '', h2Jama: '', h2Vivran: '', h2Suchna: '', WorkOrder: 'h2,h6' }, f.keys);
+  assert.match(t2, /बीएनएसएस मय 01 अदद गिरफ्तारी मेमो व दाखिला 01 नफर अभियुक्त सम्बन्धित मु0अ0सं0 548\/2024 धारा 115\(2\)\/352 BNS मय 01 किता गिरफ्तारी मेमो ।\n\nइस समय उ0नि0 जीतेश सिंह थाना उपस्थित आकर मय गिरफ्तारशुदा 01 नफर अभियुक्त 1\.नितेश[^\n]*दाखिला किये।\n\nइस समय उ0नि0 जीतेश सिंह थाना उपस्थित आकर मय गिरफ्तारशुदा 01 नफर अभियुक्त 1\.बसन्त[^\n]*दाखिला किये।$/);
+  // वापसी चालू
+  const w = generateReport(f.vivran, base, f.keys);
+  assert.match(w, /^वापसी उ0नि0 व दाखिला 01 नफर अभियुक्त सम्बन्धित मु0अ0सं0 548\/2024 धारा 115\(2\)\/352 BNS\n/);
+  assert.match(w, /दीगर कार्य सरकार मय 01 नफर अभियुक्त सम्बन्धित मु0अ0सं0 548\/2024 धारा 115\(2\)\/352 BNS मय 01 किता गिरफ्तारी मेमो, अभियुक्त की जामा तलाशी से प्राप्त 80 रुपये चिटबन्दीशुदा थाना बछरावाँ जनपद रायबरेली के वापस थाना आया। कार्य विवरण इस प्रकार है – अभियुक्त की बाद लिवाने जामा तलाशी/);
+  assert.doesNotMatch(w, /\{\{|दाखिल हवालात किया गया/);
+  // वापसी, boxes empty → old short sentence; h6Mal empty → no जामा तलाशी part
+  const w2 = generateReport(f.vivran, { ...base, h6Jama: '', h6Vivran: '', h6Suchna: '', h6Mal: '' }, f.keys);
+  assert.match(w2, /मय 01 किता गिरफ्तारी मेमो के वापस थाना आया। कार्य विवरण इस प्रकार है – मु0अ0सं0 548\/2024 धारा 115\(2\)\/352 BNS से सम्बन्धित गिरफ्तारशुदा 01 नफर अभियुक्त बसन्त/);
 });
