@@ -1017,6 +1017,8 @@
       "groupNone": "No date"
     },
     "addKaryvahi": "Add Action",
+    "addKaryvahiSubtitle": "FIR {{no}}",
+    "addKaryvahiInfo": "This action will be added to the \"General actions\" list under \"Mandatory\" as your own action.",
     "details": {
       "title": "FIR Details",
       "saveChanges": "Save Changes",

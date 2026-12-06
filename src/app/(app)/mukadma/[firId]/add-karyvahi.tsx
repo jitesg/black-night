@@ -6,10 +6,13 @@
  * purely for adding NEW user-defined karyvahi items.
  *
  * Route: /(app)/mukadma/[firId]/add-karyvahi
+ *
+ * M3 (owner, design B): header subtitle मु0अ0सं0, one info line, ONE card (नाम + संक्षिप्त विवरण,
+ * FormLabel labels), header save → FormSaveBar at the bottom. Save logic unchanged.
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { logger } from '@/lib/logger';
-import { View, Text, ScrollView, Pressable, KeyboardAvoidingView } from 'react-native';
+import { View, Text, ScrollView, KeyboardAvoidingView } from 'react-native';
 import { DocumentEditor } from '@/components/common/DocumentEditor';
 import { FardCheckButton } from '@/components/fard/FardCheckButton';
 import { useLocalSearchParams, router } from 'expo-router';
@@ -17,6 +20,8 @@ import { useTranslation } from 'react-i18next';
 import { createKaryvahi, getNextKaryvahiSortOrder } from '@/lib/db/firKaryvahiRepo';
 import { AppHeader } from '@/components/ui/ds/AppHeader';
 import { Input } from '@/components/ui/input';
+import { FormLabel, FormSaveBar } from '@/components/common/FormParts';
+import { getFIRById } from '@/lib/db/firRepo';
 
 export default function AddKaryvahiScreen() {
   const { firId } = useLocalSearchParams<{ firId: string }>();
@@ -26,6 +31,13 @@ export default function AddKaryvahiScreen() {
   const [precautions, setPrecautions] = useState('');
   const [saving, setSaving]         = useState(false);
   const [error, setError]           = useState('');
+  const [firNo, setFirNo]           = useState('');
+
+  // Header subtitle मु0अ0सं0 — display only; a failure just leaves it out.
+  useEffect(() => {
+    if (!firId) return;
+    getFIRById(firId).then((f) => setFirNo(f?.fir_number ?? '')).catch(() => {});
+  }, [firId]);
 
   const handleSave = async () => {
     if (!name.trim()) { setError(t('fir.karyvahiNameRequired')); return; }
@@ -60,56 +72,55 @@ export default function AddKaryvahiScreen() {
     >
       <AppHeader
         title={t('fir.addKaryvahi')}
+        subtitle={firNo ? t('fir.addKaryvahiSubtitle', { no: firNo }) : undefined}
         showBack
-        rightActions={
-          <Pressable
-            onPress={handleSave}
-            disabled={saving}
-            className="rounded-xl px-4 py-2 active:opacity-70"
-            style={{ backgroundColor: '#6366F1' }}
-          >
-            <Text className="text-white text-sm font-bold">{saving ? t('common.saving') : t('common.save')}</Text>
-          </Pressable>
-        }
       />
 
       <ScrollView
-        contentContainerClassName="px-6 py-6 gap-5 pb-20"
+        contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 32 }}
         keyboardShouldPersistTaps="handled"
       >
+        <Text className="text-sm text-muted-foreground" style={{ lineHeight: 21 }}>
+          {t('fir.addKaryvahiInfo')}
+        </Text>
+
         {error ? (
-          <View className="bg-red-50 border border-red-200 rounded-xl px-4 py-3">
+          <View className="bg-red-50 dark:bg-red-500/15 border border-red-200 dark:border-red-500/40 rounded-xl px-4 py-3">
             <Text className="text-sm text-destructive">{error}</Text>
           </View>
         ) : null}
 
-        <View className="gap-1.5">
-          <Text className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-            {t('fir.karyvahiName')} *
-          </Text>
-          <Input
-            value={name}
-            onChangeText={setName}
-            placeholder={t('fir.karyvahiNamePlaceholder')}
-            returnKeyType="next"
-          />
-        </View>
+        <View className="bg-card border border-border rounded-2xl" style={{ padding: 14, gap: 16 }}>
+          <View>
+            <FormLabel label={t('fir.karyvahiName')} required />
+            <Input
+              value={name}
+              onChangeText={setName}
+              placeholder={t('fir.karyvahiNamePlaceholder')}
+              returnKeyType="next"
+            />
+          </View>
 
-        <View className="gap-1.5">
-          <Text className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-            {t('fir.briefDescription')}
-          </Text>
-          <DocumentEditor
-            value={precautions}
-            onChangeText={setPrecautions}
-            title={t('fir.briefDescription')}
-            placeholder={t('fir.briefDescriptionPlaceholder')}
-            minHeight={120}
-            accessibilityLabel={t('fir.karyvahiBriefDescAccessibility')}
-          />
-          <FardCheckButton text={precautions} title={name} className="mt-1" />
+          <View>
+            <FormLabel label={t('fir.briefDescription')} />
+            <DocumentEditor
+              value={precautions}
+              onChangeText={setPrecautions}
+              title={t('fir.briefDescription')}
+              placeholder={t('fir.briefDescriptionPlaceholder')}
+              minHeight={120}
+              accessibilityLabel={t('fir.karyvahiBriefDescAccessibility')}
+            />
+            <FardCheckButton text={precautions} title={name} className="mt-2" />
+          </View>
         </View>
       </ScrollView>
+
+      <FormSaveBar
+        label={saving ? t('common.saving') : `✓ ${t('common.save')}`}
+        onPress={handleSave}
+        disabled={saving}
+      />
     </KeyboardAvoidingView>
   );
 }

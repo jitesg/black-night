@@ -230,6 +230,9 @@ detailed working log. Keep the guide up to date when the architecture changes.
   (fir.pendingActions.subtitleFir); top 3 count boxes समय निकला (errorContainer when > 0) / आने वाले / बिना तारीख; then groups "⚠ समय निकला · n"
   (one surface, red border, red names + "dd/mm/yyyy · n दिन ऊपर" / आज), "📅 आने वाले" ("· n दिन बाकी" up to 14 days), "बिना तारीख"; row = name 15 / 600 +
   "<स्थिति> · ⏳ n/6 · <date>" 13 + बाकी line + ›, 60 dp. Same list / order rules (MANDATORY, not done, overdue first); loader fir colour (NAVY gone).
+- M3 चरण 5 ख — कार्यवाही जोड़ें (owner, design B of 2 samples; `add-karyvahi.tsx`): header subtitle "मु0अ0सं0 …" (fir.addKaryvahiSubtitle), info line
+  fir.addKaryvahiInfo (a user-added karyvahi gets the column DEFAULT priority 'MANDATORY' → "अनिवार्य" भाग; the sample said अनुशंसित — corrected), ONE card
+  (FormLabel नाम * + Input, संक्षिप्त विवरण + DocumentEditor + फर्द जाँचें), header save (#6366F1) → FormSaveBar "✓ सहेजें". Save / checks unchanged.
 - Home bell → `(app)/notifications.tsx` (सूचनाएँ): cards `components/notifications/NoticeItem.tsx` (icon tile, title + time, body, extras: progress / meta / action from the card) built live from `src/lib/noticeCards.ts` (pure; केस डायरी लंबित,
   न्यायालय/प्रार्थना पत्र overdue or due in 3 days, reminders due today/missed; tests `scripts/test_notice_cards.ts`),
   data via `src/lib/db/noticeRepo.ts`; bell badge = `noticeBadgeCount`.
