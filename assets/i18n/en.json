@@ -814,7 +814,9 @@
       "formatPromptSkip": "Later",
       "formatPromptOpen": "Open Format",
       "actionInfo": "Info",
-      "actionDiary": "Diary"
+      "actionDiary": "Diary",
+      "actionDiaryAdd": "Add to diary",
+      "actionDiaryQueued": "In diary ✓"
     },
     "karyvahiDetail": {
       "subtitle": "Karyvahi Detail",

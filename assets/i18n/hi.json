@@ -814,7 +814,9 @@
       "formatPromptSkip": "बाद में",
       "formatPromptOpen": "फॉर्मेट खोलें",
       "actionInfo": "जानकारी",
-      "actionDiary": "डायरी"
+      "actionDiary": "डायरी",
+      "actionDiaryAdd": "डायरी में जोड़ें",
+      "actionDiaryQueued": "डायरी में ✓"
     },
     "karyvahiDetail": {
       "subtitle": "कार्यवाही विवरण",

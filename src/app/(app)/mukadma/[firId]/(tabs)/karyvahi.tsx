@@ -32,6 +32,7 @@ import {
 import { AppHeader } from '@/components/ui/ds/AppHeader';
 import { useFIRContext } from '@/context/FIRContext';
 import { THEME } from '@/lib/theme';
+import { ROLES } from '@/lib/designTokens';
 import { matchDefaultKaryvahi } from '@/lib/karyvahiNames';
 import { getDefaultKnowledge } from '@/lib/defaultKaryvahiKnowledge';
 import { matchesQuery } from '@/lib/searchUtils';
@@ -114,23 +115,21 @@ function KaryvahiRowCard({
   dimmed?: boolean;
 }) {
   const { colorScheme } = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const R = colorScheme === 'dark' ? ROLES.dark : ROLES.light;
 
+  // M3 चरण 5 ख (owner, design A): flat card, outlineVariant border, 4 dp priority edge, radius 16, no shadow
   return (
     <Pressable
       onPress={onPress}
-      className={`bg-card border border-border rounded-2xl mb-2.5 px-3.5 py-3 active:opacity-70 ${dimmed ? 'opacity-60' : ''}`}
+      className={`bg-card mb-2.5 ${dimmed ? 'opacity-60' : ''}`}
       style={{
+        borderWidth: 1,
+        borderColor: R.outlineVariant,
+        borderRadius: 16,
+        paddingLeft: 14, paddingRight: 12, paddingTop: 12, paddingBottom: 4,
         borderLeftWidth: 4,
         borderLeftColor: leftAccentColor,
         borderCurve: 'continuous',
-        ...(isDark ? {} : {
-          shadowColor: '#000',
-          shadowOffset: { width: 0, height: 1 },
-          shadowOpacity: 0.05,
-          shadowRadius: 3,
-          elevation: 1,
-        }),
       }}
     >
       {bannerSlot && <View className="mb-2">{bannerSlot}</View>}
@@ -138,7 +137,7 @@ function KaryvahiRowCard({
       <View className="flex-row items-start justify-between gap-2.5">
         <View className="flex-1 gap-1">
           <View className="flex-row items-center gap-1.5 flex-wrap">
-            <Text className="text-sm font-semibold text-foreground flex-1" numberOfLines={2}>
+            <Text className="text-foreground flex-1" style={{ fontSize: 15, fontWeight: '600' }} numberOfLines={2}>
               {title}
             </Text>
             {badgeSlot}
@@ -154,7 +153,7 @@ function KaryvahiRowCard({
       </View>
 
       {footerSlot && (
-        <View className="mt-2.5 pt-2.5 border-t border-border">
+        <View className="mt-2.5 pt-2.5">
           {footerSlot}
         </View>
       )}
@@ -212,7 +211,11 @@ function StatusDropdown({
   const sem                   = getSemanticColors(colorScheme ?? 'light');
 
   const cfg = STATUS_CONFIG[current] ?? STATUS_CONFIG.PENDING;
-  const statusColor = getStatusColor(current, sem);
+  // M3 चरण 5 ख (owner, design A): tonal chip — लंबित = warning container, प्रगति में = blue tint
+  const R = isDark ? ROLES.dark : ROLES.light;
+  const chip = current === 'IN_PROGRESS'
+    ? { bg: isDark ? '#172A45' : '#DBEAFE', fg: isDark ? '#93C5FD' : '#1D4ED8' }
+    : { bg: R.warningContainer, fg: R.onWarningContainer };
 
   const openDropdown = (e: { stopPropagation: () => void }) => {
     e.stopPropagation();
@@ -231,12 +234,14 @@ function StatusDropdown({
       <Pressable
         ref={triggerRef}
         onPress={openDropdown}
-        className="flex-row items-center gap-1.5 rounded-lg px-2.5 py-1 border border-border active:opacity-70 bg-secondary"
-        hitSlop={6}
+        className="flex-row items-center gap-1 active:opacity-70"
+        style={{ borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, backgroundColor: chip.bg }}
+        hitSlop={10}
+        accessibilityRole="button"
+        accessibilityLabel={`स्थिति: ${cfg.label}`}
       >
-        {cfg.icon(statusColor.fg)}
-        <Text className="text-xs font-semibold" style={{ color: statusColor.fg }}>{cfg.label}</Text>
-        {open ? <ChevronUp size={11} color={c.mutedForeground} /> : <ChevronDown size={11} color={c.mutedForeground} />}
+        <Text style={{ fontSize: 12, fontWeight: '700', color: chip.fg }}>{cfg.label}</Text>
+        {open ? <ChevronUp size={12} color={chip.fg} /> : <ChevronDown size={12} color={chip.fg} />}
       </Pressable>
 
       <Modal
@@ -380,7 +385,8 @@ function PmSubStepsPanel({ item, def, onWrite, onChange }: {
     <View className="mb-2.5">
       <Pressable
         onPress={(e) => { e.stopPropagation(); setOpen((v) => !v); }}
-        className="flex-row items-center gap-2 rounded-lg px-2.5 py-2 bg-secondary"
+        className="flex-row items-center gap-2 bg-secondary"
+        style={{ borderRadius: 10, paddingHorizontal: 10, minHeight: 40 }}
         hitSlop={4}
         accessibilityLabel={`चेकलिस्ट ${prog.done} में से ${prog.total}`}
       >
@@ -490,6 +496,7 @@ function KaryvahiCard({
   const status: KaryvahiStatus = done ? 'COMPLETED' : ((item.status as KaryvahiStatus) ?? 'PENDING');
   const priority     = (item.priority as KaryvahiPriority) ?? 'MANDATORY';
   const queued       = (item.queued_for_diary ?? 0) === 1;
+  const R            = colorScheme === 'dark' ? ROLES.dark : ROLES.light;
 
   const defKey       = matchDefaultKaryvahi(item.name);
   const defKnowledge = defKey ? getDefaultKnowledge(defKey) : null;
@@ -523,32 +530,15 @@ function KaryvahiCard({
 
   const checklistDef = checklistOf(item); // पंचनामा व पोस्टमार्टम / घटनास्थल निरीक्षण
   const pmPending = pmPendingInfo(item); // checklist card not yet complete
-  const badge = pmPending ? (
-    <View
-      className="rounded-full items-center justify-center px-2.5 py-1"
-      style={{ backgroundColor: sem.CONDITIONAL.bg, borderWidth: 1, borderColor: sem.CONDITIONAL.border }}
-    >
-      <Text className="text-xs font-bold" numberOfLines={1} style={{ color: sem.CONDITIONAL.fg }}>
-        ⏳ लंबित · {pmPending.done}/{pmPending.total}
+  // M3 चरण 5 ख (owner, design A): checklist card still open → warning chip "⏳ n/6" at the top right
+  // (the old "Done ×n" pill is gone — "✓ पूर्ण" + the "n× किया" line say the same).
+  const pendingChip = pmPending ? (
+    <View style={{ borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, backgroundColor: R.warningContainer }}>
+      <Text numberOfLines={1} style={{ fontSize: 12, fontWeight: '700', color: R.onWarningContainer }}>
+        ⏳ {pmPending.done}/{pmPending.total}
       </Text>
     </View>
-  ) : count > 0 && done ? (
-    <View
-      className="rounded-full items-center justify-center px-2.5 py-1"
-      style={{
-        backgroundColor: multipleExec ? sem.CONDITIONAL.bg : sem.COMPLETED_STATUS.bg,
-        borderWidth: 1,
-        borderColor: multipleExec ? sem.CONDITIONAL.border : sem.COMPLETED_STATUS.border,
-      }}
-    >
-      <Text textBreakStrategy="simple"
-        className="text-xs font-bold"
-        style={{ color: multipleExec ? sem.CONDITIONAL.fg : sem.COMPLETED_STATUS.fg }}
-      >
-        Done ×{count}
-      </Text>
-    </View>
-  ) : undefined;
+  ) : null;
 
   const subtitleContent = (
     <View className="gap-0.5">
@@ -584,82 +574,57 @@ function KaryvahiCard({
 
   const statusControl = done ? (
     <View
-      className="flex-row items-center gap-1 rounded-lg px-2.5 py-1 border"
-      style={{
-        backgroundColor: sem.COMPLETED_STATUS.bg,
-        borderColor: sem.COMPLETED_STATUS.border,
-      }}
+      className="flex-row items-center gap-1"
+      style={{ borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, backgroundColor: R.primaryContainer }}
     >
-      <CheckCircle2 size={13} color={sem.COMPLETED_STATUS.fg} />
-      <Text className="text-xs font-semibold" style={{ color: sem.COMPLETED_STATUS.fg }}>
-        Completed
-      </Text>
+      <Text style={{ fontSize: 12, fontWeight: '700', color: R.onPrimaryContainer }}>✓ {t('fir.karyvahi.filterCompleted')}</Text>
     </View>
-  ) : (
+  ) : pendingChip ?? (
     <StatusDropdown
       current={status}
       onSelect={(s) => onStatusChange(item, s)}
     />
   );
 
+  // M3 चरण 5 ख (owner, design A): 40 dp action row under a thin divider — जानकारी · डायरी में जोड़ें (tonal green
+  // "डायरी में ✓" while queued) · 🗑 at the right.
   const actionsRow = (
-    <View className="flex-row items-center justify-between">
-      <View className="flex-row items-center gap-2">
-        {/* Info button */}
-        <Pressable
-          onPress={(e) => { e.stopPropagation(); onCircleInfo(item); }}
-          className="flex-row items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-secondary active:opacity-70"
-          hitSlop={6}
-        >
-          <Info size={13} color={c.mutedForeground} />
-          <Text className="text-xs font-medium text-muted-foreground">
-            {t('fir.karyvahi.actionInfo')}
-          </Text>
-        </Pressable>
+    <View className="flex-row items-center gap-1.5" style={{ borderTopWidth: 1, borderTopColor: R.outlineVariant, paddingTop: 4 }}>
+      <Pressable
+        onPress={(e) => { e.stopPropagation(); onCircleInfo(item); }}
+        className="flex-row items-center gap-1.5 active:opacity-70"
+        style={{ height: 40, paddingHorizontal: 10, borderRadius: 10 }}
+        accessibilityRole="button"
+        accessibilityLabel={t('fir.karyvahi.actionInfo')}
+      >
+        <Info size={15} color={c.mutedForeground} />
+        <Text style={{ fontSize: 13, fontWeight: '600', color: c.mutedForeground }}>
+          {t('fir.karyvahi.actionInfo')}
+        </Text>
+      </Pressable>
 
-        {/* Diary button */}
-        <Pressable
-          onPress={(e) => { e.stopPropagation(); onQueueToggle(item); }}
-          className="flex-row items-center gap-1.5 px-2.5 py-1.5 rounded-lg active:opacity-70"
-          style={{
-            backgroundColor: queued ? `${c.primary}18` : c.secondary,
-            borderWidth: queued ? 1 : 0,
-            borderColor: queued ? `${c.primary}40` : 'transparent',
-          }}
-          hitSlop={6}
-        >
-          <View className="relative">
-            <BookOpen size={13} color={queued ? c.primary : c.mutedForeground} />
-            {queued && (
-              <View
-                style={{
-                  position: 'absolute',
-                  top: -2,
-                  right: -2,
-                  width: 5,
-                  height: 5,
-                  borderRadius: 2.5,
-                  backgroundColor: c.primary,
-                }}
-              />
-            )}
-          </View>
-          <Text
-            className="text-xs font-medium"
-            style={{ color: queued ? c.primary : c.mutedForeground }}
-          >
-            {t('fir.karyvahi.actionDiary')}
-          </Text>
-        </Pressable>
-      </View>
+      <Pressable
+        onPress={(e) => { e.stopPropagation(); onQueueToggle(item); }}
+        className="flex-row items-center gap-1.5 active:opacity-70"
+        style={{ height: 40, paddingHorizontal: 10, borderRadius: 10, backgroundColor: queued ? R.primaryContainer : 'transparent' }}
+        accessibilityRole="button"
+        accessibilityState={{ selected: queued }}
+        accessibilityLabel={queued ? t('fir.karyvahi.actionDiaryQueued') : t('fir.karyvahi.actionDiaryAdd')}
+      >
+        <BookOpen size={15} color={queued ? R.onPrimaryContainer : c.mutedForeground} />
+        <Text style={{ fontSize: 13, fontWeight: '600', color: queued ? R.onPrimaryContainer : c.mutedForeground }}>
+          {queued ? t('fir.karyvahi.actionDiaryQueued') : t('fir.karyvahi.actionDiaryAdd')}
+        </Text>
+      </Pressable>
 
-      {/* Delete button (right end, min 24px spacing, low emphasis) */}
       <Pressable
         onPress={(e) => { e.stopPropagation(); onDelete(item.id); }}
-        className="p-1.5 rounded-lg active:opacity-70 ml-auto"
-        hitSlop={8}
+        className="items-center justify-center active:opacity-70 ml-auto"
+        style={{ width: 40, height: 40, borderRadius: 10 }}
+        accessibilityRole="button"
+        accessibilityLabel={t('fir.karyvahi.delete')}
       >
-        <Trash2 size={15} color={c.destructive} style={{ opacity: 0.6 }} />
+        <Trash2 size={16} color={c.destructive} style={{ opacity: 0.75 }} />
       </Pressable>
     </View>
   );
@@ -670,7 +635,6 @@ function KaryvahiCard({
       title={item.name}
       subtitle={subtitleContent}
       statusSlot={statusControl}
-      badgeSlot={badge}
       footerSlot={checklistDef
         ? <><PmSubStepsPanel item={item} def={checklistDef} onWrite={onWriteDiary} onChange={onSubStepsChange} />{actionsRow}</>
         : actionsRow}
@@ -749,19 +713,25 @@ function PrioritySection({
     <View className="mb-2">
       <Pressable
         onPress={() => setExpanded((v) => !v)}
-        className="flex-row items-center justify-between py-2 px-3 rounded-xl bg-secondary/60 mb-2 active:opacity-70"
+        className="flex-row items-center justify-between mb-2 active:opacity-70"
+        style={{ minHeight: 44 }}
+        accessibilityRole="button"
+        accessibilityState={{ expanded }}
+        accessibilityLabel={`${cfg.label} ${completedCount}/${items.length}`}
       >
+        {/* M3 चरण 5 ख (owner, design A): plain heading 16 / 600 with the ring — no grey strip */}
         <View className="flex-row items-center gap-2.5">
           <RadialRing
             completed={completedCount}
             total={items.length}
             color={sem[priority].fg}
             trackColor={sem[priority].bg}
+            size={30}
           />
-          <Text className="text-sm font-bold" style={{ color: sem[priority].fg }}>
+          <Text style={{ fontSize: 16, fontWeight: '600', color: sem[priority].fg }}>
             {cfg.label}
           </Text>
-          <Text className="text-xs text-muted-foreground font-medium">
+          <Text style={{ fontSize: 13, color: c.mutedForeground }}>
             {completedCount}/{items.length}
           </Text>
         </View>
@@ -1139,6 +1109,7 @@ function KaryvahiTab() {
   const { colorScheme } = useColorScheme();
   const c = THEME[colorScheme ?? 'light'];
   const sem = getSemanticColors(colorScheme ?? 'light');
+  const R = colorScheme === 'dark' ? ROLES.dark : ROLES.light;
 
   const stableFirId = useMemo((): string | undefined => {
     const fromParams  = params.firId?.trim();
@@ -1352,7 +1323,7 @@ function KaryvahiTab() {
       {/* ── सामान्य / केस डायरी की कार्यवाही (owner): moved out of the header onto the screen — full width, bigger, stays
           under the header while the list scrolls (it sits outside the list). ── */}
       <View className="px-4 pt-3 pb-1 bg-background">
-        <View className="flex-row rounded-xl bg-secondary p-1 gap-1">
+        <View className="flex-row rounded-xl bg-secondary p-1 gap-1" style={{ borderWidth: 1, borderColor: R.outlineVariant }}>
           {VIEWS.map((v) => {
             const isActive = activeView === v.value;
             return (
@@ -1397,13 +1368,13 @@ function KaryvahiTab() {
         /* ── General view ──────────────────────────────────────────────────── */
         <>
           {/* ── Compact toolbar: [progress · bar · 🔍] + [filter chips] ──── */}
-          <View className="px-4 pt-2.5 pb-2 border-b border-border bg-background gap-2">
+          <View className="px-4 pt-2.5 pb-2.5 bg-background gap-2.5" style={{ borderBottomWidth: 1, borderBottomColor: R.outlineVariant }}>
 
             {/* Row 1: progress + search icon / expanded search input */}
             {searchExpanded ? (
               /* Expanded: full-width search input */
               <View className="flex-row items-center gap-2">
-                <View className="flex-1 flex-row items-center bg-secondary rounded-lg px-3 h-8 gap-2 border border-border">
+                <View className="flex-1 flex-row items-center bg-card px-3 gap-2" style={{ height: 44, borderRadius: 12, borderWidth: 1, borderColor: R.outlineVariant }}>
                   <Search size={14} color={c.mutedForeground} />
                   <TextInput
                     value={query}
@@ -1411,16 +1382,18 @@ function KaryvahiTab() {
                     placeholder={t('fir.karyvahi.searchPlaceholder')}
                     placeholderTextColor={c.mutedForeground}
                     autoFocus
-                    className="flex-1 text-xs text-foreground"
-                    style={{ height: 32 }}
+                    className="flex-1 text-foreground"
+                    style={{ height: 44, fontSize: 14 }}
                   />
                 </View>
                 <Pressable
                   onPress={() => { setSearchExpanded(false); setQuery(''); }}
-                  hitSlop={8}
-                  className="active:opacity-60"
+                  className="items-center justify-center active:opacity-60"
+                  style={{ width: 44, height: 44 }}
+                  accessibilityRole="button"
+                  accessibilityLabel="✕"
                 >
-                  <X size={16} color={c.mutedForeground} />
+                  <X size={18} color={c.mutedForeground} />
                 </Pressable>
               </View>
             ) : (
@@ -1428,13 +1401,7 @@ function KaryvahiTab() {
               <View className="flex-row items-center gap-3">
                 {total > 0 && (
                   <View className="flex-1 gap-1">
-                    <Text
-                      style={{
-                        fontSize: 11,
-                        fontWeight: '700',
-                        color: progress === 1 ? sem.COMPLETED_STATUS.fg : c.primary,
-                      }}
-                    >
+                    <Text style={{ fontSize: 13, fontWeight: '600', color: c.foreground }}>
                       {total} में से {completed} पूर्ण · {Math.round(progress * 100)}%
                     </Text>
                     <View className="h-1.5 bg-secondary rounded-full overflow-hidden">
@@ -1450,33 +1417,43 @@ function KaryvahiTab() {
                 )}
                 <Pressable
                   onPress={() => setSearchExpanded(true)}
-                  hitSlop={8}
-                  className="p-1.5 rounded-lg bg-secondary active:opacity-60"
+                  className="items-center justify-center bg-card active:opacity-60 ml-auto"
+                  style={{ width: 44, height: 44, borderRadius: 12, borderWidth: 1, borderColor: R.outlineVariant }}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('fir.karyvahi.searchAccessibility')}
                 >
-                  <Search size={16} color={c.mutedForeground} />
+                  <Search size={18} color={c.mutedForeground} />
                 </Pressable>
               </View>
             )}
 
             {/* Row 2: compact filter chips */}
-            <View className="flex-row gap-1.5">
+            {/* M3 चरण 5 ख (owner, design A): filter chips 36 dp, radius 8; chosen = primaryContainer + "✓ " */}
+            <View className="flex-row gap-2">
               {FILTERS.map((f) => {
                 const isSelected = filterMode === f.value;
                 return (
                   <Pressable
                     key={f.value}
                     onPress={() => setFilterMode(f.value)}
-                    className="rounded-full min-h-[32px] items-center justify-center active:opacity-70 px-3 py-1.5"
-                    style={{ backgroundColor: isSelected ? c.primary : c.secondary }}
+                    className="items-center justify-center active:opacity-70"
+                    style={{
+                      height: 36, paddingHorizontal: 14, borderRadius: 8, borderWidth: 1,
+                      borderColor: isSelected ? R.primaryContainer : R.outlineVariant,
+                      backgroundColor: isSelected ? R.primaryContainer : c.card,
+                    }}
+                    hitSlop={6}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: isSelected }}
                   >
-                    <Text textBreakStrategy="simple"
+                    <Text textBreakStrategy="simple" numberOfLines={1}
                       style={{
-                        fontSize: 11,
+                        fontSize: 13,
                         fontWeight: '600',
-                        color: isSelected ? c.primaryForeground : c.mutedForeground,
+                        color: isSelected ? R.onPrimaryContainer : c.mutedForeground,
                       }}
                     >
-                      {f.label}
+                      {isSelected ? '✓ ' : ''}{f.label}
                       {f.value === 'pending'   && !loading ? ` (${items.filter(i => effectiveStatus(i) !== 'COMPLETED').length})` : ''}
                       {f.value === 'completed' && !loading ? ` (${completed})` : ''}
                     </Text>

@@ -213,6 +213,13 @@ detailed working log. Keep the guide up to date when the architecture changes.
   open entry: number circle + "प्रविष्टि n" 16 / 700 + ✕ 40 dp, कार्यवाही / नैरेटिव = segment bar (raised card segment, fir text), FormLabel labels,
   कार्यवाही box 48 dp, part chips fir tint, dashed fir "प्रारूप से भरें" (useFormat), "▴ छोटा करें" (was "सहेजें / छोटा करें"). `useEntryColors()` =
   THEME / ROLES / fir light + dark; INDIGO now = MODULE_COLORS.fir.light. Logic, save, checks unchanged.
+- M3 चरण 5 ख — कार्यवाही tab (owner, design A of 2 samples; `(tabs)/karyvahi.tsx`): KaryvahiRowCard = flat card (outlineVariant border, radius 16, no
+  shadow, 4 dp priority edge — THEME-green when done), title 15 / 600; status = tonal chip (radius 8): StatusDropdown trigger warningContainer "लंबित ▾" /
+  blue "प्रगति में ▾", done = primaryContainer "✓ पूर्ण", open checklist card = warning "⏳ n/6" (the "Done ×n" / "Completed" pills are gone); action
+  row 40 dp under a divider: ⓘ जानकारी · 📖 "डायरी में जोड़ें" / tonal "डायरी में ✓" (fir.karyvahi.actionDiaryAdd / actionDiaryQueued) · 🗑 right;
+  checklist strip 40 dp radius 10. PrioritySection head = plain ring 30 + label 16 / 600 + n/m (no grey strip, 44 dp). Toolbar: progress 13 / 600,
+  🔍 44 dp box (open search box 44 dp), filter chips 36 dp radius 8 (chosen primaryContainer + "✓ "). Segment switch got an outlineVariant border.
+  Logic / status rules / filters unchanged.
 - Home bell → `(app)/notifications.tsx` (सूचनाएँ): cards `components/notifications/NoticeItem.tsx` (icon tile, title + time, body, extras: progress / meta / action from the card) built live from `src/lib/noticeCards.ts` (pure; केस डायरी लंबित,
   न्यायालय/प्रार्थना पत्र overdue or due in 3 days, reminders due today/missed; tests `scripts/test_notice_cards.ts`),
   data via `src/lib/db/noticeRepo.ts`; bell badge = `noticeBadgeCount`.
