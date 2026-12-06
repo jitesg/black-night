@@ -487,6 +487,8 @@
       "highlightDesc": "Bold matching text in search results",
       "instant": "Instant Search",
       "instantDesc": "Search results update as you type each character",
+      "groupWhile": "While searching",
+      "groupSuggest": "Suggestions & history",
       "disclaimer": "Search preferences apply to Universal Search used across all modules — FIR, GD, Nyayalay, Prarthna Patra, Knowledge Base, and more."
     },
     "importExport": {
@@ -559,6 +561,9 @@
       "infoCardTitle": "Backup Information",
       "lastBackup": "Last Backup: {{date}}",
       "never": "Never",
+      "lastBackupTitle": "Last backup",
+      "btnCreate": "Create",
+      "btnPick": "Choose",
       "actions": "Backup Actions",
       "manualBackup": "Manual Backup",
       "manualBackupDesc": "All data and attached photos / PDFs in one file",
@@ -617,6 +622,16 @@
       "timeout15Min": "15 minutes",
       "timeout30Min": "30 minutes",
       "minutes5": "5 Minutes",
+      "statusOn": "App lock is on",
+      "statusOff": "App lock is off",
+      "pinShort": "PIN",
+      "bioShort": "Fingerprint",
+      "lockAfter": "locks after {{time}}",
+      "lockNow": "locks as soon as you leave",
+      "immediately": "Immediately",
+      "minutes1": "1 minute",
+      "minutes15": "15 minutes",
+      "minutes30": "30 minutes",
       "privacy": "Privacy"
     },
     "reminders": {

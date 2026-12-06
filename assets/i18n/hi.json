@@ -487,6 +487,8 @@
       "highlightDesc": "खोज परिणामों में मिलते-जुलते शब्दों को बोल्ड करें",
       "instant": "त्वरित खोज",
       "instantDesc": "प्रत्येक अक्षर टाइप करते ही परिणाम अपडेट हों",
+      "groupWhile": "खोजते समय",
+      "groupSuggest": "सुझाव और इतिहास",
       "disclaimer": "खोज प्राथमिकताएं सभी मॉड्यूल में उपयोग की जाने वाली यूनिवर्सल खोज पर लागू होती हैं — FIR, GD, न्यायालय, प्रार्थना पत्र, नॉलेज बेस आदि।"
     },
     "importExport": {
@@ -559,6 +561,9 @@
       "infoCardTitle": "बैकअप जानकारी",
       "lastBackup": "अंतिम बैकअप: {{date}}",
       "never": "कभी नहीं",
+      "lastBackupTitle": "अंतिम बैकअप",
+      "btnCreate": "बनाएँ",
+      "btnPick": "चुनें",
       "actions": "बैकअप क्रियाएं",
       "manualBackup": "मैनुअल बैकअप",
       "manualBackupDesc": "सारा डेटा और संलग्न फ़ोटो / PDF एक फ़ाइल में",
@@ -617,6 +622,16 @@
       "timeout15Min": "15 मिनट",
       "timeout30Min": "30 मिनट",
       "minutes5": "5 मिनट",
+      "statusOn": "ऐप लॉक चालू",
+      "statusOff": "ऐप लॉक बंद है",
+      "pinShort": "पिन",
+      "bioShort": "फिंगरप्रिंट",
+      "lockAfter": "{{time}} बाद लॉक",
+      "lockNow": "बंद करते ही लॉक",
+      "immediately": "तुरंत",
+      "minutes1": "1 मिनट",
+      "minutes15": "15 मिनट",
+      "minutes30": "30 मिनट",
       "privacy": "गोपनीयता"
     },
     "reminders": {

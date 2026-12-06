@@ -2,8 +2,8 @@
  * Security & Privacy Screen
  */
 import { useState } from 'react';
-import { View, Text, Pressable, ScrollView, Switch } from 'react-native';
-import { Lock, KeyRound, Fingerprint, Timer, EyeOff, ChevronDown, Check } from 'lucide-react-native';
+import { View, Text, Pressable, ScrollView } from 'react-native';
+import { Lock, LockOpen, KeyRound, Fingerprint, Timer, EyeOff, Check } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useSettingsStore, type SettingsState } from '@/hooks/useSettingsStore';
 import { AppHeader } from '@/components/ui/ds/AppHeader';
@@ -11,6 +11,7 @@ import { hasAppLockPinSet, touchAppLockSession } from '@/lib/appLockAuth';
 import { router } from 'expo-router';
 import { AppSheet } from '@/components/common/AppSheet';
 import { SecurityCheckCard } from '@/components/settings/SecurityCheckCard';
+import { GroupHead, ListSurface, NoteBox, ToggleRow, ValueRow, useSettingColors } from '@/components/settings/SettingParts';
 
 export type TimeoutVal = SettingsState['autoLockTimeout'];
 export const TIMEOUT_OPTIONS: { value: TimeoutVal; labelKey: string }[] = [
@@ -27,6 +28,11 @@ export default function SecurityScreen() {
   const { t } = useTranslation();
   const activeOpt = TIMEOUT_OPTIONS.find((o) => o.value === settings.autoLockTimeout);
   const timeoutLabel = activeOpt ? t(activeOpt.labelKey) : t('settings.security.minutes5');
+  const { c, r } = useSettingColors();
+  // 1A status line: "पिन + फिंगरप्रिंट · 5 मिनट बाद लॉक"
+  const lockWays = [settings.pinLock ? t('settings.security.pinShort') : '', settings.biometric ? t('settings.security.bioShort') : '']
+    .filter(Boolean).join(' + ');
+  const lockWhen = settings.autoLockTimeout === 0 ? t('settings.security.lockNow') : t('settings.security.lockAfter', { time: timeoutLabel });
 
   // Turning a lock on must not lock the officer out of the screen they are
   // on, so start an unlocked session first. With no PIN yet, go to the
@@ -70,111 +76,49 @@ export default function SecurityScreen() {
     <View className="flex-1 bg-background">
       <AppHeader title={t('settings.security.title')} subtitle={t('settings.security.subtitle')} showBack />
 
-      <ScrollView contentContainerStyle={{ padding: 18 }} showsVerticalScrollIndicator={false}>
-
-        {/* App Lock section */}
-        <Text className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-3">{t('settings.security.appLock')}</Text>
-        <View className="bg-card border border-border rounded-2xl overflow-hidden mb-5" style={{ borderCurve: 'continuous' }}>
-          {/* App Lock master */}
-          <View className="flex-row items-center gap-3 px-4 py-4 border-b border-border">
-            <View className="w-9 h-9 rounded-xl items-center justify-center" style={{ backgroundColor: `${'#1E3A5F'}15` }}>
-              <Lock size={16} color='#1E3A5F' />
-            </View>
-            <View className="flex-1">
-              <Text className="text-sm font-semibold text-foreground">{t('settings.security.appLock')}</Text>
-              <Text className="text-xs text-muted-foreground mt-0.5">{t('settings.security.appLockDesc')}</Text>
-            </View>
-            <Switch
-              value={settings.appLock}
-              onValueChange={handleAppLockToggle}
-              trackColor={{ false: '#E5E7EB', true: `${'#F59E0B'}60` }}
-              thumbColor={settings.appLock ? '#F59E0B' : '#9CA3AF'}
-            />
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
+        {/* M3 बैच 3 (owner, 1A): status box on top — primaryContainer when ऐप लॉक is on, else secondary */}
+        <View
+          style={{
+            flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 16,
+            backgroundColor: settings.appLock ? r.primaryContainer : c.secondary,
+          }}
+        >
+          <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: c.card }}>
+            {settings.appLock ? <Lock size={18} color={c.primary} /> : <LockOpen size={18} color={c.mutedForeground} />}
           </View>
-
-          {/* PIN Lock */}
-          <View className={`flex-row items-center gap-3 px-4 py-4 border-b border-border ${!settings.appLock ? 'opacity-40' : ''}`}>
-            <View className="w-9 h-9 rounded-xl items-center justify-center" style={{ backgroundColor: '#1D4ED815' }}>
-              <KeyRound size={16} color="#1D4ED8" />
-            </View>
-            <View className="flex-1">
-              <Text className="text-sm font-semibold text-foreground">{t('settings.security.pinLock')}</Text>
-              <Text className="text-xs text-muted-foreground mt-0.5">{t('settings.security.pinLockDesc')}</Text>
-            </View>
-            <Switch
-              value={settings.pinLock}
-              disabled={!settings.appLock}
-              onValueChange={handlePinLockToggle}
-              trackColor={{ false: '#E5E7EB', true: `${'#F59E0B'}60` }}
-              thumbColor={settings.pinLock ? '#F59E0B' : '#9CA3AF'}
-            />
-          </View>
-
-          {/* Biometric */}
-          <View className={`flex-row items-center gap-3 px-4 py-4 border-b border-border ${!settings.appLock ? 'opacity-40' : ''}`}>
-            <View className="w-9 h-9 rounded-xl items-center justify-center" style={{ backgroundColor: '#10B98115' }}>
-              <Fingerprint size={16} color="#10B981" />
-            </View>
-            <View className="flex-1">
-              <Text className="text-sm font-semibold text-foreground">{t('settings.security.biometric')}</Text>
-              <Text className="text-xs text-muted-foreground mt-0.5">{t('settings.security.biometricDesc')}</Text>
-            </View>
-            <Switch
-              value={settings.biometric}
-              disabled={!settings.appLock}
-              onValueChange={handleBiometricToggle}
-              trackColor={{ false: '#E5E7EB', true: `${'#F59E0B'}60` }}
-              thumbColor={settings.biometric ? '#F59E0B' : '#9CA3AF'}
-            />
-          </View>
-
-          {/* Auto Lock Timeout */}
-          <Pressable
-            onPress={() => settings.appLock && setTimeoutOpen(true)}
-            className={`flex-row items-center gap-3 px-4 py-4 active:opacity-70 ${!settings.appLock ? 'opacity-40' : ''}`}
-          >
-            <View className="w-9 h-9 rounded-xl items-center justify-center" style={{ backgroundColor: '#F59E0B15' }}>
-              <Timer size={16} color="#F59E0B" />
-            </View>
-            <View className="flex-1">
-              <Text className="text-sm font-semibold text-foreground">{t('settings.security.timeout')}</Text>
-              <Text className="text-xs text-muted-foreground mt-0.5">{t('settings.security.timeoutDesc')}</Text>
-            </View>
-            <View className="flex-row items-center gap-1">
-              <Text className="text-sm font-semibold" style={{ color: '#2563EB' }}>{timeoutLabel}</Text>
-              <ChevronDown size={14} color='#2563EB' />
-            </View>
-          </Pressable>
-        </View>
-
-        {/* Privacy section */}
-        <Text className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-3">{t('settings.security.privacy')}</Text>
-        <View className="bg-card border border-border rounded-2xl overflow-hidden mb-5" style={{ borderCurve: 'continuous' }}>
-          <View className="flex-row items-center gap-3 px-4 py-4">
-            <View className="w-9 h-9 rounded-xl items-center justify-center" style={{ backgroundColor: '#DC262615' }}>
-              <EyeOff size={16} color="#DC2626" />
-            </View>
-            <View className="flex-1">
-              <Text className="text-sm font-semibold text-foreground">{t('settings.security.hideSensitive')}</Text>
-              <Text className="text-xs text-muted-foreground mt-0.5 leading-4">{t('settings.security.hideSensitiveDesc')}</Text>
-            </View>
-            <Switch
-              value={settings.hideSensitive}
-              onValueChange={(v) => update('hideSensitive', v)}
-              trackColor={{ false: '#E5E7EB', true: `${'#F59E0B'}60` }}
-              thumbColor={settings.hideSensitive ? '#F59E0B' : '#9CA3AF'}
-            />
+          <View className="flex-1">
+            <Text style={{ fontSize: 15, fontWeight: '600', color: settings.appLock ? r.onPrimaryContainer : c.foreground }}>
+              {settings.appLock ? t('settings.security.statusOn') : t('settings.security.statusOff')}
+            </Text>
+            <Text style={{ fontSize: 13, marginTop: 2, color: settings.appLock ? r.onPrimaryContainer : c.mutedForeground }}>
+              {settings.appLock ? [lockWays, lockWhen].filter(Boolean).join(' · ') : t('settings.security.appLockDesc')}
+            </Text>
           </View>
         </View>
 
-        <Text className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-3">सुरक्षा जाँच</Text>
+        <GroupHead>{t('settings.security.appLock')}</GroupHead>
+        <ListSurface>
+          <ToggleRow icon={Lock} color="#1E3A5F" title={t('settings.security.appLock')} desc={t('settings.security.appLockDesc')}
+            value={settings.appLock} onChange={handleAppLockToggle} />
+          <ToggleRow icon={KeyRound} color="#1D4ED8" title={t('settings.security.pinLock')} desc={t('settings.security.pinLockDesc')}
+            value={settings.pinLock} onChange={handlePinLockToggle} dim={!settings.appLock} />
+          <ToggleRow icon={Fingerprint} color="#7C3AED" title={t('settings.security.biometric')} desc={t('settings.security.biometricDesc')}
+            value={settings.biometric} onChange={handleBiometricToggle} dim={!settings.appLock} />
+          <ValueRow icon={Timer} color="#D97706" title={t('settings.security.timeout')} value={timeoutLabel}
+            onPress={() => setTimeoutOpen(true)} dim={!settings.appLock} last />
+        </ListSurface>
+
+        <GroupHead>{t('settings.security.privacy')}</GroupHead>
+        <ListSurface>
+          <ToggleRow icon={EyeOff} color="#0F766E" title={t('settings.security.hideSensitive')} desc={t('settings.security.hideSensitiveDesc')}
+            value={settings.hideSensitive} onChange={(v) => update('hideSensitive', v)} last />
+        </ListSurface>
+
+        <GroupHead>सुरक्षा जाँच</GroupHead>
         <SecurityCheckCard />
 
-        <View className="bg-muted/50 rounded-2xl p-4" style={{ borderCurve: 'continuous' }}>
-          <Text className="text-xs text-muted-foreground leading-5">
-            {t('settings.security.disclaimer')}
-          </Text>
-        </View>
+        <NoteBox style={{ marginTop: 0 }}>{`ℹ ${t('settings.security.disclaimer')}`}</NoteBox>
       </ScrollView>
 
       {/* Timeout picker modal */}
@@ -183,10 +127,11 @@ export default function SecurityScreen() {
               <Pressable
                 key={opt.value}
                 onPress={() => { update('autoLockTimeout', opt.value as TimeoutVal); setTimeoutOpen(false); }}
-                className="flex-row items-center py-3.5 border-b border-border active:opacity-70"
+                className="flex-row items-center border-b border-border"
+                style={{ minHeight: 48 }}
               >
-                <Text className="flex-1 text-sm text-foreground">{t(opt.labelKey)}</Text>
-                {opt.value === settings.autoLockTimeout && <Check size={16} color='#2563EB' />}
+                <Text className="flex-1 text-foreground" style={{ fontSize: 15 }}>{t(opt.labelKey)}</Text>
+                {opt.value === settings.autoLockTimeout && <Check size={18} color={c.primary} />}
               </Pressable>
             ))}
       </AppSheet>

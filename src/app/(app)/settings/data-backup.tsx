@@ -3,12 +3,13 @@
  */
 import { useEffect, useState } from 'react';
 import { View, Text, Pressable, ScrollView, ActivityIndicator } from 'react-native';
-import { Database, RotateCcw, Info } from 'lucide-react-native';
+import { Database, RotateCcw } from 'lucide-react-native';
 import * as Sharing from 'expo-sharing';
 import * as DocumentPicker from 'expo-document-picker';
 import { useTranslation } from 'react-i18next';
 import { useSettingsStore } from '@/hooks/useSettingsStore';
 import { AppHeader } from '@/components/ui/ds/AppHeader';
+import { GroupHead, IconTile, ListSurface, useSettingColors } from '@/components/settings/SettingParts';
 import { clearStubCache } from '@/lib/db/database';
 import { BackupError, attachmentStats, createBackupZip, restoreBackup } from '@/lib/backupZip';
 import { sizeText } from '@/lib/backupZipCore';
@@ -35,6 +36,7 @@ export default function DataBackupScreen() {
   const [stats, setStats] = useState<{ files: number; bytes: number } | null>(null);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const { t } = useTranslation();
+  const { c, r } = useSettingColors();
 
   useEffect(() => {
     if (process.env.EXPO_OS !== 'web') setStats(attachmentStats());
@@ -122,60 +124,72 @@ export default function DataBackupScreen() {
     <View className="flex-1 bg-background">
       <AppHeader title={t('settings.backup.title')} subtitle={t('settings.backup.subtitle')} showBack />
 
-      <ScrollView contentContainerStyle={{ padding: 18 }} showsVerticalScrollIndicator={false}>
-        {/* Backup info card */}
-        <View className="bg-card border border-border rounded-2xl p-4 mb-5 flex-row items-start gap-3" style={{ borderCurve: 'continuous' }}>
-          <Info size={16} color="#6B7280" />
-          <View className="flex-1">
-            <Text className="text-sm font-semibold text-foreground">{t('settings.backup.infoCardTitle')}</Text>
-            <Text className="text-xs text-muted-foreground mt-1">
-              {t('settings.backup.lastBackup', { date: settings.lastBackupDate ?? t('settings.backup.never') })}
-            </Text>
-            {stats ? (
-              <Text className="text-xs text-muted-foreground mt-0.5">
-                {t('settings.backup.attachInfo', { n: stats.files, size: sizeText(stats.bytes) })}
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
+        {/* M3 बैच 3 (owner, 2B): info box — अंतिम बैकअप (green) + photos / PDF line + last message */}
+        <View style={{ padding: 14, borderRadius: 16, borderWidth: 1, borderColor: r.outlineVariant, backgroundColor: c.card }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <IconTile icon={Database} color="#10B981" />
+            <View className="flex-1">
+              <Text className="text-foreground" style={{ fontSize: 15, fontWeight: '600' }}>{t('settings.backup.lastBackupTitle')}</Text>
+              <Text style={{ fontSize: 13, fontWeight: '600', marginTop: 2, color: settings.lastBackupDate ? r.successText : r.warningText }}>
+                {settings.lastBackupDate ?? t('settings.backup.never')}
               </Text>
-            ) : null}
-            {backupMsg ? (
-              <Text className="text-xs mt-1.5 font-medium" style={{ color: '#10B981' }}>{backupMsg}</Text>
-            ) : null}
+            </View>
           </View>
+          {stats ? (
+            <Text className="text-muted-foreground" style={{ fontSize: 13, marginTop: 8 }}>
+              {t('settings.backup.attachInfo', { n: stats.files, size: sizeText(stats.bytes) })}
+            </Text>
+          ) : null}
+          {backupMsg ? (
+            <Text style={{ fontSize: 13, fontWeight: '600', marginTop: 8, color: r.successText }}>{backupMsg}</Text>
+          ) : null}
         </View>
 
-        <Text className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-3">{t('settings.backup.actions')}</Text>
-        <View className="bg-card border border-border rounded-2xl overflow-hidden mb-5" style={{ borderCurve: 'continuous' }}>
-          {/* Manual Backup */}
+        <GroupHead>{t('settings.backup.actions')}</GroupHead>
+        <ListSurface>
+          {/* Manual Backup — small filled "बनाएँ" on the right */}
           <Pressable
             onPress={handleBackup}
-            disabled={backing}
-            className="flex-row items-center gap-3 px-4 py-4 border-b border-border active:opacity-70"
+            disabled={backing || restoring}
+            accessibilityRole="button"
+            accessibilityLabel={t('settings.backup.manualBackup')}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 72, paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: r.outlineVariant }}
           >
-            <View className="w-9 h-9 rounded-xl items-center justify-center" style={{ backgroundColor: `${'#F59E0B'}15` }}>
-              {backing ? <ActivityIndicator size="small" color='#2563EB' /> : <Database size={16} color='#2563EB' />}
-            </View>
+            <IconTile icon={Database} color="#10B981" />
             <View className="flex-1">
-              <Text className="text-sm font-semibold text-foreground">{t('settings.backup.manualBackup')}</Text>
-              <Text className="text-xs text-muted-foreground mt-0.5">{t('settings.backup.manualBackupDesc')}</Text>
+              <Text className="text-foreground" style={{ fontSize: 15, fontWeight: '600' }}>{t('settings.backup.manualBackup')}</Text>
+              <Text className="text-muted-foreground" style={{ fontSize: 13, marginTop: 2 }}>{t('settings.backup.manualBackupDesc')}</Text>
               {backing && progress ? <BackupProgress label={t('settings.backup.progress', progress)} note={t('settings.backup.keepOpen')} {...progress} /> : null}
+            </View>
+            <View style={{ minWidth: 72, height: 36, paddingHorizontal: 12, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: c.primary, opacity: restoring ? 0.5 : 1 }}>
+              {backing ? <ActivityIndicator size="small" color="#FFFFFF" /> : (
+                <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '600' }}>{t('settings.backup.btnCreate')}</Text>
+              )}
             </View>
           </Pressable>
 
-          {/* Restore Backup */}
+          {/* Restore Backup — small outlined "चुनें" */}
           <Pressable
             onPress={() => setShowRestoreConfirm(true)}
-            disabled={restoring}
-            className="flex-row items-center gap-3 px-4 py-4 active:opacity-70"
+            disabled={restoring || backing}
+            accessibilityRole="button"
+            accessibilityLabel={t('settings.backup.restoreBackup')}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 72, paddingHorizontal: 14, paddingVertical: 12 }}
           >
-            <View className="w-9 h-9 rounded-xl items-center justify-center" style={{ backgroundColor: '#1D4ED815' }}>
-              {restoring ? <ActivityIndicator size="small" color="#1D4ED8" /> : <RotateCcw size={16} color="#1D4ED8" />}
-            </View>
+            <IconTile icon={RotateCcw} color="#D97706" />
             <View className="flex-1">
-              <Text className="text-sm font-semibold text-foreground">{t('settings.backup.restoreBackup')}</Text>
-              <Text className="text-xs text-muted-foreground mt-0.5">{t('settings.backup.restoreBackupDesc')}</Text>
+              <Text className="text-foreground" style={{ fontSize: 15, fontWeight: '600' }}>{t('settings.backup.restoreBackup')}</Text>
+              <Text className="text-muted-foreground" style={{ fontSize: 13, marginTop: 2 }}>{t('settings.backup.restoreBackupDesc')}</Text>
               {restoring && progress ? <BackupProgress label={t('settings.backup.restoreProgress', progress)} {...progress} /> : null}
             </View>
+            <View style={{ minWidth: 72, height: 36, paddingHorizontal: 12, borderRadius: 10, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: r.outlineVariant, opacity: backing ? 0.5 : 1 }}>
+              {restoring ? <ActivityIndicator size="small" color={c.primary} /> : (
+                <Text className="text-foreground" style={{ fontSize: 14, fontWeight: '600' }}>{t('settings.backup.btnPick')}</Text>
+              )}
+            </View>
           </Pressable>
-        </View>
+        </ListSurface>
 
         {/* Restore Confirmation Dialog */}
         <AlertDialog open={showRestoreConfirm} onOpenChange={setShowRestoreConfirm}>

@@ -274,6 +274,17 @@ detailed working log. Keep the guide up to date when the architecture changes.
   (was amber), note on secondary. दिखावट (`appearance.tsx`, 3A) = 3 tiles in one line with a `MiniPhone` picture (system = half light / half dark),
   chosen = 2 dp primary border + "✓ ", chosen desc under them; "आगामी" = one faded list with "शीघ्र" chips. भाषा (`language.tsx`, 4B) = one list,
   हिन्दी first, 40 dp "अ" / "A" tile, radio right, chosen row primaryContainer. Logic (theme set, language switch + back) unchanged.
+- M3 बैच 3 — सेटिंग्स (owner chose 1A 2B 3A 4A): shared `components/settings/SettingParts.tsx` (useSettingColors, GroupHead 14 / 600 primary,
+  ListSurface, IconTile 40 dp round tint, ToggleRow = switch in THEME primary, ValueRow = green value + ›, `dim` = faded + not touchable, `below` slot,
+  NoteBox plain / warning). सुरक्षा (`security.tsx`, 1A): status box on top (primaryContainer "ऐप लॉक चालू" + "पिन + फिंगरप्रिंट · 5 मिनट बाद लॉक" /
+  secondary "ऐप लॉक बंद है"; settings.security.statusOn / statusOff / pinShort / bioShort / lockAfter / lockNow), groups ऐप लॉक (PIN / बायोमेट्रिक /
+  समय dim while off) · गोपनीयता · सुरक्षा जाँच, note; also the missing i18n keys settings.security.immediately / minutes1 / minutes15 / minutes30 (the timeout
+  sheet showed raw keys). डेटा और बैकअप (`data-backup.tsx`, 2B): info box (अंतिम बैकअप in successText, never = warningText, photos / PDF line, last message)
+  + "बैकअप क्रियाएं" list, rows 72 dp with a small filled "बनाएँ" / outlined "चुनें" on the right (spinner inside; same handlers + restore dialog).
+  खोज (`search-prefs.tsx`, 3A): 2 groups खोजते समय (instant, typo, highlight) / सुझाव और इतिहास (history, suggestions, autocomplete, predictive).
+  रिमाइंडर सेटिंग (`settings/reminders.tsx`, 4A): 2 tiles मेरे रिमाइंडर / रिमाइंडर जाँच, then ONE list — `OptionPicker` (same export) is now ONE ValueRow
+  (icon + title + green value, sheet 48 dp rows, ✓ primary; was a title row + a blue "value ▾" row), ध्वनि row carries the tonal "ध्वनि टेस्ट करें" button
+  (below), privacy = ToggleRow; battery tip = warningContainer box "सेटिंग खोलें ›". Logic unchanged.
 - Home bell → `(app)/notifications.tsx` (सूचनाएँ): cards `components/notifications/NoticeItem.tsx` (icon tile, title + time, body, extras: progress / meta / action from the card) built live from `src/lib/noticeCards.ts` (pure; केस डायरी लंबित,
   न्यायालय/प्रार्थना पत्र overdue or due in 3 days, reminders due today/missed; tests `scripts/test_notice_cards.ts`),
   data via `src/lib/db/noticeRepo.ts`; bell badge = `noticeBadgeCount`.

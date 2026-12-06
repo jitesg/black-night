@@ -1,53 +1,62 @@
 /**
  * Reminders Settings Screen
  */
-import { useState } from 'react';
-import { View, Text, Pressable, ScrollView, Switch } from 'react-native';
+import { useState, type ComponentType, type ReactNode } from 'react';
+import { View, Text, Pressable, ScrollView } from 'react-native';
 import { useRouter, type RelativePathString } from 'expo-router';
-import { Clock, Music, RefreshCw, ChevronDown, ChevronRight, Check, Bell, Volume2, BatteryCharging, ShieldCheck, EyeOff, Timer, Repeat } from 'lucide-react-native';
+import { Clock, Music, RefreshCw, Check, Bell, Volume2, BatteryCharging, ShieldCheck, EyeOff, Timer, Repeat } from 'lucide-react-native';
 import { resyncReminderNotifications } from '@/lib/reminderService';
 import { sendTestReminder, openBatterySettings } from '@/lib/reminderNotifications';
 import { useTranslation } from 'react-i18next';
 import { useSettingsStore, type SettingsState } from '@/hooks/useSettingsStore';
 import { AppHeader } from '@/components/ui/ds/AppHeader';
 import { AppSheet } from '@/components/common/AppSheet';
+import { GroupHead, ListSurface, ToggleRow, ValueRow, IconTile, useSettingColors } from '@/components/settings/SettingParts';
 
-// Generic inline dropdown picker
+// Generic picker row (M3 बैच 3, 4A): ONE row = icon + title + current value in green + ›; tap → AppSheet list (was a title row
+// plus a separate blue "value ▾" row under it).
 export function OptionPicker<T extends string | number>({
-  label, value, options, onSelect, desc,
+  label, value, options, onSelect, desc, title, icon, color, last, below,
 }: {
   label: string;
   value: T;
   options: { value: T; label: string }[];
   onSelect: (v: T) => void;
   desc?: string;
+  /** row title (defaults to label; label stays the sheet title) */
+  title?: string;
+  icon?: ComponentType<{ size?: number; color?: string }>;
+  color?: string;
+  last?: boolean;
+  below?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const { c } = useSettingColors();
   const display = options.find((o) => o.value === value)?.label ?? String(value);
   return (
     <>
-      <Pressable
+      <ValueRow
+        icon={icon ?? Clock}
+        color={color ?? c.primary}
+        title={title ?? label}
+        value={display}
+        desc={desc}
+        last={last}
+        below={below}
         onPress={() => setOpen(true)}
-        className="flex-row items-center px-4 py-4 active:opacity-70"
-      >
-        <View className="flex-1">
-          <Text className="text-sm font-semibold text-foreground">{label}</Text>
-          {desc ? <Text className="text-xs text-muted-foreground mt-0.5">{desc}</Text> : null}
-        </View>
-        <View className="flex-row items-center gap-1.5">
-          <Text className="text-sm font-semibold" style={{ color: '#2563EB' }}>{display}</Text>
-          <ChevronDown size={14} color='#2563EB' />
-        </View>
-      </Pressable>
+      />
       <AppSheet visible={open} onClose={() => setOpen(false)} title={label} contentStyle={{ paddingTop: 4 }}>
             {options.map((opt) => (
               <Pressable
                 key={String(opt.value)}
                 onPress={() => { onSelect(opt.value); setOpen(false); }}
-                className="flex-row items-center py-3.5 border-b border-border active:opacity-70"
+                accessibilityRole="radio"
+                accessibilityState={{ selected: opt.value === value }}
+                className="flex-row items-center border-b border-border"
+                style={{ minHeight: 48 }}
               >
-                <Text className="flex-1 text-sm text-foreground">{opt.label}</Text>
-                {opt.value === value && <Check size={16} color='#2563EB' />}
+                <Text className="flex-1 text-foreground" style={{ fontSize: 15, ...(opt.value === value ? { color: c.primary, fontWeight: '600' } : {}) }}>{opt.label}</Text>
+                {opt.value === value && <Check size={18} color={c.primary} />}
               </Pressable>
             ))}
       </AppSheet>
@@ -110,6 +119,7 @@ export default function RemindersScreen() {
   const router = useRouter();
   const { t } = useTranslation();
   const [testMsg, setTestMsg] = useState<string | null>(null);
+  const { c, r } = useSettingColors();
 
   const soundOptions = SOUND_OPTION_KEYS.map((o) => ({ value: o.value, label: t(o.labelKey) }));
   const snoozeOptions = SNOOZE_OPTION_KEYS.map((o) => ({ value: o.value, label: t(o.labelKey) }));
@@ -119,185 +129,116 @@ export default function RemindersScreen() {
     <View className="flex-1 bg-background">
       <AppHeader title={t('settings.reminders.title')} showBack />
 
-      <ScrollView contentContainerStyle={{ padding: 18 }} showsVerticalScrollIndicator={false}>
-        {/* Navigation to My Reminders */}
-        <View className="mb-6">
-          <View className="bg-card border border-border rounded-2xl overflow-hidden" style={{ borderCurve: 'continuous' }}>
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
+        {/* M3 बैच 3 (owner, 4A): 2 equal tiles मेरे रिमाइंडर / रिमाइंडर जाँच */}
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          {[
+            { icon: Bell, color: '#2563EB', title: t('settings.reminders.myReminders'), desc: t('settings.reminders.myRemindersDesc'), to: '/(app)/reminders' },
+            { icon: ShieldCheck, color: '#16A34A', title: t('reminders.health'), desc: t('reminders.healthDesc'), to: '/(app)/reminders/health' },
+          ].map((tile) => (
             <Pressable
-              onPress={() => router.push('/(app)/reminders' as RelativePathString)}
-              className="px-4 py-4 flex-row items-center gap-3 active:opacity-70"
+              key={tile.to}
+              onPress={() => router.push(tile.to as RelativePathString)}
+              accessibilityRole="button"
+              accessibilityLabel={tile.title}
+              style={{ flex: 1, padding: 12, borderRadius: 16, borderWidth: 1, borderColor: r.outlineVariant, backgroundColor: c.card }}
             >
-              <View className="w-9 h-9 rounded-xl items-center justify-center" style={{ backgroundColor: '#2563EB15' }}>
-                <Bell size={18} color="#2563EB" />
-              </View>
-              <View className="flex-1">
-                <Text className="text-sm font-semibold text-foreground">{t('settings.reminders.myReminders')}</Text>
-                <Text className="text-xs text-muted-foreground mt-0.5">{t('settings.reminders.myRemindersDesc')}</Text>
-              </View>
-              <ChevronRight size={18} color="#6B7280" />
+              <IconTile icon={tile.icon} color={tile.color} size={36} />
+              <Text className="text-foreground" numberOfLines={1} style={{ fontSize: 15, fontWeight: '600', marginTop: 8 }}>{tile.title}</Text>
+              <Text className="text-muted-foreground" numberOfLines={2} style={{ fontSize: 13, marginTop: 2 }}>{tile.desc}</Text>
             </Pressable>
-            <Pressable
-              onPress={() => router.push('/(app)/reminders/health' as RelativePathString)}
-              className="px-4 py-4 flex-row items-center gap-3 border-t border-border active:opacity-70"
-            >
-              <View className="w-9 h-9 rounded-xl items-center justify-center" style={{ backgroundColor: '#16A34A15' }}>
-                <ShieldCheck size={18} color="#16A34A" />
-              </View>
-              <View className="flex-1">
-                <Text className="text-sm font-semibold text-foreground">{t('reminders.health')}</Text>
-                <Text className="text-xs text-muted-foreground mt-0.5">{t('reminders.healthDesc')}</Text>
-              </View>
-              <ChevronRight size={18} color="#6B7280" />
-            </Pressable>
-          </View>
+          ))}
         </View>
 
-        <Text className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-3">{t('settings.reminders.preferences')}</Text>
-        <View className="bg-card border border-border rounded-2xl overflow-hidden divide-y divide-border" style={{ borderCurve: 'continuous' }}>
-
-          {/* Default time */}
-          <View className="px-4 py-4 flex-row items-center gap-3">
-            <View className="w-9 h-9 rounded-xl items-center justify-center" style={{ backgroundColor: `${'#F59E0B'}15` }}>
-              <Clock size={16} color='#2563EB' />
-            </View>
-            <View className="flex-1">
-              <Text className="text-sm font-semibold text-foreground">{t('settings.reminders.defaultTime')}</Text>
-              <Text className="text-xs text-muted-foreground mt-0.5">{t('settings.reminders.defaultTimeDesc')}</Text>
-            </View>
-          </View>
+        <GroupHead>{t('settings.reminders.preferences')}</GroupHead>
+        <ListSurface>
           <OptionPicker
+            icon={Clock} color="#F59E0B"
+            title={t('settings.reminders.defaultTime')}
             label={t('settings.reminders.timeLabel')}
             value={settings.reminderTime}
             options={TIME_OPTIONS}
             onSelect={(v) => update('reminderTime', v)}
           />
-
-          {/* Sound */}
-          <View className="px-4 py-4 flex-row items-center gap-3 border-t border-border">
-            <View className="w-9 h-9 rounded-xl items-center justify-center" style={{ backgroundColor: '#1D4ED815' }}>
-              <Music size={16} color="#1D4ED8" />
-            </View>
-            <View className="flex-1">
-              <Text className="text-sm font-semibold text-foreground">{t('settings.reminders.sound')}</Text>
-              <Text className="text-xs text-muted-foreground mt-0.5">{t('settings.reminders.soundDesc')}</Text>
-            </View>
-          </View>
           <OptionPicker
+            icon={Music} color="#1D4ED8"
             label={t('settings.reminders.sound')}
             value={settings.reminderSound}
             options={soundOptions}
             onSelect={(v) => update('reminderSound', v as SoundVal)}
+            below={
+              <View style={{ marginTop: 8 }}>
+                <Pressable
+                  onPress={async () => {
+                    const ok = await sendTestReminder(settings.reminderSound, 5);
+                    setTestMsg(ok ? t('reminders.testSent') : t('reminders.permDesc'));
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('settings.reminders.testSound')}
+                  style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 12, borderRadius: 10, backgroundColor: r.primaryContainer }}
+                >
+                  <Volume2 size={16} color={r.onPrimaryContainer} />
+                  <Text style={{ fontSize: 13, fontWeight: '600', color: r.onPrimaryContainer }}>{t('settings.reminders.testSound')}</Text>
+                </Pressable>
+                <Text className="text-muted-foreground" style={{ fontSize: 12, marginTop: 4 }}>{testMsg ?? t('settings.reminders.testSoundDesc')}</Text>
+              </View>
+            }
           />
-          <Pressable
-            onPress={async () => {
-              const ok = await sendTestReminder(settings.reminderSound, 5);
-              setTestMsg(ok ? t('reminders.testSent') : t('reminders.permDesc'));
-            }}
-            className="px-4 py-3.5 flex-row items-center gap-3 active:opacity-70"
-          >
-            <Volume2 size={16} color="#2563EB" />
-            <View className="flex-1">
-              <Text className="text-sm font-semibold" style={{ color: '#2563EB' }}>{t('settings.reminders.testSound')}</Text>
-              <Text className="text-xs text-muted-foreground mt-0.5">{testMsg ?? t('settings.reminders.testSoundDesc')}</Text>
-            </View>
-          </Pressable>
-
-          {/* Snooze */}
-          <View className="px-4 py-4 flex-row items-center gap-3 border-t border-border">
-            <View className="w-9 h-9 rounded-xl items-center justify-center" style={{ backgroundColor: '#10B98115' }}>
-              <Clock size={16} color="#10B981" />
-            </View>
-            <View className="flex-1">
-              <Text className="text-sm font-semibold text-foreground">{t('settings.reminders.snooze')}</Text>
-              <Text className="text-xs text-muted-foreground mt-0.5">{t('settings.reminders.snoozeDesc')}</Text>
-            </View>
-          </View>
           <OptionPicker
+            icon={Clock} color="#10B981"
             label={t('settings.reminders.snooze')}
             value={settings.reminderSnooze}
             options={snoozeOptions}
             onSelect={(v) => update('reminderSnooze', v as SnoozeVal)}
           />
-
-          {/* Repeat */}
-          <View className="px-4 py-4 flex-row items-center gap-3 border-t border-border">
-            <View className="w-9 h-9 rounded-xl items-center justify-center" style={{ backgroundColor: '#7C3AED15' }}>
-              <RefreshCw size={16} color="#7C3AED" />
-            </View>
-            <View className="flex-1">
-              <Text className="text-sm font-semibold text-foreground">{t('settings.reminders.repeat')}</Text>
-              <Text className="text-xs text-muted-foreground mt-0.5">{t('settings.reminders.repeatDesc')}</Text>
-            </View>
-          </View>
           <OptionPicker
+            icon={RefreshCw} color="#7C3AED"
             label={t('settings.reminders.repeat')}
             value={settings.reminderRepeat}
             options={repeatOptions}
             onSelect={(v) => update('reminderRepeat', v as RepeatVal)}
           />
-
-          {/* Early alert */}
-          <View className="px-4 py-4 flex-row items-center gap-3 border-t border-border">
-            <View className="w-9 h-9 rounded-xl items-center justify-center" style={{ backgroundColor: '#0891B215' }}>
-              <Timer size={16} color="#0891B2" />
-            </View>
-            <View className="flex-1">
-              <Text className="text-sm font-semibold text-foreground">{t('reminders.defaultEarly')}</Text>
-            </View>
-          </View>
           <OptionPicker
+            icon={Timer} color="#0891B2"
+            title={t('reminders.defaultEarly')}
             label={t('reminders.early')}
             value={settings.reminderEarly ?? 0}
             options={[0, 5, 15, 30, 60, 1440].map((n) => ({ value: n, label: t(n === 0 ? 'reminders.earlyOff' : `reminders.early${n}`) }))}
             onSelect={(v) => update('reminderEarly', v)}
           />
-
-          {/* Repeat until done */}
-          <View className="px-4 py-4 flex-row items-center gap-3 border-t border-border">
-            <View className="w-9 h-9 rounded-xl items-center justify-center" style={{ backgroundColor: '#DC262615' }}>
-              <Repeat size={16} color="#DC2626" />
-            </View>
-            <View className="flex-1">
-              <Text className="text-sm font-semibold text-foreground">{t('reminders.defaultNag')}</Text>
-              <Text className="text-xs text-muted-foreground mt-0.5">{t('reminders.nagHint')}</Text>
-            </View>
-          </View>
           <OptionPicker
+            icon={Repeat} color="#DC2626"
+            title={t('reminders.defaultNag')}
+            desc={t('reminders.nagHint')}
             label={t('reminders.nag')}
             value={settings.reminderNag ?? 0}
             options={[0, 5, 10, 15, 30].map((n) => ({ value: n, label: n === 0 ? t('reminders.nagOff') : t('reminders.nagEvery', { n }) }))}
             onSelect={(v) => update('reminderNag', v)}
           />
+          <ToggleRow
+            icon={EyeOff} color="#475569"
+            title={t('reminders.privacy')}
+            desc={t('reminders.privacyDesc')}
+            value={!!settings.reminderPrivate}
+            onChange={(v) => {
+              update('reminderPrivate', v);
+              resyncReminderNotifications({ hide: v }).catch(() => {});
+            }}
+            last
+          />
+        </ListSurface>
 
-          {/* Lock-screen privacy */}
-          <View className="px-4 py-4 flex-row items-center gap-3 border-t border-border">
-            <View className="w-9 h-9 rounded-xl items-center justify-center" style={{ backgroundColor: '#47556915' }}>
-              <EyeOff size={16} color="#475569" />
-            </View>
-            <View className="flex-1">
-              <Text className="text-sm font-semibold text-foreground">{t('reminders.privacy')}</Text>
-              <Text className="text-xs text-muted-foreground mt-0.5">{t('reminders.privacyDesc')}</Text>
-            </View>
-            <Switch
-              value={!!settings.reminderPrivate}
-              onValueChange={(v) => {
-                update('reminderPrivate', v);
-                resyncReminderNotifications({ hide: v }).catch(() => {});
-              }}
-            />
-          </View>
-        </View>
-
-        {/* Battery tip — some phones delay alarms of apps in battery saver */}
+        {/* Battery tip — some phones delay alarms of apps in battery saver (4A: warning box) */}
         <Pressable
           onPress={openBatterySettings}
-          className="mt-6 mb-4 bg-card border border-border rounded-2xl p-4 flex-row gap-3 active:opacity-70"
-          style={{ borderCurve: 'continuous' }}
+          accessibilityRole="button"
+          accessibilityLabel={t('reminders.openSettings')}
+          style={{ flexDirection: 'row', gap: 12, marginTop: 16, padding: 14, borderRadius: 16, backgroundColor: r.warningContainer }}
         >
-          <BatteryCharging size={18} color="#F59E0B" />
+          <BatteryCharging size={18} color={r.onWarningContainer} />
           <View className="flex-1">
-            <Text className="text-xs text-muted-foreground leading-5">{t('reminders.batteryTip')}</Text>
-            <Text className="text-xs font-semibold mt-1.5" style={{ color: '#2563EB' }}>{t('reminders.openSettings')}</Text>
+            <Text style={{ fontSize: 13, color: r.onWarningContainer }}>{t('reminders.batteryTip')}</Text>
+            <Text style={{ fontSize: 13, fontWeight: '700', marginTop: 6, color: r.onWarningContainer }}>{t('reminders.openSettings')} ›</Text>
           </View>
         </Pressable>
       </ScrollView>

@@ -1,11 +1,12 @@
 /**
  * Search Preferences Screen
  */
-import { View, Text, ScrollView, Switch } from 'react-native';
+import { View, ScrollView } from 'react-native';
 import { Search, History, Sparkles, Type, Brain, Zap, Highlighter, Gauge } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useSettingsStore, type SettingsState } from '@/hooks/useSettingsStore';
 import { AppHeader } from '@/components/ui/ds/AppHeader';
+import { GroupHead, ListSurface, NoteBox, ToggleRow } from '@/components/settings/SettingParts';
 
 type SearchPrefKey = keyof Pick<SettingsState,
   'searchHistory' | 'smartSuggestions' | 'autocomplete' | 'predictiveSearch' |
@@ -22,6 +23,12 @@ const PREFS: { key: SearchPrefKey; labelKey: string; descKey: string; icon: type
   { key: 'instantSearch',    labelKey: 'settings.search.instant',        descKey: 'settings.search.instantDesc',        icon: Gauge,       color: '#0891B2' },
 ];
 
+/** M3 बैच 3 (owner, 3A): two groups — while searching / suggestions and history. */
+const PREF_GROUPS: { labelKey: string; keys: SearchPrefKey[] }[] = [
+  { labelKey: 'settings.search.groupWhile', keys: ['instantSearch', 'typoTolerance', 'highlightMatches'] },
+  { labelKey: 'settings.search.groupSuggest', keys: ['searchHistory', 'smartSuggestions', 'autocomplete', 'predictiveSearch'] },
+];
+
 export default function SearchPrefsScreen() {
   const { settings, update } = useSettingsStore();
   const { t } = useTranslation();
@@ -30,40 +37,31 @@ export default function SearchPrefsScreen() {
     <View className="flex-1 bg-background">
       <AppHeader title={t('settings.search.title')} showBack />
 
-      <ScrollView contentContainerStyle={{ padding: 18 }} showsVerticalScrollIndicator={false}>
-        <Text className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-3">{t('settings.search.behavior')}</Text>
-        <View className="bg-card border border-border rounded-2xl overflow-hidden" style={{ borderCurve: 'continuous' }}>
-          {PREFS.map((pref, idx) => {
-            const Icon = pref.icon;
-            const val = settings[pref.key];
-            return (
-              <View
-                key={pref.key}
-                className={`flex-row items-center gap-3 px-4 py-4 ${idx < PREFS.length - 1 ? 'border-b border-border' : ''}`}
-              >
-                <View className="w-9 h-9 rounded-xl items-center justify-center" style={{ backgroundColor: `${pref.color}15` }}>
-                  <Icon size={16} color={pref.color} />
-                </View>
-                <View className="flex-1">
-                  <Text className="text-sm font-semibold text-foreground">{t(pref.labelKey)}</Text>
-                  <Text className="text-xs text-muted-foreground mt-0.5 leading-4">{t(pref.descKey)}</Text>
-                </View>
-                <Switch
-                  value={val}
-                  onValueChange={(v) => update(pref.key, v)}
-                  trackColor={{ false: '#E5E7EB', true: `${'#F59E0B'}60` }}
-                  thumbColor={val ? '#F59E0B' : '#9CA3AF'}
-                />
-              </View>
-            );
-          })}
-        </View>
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
+        {PREF_GROUPS.map((group, gi) => {
+          const items = group.keys.map((k) => PREFS.find((p) => p.key === k)!).filter(Boolean);
+          return (
+            <View key={group.labelKey}>
+              <GroupHead first={gi === 0}>{t(group.labelKey)}</GroupHead>
+              <ListSurface>
+                {items.map((pref, idx) => (
+                  <ToggleRow
+                    key={pref.key}
+                    icon={pref.icon}
+                    color={pref.color}
+                    title={t(pref.labelKey)}
+                    desc={t(pref.descKey)}
+                    value={settings[pref.key]}
+                    onChange={(v) => update(pref.key, v)}
+                    last={idx === items.length - 1}
+                  />
+                ))}
+              </ListSurface>
+            </View>
+          );
+        })}
 
-        <View className="bg-muted/50 rounded-2xl p-4 mt-4" style={{ borderCurve: 'continuous' }}>
-          <Text className="text-xs text-muted-foreground leading-5">
-            {t('settings.search.disclaimer')}
-          </Text>
-        </View>
+        <NoteBox>{`ℹ ${t('settings.search.disclaimer')}`}</NoteBox>
       </ScrollView>
     </View>
   );
