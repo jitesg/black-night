@@ -296,7 +296,11 @@ detailed working log. Keep the guide up to date when the architecture changes.
   वापसी off (थाने से ही गिरफ्तार) "तस्करा दाखिला 01 नफर अभियुक्त मय {{h2Kita}} किता चालानी रिपोर्ट अन्तर्गत धारा 170/126/135 बीएनएसएस मय 01 अदद गिरफ्तारी
   मेमो" + " ।" at the END of the heading line (only then); वापसी on (साथ लाये) "दाखिला 01 नफर अभियुक्त अन्तर्गत धारा 170 बीएनएसएस". Opening (वापसी on):
   "…दीगर कार्य सरकार मय 01 नफर अभियुक्त(गण) मय NN किता चालानी रिपोर्ट … मय 01 अदद गिरफ्तारी मेमो{ व NN अदद वाहन} के वापस थाना आया।" — मेमो count =
-  number of अभियुक्त cards (h2Names#cnt, no new box). Body paragraph unchanged. Test in test_template_adi.ts.
+  number of अभियुक्त cards (h2Names#cnt). Body paragraph unchanged. Test in test_template_adi.ts.
+  NOW option B (owner; seed_version 30, backup docs/format-backups/gd_wapsi_v29_before_memo_box.json): own number box `h2Memo` "गिरफ्तारी मेमो (अदद)"
+  beside किता (key option row "h2cnt" on h2Kita + h2Memo; min 1, pad2; empty → h2Names#cnt) with key option {"countFrom": "h2Names"} → formats/fill
+  setValue makes the box follow the filled card count until the officer types another number (`countFromOf` / `groupCardCount` / `followCount` in
+  formatDerived.ts; tests test_format_derived.ts). Later keys' sort_order +1.
 - Home bell → `(app)/notifications.tsx` (सूचनाएँ): cards `components/notifications/NoticeItem.tsx` (icon tile, title + time, body, extras: progress / meta / action from the card) built live from `src/lib/noticeCards.ts` (pure; केस डायरी लंबित,
   न्यायालय/प्रार्थना पत्र overdue or due in 3 days, reminders due today/missed; tests `scripts/test_notice_cards.ts`),
   data via `src/lib/db/noticeRepo.ts`; bell badge = `noticeBadgeCount`.

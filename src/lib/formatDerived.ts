@@ -65,6 +65,32 @@ const num = (v: unknown) => { const n = Number(String(v ?? '').replace(/[^\d.]/g
 type Weight = { kg?: string; gm?: string; rowField?: string; total?: string };
 type GroupInto = { key?: string; match?: string; by?: string; field?: string; row?: string; sep?: string };
 
+/**
+ * {"countFrom": "<person group key>"} (owner, वापसी उ0नि0 "गिरफ्तारी मेमो (अदद)", option B): the number box follows how many cards
+ * (with a name) that group has, until the officer types a different number — then it stays as typed.
+ */
+export function countFromOf(raw: string | null | undefined): string {
+  const v = parseJson(raw) as { countFrom?: unknown } | null;
+  return typeof v?.countFrom === 'string' ? v.countFrom : '';
+}
+
+/** filled cards in a person / accused group value (JSON list); anything else → 0 */
+export function groupCardCount(json: string | null | undefined): number {
+  const list = parseJson(json);
+  if (!Array.isArray(list)) return 0;
+  return list.filter((c) => c && typeof c === 'object' && String((c as { name?: unknown }).name ?? '').trim()).length;
+}
+
+/** new box value after the group changed, or null = leave the box alone (it was typed by the officer) */
+export function followCount(prevGroup: string | null | undefined, nextGroup: string | null | undefined, cur: string | null | undefined): string | null {
+  const before = groupCardCount(prevGroup);
+  const after = groupCardCount(nextGroup);
+  if (before === after) return null;
+  const c = String(cur ?? '').trim();
+  if (c && Number(c) !== before) return null;
+  return after ? String(after) : '';
+}
+
 /** Copy of `values` with the worked-out values added (the input object is not changed). */
 export function deriveFormatValues(values: Record<string, string>, keyDefs?: DerivedKeyDef[]): Record<string, string> {
   if (!keyDefs?.length) return values;

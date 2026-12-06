@@ -41,6 +41,7 @@ import { validateRequiredFields, clearFieldError } from '@/lib/templateValidatio
 import { FormatKeyInput, keyHint } from '@/components/ui/input';
 import { LiveTemplateProvider } from '@/components/formats/LiveSentence';
 import { TickCards, TickGroupBox } from '@/components/formats/TickGroupBox';
+import { countFromOf, followCount } from '@/lib/formatDerived';
 import { cardMemberOf, chosenMembers, isTickGroup, orderAfterMove, orderAfterTick, orderKeyOf, rowIdOf, tickGroupConfig, tickMemberMap } from '@/lib/tickGroup';
 import { ROLES } from '@/lib/designTokens';
 import { StrongLabelContext } from '@/components/ui/input';
@@ -257,6 +258,12 @@ export default function FillScreen() {
     isDirty.current = true;
     setValues((prev) => {
       const next = { ...prev, [keyName]: val };
+      // {"countFrom": group} boxes (owner, वापसी गिरफ्तारी मेमो) follow the card count until the officer types another number
+      for (const k of dynamicKeys) {
+        if (countFromOf(k.dropdown_options) !== keyName) continue;
+        const n = followCount(prev[keyName], val, prev[k.key_name]);
+        if (n !== null) next[k.key_name] = n;
+      }
       if (formatId) saveDraft(next, formatId);
       return next;
     });

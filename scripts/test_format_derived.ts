@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { deriveFormatValues, paharFromTime } from '../src/lib/formatDerived.ts';
+import { countFromOf, deriveFormatValues, followCount, groupCardCount, paharFromTime } from '../src/lib/formatDerived.ts';
 
 test('पहर from time', () => {
   assert.equal(paharFromTime('05.00'), 'सुबह');
@@ -221,4 +221,17 @@ test('BNSS कार्यवाही: मजिस्ट्रेट box first
     const v = (f as unknown as { vivran: string }).vivran;
     assert.ok(v.includes('{{Magistrate}}') && !v.includes('उप जिला मजिस्ट्रेट'), f.id);
   }
+});
+
+test('countFrom (owner, वापसी गिरफ्तारी मेमो, option B): box follows the card count until typed otherwise', () => {
+  const g = (...n: string[]) => JSON.stringify(n.map((name) => ({ name })));
+  assert.equal(countFromOf('{"countFrom": "h2Names"}'), 'h2Names');
+  assert.equal(countFromOf('{"showIf": "h2"}'), '');
+  assert.equal(groupCardCount(g('रामू', '', 'मोहन')), 2);
+  assert.equal(groupCardCount('x'), 0);
+  assert.equal(followCount(g(''), g('रामू'), ''), '1');            // first card filled → 1
+  assert.equal(followCount(g('रामू'), g('रामू', 'मोहन'), '1'), '2'); // still following → 2
+  assert.equal(followCount(g('रामू'), g('रामू', 'मोहन'), '5'), null); // typed by hand → stays
+  assert.equal(followCount(g('रामू'), g('रामू'), '1'), null);       // count same → nothing
+  assert.equal(followCount(g('रामू'), g(''), '1'), '');            // last card emptied → box empty
 });

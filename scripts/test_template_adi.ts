@@ -245,6 +245,9 @@ test('GD वापसी 170 चालानी (owner): तस्करा / �
   const two = generateReport(f.vivran, { ...v, h2: 'हाँ', h2Kita: '02', h2Names: JSON.stringify([P('रामू'), P('मोहन')]), h3: 'हाँ', h3Count: '1', h3FIR: '1/26' }, f.keys);
   assert.match(two, /^वापसी उ0नि0 व दाखिला 02 नफर अभियुक्तगण अन्तर्गत धारा 170 बीएनएसएस व दाखिला 01 अदद वाहन/);
   assert.match(two, /सरकार मय 02 नफर अभियुक्तगण मय 02 किता चालानी रिपोर्ट अन्तर्गत धारा 170\/126\/135 बीएनएसएस मय 02 अदद गिरफ्तारी मेमो व 01 अदद वाहन के वापस थाना आया।/);
+  // गिरफ्तारी मेमो box (owner, option B): typed number wins, pad2
+  const memo = generateReport(f.vivran, { ...v, h2: 'हाँ', h2Names: one, h2Memo: '2' }, f.keys);
+  assert.match(memo, /मय 02 अदद गिरफ्तारी मेमो के वापस थाना आया।/);
   // vehicle alone unchanged
   assert.match(generateReport(f.vivran, { ...v, h3: 'हाँ', h3Count: '1', h3FIR: '1/26' }, f.keys), /सरकार मय 01 अदद वाहन के वापस थाना आया।/);
 });
