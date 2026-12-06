@@ -10,7 +10,8 @@ import { Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useColorScheme } from 'nativewind';
 import { THEME } from '@/lib/theme';
-import { ROLES, TYPE, MIN_TOUCH, SHAPE, moduleColor, type ModuleKey, type Scheme } from '@/lib/designTokens';
+import { useHomeType } from '@/components/home/HomeScale';
+import { ROLES, MIN_TOUCH, SHAPE, moduleColor, type ModuleKey, type Scheme } from '@/lib/designTokens';
 
 export const SummaryBento = memo(function SummaryBento({ nkTotal, reportsWeek, reportsToday, gdToday, go }: {
   nkTotal: number; reportsWeek: number; reportsToday: number; gdToday: number;
@@ -22,6 +23,7 @@ export const SummaryBento = memo(function SummaryBento({ nkTotal, reportsWeek, r
   const s: Scheme = colorScheme === 'dark' ? 'dark' : 'light';
   const C = THEME[s];
   const R = ROLES[s];
+  const TYPE = useHomeType();
   const parts: { key: ModuleKey; n: number; label: string; route: string }[] = [
     { key: 'nk', n: nkTotal, label: t('home.summary.nkShort'), route: '/(app)/nirodhatmak' },
     { key: 'report', n: reportsWeek, label: `${t('home.summary.reports')} · ${t('home.summary.reportsToday', { n: reportsToday })}`, route: '/(app)/recent-tasks' },

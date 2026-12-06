@@ -2,7 +2,7 @@ import { useState, useCallback, useEffect, useMemo, useRef, memo } from 'react';
 import { logger } from '@/lib/logger';
 import {
   BackHandler, View, Text, FlatList, Pressable, ActivityIndicator,
-  Share,
+  Share, useWindowDimensions,
 } from 'react-native';
 import { router } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
@@ -27,6 +27,7 @@ import { THEME } from '@/lib/theme';
 import { crimeTypeLabel } from '@/lib/db/checklistRepo';
 import { useGoHome } from '@/lib/goHome';
 import { dateToDmy } from '@/lib/dateDisplay';
+import { splitView } from '@/lib/screenSize';
 
 const ACCENT = '#6366F1';
 const STATUS_FILTER_KEYS = ['All', 'Pending', 'Finished'] as const;
@@ -204,6 +205,8 @@ export default function MukadmaHomeScreen() {
   const scheme = colorScheme === 'dark' ? 'dark' : 'light';
   const palette = THEME[scheme];
   const listPaddingBottom = useListBottomPadding();
+  const win = useWindowDimensions();
+  const split = splitView(win.width, win.height);
   const { settings } = useSettingsStore();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [firs, setFirs] = useState<FIR[]>([]);
@@ -327,6 +330,20 @@ export default function MukadmaHomeScreen() {
     />
   // eslint-disable-next-line react-hooks/exhaustive-deps
   ), [query, settings.highlightMatches, settings.typoTolerance, scheme]);
+
+  // Tablet lying down (owner, "सूची + विवरण"): the list is the left pane ((app)/_layout → FirListPane), so this screen is the empty
+  // right side until a मुकदमा is picked there. Phones / standing tablets: the list as before.
+  if (split) {
+    return (
+      <View className="flex-1 bg-background items-center justify-center" style={{ padding: 32, gap: 10 }}>
+        <View className="w-16 h-16 rounded-2xl bg-secondary items-center justify-center">
+          <FileText size={28} color={palette.mutedForeground} />
+        </View>
+        <Text className="text-lg font-semibold text-foreground text-center">{t('fir.list.splitPickTitle')}</Text>
+        <Text className="text-sm text-muted-foreground text-center">{t('fir.list.splitPickDesc')}</Text>
+      </View>
+    );
+  }
 
   return (
     <View className="flex-1 bg-background">

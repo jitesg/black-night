@@ -80,6 +80,20 @@ detailed working log. Keep the guide up to date when the architecture changes.
   `paddingHorizontal = sidePadding(w, h)` (screenSize.ts: 0 on phones, else centres the content at CONTENT_MAX_DP 720; sides = background colour);
   `home` own contentStyle — `homeTwoColumns` (large screen and width ≥ 900) → 1040 dp and home.tsx shows two columns (left मेरा काम + त्वरित
   कार्य, right और काम + कार्य जारी रखें + स्मरणपत्र), else one column like the phone; `map` full width. Tests in scripts/test_screen_size.ts.
+  NOW "सूची + विवरण" (owner, samples approved — M3 list-detail; replaces the 720 / 1040 centring on a tablet LYING down): `splitView` (large
+  screen and width ≥ SPLIT_MIN_DP 840; standing tablet keeps the centred 720, phones nothing) → `(app)/_layout.tsx` = row: left pane
+  `splitPaneWidth` (30 %, 280–400 dp) + the Stack on the right (no side padding). Pane by route (`src/lib/splitPane.ts`, pure, tests in
+  test_screen_size.ts): mukadma/* → `components/split/FirListPane.tsx` (← home, title + count, + FIR जोड़ें, same search / ⚙︎ स्थिति + क्रम as the
+  phone list, compact rows FIR tile · मु0अ0सं0 + स्थिति · वादी · अपराध · धारा · केस डायरी लंबित chip, open one marked; re-reads on every route change);
+  map / app-lock → none; everything else → `components/split/AppMenuPane.tsx` (officer + थाना, डैशबोर्ड · मुकदमा … हल्का · ज्ञान / प्रारूप / हाल के
+  कार्य · सेटिंग्स, counts from Home via `src/lib/menuCounts.ts` — amber, red when some are late). A pane tap = ONE router action (`menuMove` /
+  `firMove`: push from Home / the list, replace the open item / module, dismissTo Home or the same module root — `paneGo`). mukadma/index on split =
+  "बाईं सूची से कोई मुकदमा चुनें" (fir.list.splitPickTitle / splitPickDesc). Home on split: no ☰ (DashboardHeader onMenuPress optional), hero
+  greeting left + date / थाना right, 6 quick actions in one line, two equal columns (मेरा काम + और काम | स्मरणपत्र + कार्य जारी रखें; empty →
+  `EmptyNote` home.allClearTitle / noContinueTitle), text / icons × SPLIT_HOME_SCALE 1.15 via `components/home/HomeScale.tsx` (`useHomeType` =
+  designTokens `scaleType`, `useHomeScale`). Other modules get their own list pane later, one by one with a sample (owner).
+  Hindi cut on home (owner's tablet photo "मेरा", "✓ मही…", "बीट बु…"): HomeTitle / QuickAction / segment / ReminderCard one-line texts now
+  numberOfLines 1 + textBreakStrategy "simple" (QuickAction label alignSelf stretch).
 - App icon (owner chose B of 3 flat samples, from the owner's "officer at desk" picture): officer with star cap behind a laptop, cup + files,
   brown gradient — source `assets/icon.svg` → icon.png (1024), adaptive-icon-bg.png (gradient), adaptive-icon.png (figure scaled 0.66 into the
   safe zone, transparent), favicon.png (48). Rendered with Playwright (file:// svg with width/height). Office app keeps its own icon.

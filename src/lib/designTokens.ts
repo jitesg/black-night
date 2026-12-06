@@ -103,3 +103,14 @@ export function contrastRatio(a: string, b: string): number {
   const lb = luminance(b);
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
+
+/** The TYPE roles at another size (tablet split Home, owner: ~15 % bigger). Line heights follow; weights unchanged. */
+export function scaleType(k: number): typeof TYPE {
+  if (!Number.isFinite(k) || k <= 0 || k === 1) return TYPE;
+  const out = {} as Record<keyof typeof TYPE, (typeof TYPE)[keyof typeof TYPE]>;
+  for (const key of Object.keys(TYPE) as (keyof typeof TYPE)[]) {
+    const r = TYPE[key];
+    out[key] = { ...r, fontSize: Math.round(r.fontSize * k), lineHeight: Math.round(r.lineHeight * k) };
+  }
+  return out as typeof TYPE;
+}

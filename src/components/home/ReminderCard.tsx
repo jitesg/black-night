@@ -14,7 +14,8 @@ import { useColorScheme } from 'nativewind';
 import { ChevronRight } from 'lucide-react-native';
 import { THEME } from '@/lib/theme';
 import { isoToDmy } from '@/lib/dateDisplay';
-import { ROLES, TYPE, MIN_TOUCH, SHAPE, moduleColor, moduleTint, touchSlop, type Scheme } from '@/lib/designTokens';
+import { useHomeType } from '@/components/home/HomeScale';
+import { ROLES, MIN_TOUCH, SHAPE, moduleColor, moduleTint, touchSlop, type Scheme } from '@/lib/designTokens';
 import type { ReminderItem } from '@/lib/db/dashboardRepo';
 
 const MAX_OVER = 3;
@@ -34,6 +35,7 @@ function mainLine(r: ReminderItem): string {
 const OverRow = memo(function OverRow({ item, s, first }: { item: ReminderItem; s: Scheme; first: boolean }) {
   const { t } = useTranslation();
   const R = ROLES[s];
+  const TYPE = useHomeType();
   const days = t('home.daysOver', { days: Math.abs(item.daysLeft) });
   return (
     <Pressable
@@ -45,12 +47,12 @@ const OverRow = memo(function OverRow({ item, s, first }: { item: ReminderItem; 
         borderTopWidth: first ? 0 : 1, borderTopColor: `${R.onErrorContainer}22`,
       }}
     >
-      <Text numberOfLines={1} style={{ ...TYPE.body, flex: 1, color: R.onErrorContainer }}>
+      <Text numberOfLines={1} textBreakStrategy="simple" style={{ ...TYPE.body, flex: 1, color: R.onErrorContainer }}>
         <Text style={{ fontWeight: '700' }}>{item.kind ?? item.title}</Text>
         {item.ref ? ` · ${item.ref}` : ''}
       </Text>
       <View style={{ borderRadius: SHAPE.small, paddingHorizontal: 8, paddingVertical: 2, backgroundColor: THEME[s].card }}>
-        <Text numberOfLines={1} style={{ ...TYPE.label, color: R.onErrorContainer }}>{days}</Text>
+        <Text numberOfLines={1} textBreakStrategy="simple" style={{ ...TYPE.label, color: R.onErrorContainer }}>{days}</Text>
       </View>
     </Pressable>
   );
@@ -60,6 +62,7 @@ const NextRow = memo(function NextRow({ item, s, first }: { item: ReminderItem; 
   const { t } = useTranslation();
   const p = THEME[s];
   const R = ROLES[s];
+  const TYPE = useHomeType();
   const k = keyOf(item.module);
   const today = item.daysLeft === 0;
   const chip = today ? t('home.today') : t('home.daysLeftShort', { days: item.daysLeft });
@@ -76,19 +79,19 @@ const NextRow = memo(function NextRow({ item, s, first }: { item: ReminderItem; 
       }}
     >
       <View style={{ width: 40, height: 40, borderRadius: SHAPE.medium, alignItems: 'center', justifyContent: 'center', backgroundColor: moduleTint(k, s) }}>
-        <Text style={{ ...TYPE.label, color: moduleColor(k, s) }}>{badge}</Text>
+        <Text numberOfLines={1} textBreakStrategy="simple" style={{ ...TYPE.label, color: moduleColor(k, s) }}>{badge}</Text>
       </View>
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text numberOfLines={1} style={{ ...TYPE.itemTitle, color: p.foreground }}>{mainLine(item)}</Text>
+        <Text numberOfLines={1} textBreakStrategy="simple" style={{ ...TYPE.itemTitle, color: p.foreground }}>{mainLine(item)}</Text>
         {date ? (
-          <Text numberOfLines={1} style={{ ...TYPE.bodySmall, color: p.mutedForeground }}>{`${t('home.lastDate')} ${date}`}</Text>
+          <Text numberOfLines={1} textBreakStrategy="simple" style={{ ...TYPE.bodySmall, color: p.mutedForeground }}>{`${t('home.lastDate')} ${date}`}</Text>
         ) : null}
       </View>
       <View style={{
         borderRadius: SHAPE.small, paddingHorizontal: 8, paddingVertical: 2,
         backgroundColor: today ? R.warningContainer : moduleTint('court', s),
       }}>
-        <Text numberOfLines={1} style={{ ...TYPE.label, color: today ? R.onWarningContainer : moduleColor('court', s) }}>{chip}</Text>
+        <Text numberOfLines={1} textBreakStrategy="simple" style={{ ...TYPE.label, color: today ? R.onWarningContainer : moduleColor('court', s) }}>{chip}</Text>
       </View>
       <ChevronRight size={16} color={p.mutedForeground} />
     </Pressable>
@@ -101,6 +104,7 @@ export const ReminderCard = memo(function ReminderCard({ reminders }: { reminder
   const s: Scheme = colorScheme === 'dark' ? 'dark' : 'light';
   const p = THEME[s];
   const R = ROLES[s];
+  const TYPE = useHomeType();
   // reminders come sorted by daysLeft (oldest overdue first)
   const over = reminders.filter((r) => r.daysLeft < 0);
   const next = reminders.filter((r) => r.daysLeft >= 0);
@@ -111,7 +115,7 @@ export const ReminderCard = memo(function ReminderCard({ reminders }: { reminder
       {over.length ? (
         <View style={{ backgroundColor: R.errorContainer, borderRadius: SHAPE.large, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 6 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Text style={{ ...TYPE.title, color: R.onErrorContainer }}>{`${t('home.reminderOverdue')} · ${over.length}`}</Text>
+            <Text numberOfLines={1} textBreakStrategy="simple" style={{ ...TYPE.title, color: R.onErrorContainer, flexShrink: 1 }}>{`${t('home.reminderOverdue')} · ${over.length}`}</Text>
             <Pressable
               onPress={() => go(NOTICES_ROUTE)}
               accessibilityRole="button"
@@ -119,7 +123,7 @@ export const ReminderCard = memo(function ReminderCard({ reminders }: { reminder
               hitSlop={touchSlop(24)}
               style={{ paddingHorizontal: 6, paddingVertical: 2 }}
             >
-              <Text style={{ ...TYPE.itemTitle, color: R.onErrorContainer }}>{t('home.seeAll')}</Text>
+              <Text numberOfLines={1} textBreakStrategy="simple" style={{ ...TYPE.itemTitle, color: R.onErrorContainer }}>{t('home.seeAll')}</Text>
             </Pressable>
           </View>
           {over.slice(0, MAX_OVER).map((r, i) => <OverRow key={r.id} item={r} s={s} first={i === 0} />)}

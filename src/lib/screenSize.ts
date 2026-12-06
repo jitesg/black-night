@@ -33,3 +33,28 @@ export function sidePadding(width: number, height: number, maxContent: number = 
 export function homeTwoColumns(width: number, height: number): boolean {
   return isLargeScreen(width, height) && Number(width) >= HOME_TWO_COL_MIN_DP;
 }
+
+/**
+ * "सूची + विवरण" (owner, samples approved — M3 list-detail): a large screen at least SPLIT_MIN_DP wide (a tablet lying down) shows
+ * TWO panes — left ~30 % (a module's list, or the app menu on Home and the modules not split yet), right = the screens as before.
+ * Then no screen is centred at 720 dp any more (the right pane is the full rest). Standing tablets / phones: unchanged.
+ */
+export const SPLIT_MIN_DP = 840;
+export const SPLIT_PANE_SHARE = 0.3;
+export const SPLIT_PANE_MIN_DP = 280;
+export const SPLIT_PANE_MAX_DP = 400;
+
+/** true = show the left pane next to the screens. */
+export function splitView(width: number, height: number): boolean {
+  return isLargeScreen(width, height) && Number(width) >= SPLIT_MIN_DP;
+}
+
+/** Width of the left pane: 30 % of the window, kept between 280 and 400 dp. */
+export function splitPaneWidth(width: number): number {
+  const w = Number(width);
+  if (!Number.isFinite(w) || w <= 0) return SPLIT_PANE_MIN_DP;
+  return Math.max(SPLIT_PANE_MIN_DP, Math.min(SPLIT_PANE_MAX_DP, Math.round(w * SPLIT_PANE_SHARE)));
+}
+
+/** Text / icon scale for the wide (split) Home — owner: "थोड़ा बड़ा" (~15 %). */
+export const SPLIT_HOME_SCALE = 1.15;

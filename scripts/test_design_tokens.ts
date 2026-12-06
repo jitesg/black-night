@@ -54,3 +54,13 @@ test('type roles / touch', () => {
   assert.equal(D.touchSlop(24), 12);
   assert.equal(D.touchSlop(60), 0);
 });
+
+test('scaleType: tablet Home ~15 % bigger, phone unchanged', () => {
+  assert.equal(D.scaleType(1), D.TYPE, 'phone = same object');
+  const big = D.scaleType(1.15);
+  assert.equal(big.title.fontSize, 18);
+  assert.equal(big.label.fontSize, 14);
+  assert.equal(big.title.fontWeight, D.TYPE.title.fontWeight);
+  assert.ok(big.headline.lineHeight > D.TYPE.headline.lineHeight);
+  assert.equal(D.TYPE.title.fontSize, 16, 'original roles untouched');
+});

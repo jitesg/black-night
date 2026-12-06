@@ -1,8 +1,11 @@
-import { Stack, useSegments } from 'expo-router';
+import { Stack, usePathname, useSegments } from 'expo-router';
 import { View, useWindowDimensions } from 'react-native';
 import { useColorScheme } from 'nativewind';
 import { THEME } from '@/lib/theme';
-import { HOME_WIDE_MAX_DP, homeTwoColumns, sidePadding } from '@/lib/screenSize';
+import { HOME_WIDE_MAX_DP, homeTwoColumns, sidePadding, splitPaneWidth, splitView } from '@/lib/screenSize';
+import { paneKindFor } from '@/lib/splitPane';
+import { AppMenuPane } from '@/components/split/AppMenuPane';
+import { FirListPane } from '@/components/split/FirListPane';
 import { CopilotHost } from '@/components/ai/CopilotHost';
 import { ErrorBoundary } from '@/components/common/ErrorBoundary';
 
@@ -13,8 +16,14 @@ export default function AppLayout() {
   // sidePadding = 0 on phones, so nothing changes there.
   const { width, height } = useWindowDimensions();
   const bg = THEME[colorScheme ?? 'light'].background;
-  const padX = sidePadding(width, height);
-  const homePadX = homeTwoColumns(width, height) ? sidePadding(width, height, HOME_WIDE_MAX_DP) : padX;
+  // Tablet lying down (owner, "सूची + विवरण"): a left pane (app menu / मुकदमा list) + the screens on the right, full width —
+  // no 720 dp centring then. Standing tablet keeps the centred screens, phones nothing (rules: screenSize.ts, splitPane.ts).
+  const split = splitView(width, height);
+  const pathname = usePathname();
+  const pane = split ? paneKindFor(pathname) : 'none';
+  const padX = split ? 0 : sidePadding(width, height);
+  const homePadX = split ? 0 : homeTwoColumns(width, height) ? sidePadding(width, height, HOME_WIDE_MAX_DP) : padX;
+  const paneW = splitPaneWidth(width);
   const segments = useSegments() as readonly string[];
   const insideFIR =
     segments.includes('mukadma') &&
@@ -25,7 +34,9 @@ export default function AppLayout() {
     // error shows a themed fallback (with full error details in __DEV__) instead
     // of a blank white screen.
     <ErrorBoundary>
-      <View style={{ flex: 1 }}>
+      <View style={{ flex: 1, flexDirection: 'row', backgroundColor: bg }}>
+        {pane === 'menu' ? <AppMenuPane width={paneW} /> : pane === 'fir' ? <FirListPane width={paneW} /> : null}
+        <View style={{ flex: 1, minWidth: 0 }}>
         <Stack
           screenOptions={{
             headerShown: false,
@@ -60,6 +71,7 @@ export default function AppLayout() {
           <Stack.Screen name="sys-format-manager" />
           <Stack.Screen name="sys-knowledge-manager" />
         </Stack>
+        </View>
 
         {/* AI Copilot sheet (opened from the header 🤖 button) — inside a FIR the FIR layout mounts its own, FIR-aware one */}
         {!insideFIR && <CopilotHost />}

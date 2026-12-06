@@ -689,6 +689,8 @@
       "noFIRsFound": "कोई FIR नहीं मिली",
       "emptySearch": "अपनी खोज या फ़िल्टर समायोजित करें",
       "emptyDefault": "नया मुकदमा दर्ज करने के लिए \"FIR जोड़ें\" दबाएं",
+      "splitPickTitle": "बाईं सूची से कोई मुकदमा चुनें",
+      "splitPickDesc": "उसका विवरण, कार्यवाही और केस डायरी यहाँ खुलेंगे।",
       "deleteTitle": "FIR हटाएं?",
       "deleteDesc": "यह क्रिया पूर्ववत नहीं होगी। FIR और सभी संबंधित डेटा स्थायी रूप से हट जाएंगे।",
       "cancel": "रद्द करें"
@@ -1676,6 +1678,10 @@
     "seeAll": "सब देखें",
     "startNew": "नया काम शुरू करें",
     "showLess": "कम दिखाएँ",
+    "allClearTitle": "आज कोई काम बाकी नहीं",
+    "allClearDesc": "न कोई कागज़ देर से है, न अगले 14 दिन में कोई अंतिम तिथि।",
+    "noContinueTitle": "अभी कोई अधूरा काम नहीं",
+    "noContinueDesc": "जो काम आप खोलेंगे, यहाँ दिखेंगे।",
     "reminderOverdue": "समय निकला",
     "reminderUpcoming": "आने वाले",
     "moreRemindersSeeAll": "+{{count}} और स्मरणपत्र — सब देखें ›",
@@ -1789,7 +1795,8 @@
     "navAttachments": "संलग्नक लाइब्रेरी",
     "navSettings": "सेटिंग्स",
     "navHelp": "सहायता",
-    "navAbout": "इन्वेस्टसूट के बारे में"
+    "navAbout": "इन्वेस्टसूट के बारे में",
+    "navRecent": "हाल के कार्य"
   },
   "header": {
     "openMenu": "नेविगेशन मेनू खोलें",

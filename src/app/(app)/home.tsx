@@ -6,7 +6,9 @@ import {
   ActivityIndicator, SectionList,
   BackHandler, ToastAndroid, Platform, useWindowDimensions,
 } from 'react-native';
-import { homeTwoColumns } from '@/lib/screenSize';
+import { splitView, SPLIT_HOME_SCALE } from '@/lib/screenSize';
+import { setMenuCounts } from '@/lib/menuCounts';
+import { HomeScaleContext, useHomeScale, useHomeType } from '@/components/home/HomeScale';
 import { router } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
@@ -17,9 +19,9 @@ import {
   BookOpen, FileText,
   BookMarked, ShieldAlert, Scroll, Scale,
   CalendarDays, MapPin,
-  ChevronRight,
+  ChevronRight, CheckCircle2, History,
 } from 'lucide-react-native';
-import { ROLES, TYPE, MIN_TOUCH, SHAPE, moduleColor, moduleTint, touchSlop, type ModuleKey, type Scheme } from '@/lib/designTokens';
+import { ROLES, scaleType, MIN_TOUCH, SHAPE, moduleColor, moduleTint, touchSlop, type ModuleKey, type Scheme } from '@/lib/designTokens';
 import { useWorkspace } from '@/context/WorkspaceContext';
 import {
   loadDashboardData, universalSearch, SEARCH_MAX_PER_MODULE,
@@ -75,22 +77,29 @@ function usePalette() {
 
 // ── QuickAction — one tile of the "नया काम शुरू करें" grid (home v3, M3: no own card / shadow — the grid sits in one
 //    surfaceContainer region; 48dp module-tinted icon tile + label; a button with a spoken name) ───────────────────
-function QuickAction({ label, icon: Icon, mod, onPress }: {
+function QuickAction({ label, icon: Icon, mod, onPress, perRow = 3 }: {
   label: string; icon: typeof FileText; mod: ModuleKey; onPress: () => void;
+  /** 3 = phone grid (3 × 2), 6 = tablet split (one line) */
+  perRow?: number;
 }) {
   const { colorScheme } = useColorScheme();
   const s: Scheme = colorScheme === 'dark' ? 'dark' : 'light';
+  const TYPE = useHomeType();
+  const k = useHomeScale();
+  const tile = Math.round(48 * k);
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={{ width: '33.33%', alignItems: 'center', paddingVertical: 8, gap: 6, minHeight: MIN_TOUCH + 32 }}
+      style={{ width: `${100 / perRow}%`, alignItems: 'center', paddingVertical: 8, paddingHorizontal: 2, gap: 6, minHeight: MIN_TOUCH + 32 }}
     >
-      <View style={{ width: 48, height: 48, borderRadius: SHAPE.large, backgroundColor: moduleTint(mod, s), alignItems: 'center', justifyContent: 'center' }}>
-        <Icon size={22} color={moduleColor(mod, s)} />
+      <View style={{ width: tile, height: tile, borderRadius: SHAPE.large, backgroundColor: moduleTint(mod, s), alignItems: 'center', justifyContent: 'center' }}>
+        <Icon size={Math.round(22 * k)} color={moduleColor(mod, s)} />
       </View>
-      <Text numberOfLines={1} style={{ ...TYPE.label, fontSize: 13, color: THEME[s].foreground, textAlign: 'center' }}>{label}</Text>
+      {/* Android measures Devanagari too wide: one line + "simple" + the full tile width (owner's tablet photo: "प्रार्थना…", "बीट बु…") */}
+      <Text numberOfLines={1} textBreakStrategy="simple"
+        style={{ ...TYPE.label, fontSize: Math.round(13 * k), color: THEME[s].foreground, textAlign: 'center', alignSelf: 'stretch' }}>{label}</Text>
     </Pressable>
   );
 }
@@ -99,12 +108,15 @@ function QuickAction({ label, icon: Icon, mod, onPress }: {
 function HomeTitle({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
   const { colorScheme } = useColorScheme();
   const s: Scheme = colorScheme === 'dark' ? 'dark' : 'light';
+  const TYPE = useHomeType();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 24 }}>
-      <Text accessibilityRole="header" style={{ ...TYPE.title, color: THEME[s].foreground }}>{title}</Text>
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 24 }}>
+      {/* one line + "simple": "मेरा काम" showed as "मेरा" (owner's tablet photo — Android's Hindi width bug) */}
+      <Text accessibilityRole="header" numberOfLines={1} textBreakStrategy="simple"
+        style={{ ...TYPE.title, color: THEME[s].foreground, flexShrink: 1 }}>{title}</Text>
       {action && onAction ? (
         <Pressable onPress={onAction} accessibilityRole="button" accessibilityLabel={action} hitSlop={touchSlop(24)} style={{ paddingHorizontal: 6, paddingVertical: 2 }}>
-          <Text style={{ ...TYPE.itemTitle, color: ROLES[s].successText }}>{action}</Text>
+          <Text numberOfLines={1} textBreakStrategy="simple" style={{ ...TYPE.itemTitle, color: ROLES[s].successText }}>{action}</Text>
         </Pressable>
       ) : null}
     </View>
@@ -137,6 +149,7 @@ function ContinueRow({ item, first }: { item: RecentActivity; first: boolean }) 
   const { colorScheme } = useColorScheme();
   const s: Scheme = colorScheme === 'dark' ? 'dark' : 'light';
   const p = THEME[s];
+  const TYPE = useHomeType();
   const timeAgo = useMemo(() => {
     const diff = Math.floor(Date.now() / 1000) - item.time;
     if (diff < 60) return t('home.justNow');
@@ -161,16 +174,38 @@ function ContinueRow({ item, first }: { item: RecentActivity; first: boolean }) 
         backgroundColor: tint,
         alignItems: 'center', justifyContent: 'center',
       }}>
-        <Text style={{ ...TYPE.label, color }}>
+        <Text numberOfLines={1} textBreakStrategy="simple" style={{ ...TYPE.label, color }}>
           {item.badge ?? item.label.slice(0, 2).toUpperCase()}
         </Text>
       </View>
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={{ ...TYPE.itemTitle, color: p.foreground }} numberOfLines={1}>{item.label}</Text>
-        <Text style={{ ...TYPE.bodySmall, color: p.mutedForeground }} numberOfLines={1}>{`${item.subtitle} · ${timeAgo}`}</Text>
+        <Text style={{ ...TYPE.itemTitle, color: p.foreground }} numberOfLines={1} textBreakStrategy="simple">{item.label}</Text>
+        <Text style={{ ...TYPE.bodySmall, color: p.mutedForeground }} numberOfLines={1} textBreakStrategy="simple">{`${item.subtitle} · ${timeAgo}`}</Text>
       </View>
       <ChevronRight size={16} color={p.mutedForeground} />
     </Pressable>
+  );
+}
+
+// ── EmptyNote — a small card in place of an empty list (tablet split Home: no blank right column, owner's sample) ──
+function EmptyNote({ icon: Icon, title, desc, good }: { icon: typeof FileText; title: string; desc: string; good?: boolean }) {
+  const { colorScheme } = useColorScheme();
+  const s: Scheme = colorScheme === 'dark' ? 'dark' : 'light';
+  const p = THEME[s];
+  const R = ROLES[s];
+  const TYPE = useHomeType();
+  const k = useHomeScale();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: p.card, borderRadius: SHAPE.large, padding: 16 }}>
+      <View style={{ width: Math.round(44 * k), height: Math.round(44 * k), borderRadius: 999, alignItems: 'center', justifyContent: 'center',
+        backgroundColor: good ? R.primaryContainer : R.surfaceContainer }}>
+        <Icon size={Math.round(22 * k)} color={good ? R.onPrimaryContainer : p.mutedForeground} />
+      </View>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={{ ...TYPE.itemTitle, color: p.foreground }}>{title}</Text>
+        <Text style={{ ...TYPE.bodySmall, color: p.mutedForeground }}>{desc}</Text>
+      </View>
+    </View>
   );
 }
 
@@ -268,9 +303,12 @@ export default function HomeScreen() {
   const lastBackPressTime = useRef(0);
   /** Home's main scroll list — back-exit puts it back at the top. */
   const homeScrollRef = useRef<ScrollView>(null);
-  // Tablet lying down (owner, design B): two columns; phones always one column.
+  // Tablet lying down (owner, "सूची + विवरण" sample): the app menu is the left pane ((app)/_layout), Home = the right side —
+  // 6 quick actions in one line, two equal columns, text / icons ~15 % bigger, no ☰ (the menu is always open). Phones: unchanged.
   const win = useWindowDimensions();
-  const twoCol = homeTwoColumns(win.width, win.height);
+  const split = splitView(win.width, win.height);
+  const homeK = split ? SPLIT_HOME_SCALE : 1;
+  const TYPE = useMemo(() => scaleType(homeK), [homeK]);
   /** Filled further down (after clearSearch): Home's "fresh start" for the next open. */
   const exitResetRef = useRef<() => void>(() => {});
 
@@ -317,6 +355,17 @@ export default function HomeScreen() {
     // the rows carry words in the app language (owner) — a language change reloads them while Home is open
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [i18n.language]));
+
+  // tablet app menu counts (split view) — from the data Home already has, no extra query
+  useEffect(() => {
+    if (!data) return;
+    const late = (m: string) => data.overdue.some((o) => o.module === m);
+    setMenuCounts({
+      mukadma: { n: data.today.activeCase },
+      nyayalay: { n: data.today.activeCourtDocs, late: late('Nyayalay') },
+      'prarthna-patra': { n: data.today.pendingPrarthnaPatra, late: late('Prarthna Patra') },
+    });
+  }, [data]);
 
   const searchSeqRef = useRef(0);
   useEffect(() => { perfMarkOnce('firstScreenMs'); }, []);
@@ -396,7 +445,7 @@ export default function HomeScreen() {
       <View className="flex-1 bg-background">
         <StatusBar style={statusBarStyle} backgroundColor={C.surface} />
         <DashboardHeader
-          onMenuPress={() => setDrawerOpen(true)}
+          onMenuPress={split ? undefined : () => setDrawerOpen(true)}
           onBellPress={() => router.push('/(app)/notifications' as never)}
           unreadCount={noticeCount}
         />
@@ -438,7 +487,7 @@ export default function HomeScreen() {
       <HomeTitle title={t('home.startNew')} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', backgroundColor: R.surfaceContainer, borderRadius: SHAPE.large, paddingVertical: 8 }}>
         {quickItems.map((q) => (
-          <QuickAction key={q.route} label={q.label} icon={q.icon} mod={q.mod} onPress={() => router.push(q.route as never)} />
+          <QuickAction key={q.route} label={q.label} icon={q.icon} mod={q.mod} perRow={split ? 6 : 3} onPress={() => router.push(q.route as never)} />
         ))}
       </View>
     </View>
@@ -481,11 +530,11 @@ export default function HomeScreen() {
     <View className="flex-1 bg-background">
       <StatusBar style={statusBarStyle} backgroundColor={C.surface} />
 
-      <AppDrawer visible={drawerOpen} onClose={() => setDrawerOpen(false)} />
+      {split ? null : <AppDrawer visible={drawerOpen} onClose={() => setDrawerOpen(false)} />}
 
       {/* ── Dashboard Header ────────────────────────────────────── */}
       <DashboardHeader
-        onMenuPress={() => setDrawerOpen(true)}
+        onMenuPress={split ? undefined : () => setDrawerOpen(true)}
         onBellPress={() => router.push('/(app)/notifications' as never)}
         unreadCount={noticeCount}
       />
@@ -576,42 +625,57 @@ export default function HomeScreen() {
           ref={homeScrollRef}
           showsVerticalScrollIndicator={false}
           contentInsetAdjustmentBehavior="automatic"
-          contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 20, paddingBottom: 60, gap: 24 }}
+          contentContainerStyle={{ paddingHorizontal: split ? 24 : 16, paddingTop: 20, paddingBottom: 60, gap: 24 }}
         >
+          <HomeScaleContext.Provider value={homeK}>
 
           {/* ── Hero (home v3, owner): primaryContainer + onPrimaryContainer (M3 — no big saturated area; text 9:1+), greeting =
-               Headline, date and थाना on their own lines with plain icons (decorative, hidden from TalkBack) ── */}
+               Headline, date and थाना on their own lines with plain icons (decorative, hidden from TalkBack).
+               Tablet split: greeting left, date + थाना on the right (owner's sample). ── */}
           <View
             accessible
             accessibilityLabel={`${heroTitle}. ${todayFmt}${placeLine ? `. ${placeLine}` : ''}`}
-            style={{ backgroundColor: R.primaryContainer, borderRadius: SHAPE.large, paddingHorizontal: 16, paddingVertical: 14, gap: 2 }}
+            style={{ backgroundColor: R.primaryContainer, borderRadius: SHAPE.large, paddingHorizontal: split ? 20 : 16, paddingVertical: 14, gap: split ? 16 : 2,
+              ...(split ? { flexDirection: 'row' as const, alignItems: 'center' as const } : {}) }}
           >
-            <Text style={{ ...TYPE.headline, color: R.onPrimaryContainer }}>{heroTitle}</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <CalendarDays size={15} color={R.onPrimaryContainer} />
-              <Text style={{ ...TYPE.body, color: R.onPrimaryContainer }}>{todayFmt}</Text>
-            </View>
-            {placeLine ? (
+            <Text style={{ ...TYPE.headline, color: R.onPrimaryContainer, ...(split ? { flex: 1 } : {}) }}>{heroTitle}</Text>
+            <View style={{ gap: 2, ...(split ? { alignItems: 'flex-end' as const } : {}) }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <MapPin size={15} color={R.onPrimaryContainer} />
-                <Text style={{ ...TYPE.body, color: R.onPrimaryContainer }}>{placeLine}</Text>
+                <CalendarDays size={Math.round(15 * homeK)} color={R.onPrimaryContainer} />
+                <Text style={{ ...TYPE.body, color: R.onPrimaryContainer }}>{todayFmt}</Text>
               </View>
-            ) : null}
+              {placeLine ? (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <MapPin size={Math.round(15 * homeK)} color={R.onPrimaryContainer} />
+                  <Text style={{ ...TYPE.body, color: R.onPrimaryContainer }}>{placeLine}</Text>
+                </View>
+              ) : null}
+            </View>
           </View>
 
-          {twoCol ? (
-            // ── Tablet (design B): left = नया काम + मेरा काम, right = स्मरणपत्र + और काम + कार्य जारी रखें ──
-            <View style={{ flexDirection: 'row', gap: 20, alignItems: 'flex-start' }}>
-              <View style={{ flex: 1.15, minWidth: 0, gap: 24 }}>
-                {quickGrid}
-                {productivity}
+          {split ? (
+            // ── Tablet split (owner's sample): नया काम (6 in one line) on top, then two equal columns — left मेरा काम + और काम,
+            //    right स्मरणपत्र + कार्य जारी रखें; an empty right column shows small "nothing pending" cards instead of a blank area ──
+            <>
+              {quickGrid}
+              <View style={{ flexDirection: 'row', gap: 20, alignItems: 'flex-start' }}>
+                <View style={{ flex: 1, minWidth: 0, gap: 24 }}>
+                  {productivity}
+                  {moreWork}
+                </View>
+                <View style={{ flex: 1, minWidth: 0, gap: 24 }}>
+                  {reminders.length ? <ReminderCard reminders={reminders} /> : (
+                    <EmptyNote icon={CheckCircle2} title={t('home.allClearTitle')} desc={t('home.allClearDesc')} good />
+                  )}
+                  {continueList ?? (
+                    <View style={{ gap: 10 }}>
+                      <HomeTitle title={t('home.continueWorking')} />
+                      <EmptyNote icon={History} title={t('home.noContinueTitle')} desc={t('home.noContinueDesc')} />
+                    </View>
+                  )}
+                </View>
               </View>
-              <View style={{ flex: 1, minWidth: 0, gap: 24 }}>
-                <ReminderCard reminders={reminders} />
-                {moreWork}
-                {continueList}
-              </View>
-            </View>
+            </>
           ) : (
             <>
               {/* phone order (home v3): नया काम → स्मरणपत्र (समय निकला / आज / आने वाले) → मेरा काम → और काम → कार्य जारी रखें */}
@@ -623,8 +687,7 @@ export default function HomeScreen() {
             </>
           )}
 
-          {/* ── Productivity ── */}
-
+          </HomeScaleContext.Provider>
         </ScrollView>
       )}
     </View>

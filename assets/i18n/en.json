@@ -689,6 +689,8 @@
       "noFIRsFound": "No FIRs found",
       "emptySearch": "Try adjusting your search or filter",
       "emptyDefault": "Tap \"Add FIR\" to register a new case",
+      "splitPickTitle": "Pick a case from the list on the left",
+      "splitPickDesc": "Its details, actions and case diary open here.",
       "deleteTitle": "Delete FIR?",
       "deleteDesc": "This action cannot be undone. The FIR and all associated data will be permanently deleted.",
       "cancel": "Cancel"
@@ -1676,6 +1678,10 @@
     "seeAll": "See all",
     "startNew": "Start new work",
     "showLess": "Show less",
+    "allClearTitle": "Nothing pending today",
+    "allClearDesc": "No paper is late and no last date in the next 14 days.",
+    "noContinueTitle": "No unfinished work yet",
+    "noContinueDesc": "Work you open will show here.",
     "reminderOverdue": "Overdue",
     "reminderUpcoming": "Upcoming",
     "moreRemindersSeeAll": "+{{count}} more reminders — see all ›",
@@ -1789,7 +1795,8 @@
     "navAttachments": "Attachment Library",
     "navSettings": "Settings",
     "navHelp": "Help",
-    "navAbout": "About InvestSuite"
+    "navAbout": "About InvestSuite",
+    "navRecent": "Recent work"
   },
   "header": {
     "openMenu": "Open navigation menu",

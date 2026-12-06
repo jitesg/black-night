@@ -12,12 +12,13 @@ import { useColorScheme } from 'nativewind';
 import { Landmark, Mail, Scale } from 'lucide-react-native';
 import { THEME } from '@/lib/theme';
 import { rowPct, type ProdRow, type ProdStats } from '@/lib/productivity';
-import { ROLES, TYPE, MIN_TOUCH, SHAPE, moduleColor, moduleTint, touchSlop, type ModuleKey, type Scheme } from '@/lib/designTokens';
+import { useHomeScale, useHomeType } from '@/components/home/HomeScale';
+import { ROLES, MIN_TOUCH, SHAPE, moduleColor, moduleTint, touchSlop, type ModuleKey, type Scheme } from '@/lib/designTokens';
 
 type Icon = ComponentType<{ size: number; color: string; strokeWidth?: number }>;
 
-const Ring = memo(function Ring({ pct, color, text }: { pct: number; color: string; text: string }) {
-  const s = 46; const r = s / 2 - 5; const c = 2 * Math.PI * r;
+const Ring = memo(function Ring({ pct, color, text, k = 1 }: { pct: number; color: string; text: string; k?: number }) {
+  const s = Math.round(46 * k); const r = s / 2 - 5; const c = 2 * Math.PI * r;
   return (
     <Svg width={s} height={s}>
       <Circle cx={s / 2} cy={s / 2} r={r} stroke={`${color}33`} strokeWidth={6} fill="none" />
@@ -25,7 +26,7 @@ const Ring = memo(function Ring({ pct, color, text }: { pct: number; color: stri
         <Circle cx={s / 2} cy={s / 2} r={r} stroke={color} strokeWidth={6} fill="none" strokeLinecap="round"
           strokeDasharray={`${(c * pct) / 100} ${c}`} transform={`rotate(-90 ${s / 2} ${s / 2})`} />
       ) : null}
-      <SvgText x={s / 2} y={s / 2 + 4} textAnchor="middle" fontSize={11} fontWeight="700" fill={text}>{`${pct}%`}</SvgText>
+      <SvgText x={s / 2} y={s / 2 + 4} textAnchor="middle" fontSize={Math.round(11 * k)} fontWeight="700" fill={text}>{`${pct}%`}</SvgText>
     </Svg>
   );
 });
@@ -41,6 +42,8 @@ export const ProductivityCard = memo(function ProductivityCard({ stats, pending,
   const s: Scheme = colorScheme === 'dark' ? 'dark' : 'light';
   const C = THEME[s];
   const R = ROLES[s];
+  const TYPE = useHomeType();
+  const k = useHomeScale();
   const [when, setWhen] = useState<'week' | 'month'>('month');
   const p = stats[when];
 
@@ -64,7 +67,8 @@ export const ProductivityCard = memo(function ProductivityCard({ stats, pending,
           borderLeftWidth: first ? 0 : 1, borderLeftColor: R.outlineVariant,
           backgroundColor: on ? R.primaryContainer : 'transparent',
         }}>
-        <Text numberOfLines={1} style={{ ...TYPE.body, fontWeight: on ? '600' : '400', color: on ? R.onPrimaryContainer : C.mutedForeground }}>
+        {/* "simple": the chosen "✓ महीना" was cut to "✓ मही…" (Android's Hindi width bug, owner's tablet photo) */}
+        <Text numberOfLines={1} textBreakStrategy="simple" style={{ ...TYPE.body, fontWeight: on ? '600' : '400', color: on ? R.onPrimaryContainer : C.mutedForeground }}>
           {on ? `✓ ${label}` : label}
         </Text>
       </Pressable>
@@ -74,8 +78,8 @@ export const ProductivityCard = memo(function ProductivityCard({ stats, pending,
   return (
     <View style={{ gap: 10 }}>
       {/* title + हफ़्ता / महीना */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Text accessibilityRole="header" style={{ ...TYPE.title, color: C.foreground }}>{t('home.prod.title')}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+        <Text accessibilityRole="header" numberOfLines={1} textBreakStrategy="simple" style={{ ...TYPE.title, color: C.foreground, flexShrink: 1 }}>{t('home.prod.title')}</Text>
         <View style={{ flexDirection: 'row', borderWidth: 1, borderColor: R.outlineVariant, borderRadius: 999, overflow: 'hidden' }}>
           {seg('week', t('home.prod.weekShort'), true)}
           {seg('month', t('home.prod.monthShort'), false)}
@@ -90,18 +94,18 @@ export const ProductivityCard = memo(function ProductivityCard({ stats, pending,
             <Pressable key={r.key} onPress={() => go(r.route)} accessibilityRole="button" accessibilityLabel={r.title}
               style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: MIN_TOUCH + 12, paddingVertical: 10,
                 borderTopWidth: i ? 1 : 0, borderTopColor: R.outlineVariant }}>
-              <View style={{ width: 40, height: 40, borderRadius: SHAPE.medium, alignItems: 'center', justifyContent: 'center', backgroundColor: moduleTint(r.key, s) }}>
-                <I size={20} color={color} strokeWidth={2} />
+              <View style={{ width: Math.round(40 * k), height: Math.round(40 * k), borderRadius: SHAPE.medium, alignItems: 'center', justifyContent: 'center', backgroundColor: moduleTint(r.key, s) }}>
+                <I size={Math.round(20 * k)} color={color} strokeWidth={2} />
               </View>
               <View style={{ flex: 1, minWidth: 0 }}>
-                <Text numberOfLines={1} style={{ ...TYPE.itemTitle, color: C.foreground }}>{r.title}</Text>
+                <Text numberOfLines={1} textBreakStrategy="simple" style={{ ...TYPE.itemTitle, color: C.foreground }}>{r.title}</Text>
                 <Text numberOfLines={2} style={{ ...TYPE.bodySmall, color: C.mutedForeground }}>
                   {`${r.got} `}<Text style={{ fontWeight: '700', color: C.foreground }}>{r.row.got}</Text>
                   {` · ${r.done} `}<Text style={{ fontWeight: '700', color: R.successText }}>{r.row.done}</Text>
                   {' · '}<Text style={{ fontWeight: '700', color: R.warningText }}>{r.pend}</Text>
                 </Text>
               </View>
-              <Ring pct={rowPct(r.row)} color={color} text={C.foreground} />
+              <Ring pct={rowPct(r.row)} color={color} text={C.foreground} k={k} />
             </Pressable>
           );
         })}
@@ -112,7 +116,7 @@ export const ProductivityCard = memo(function ProductivityCard({ stats, pending,
           <Text numberOfLines={2} style={{ ...TYPE.bodySmall, flex: 1, color: R.onPrimaryContainer }}>
             {t('home.prod.total', { done: p.done, got: p.got })}
           </Text>
-          <Text style={{ ...TYPE.stat, fontSize: 18, color: R.onPrimaryContainer }}>{`${p.pct}%`}</Text>
+          <Text style={{ ...TYPE.stat, fontSize: Math.round(18 * k), color: R.onPrimaryContainer }}>{`${p.pct}%`}</Text>
         </View>
       </View>
     </View>

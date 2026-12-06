@@ -46,7 +46,8 @@ function HeaderIconBtn({
 
 // ── Props ─────────────────────────────────────────────────────────────────────
 export type DashboardHeaderProps = {
-  onMenuPress: () => void;
+  /** ☰ — left out on the tablet split view (the app menu is always open there): an empty slot keeps the brand centred */
+  onMenuPress?: () => void;
   onBellPress?: () => void;
   unreadCount?: number;
   syncStatus?: 'online' | 'syncing' | 'offline';
@@ -95,9 +96,11 @@ export function DashboardHeader({
         }}
       >
         {/* ── Left: Hamburger ──────────────────────────────────────── */}
-        <HeaderIconBtn onPress={onMenuPress} accessibilityLabel={t('header.openMenu')}>
-          <Menu size={H.iconSize} color={colors.foreground} strokeWidth={2} />
-        </HeaderIconBtn>
+        {onMenuPress ? (
+          <HeaderIconBtn onPress={onMenuPress} accessibilityLabel={t('header.openMenu')}>
+            <Menu size={H.iconSize} color={colors.foreground} strokeWidth={2} />
+          </HeaderIconBtn>
+        ) : <View style={{ width: H.iconBtnSize }} />}
 
         {/* ── Center: Brand mark ───────────────────────────────────── */}
         <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>

@@ -94,6 +94,7 @@ lucide icons; a greeting's 👋 is fine. Section titles are `accessibilityRole="
 | Person details | `PersonGroupInput` card |
 | Date / time | `DateField` / format time box (24 h) |
 | Tick in a format | `FormatKeyCheckboxInput`; several related ticks → `tiles` option (one row) |
+| Tablet lying down (≥ 840 dp) | list-detail: left pane 30 % (module list, else the app menu) + screens on the right — `splitView`, `src/lib/splitPane.ts`, `components/split/*` |
 
 Every touchable: `accessibilityRole` + `accessibilityLabel` (icon-only buttons always).
 
