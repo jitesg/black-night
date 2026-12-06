@@ -45,7 +45,20 @@
         {
           "fonts": [
             "./assets/fonts/NotoSansDevanagari-Regular.ttf"
-          ]
+          ],
+          "android": {
+            "fonts": [
+              {
+                "fontFamily": "AppSans",
+                "fontDefinitions": [
+                  { "path": "./assets/fonts/AppSans-Regular.ttf", "weight": 400 },
+                  { "path": "./assets/fonts/AppSans-Medium.ttf", "weight": 500 },
+                  { "path": "./assets/fonts/AppSans-SemiBold.ttf", "weight": 600 },
+                  { "path": "./assets/fonts/AppSans-Bold.ttf", "weight": 700 }
+                ]
+              }
+            ]
+          }
         }
       ],
       "expo-system-ui",

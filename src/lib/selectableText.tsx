@@ -23,6 +23,7 @@
 import React, { createContext, forwardRef, useContext, useEffect, useState } from 'react';
 
 import { pressFeedback } from './pressFeedback';
+import { APP_FONT } from './appFont';
 
 const NoSelectContext = createContext(false);
 
@@ -51,6 +52,8 @@ const FIX_LINE_RATIO = 1.5;
 /** Phone font size ("Display → Font size") is honoured up to this factor. */
 const MAX_FONT_SCALE = 1.2;
 const DEVANAGARI = /[\u0900-\u097F\uA8E0-\uA8FF]/;
+/** default font style (Android) — see appFont.ts */
+const APP_FONT_STYLE = { fontFamily: APP_FONT };
 
 /** true when the text (or a nested Text) has Hindi letters; numbers / English stay as they are. */
 function hasDevanagari(children: unknown, depth = 0): boolean {
@@ -116,8 +119,9 @@ patch('Text', (OrigText) => forwardRef<unknown, AnyProps>(function SelectableTex
   const hindi = hasDevanagari(props.children);
   const buttonLabel = noSelect && hindi && props.numberOfLines === undefined && !props.adjustsFontSizeToFit
     && plainLabel(props.children) && textLength(props.children) <= BUTTON_LABEL_MAX_LEN;
-  let style = props.style;
-  if (style && hindi) {
+  // the app's own font under every text (appFont.ts) — an own fontFamily later in the style still wins
+  let style: unknown = [APP_FONT_STYLE, props.style];
+  if (hindi) {
     const flat = flatten(style);
     const fs = Number(flat?.fontSize) || 14;
     const lh = Number(flat?.lineHeight);
@@ -144,6 +148,23 @@ patch('Text', (OrigText) => forwardRef<unknown, AnyProps>(function SelectableTex
     ref,
   });
 }));
+
+/*
+ * TextInput (Android): the same app font under every typing box (appFont.ts), so a box shows its text in the font the rest of the
+ * app uses. Only the style gets a default fontFamily (an own one wins); statics such as TextInput.State are copied over.
+ */
+if (IS_ANDROID) {
+  patch('TextInput', (OrigInput) => {
+    const Next = forwardRef<unknown, AnyProps>(function AppFontTextInput(props, ref) {
+      return React.createElement(OrigInput, { ...props, style: [APP_FONT_STYLE, props.style], ref });
+    }) as unknown as Record<string, unknown>;
+    for (const k of Object.getOwnPropertyNames(OrigInput)) {
+      if (k in Next || k === 'prototype' || k === 'length' || k === 'name' || k === 'caller' || k === 'arguments') continue;
+      try { Next[k] = (OrigInput as unknown as Record<string, unknown>)[k]; } catch { /* read-only static — skip */ }
+    }
+    return Next;
+  });
+}
 
 function wrapPressable(Orig: React.ComponentType<AnyProps>) {
   return forwardRef<unknown, AnyProps>(function NoSelectPressable(props, ref) {

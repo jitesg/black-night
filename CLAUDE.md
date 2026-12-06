@@ -967,6 +967,14 @@ detailed working log. Keep the guide up to date when the architecture changes.
   Supabase `ai-copilot-provider` (MeDo-managed, NOT deployable from this repo; sandbox can't reach supabase.co).
   Failures carry a Hindi `error` → Copilot appends "⚠️ ऑनलाइन AI से जवाब नहीं मिला: …". Cloud only runs when
   setting aiReportGeneration is on.
+- App font "AppSans" (owner, after the tablet test): Samsung's font setting (a handwriting font, and even "Default" = SamsungOne for English /
+  numbers) drew text WIDER than Android measured it → short labels ended in "…" ("5 दिन ऊ…", menu counts ".."). Fix = our own font:
+  assets/fonts/AppSans-{Regular,Medium,SemiBold,Bold}.ttf = static 400 / 500 / 600 / 700 cuts of the bundled Noto Sans Devanagari variable font
+  (Hindi + English + numbers; fontTools instancer, names set to AppSans), registered as ONE Android font family by the expo-font plugin (app.json
+  `android.fonts` → res/font/xml_app_sans.xml + `ReactFontManager.addCustomFont` in MainApplication) so fontWeight picks the right file.
+  `src/lib/appFont.ts` APP_FONT; selectableText.tsx puts `{fontFamily: APP_FONT}` UNDER every Text and TextInput style on Android (own fontFamily —
+  serif, monospace, SERIF_HINDI — still wins; TextInput statics like State copied over); typography.ts T.* android = 'AppSans' (was the
+  useFonts 'NotoSansDevanagari' variable file — no bold face, bold fell back to the phone font). Native → new APK; an old APK just falls back.
 - Text wrapper `src/lib/selectableText.tsx` (imported first in index.ts): selectable text app-wide (not inside
   Pressable/Touchables; on Android only text of 60+ chars by default — a selectable short label is drawn by a different
   text view than the one that measured it, wraps, and the 2nd line is hidden: "चेकलिस्ट प्रगति" → "चकालस्ट", builds 20–22); on Android: textBreakStrategy forced to 'highQuality' unless numberOfLines=1 + explicit

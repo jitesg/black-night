@@ -59,7 +59,9 @@ import type { TextStyle } from 'react-native';
 // Web: system-ui fallback is fine for preview; native APK/IPA is what matters.
 const SYSTEM_FONT = Platform.select({
   ios:     'System',          // SF Pro — full Devanagari support built-in
-  android: 'NotoSansDevanagari', // loaded via useFonts in _layout.tsx
+  // the app's own font family 'AppSans' (4 real weights, registered natively — src/lib/appFont.ts). The old 'NotoSansDevanagari'
+  // (one variable file via useFonts) had no bold face, so bold T.* text fell back to the phone's font (Samsung handwriting).
+  android: 'AppSans',
   default: 'System',          // Web: system-ui
 });
 
