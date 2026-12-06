@@ -191,6 +191,12 @@ detailed working log. Keep the guide up to date when the architecture changes.
   last "अंतिम तिथि व संलग्न कागज़"; Picker `dialogTitle` when its label is empty), GD add-gd (1 GD की जानकारी · 2 विवरण; also the old save at the page
   end removed — one save), निरोधात्मक add-proceeding (1 कार्यवाही दिनांक · 2 विवरण; .doc ⬇ stays in the header). Picker / date boxes minHeight 48.
   Logic, fields and validation unchanged. Next: हल्का forms (only when the owner asks).
+- M3 चरण 5 क — केस डायरी tab cards (owner, design "3" of 4 timeline samples; `(tabs)/case-diary.tsx`): DiaryCard = card with a 4 dp
+  MODULE_COLORS.fir left edge (empty diary → light #C4B5FD / dark #5B4A8A), "केस डायरी क्र. 03" 16 / 700, line "पर्चा 03 · dd/mm/yyyy · 10:00–14:30",
+  entry names as fir-tint tags (3 + "+n"; the auto SARANSH_LABEL / OPENING_LABEL narratives are not counted), 5 dp bar (THEME primary when the diary
+  holds an entry), "📍 स्थान · संशोधित dd/mm"; warning chip "खाली" (fir.caseDiary.emptyChip). The 4-button row (देखें / संपादित / एक्सपोर्ट / हटाएं) →
+  ⋮ CardActionMenu (extra "Word (.doc)" = the old export). `DiaryGap` between cards = thin fir line + "▼" (first gap "▼ अगली डायरी नीचे") — order
+  unchanged (oldest first, क्र. = position). Header ⬇ / + = app green / fir purple (INDIGO + #059669 gone). Form (नई केस डायरी) not moved yet.
 - Home bell → `(app)/notifications.tsx` (सूचनाएँ): cards `components/notifications/NoticeItem.tsx` (icon tile, title + time, body, extras: progress / meta / action from the card) built live from `src/lib/noticeCards.ts` (pure; केस डायरी लंबित,
   न्यायालय/प्रार्थना पत्र overdue or due in 3 days, reminders due today/missed; tests `scripts/test_notice_cards.ts`),
   data via `src/lib/db/noticeRepo.ts`; bell badge = `noticeBadgeCount`.

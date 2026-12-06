@@ -5,9 +5,7 @@ import { View, Text, FlatList, Pressable, ActivityIndicator } from 'react-native
 import { T } from '@/lib/typography';
 import { useLocalSearchParams, router, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import {
-  Plus, BookOpen, Clock, Trash2, Eye, Pencil, Download, MapPin, CheckCircle2, Circle,
-} from 'lucide-react-native';
+import { Plus, BookOpen, Download } from 'lucide-react-native';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import {
   getCaseDiariesByFIR, getEntriesByDiary, deleteCaseDiary,
@@ -21,126 +19,133 @@ import { tsToDmy, isoToDmy } from '@/lib/dateDisplay';
 import { useColorScheme } from 'nativewind';
 import { THEME } from '@/lib/theme';
 import { appAlert } from '@/lib/appAlert';
-
-// ─── Design tokens ─────────────────────────────────────────────────────────────
-const INDIGO = '#6366F1';
+import { MODULE_COLORS, ROLES, moduleTint } from '@/lib/designTokens';
+import { CardActionMenu, CardMenuButton, useCardMenu } from '@/components/common/CardActionMenu';
+import { SARANSH_LABEL, OPENING_LABEL } from '@/lib/caseDiaryParcha';
 
 // ─── Diary Card ────────────────────────────────────────────────────────────────
+// M3 चरण 5 क (owner, design "3" approved): card with a 4 dp module-colour left edge (lighter when the diary is empty),
+// title "केस डायरी क्र. 03", line "पर्चा 03 · dd/mm/yyyy · 10:00–14:30", entries as small tags (3 + "+n"), a thin bar
+// (green when the diary holds an entry), "📍 स्थान · संशोधित dd/mm". देखें / संपादित / Word / हटाएँ moved into the ⋮ menu.
+// The auto "मुकदमा सारांश" / "प्रारम्भिक पंक्ति" narrative entries are not counted as entries (every new diary has them).
+
+const MAX_TAGS = 3;
+
+function entryTitle(e: CaseDiaryEntry): string {
+  return (e.entry_type === 'karyvahi' ? e.karyvahi_name : e.narrative_template)?.trim() ?? '';
+}
 
 function DiaryCard({
-  diary, diaryNumber, karyvahiList, firId,
+  diary, diaryNumber, karyvahiList,
   onView, onEdit, onExport, onDelete,
 }: {
   diary: CaseDiary;
   diaryNumber: number;
   karyvahiList: CaseDiaryEntry[];
-  firId: string;
   onView: (id: string) => void;
   onEdit: (id: string) => void;
   onExport: (id: string) => void;
   onDelete: (id: string) => void;
 }) {
-  // theme colours for the plain grey parts (audit step 8क: "देखें" was dim grey and the divider a white line in dark mode)
   const { colorScheme } = useColorScheme();
-  const tc = THEME[colorScheme === 'dark' ? 'dark' : 'light'];
+  const scheme = colorScheme === 'dark' ? 'dark' : 'light';
+  const tc = THEME[scheme];
+  const R = ROLES[scheme];
+  const acc = MODULE_COLORS.fir[scheme];
   const { t } = useTranslation();
+  const menu = useCardMenu();
   const places = deserializePlaces(diary.places_visited);
-  const karyvahiCount  = karyvahiList.filter((e) => e.entry_type === 'karyvahi').length;
-  const narrativeCount = karyvahiList.filter((e) => e.entry_type === 'narrative').length;
-  const lastMod = tsToDmy(diary.updated_at);
+  const names = karyvahiList
+    .map(entryTitle)
+    .filter((n) => n && n !== SARANSH_LABEL && n !== OPENING_LABEL);
+  const real = karyvahiList.filter((e) => {
+    const n = entryTitle(e);
+    return n !== SARANSH_LABEL && n !== OPENING_LABEL;
+  });
+  const empty = real.length === 0;
+  const no = String(diaryNumber).padStart(2, '0');
+  const time = diary.start_time && diary.end_time
+    ? `${diary.start_time}–${diary.end_time}`
+    : (diary.start_time || diary.end_time || '');
+  const meta = [`पर्चा ${no}`, isoToDmy(diary.preparation_date), time].filter(Boolean).join(' · ');
+  const foot = [places.length ? `📍 ${places.join(', ')}` : '', `${t('fir.caseDiary.modifiedLabel')} ${tsToDmy(diary.updated_at).slice(0, 5)}`]
+    .filter(Boolean).join(' · ');
+  const edge = empty ? (scheme === 'dark' ? '#5B4A8A' : '#C4B5FD') : acc;
 
   return (
-    <View
-      className="bg-card border border-border rounded-2xl overflow-hidden mb-3"
-      style={{ borderCurve: 'continuous' }}
+    <Pressable
+      onPress={() => onView(diary.id)}
+      accessibilityRole="button"
+      accessibilityLabel={`${t('fir.caseDiary.caseDiaryLabel')} ${t('fir.caseDiary.diaryNo')} ${no}`}
+      style={{
+        backgroundColor: tc.card, borderRadius: 16, borderWidth: 1, borderColor: R.outlineVariant,
+        borderLeftWidth: 4, borderLeftColor: edge, paddingVertical: 12, paddingLeft: 14, paddingRight: 12,
+        borderCurve: 'continuous',
+      }}
     >
-      {/* ── Header row ── */}
-      <Pressable
-        onPress={() => onView(diary.id)}
-        className="px-4 pt-4 pb-3 active:bg-secondary"
-      >
-        <View className="flex-row items-start justify-between gap-3">
-          <View className="flex-1 gap-0.5">
-            {/* one line "केस डायरी क्र. 03" (owner) — was a small label line above "क्र. 03" */}
-            <Text className="text-base font-bold text-foreground">
-              {t('fir.caseDiary.caseDiaryLabel')} {t('fir.caseDiary.diaryNo')} {String(diaryNumber).padStart(2, '0')}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text numberOfLines={1} style={{ fontSize: 16, fontWeight: '700', color: tc.foreground }}>
+            {t('fir.caseDiary.caseDiaryLabel')} {t('fir.caseDiary.diaryNo')} {no}
+          </Text>
+          <Text numberOfLines={1} style={{ fontSize: 13, color: tc.mutedForeground }}>{meta}</Text>
+        </View>
+        {empty ? (
+          <View style={{ backgroundColor: R.warningContainer, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 }}>
+            <Text numberOfLines={1} textBreakStrategy="simple" style={{ fontSize: 12, fontWeight: '600', color: R.warningText }}>
+              {t('fir.caseDiary.emptyChip')}
             </Text>
-            <Text className="text-xs text-muted-foreground">{isoToDmy(diary.preparation_date)}</Text>          </View>
-          <View className="items-end gap-0.5">
-            <View className="flex-row items-center gap-1">
-              {karyvahiCount > 0 || narrativeCount > 0
-                ? <CheckCircle2 size={13} color="#16a34a" />
-                : <Circle size={13} color="#D1D5DB" />}
-              <Text className="text-xs font-semibold" style={{ color: karyvahiCount > 0 ? '#16a34a' : '#9CA3AF' }}>
-                {karyvahiCount > 0 ? t('fir.caseDiary.karyvahiCount', { count: karyvahiCount }) : ''}
-                {karyvahiCount > 0 && narrativeCount > 0 ? ' · ' : ''}
-                {narrativeCount > 0 ? t('fir.caseDiary.narrativeCount', { count: narrativeCount }) : ''}
-              </Text>
-            </View>
-            <Text className="text-xs text-muted-foreground">{t('fir.caseDiary.modifiedLabel')} {lastMod}</Text>          </View>
-        </View>
-
-        {/* ── Meta row ── */}
-        <View className="mt-2 gap-1">
-          {(diary.start_time || diary.end_time) ? (
-            <View className="flex-row items-center gap-1.5">
-              <Clock size={11} color="#9CA3AF" />
-              <Text className="text-xs text-muted-foreground">
-                {diary.start_time ?? '—'} → {diary.end_time ?? '—'}
-              </Text>
-            </View>
-          ) : null}
-          {places.length > 0 ? (
-            <View className="flex-row items-center gap-1.5">
-              <MapPin size={11} color="#9CA3AF" />
-              <Text className="text-xs text-muted-foreground" numberOfLines={1}>{places.join(', ')}</Text>
-            </View>
-          ) : null}
-        </View>
-
-        {/* ── Karyvahi preview ── */}
-        {karyvahiCount > 0 ? (
-          <View className="mt-3 gap-1">
-            {karyvahiList.filter(e => e.entry_type === 'karyvahi').slice(0, 3).map((k) => (
-              <View key={k.id} className="flex-row items-start gap-2">
-                <View className="w-1.5 h-1.5 rounded-full bg-muted-foreground mt-1.5" />
-                <Text className="text-xs font-medium text-foreground flex-1" numberOfLines={1}>
-                  {k.karyvahi_name ?? '—'}
-                </Text>
-              </View>
-            ))}
-            {karyvahiList.filter(e => e.entry_type === 'karyvahi').length > 3 && (
-              <Text className="text-xs text-muted-foreground pl-3.5">
-                {t('fir.caseDiary.moreEntries', { count: karyvahiList.filter(e => e.entry_type === 'karyvahi').length - 3 })}
-              </Text>
-            )}
           </View>
-        ) : (
-          <Text className="text-xs text-muted-foreground mt-2">{t('fir.caseDiary.noEntriesYet')}</Text>
-        )}
-      </Pressable>
-
-      {/* ── Action row ── */}
-      <View
-        className="flex-row items-center border-t border-border"
-        style={{ borderTopColor: colorScheme === 'dark' ? tc.border : '#F3F4F6' }}
-      >
-        {([
-          { icon: Eye,      label: t('fir.caseDiary.view'),   onPress: () => onView(diary.id),   color: colorScheme === 'dark' ? tc.foreground : '#374151' },
-          { icon: Pencil,   label: t('fir.caseDiary.edit'),   onPress: () => onEdit(diary.id),   color: INDIGO },
-          { icon: Download, label: t('fir.caseDiary.export'), onPress: () => onExport(diary.id), color: '#059669' },
-          { icon: Trash2,   label: t('fir.caseDiary.delete'), onPress: () => onDelete(diary.id), color: '#DC2626' },
-        ] as const).map(({ icon: Icon, label, onPress, color }) => (
-          <Pressable
-            key={label}
-            onPress={onPress}
-            className="flex-1 flex-row items-center justify-center gap-1.5 py-2.5 active:bg-secondary"
-          >
-            <Icon size={13} color={color} />
-            <Text style={{ ...T.caption2, color, fontWeight: T.weight.semibold }}>{label}</Text>
-          </Pressable>
-        ))}
+        ) : null}
+        <CardMenuButton btnRef={menu.btnRef} onPress={menu.openAt} />
       </View>
+
+      {names.length > 0 ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+          {names.slice(0, MAX_TAGS).map((n, i) => (
+            <View key={`${i}-${n}`} style={{ backgroundColor: moduleTint('fir', scheme), borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2, maxWidth: '100%' }}>
+              <Text numberOfLines={1} style={{ fontSize: 12, fontWeight: '600', color: acc }}>{n}</Text>
+            </View>
+          ))}
+          {names.length > MAX_TAGS ? (
+            <View style={{ backgroundColor: R.surfaceContainer, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2 }}>
+              <Text numberOfLines={1} textBreakStrategy="simple" style={{ fontSize: 12, fontWeight: '600', color: tc.mutedForeground }}>
+                +{names.length - MAX_TAGS}
+              </Text>
+            </View>
+          ) : null}
+        </View>
+      ) : null}
+
+      <View style={{ height: 5, borderRadius: 3, backgroundColor: R.surfaceContainer, marginTop: 10, overflow: 'hidden' }}>
+        {!empty ? <View style={{ height: 5, width: '100%', backgroundColor: tc.primary }} /> : null}
+      </View>
+      <Text numberOfLines={1} style={{ fontSize: 12, color: tc.mutedForeground, marginTop: 4 }}>{foot}</Text>
+
+      <CardActionMenu
+        anchor={menu.anchor}
+        onClose={menu.close}
+        onView={() => onView(diary.id)}
+        onEdit={() => onEdit(diary.id)}
+        onDelete={() => onDelete(diary.id)}
+        extra={{ icon: <Download size={18} color={tc.foreground} />, label: t('fir.caseDiary.wordDoc'), onPress: () => onExport(diary.id) }}
+      />
+    </Pressable>
+  );
+}
+
+/** Gap between two cards: thin module-colour line + ▼ (diaries run oldest → newest down the list); the first gap says so. */
+function DiaryGap({ first }: { first: boolean }) {
+  const { colorScheme } = useColorScheme();
+  const scheme = colorScheme === 'dark' ? 'dark' : 'light';
+  const acc = MODULE_COLORS.fir[scheme];
+  const { t } = useTranslation();
+  return (
+    <View style={{ height: 26, flexDirection: 'row', alignItems: 'center', paddingLeft: 18, gap: 6 }}>
+      <View style={{ width: 2, height: 26, backgroundColor: acc, opacity: 0.4 }} />
+      <Text numberOfLines={1} style={{ fontSize: 12, fontWeight: '600', color: acc }}>
+        ▼{first ? ` ${t('fir.caseDiary.nextDiaryBelow')}` : ''}
+      </Text>
     </View>
   );
 }
@@ -152,6 +157,9 @@ function CaseDiaryTab() {
   const params = useLocalSearchParams<{ firId: string }>();
   const { activeFirId } = useFIRContext();
   const { t } = useTranslation();
+  // header / empty-state buttons: module colour + app green (light shades in both themes — white icons on them)
+  const FIR_C = MODULE_COLORS.fir.light;
+  const GREEN = THEME.light.primary;
 
   const stableFirId = useMemo((): string | undefined => {
     const fromParams  = params.firId?.trim();
@@ -291,7 +299,7 @@ function CaseDiaryTab() {
                 accessibilityLabel={t('fir.caseDiary.exportAll')}
                 hitSlop={6}
                 className="items-center justify-center rounded-xl active:opacity-70"
-                style={{ width: 38, height: 38, backgroundColor: '#059669' }}
+                style={{ width: 38, height: 38, backgroundColor: GREEN }}
               >
                 <Download size={18} color="#fff" />
               </Pressable>
@@ -302,7 +310,7 @@ function CaseDiaryTab() {
               accessibilityLabel={t('fir.caseDiary.addDiary')}
               hitSlop={6}
               className="items-center justify-center rounded-xl active:opacity-70"
-              style={{ width: 38, height: 38, backgroundColor: INDIGO }}
+              style={{ width: 38, height: 38, backgroundColor: FIR_C }}
             >
               <Plus size={20} color="#fff" />
             </Pressable>
@@ -311,7 +319,7 @@ function CaseDiaryTab() {
       />
       {loading ? (
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color={INDIGO} />
+          <ActivityIndicator size="large" color={FIR_C} />
         </View>
       ) : (
         <FlatList
@@ -335,7 +343,7 @@ function CaseDiaryTab() {
               <Pressable
                 onPress={() => router.push({ pathname: '/(app)/mukadma/[firId]/add-case-diary' as never, params: { firId: stableFirId } })}
                 className="flex-row items-center gap-2 rounded-2xl px-5 py-3 active:opacity-70"
-                style={{ backgroundColor: INDIGO }}
+                style={{ backgroundColor: FIR_C }}
               >
                 <Plus size={15} color="#fff" />
                 <Text className="text-sm font-bold text-white">{t('fir.caseDiary.addFirstDiary')}</Text>
@@ -343,16 +351,18 @@ function CaseDiaryTab() {
             </View>
           }
           renderItem={({ item, index }) => (
-            <DiaryCard
-              diary={item}
-              diaryNumber={index + 1}
-              karyvahiList={karyvahiMap[item.id] ?? []}
-              firId={stableFirId ?? ''}
-              onView={handleView}
-              onEdit={handleEdit}
-              onExport={handleExport}
-              onDelete={(id) => setDeleteTarget(id)}
-            />
+            <View>
+              {index > 0 ? <DiaryGap first={index === 1} /> : null}
+              <DiaryCard
+                diary={item}
+                diaryNumber={index + 1}
+                karyvahiList={karyvahiMap[item.id] ?? []}
+                onView={handleView}
+                onEdit={handleEdit}
+                onExport={handleExport}
+                onDelete={(id) => setDeleteTarget(id)}
+              />
+            </View>
           )}
         />
       )}
@@ -367,7 +377,7 @@ function CaseDiaryTab() {
       {exporting && (
         <View className="absolute inset-0 items-center justify-center" style={{ backgroundColor: 'rgba(0,0,0,0.15)' }}>
           <View className="bg-card rounded-2xl px-6 py-5 gap-3 items-center">
-            <ActivityIndicator size="small" color="#059669" />
+            <ActivityIndicator size="small" color={GREEN} />
             <Text className="text-sm font-medium text-foreground">दस्तावेज़ export हो रहा है…</Text>
           </View>
         </View>

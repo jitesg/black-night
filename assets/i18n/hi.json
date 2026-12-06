@@ -883,7 +883,10 @@
       "cancel": "रद्द करें",
       "export": "एक्सपोर्ट",
       "exportAll": "सभी एक्सपोर्ट",
-      "exportFailed": "एक्सपोर्ट नहीं हो सका"
+      "exportFailed": "एक्सपोर्ट नहीं हो सका",
+      "emptyChip": "खाली",
+      "wordDoc": "Word (.doc)",
+      "nextDiaryBelow": "अगली डायरी नीचे"
     },
     "addCaseDiary": {
       "titleNew": "नई केस डायरी",

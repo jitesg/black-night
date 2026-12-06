@@ -883,7 +883,10 @@
       "cancel": "Cancel",
       "export": "Export",
       "exportAll": "Export All",
-      "exportFailed": "Export failed"
+      "exportFailed": "Export failed",
+      "emptyChip": "Empty",
+      "wordDoc": "Word (.doc)",
+      "nextDiaryBelow": "Next diary below"
     },
     "addCaseDiary": {
       "titleNew": "New Case Diary",
