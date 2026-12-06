@@ -101,7 +101,7 @@ export function deriveFormatValues(values: Record<string, string>, keyDefs?: Der
   for (const kd of keyDefs) {
     const dk = withDistrictOf(kd.dropdown_options);
     if (!dk) continue;
-    const c = addresseeWithDistrict(cur(kd.key_name), cur(dk));
+    const c = addresseeWithDistrict(cur(kd.key_name), cur(dk), districtLineOf(kd.dropdown_options));
     if (c !== cur(kd.key_name)) set(kd.key_name, c);
   }
 
@@ -411,14 +411,33 @@ export function withDistrictOf(dropdownOptions: string | null | undefined): stri
   return o && typeof o.withDistrict === 'string' ? o.withDistrict : null;
 }
 
-/** "श्रीमान पुलिस अधीक्षक महोदय" + "रायबरेली" → "श्रीमान पुलिस अधीक्षक महोदय,\nजनपद रायबरेली।" */
-export function addresseeWithDistrict(addressee: string | null | undefined, district: string | null | undefined): string {
+/** Key option {"districtLine": true} next to withDistrict → the box is the पता: the WHOLE last line(s) as typed (owner: "जनपद" word
+ *  editable too, then "जनपद → पता"). */
+export function districtLineOf(dropdownOptions: string | null | undefined): boolean {
+  const o = parseJson(dropdownOptions) as { districtLine?: unknown } | null;
+  return !!(o && o.districtLine === true);
+}
+
+/** "श्रीमान पुलिस अधीक्षक महोदय" + "रायबरेली" → "श्रीमान पुलिस अधीक्षक महोदय,\nजनपद रायबरेली।"
+ *  `wholeLine` (सामान्य पत्र v7 "पता"): the box lines are printed as typed ("कमिश्नरेट लखनऊ", "पुलिस लाइन्स ⏎ जनपद उन्नाव"); a box of
+ *  ONE bare word (old drafts, or just "रायबरेली") still gets "जनपद " in front. */
+export function addresseeWithDistrict(addressee: string | null | undefined, district: string | null | undefined, wholeLine = false): string {
   const strip = (l: string) => l.replace(/[\s,।.]+$/u, '').trim();
-  const dist = strip(String(district ?? '').replace(/\s+/g, ' ').replace(/^\s*जनपद\s*[-–:]?\s*/u, ''));
+  let tail: string[];
+  if (wholeLine) {
+    tail = String(district ?? '').split(/\r?\n/).map((l) => strip(l.replace(/[ \t\u00A0]+/g, ' '))).filter(Boolean);
+    if (tail.length === 1 && !/\s/u.test(tail[0])) {
+      const bare = tail[0].replace(/^जनपद\s*[-–:]?\s*/u, '');
+      tail = bare ? [`जनपद ${bare}`] : [];
+    }
+  } else {
+    const dist = strip(String(district ?? '').replace(/\s+/g, ' ').replace(/^\s*जनपद\s*[-–:]?\s*/u, ''));
+    tail = dist ? [`जनपद ${dist}`] : [];
+  }
   let lines = String(addressee ?? '').split(/\r?\n/).map((l) => strip(l.replace(/[ \t\u00A0]+/g, ' '))).filter(Boolean);
-  // an old typed "जनपद …" line gives way to the जनपद box
-  if (dist) lines = lines.filter((l) => !/^जनपद\s/u.test(l));
-  if (dist) lines.push(`जनपद ${dist}`);
+  // an old typed "जनपद …" line (or one that is already in the पता box) gives way to the box
+  if (tail.length) lines = lines.filter((l) => !/^जनपद\s/u.test(l) && !tail.includes(l));
+  lines.push(...tail);
   if (!lines.length) return '';
   return lines.map((l, i) => (i === lines.length - 1 ? `${l}।` : `${l},`)).join('\n');
 }

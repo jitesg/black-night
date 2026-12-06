@@ -144,6 +144,15 @@ test('बढ़ने वाले box: flow / lines tidy', async () => {
 
 test('सामान्य पत्र: किसको + जनपद box → सेवा में lines', async () => {
   const { addresseeWithDistrict } = await import('../src/lib/formatDerived.ts');
+  // सामान्य पत्र v7 (owner): the जनपद box = the whole last line, as typed
+  assert.equal(addresseeWithDistrict('श्रीमान पुलिस आयुक्त महोदय', 'कमिश्नरेट लखनऊ', true), 'श्रीमान पुलिस आयुक्त महोदय,\nकमिश्नरेट लखनऊ।');
+  assert.equal(addresseeWithDistrict('श्रीमान पुलिस अधीक्षक महोदय', 'जनपद- उन्नाव', true), 'श्रीमान पुलिस अधीक्षक महोदय,\nजनपद- उन्नाव।');
+  assert.equal(addresseeWithDistrict('श्रीमान पुलिस अधीक्षक महोदय', 'जनपद रायबरेली', true), 'श्रीमान पुलिस अधीक्षक महोदय,\nजनपद रायबरेली।');
+  assert.equal(addresseeWithDistrict('श्रीमान पुलिस अधीक्षक महोदय', 'रायबरेली', true), 'श्रीमान पुलिस अधीक्षक महोदय,\nजनपद रायबरेली।');
+  assert.equal(addresseeWithDistrict('श्रीमान पुलिस अधीक्षक महोदय', 'जनपद', true), 'श्रीमान पुलिस अधीक्षक महोदय।');
+  assert.equal(addresseeWithDistrict('श्रीमान पुलिस अधीक्षक महोदय,\nजनपद रायबरेली।', 'कमिश्नरेट कानपुर नगर', true), 'श्रीमान पुलिस अधीक्षक महोदय,\nकमिश्नरेट कानपुर नगर।');
+  assert.equal(addresseeWithDistrict('श्रीमान पुलिस अधीक्षक महोदय', '', true), 'श्रीमान पुलिस अधीक्षक महोदय।');
+  assert.equal(addresseeWithDistrict('श्रीमान प्रतिसार निरीक्षक महोदय', 'पुलिस लाइन्स\nजनपद उन्नाव', true), 'श्रीमान प्रतिसार निरीक्षक महोदय,\nपुलिस लाइन्स,\nजनपद उन्नाव।');
   assert.equal(addresseeWithDistrict('श्रीमान पुलिस अधीक्षक महोदय', 'रायबरेली'), 'श्रीमान पुलिस अधीक्षक महोदय,\nजनपद रायबरेली।');
   assert.equal(addresseeWithDistrict('श्रीमान क्षेत्राधिकारी महोदय\nसर्किल बछरावां', 'लखनऊ'), 'श्रीमान क्षेत्राधिकारी महोदय,\nसर्किल बछरावां,\nजनपद लखनऊ।');
   assert.equal(addresseeWithDistrict('श्रीमान पुलिस अधीक्षक महोदय,', 'जनपद रायबरेली'), 'श्रीमान पुलिस अधीक्षक महोदय,\nजनपद रायबरेली।');
