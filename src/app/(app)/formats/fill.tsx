@@ -9,10 +9,10 @@ import { tickChecklistPart } from '@/lib/db/firKaryvahiRepo';
 import { clearFillDraft, loadFillDraft, saveFillDraft } from '@/lib/fillDraft';
 import { DraftResumeBanner } from '@/components/common/DraftResumeBanner';
 import type { FIR } from '@/lib/db/firRepo';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  BackHandler, KeyboardAvoidingView, Pressable, ScrollView, Text, View,
+  BackHandler, Keyboard, KeyboardAvoidingView, Pressable, ScrollView, Text, View,
 } from 'react-native';
 import { router, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { Zap, AlertCircle, Settings2, Printer } from 'lucide-react-native';
@@ -41,7 +41,9 @@ import { validateRequiredFields, clearFieldError } from '@/lib/templateValidatio
 import { FormatKeyInput, keyHint } from '@/components/ui/input';
 import { LiveTemplateProvider } from '@/components/formats/LiveSentence';
 import { TickCards, TickGroupBox } from '@/components/formats/TickGroupBox';
-import { cardMemberOf, isTickGroup, rowIdOf, tickMemberMap } from '@/lib/tickGroup';
+import { cardMemberOf, chosenMembers, isTickGroup, rowIdOf, tickGroupConfig, tickMemberMap } from '@/lib/tickGroup';
+import { ROLES } from '@/lib/designTokens';
+import { StrongLabelContext } from '@/components/ui/input';
 import { getOpenRawangis } from '@/lib/db/gdRepo';
 import { isoToDmy } from '@/lib/dateDisplay';
 
@@ -105,6 +107,14 @@ export default function FillScreen() {
   const { t } = useTranslation();
   const { colorScheme } = useColorScheme();
   const C = colorScheme === 'dark' ? THEME.dark : THEME.light;
+  const R = ROLES[colorScheme === 'dark' ? 'dark' : 'light'];
+  // the bottom "रिपोर्ट बनाएँ" bar steps aside while the keyboard is up (more room to type) — owner's M3 sample
+  const [kbUp, setKbUp] = useState(false);
+  useEffect(() => {
+    const a = Keyboard.addListener('keyboardDidShow', () => setKbUp(true));
+    const b = Keyboard.addListener('keyboardDidHide', () => setKbUp(false));
+    return () => { a.remove(); b.remove(); };
+  }, []);
 
   const [format, setFormat] = useState<PredefinedFormat | null>(null);
   const [dynamicKeys, setDynamicKeys] = useState<FormatKey[]>([]);
@@ -571,7 +581,7 @@ export default function FillScreen() {
 
         <ScrollView
           ref={scrollRef}
-          contentContainerClassName="px-6 py-5 gap-5 pb-16"
+          contentContainerClassName="px-4 py-4 gap-4 pb-8"
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
@@ -621,17 +631,20 @@ export default function FillScreen() {
           ) : null}
 
           {/* ── Dynamic Key Engine — user-input fields ────────────── */}
+          {/* M3 (owner, sample approved; every format): the fields sit in numbered section cards — "खाने भरें" runs of boxes,
+              "क्या-क्या किया" the डिब्बे (tick groups), "थाना / अधिकारी (सेटिंग से)" the workspace boxes; labels 13px semi-bold
+              (StrongLabelContext); "रिपोर्ट बनाएँ" = app green, always visible under the list. Fields / print unchanged. */}
           {dynamicKeys.length === 0 && autoFilledKeyNames.length === 0 ? (
             <View className="items-center py-10 gap-3">
-              <AlertCircle size={28} color="#5C5C60" />
-              <Text style={{ fontSize: 14, color: '#5C5C60', textAlign: 'center' }}>
+              <AlertCircle size={28} color={C.mutedForeground} />
+              <Text style={{ fontSize: 14, color: C.mutedForeground, textAlign: 'center' }}>
                 {t('format.fill.noKeysNote')}
               </Text>
             </View>
-          ) : dynamicKeys.length > 0 ? (
+          ) : (
             // टाइप करते समय वाक्य (owner): fields show their report sentence while typed in
+            <StrongLabelContext.Provider value>
             <LiveTemplateProvider template={format?.vivran ?? ''} title={format?.title} extra={autoValues}>
-              {/* (the "नीचे दिए क्षेत्र भरें" heading was removed — owner: it said nothing the boxes don't) */}
               {(() => {
                 // डिब्बे (owner, वापसी GD): tick_group keys draw their member ticks; each chosen work's fields go in its card
                 const visible = dynamicKeys.filter((key) => isKeyVisible(key, values));
@@ -640,17 +653,23 @@ export default function FillScreen() {
                 const lastGroup = groups[groups.length - 1];
                 const fieldsOf = (m: string) => visible.filter((k) => cardMemberOf(k, members) === m);
                 const top = visible.filter((k) => !members.has(k.key_name) && !cardMemberOf(k, members));
+                // runs of plain boxes / of डिब्बे → one section card each
+                const chunks: { kind: 'f' | 'g'; nodes: React.ReactNode[] }[] = [];
+                const push = (kind: 'f' | 'g', node: React.ReactNode) => {
+                  const last = chunks[chunks.length - 1];
+                  if (last && last.kind === kind) last.nodes.push(node); else chunks.push({ kind, nodes: [node] });
+                };
                 // {"row": "<id>"} (owner): neighbouring keys with the same row id side by side (रवानगी रपट नं0 | रवानगी का दिनांक)
                 const done = new Set<string>();
-                return top.map((key, i) => {
-                  if (done.has(key.key_name)) return null;
+                top.forEach((key, i) => {
+                  if (done.has(key.key_name)) return;
                   const row = rowIdOf(key.dropdown_options);
                   if (row && !isTickGroup(key)) {
                     const mates = [key];
                     for (let j = i + 1; j < top.length && rowIdOf(top[j].dropdown_options) === row; j++) mates.push(top[j]);
                     mates.forEach((m) => done.add(m.key_name));
                     const note = rawangiNote && mates.some((m) => rawangiFromOf(m.dropdown_options)) ? rawangiNote : '';
-                    return (
+                    push('f', (
                       <View key={`row-${key.id}`} style={{ gap: 6 }}>
                         {note ? (
                           <View style={{ borderWidth: 1, borderColor: C.primary, backgroundColor: colorScheme === 'dark' ? '#4ADE8014' : '#16A34A12', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8 }}>
@@ -661,71 +680,119 @@ export default function FillScreen() {
                           {mates.map((m) => <View key={m.key_name} style={{ flex: 1, minWidth: 0 }}>{renderKey(m)}</View>)}
                         </View>
                       </View>
-                    );
+                    ));
+                    return;
                   }
-                  return !isTickGroup(key) ? renderKey(key) : (
-                  <View key={key.id} style={{ gap: 12 }}>
-                    <TickGroupBox keyDef={key} values={values} onChange={setValue} open={openBox === key.key_name}
-                      onToggle={(k) => setOpenBox((o) => (o === k ? '' : k))} />
-                    {key === lastGroup ? (
-                      <TickCards groups={groups} values={values} onChange={setValue} fieldsOf={fieldsOf} renderField={renderKey} />
-                    ) : null}
-                  </View>
-                  );
+                  if (!isTickGroup(key)) { push('f', renderKey(key)); return; }
+                  push('g', (
+                    <View key={key.id} style={{ gap: 12 }}>
+                      <TickGroupBox keyDef={key} values={values} onChange={setValue} open={openBox === key.key_name}
+                        onToggle={(k) => setOpenBox((o) => (o === k ? '' : k))} />
+                      {key === lastGroup ? (
+                        <TickCards groups={groups} values={values} onChange={setValue} fieldsOf={fieldsOf} renderField={renderKey} />
+                      ) : null}
+                    </View>
+                  ));
                 });
+                const chosen = groups.reduce((n, g) => n + chosenMembers(tickGroupConfig(g.dropdown_options), values).length, 0);
+                const autoNo = chunks.length + 1;
+                return (
+                  <>
+                    {chunks.map((ch, n) => (
+                      <FillSection key={`sec-${n}`} no={n + 1} accent={typeColor} dark={colorScheme === 'dark'}
+                        title={t(ch.kind === 'g' ? 'format.fill.secWork' : 'format.fill.secFields')}
+                        right={ch.kind === 'g' && chosen ? t('format.fill.secChosen', { n: chosen }) : undefined}>
+                        {ch.nodes}
+                      </FillSection>
+                    ))}
+                    {/* ── Workspace boxes (shared, editable — owner) ── */}
+                    {autoFilledKeyNames.length ? (
+                      <FillSection no={autoNo} accent={typeColor} dark={colorScheme === 'dark'} title={t('format.fill.secAuto')}>
+                        <AutoValuePills
+                          bare
+                          title={t('format.fill.autoFilledLabel')}
+                          values={autoValues}
+                          fallbackLabels={GLOBAL_KEY_LABELS}
+                          isRequired={isWorkspaceKey}
+                          onChange={(k, v) => { setAutoValues((prev) => ({ ...prev, [k]: v })); setValue(k, v); }}
+                        />
+                      </FillSection>
+                    ) : null}
+                  </>
+                );
               })()}
             </LiveTemplateProvider>
-          ) : null}
+            </StrongLabelContext.Provider>
+          )}
 
-          {/* ── Auto-filled Global Keys pill row (shared, editable — owner) ── */}
-          <AutoValuePills
-            title={t('format.fill.autoFilledLabel')}
-            values={autoValues}
-            fallbackLabels={GLOBAL_KEY_LABELS}
-            isRequired={isWorkspaceKey}
-            onChange={(k, v) => { setAutoValues((prev) => ({ ...prev, [k]: v })); setValue(k, v); }}
-          />
+        </ScrollView>
 
-          {/* ── Validation banner ────────────────────────────────── */}
+        {/* ── "रिपोर्ट बनाएँ" — always visible under the list (M3, app green); hidden while the keyboard is up ── */}
+        {kbUp ? null : (
+        <View style={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: 10, borderTopWidth: 1, borderTopColor: R.outlineVariant, backgroundColor: C.background, gap: 10 }}>
+          {/* ── Validation banner (M3 errorContainer) — in the bottom bar so it is seen next to the button ── */}
           {bannerError ? (
-            <View style={{ backgroundColor: 'rgba(248,113,113,0.10)', borderRadius: 12, paddingHorizontal: 16, paddingVertical: 12, gap: 6, borderWidth: 0.5, borderColor: 'rgba(248,113,113,0.30)' }}>
+            <View style={{ backgroundColor: R.errorContainer, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 12, gap: 6 }}>
               <View className="flex-row items-center gap-2">
-                <AlertCircle size={14} color="#F87171" />
-                <Text style={{ fontSize: 14, color: '#F87171', flex: 1 }}>{bannerError}</Text>
+                <AlertCircle size={16} color={R.onErrorContainer} />
+                <Text style={{ fontSize: 14, fontWeight: '600', color: R.onErrorContainer, flex: 1 }}>{bannerError}</Text>
               </View>
               {missingWorkspaceFields.length > 0 && (
                 <Pressable
                   onPress={() => router.push('/(app)/workspace-setup' as never)}
                   className="self-start active:opacity-70"
                 >
-                  <Text style={{ fontSize: 12, fontWeight: '700', color: '#F87171', textDecorationLine: 'underline' }}>
+                  <Text style={{ fontSize: 13, fontWeight: '700', color: R.onErrorContainer, textDecorationLine: 'underline' }}>
                     {t('format.fill.errorOpenWorkspace')}
                   </Text>
                 </Pressable>
               )}
             </View>
           ) : null}
-
-          {/* ── Generate button — gold CTA ───────────────────────── */}
           <Pressable
             onPress={handleGenerate}
             disabled={generating}
-            className="active:opacity-80"
+            accessibilityRole="button"
+            accessibilityLabel={t('format.fill.generate')}
             style={{
-              borderRadius: 12, paddingVertical: 15, marginTop: 8,
-              backgroundColor: generating ? 'rgba(201,162,39,0.40)' : '#C9A227',
+              minHeight: 52, borderRadius: 14, opacity: generating ? 0.6 : 1,
+              backgroundColor: C.primary,
               flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
             }}
           >
-            <Zap size={18} color="#0D0D0D" />
-            <Text style={{ fontSize: 16, fontWeight: '700', color: '#0D0D0D' }}>
+            <Zap size={18} color={C.primaryForeground} />
+            <Text style={{ fontSize: 16, fontWeight: '700', color: C.primaryForeground }}>
               {generating ? t('format.fill.generating') : t('format.fill.generate')}
             </Text>
           </Pressable>
-
-        </ScrollView>
+        </View>
+        )}
       </KeyboardAvoidingView>
     </View>
     </FirPeopleContext.Provider>
+  );
+}
+
+/** M3 section card of the fill screen (owner, sample approved): number in the format-type colour + title, fields inside. */
+function FillSection({ no, title, right, accent, dark, children }: {
+  no: number; title: string; right?: string; accent: string; dark: boolean; children: React.ReactNode;
+}) {
+  const C = dark ? THEME.dark : THEME.light;
+  const R = ROLES[dark ? 'dark' : 'light'];
+  return (
+    <View style={{ backgroundColor: C.card, borderRadius: 16, borderWidth: 1, borderColor: R.outlineVariant, padding: 16, gap: 16 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: accent, alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ fontSize: 13, fontWeight: '700', color: '#FFFFFF' }}>{no}</Text>
+        </View>
+        <Text numberOfLines={1} textBreakStrategy="simple" accessibilityRole="header" style={{ flex: 1, fontSize: 16, fontWeight: '700', color: C.foreground }}>{title}</Text>
+        {right ? (
+          <View style={{ borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2, backgroundColor: R.primaryContainer }}>
+            <Text numberOfLines={1} textBreakStrategy="simple" style={{ fontSize: 12, fontWeight: '700', color: R.onPrimaryContainer }}>{right}</Text>
+          </View>
+        ) : null}
+      </View>
+      {children}
+    </View>
   );
 }

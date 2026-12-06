@@ -454,11 +454,11 @@ export const Input = memo(forwardRef<TextInput, InputProps>(function Input(
       {/* Label */}
       {label ? (
         <LabelWithHint hint={labelHint} title={typeof label === 'string' ? label : undefined}>
-          <Text style={{ ...T.caption1, color: hasError ? C.error : C.label, fontWeight: T.weight.medium } as TextStyle}>
+          <FieldLabelText err={!!hasError} style={{ ...T.caption1, color: hasError ? C.error : C.label, fontWeight: T.weight.medium } as TextStyle}>
             {/* Labels from formats may already end in '*'; show only one */}
             {required && typeof label === 'string' ? label.replace(/\s*\*+\s*$/, '') : label}
             {required ? <Text style={{ color: C.error }}> *</Text> : null}
-          </Text>
+          </FieldLabelText>
         </LabelWithHint>
       ) : null}
 
@@ -577,6 +577,19 @@ export function keyPlaceholder(raw: string | null | undefined): string | undefin
 }
 
 /** Parse dropdown_options → [{ value, label }]. */
+/**
+ * Fill-screen label look (owner, M3 sample approved — formats/fill): inside <StrongLabelProvider value> a format field's label is
+ * 13px, semi-bold, foreground colour (red stays red on an error). Everywhere else the old small grey label is unchanged.
+ */
+export const StrongLabelContext = React.createContext(false);
+
+function FieldLabelText({ err, style, children }: { err: boolean; style: TextStyle; children: React.ReactNode }) {
+  const strong = useContext(StrongLabelContext);
+  const { colorScheme } = useColorScheme();
+  const fg = colorScheme === 'dark' ? THEME.dark.foreground : THEME.light.foreground;
+  return <Text style={strong ? { ...style, fontSize: 13, fontWeight: '600', ...(err ? {} : { color: fg }) } : style}>{children}</Text>;
+}
+
 export function parseDropdownOptions(raw: string | null | undefined): { value: string; label: string; sub?: string }[] {
   const t = String(raw ?? '').trim();
   if (!t) return [];
@@ -1216,10 +1229,10 @@ const FormatKeyDropdownInput = forwardRef<View, {
   return (
     <View ref={ref} style={{ gap: T.space.xs }}>
       <LabelWithHint hint={hint} title={displayLabel}>
-        <Text style={{ ...T.caption1, color: error ? c.destructive : c.mutedForeground, fontWeight: T.weight.medium } as TextStyle}>
+        <FieldLabelText err={!!error} style={{ ...T.caption1, color: error ? c.destructive : c.mutedForeground, fontWeight: T.weight.medium } as TextStyle}>
           {String(displayLabel).replace(/\s*\*+\s*$/, '')}
           {required ? <Text style={{ color: c.destructive }}> *</Text> : null}
-        </Text>
+        </FieldLabelText>
       </LabelWithHint>
       <View onLayout={(e) => { const w = Math.round(e.nativeEvent.layout.width); if (w !== fieldW) setFieldW(w); }}>
         {/* hidden one-line copy of the chips (bold = the widest look) — only to measure them */}
@@ -1343,11 +1356,11 @@ const FormatKeyMultiChoiceInput = forwardRef<View, {
   return (
     <View ref={ref} style={{ gap: T.space.xs }}>
       <LabelWithHint hint={hint} title={displayLabel}>
-        <Text style={{ ...T.caption1, color: error ? c.destructive : c.mutedForeground, fontWeight: T.weight.medium } as TextStyle}>
+        <FieldLabelText err={!!error} style={{ ...T.caption1, color: error ? c.destructive : c.mutedForeground, fontWeight: T.weight.medium } as TextStyle}>
           {String(displayLabel).replace(/\s*\*+\s*$/, '')}
           {required ? <Text style={{ color: c.destructive }}> *</Text> : null}
           {selected.length ? <Text style={{ color: green, fontWeight: '700' }}>{`  (${selected.length} चुने)`}</Text> : null}
-        </Text>
+        </FieldLabelText>
       </LabelWithHint>
       <View style={{ borderWidth: 1, borderColor: error ? c.destructive : c.border, borderRadius: 12, backgroundColor: c.card, overflow: 'hidden' }}>
         {options.map((o, i) => {
@@ -1489,10 +1502,10 @@ const FormatKeyDateInput = forwardRef<View, FormatKeyDateInputProps>(
       <View ref={ref} style={{ gap: T.space.xs }}>
         {/* Label */}
         <LabelWithHint hint={hint} title={displayLabel}>
-          <Text style={{ ...T.caption1, color: error ? C.error : C.label, fontWeight: T.weight.medium } as TextStyle}>
+          <FieldLabelText err={!!error} style={{ ...T.caption1, color: error ? C.error : C.label, fontWeight: T.weight.medium } as TextStyle}>
             {String(displayLabel).replace(/\s*\*+\s*$/, '')}
             {required ? <Text style={{ color: C.error }}> *</Text> : null}
-          </Text>
+          </FieldLabelText>
         </LabelWithHint>
 
         {/* Tappable trigger row — visually matches the Input component */}
@@ -1569,10 +1582,10 @@ const FormatKeyTimeInput = forwardRef<View, FormatKeyDateInputProps>(
     return (
       <View ref={ref} style={{ gap: T.space.xs }}>
         <LabelWithHint hint={hint} title={displayLabel}>
-          <Text style={{ ...T.caption1, color: error ? p.destructive : p.mutedForeground, fontWeight: T.weight.medium } as TextStyle}>
+          <FieldLabelText err={!!error} style={{ ...T.caption1, color: error ? p.destructive : p.mutedForeground, fontWeight: T.weight.medium } as TextStyle}>
             {String(displayLabel).replace(/\s*\*+\s*$/, '')}
             {required ? <Text style={{ color: p.destructive }}> *</Text> : null}
-          </Text>
+          </FieldLabelText>
         </LabelWithHint>
         <Pressable
           onPress={() => setOpen(true)}

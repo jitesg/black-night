@@ -900,6 +900,14 @@ detailed working log. Keep the guide up to date when the architecture changes.
   screen `(app)/recent-tasks.tsx` (search, आज/इस हफ़्ते/सभी, खोलें/Word/हटाएँ), reopen = `reportRecordOpen.ts` → formats/preview via the
   bridge (recordId; edits saved by `updateReportRecordEdit`). Home "आज का सारांश": the old रिमाइंडर tile (opened मुकदमा) is now
   "हाल के कार्य" (आज / इस हफ़्ते counts). Plain text of `[[तालिका]]` rows drops the "(12mm)" / "#" helpers.
+- प्रारूप भरें screen = M3 (owner, GD वापसी sample approved, option ख = EVERY format on `formats/fill`): fields in numbered section cards
+  `FillSection` (card, radius 16, outlineVariant border, number circle in the format-type colour): runs of plain boxes = "खाने भरें"
+  (format.fill.secFields), runs of डिब्बे (tick_group + TickCards) = "क्या-क्या किया" (secWork, "n चुना" pill = chosen members), workspace boxes =
+  "थाना / अधिकारी (सेटिंग से)" (secAuto; AutoValuePills `bare` = no own heading). Labels inside = 13px semi-bold foreground via
+  `StrongLabelContext` (input.tsx `FieldLabelText` on the 5 format label sites; other screens keep the small grey label). "रिपोर्ट बनाएँ"
+  (format.fill.generate, was "रिपोर्ट उत्पन्न करें" gold #C9A227) = THEME primary green in a bottom bar under the ScrollView, always visible,
+  hidden while the keyboard is up; the error banner (ROLES errorContainer) sits in that bar above the button. Scroll padding 16. PP / न्यायालय
+  fill-format and the केस डायरी panel unchanged.
 - Fill-screen drafts (owner): a format ALWAYS opens empty (defaults + workspace + FIR context only).
   Module path (formats/fill with callingModule GD/NK/KARYVAHI, nyayalay + prarthna-patra fill-format): half-filled form → AsyncStorage
   via `src/lib/fillDraft.ts` (scope + formatId + firId/docId/mode), offered by `DraftResumeBanner` ("अधूरा ड्राफ़्ट जारी रखें" / हटाएँ);

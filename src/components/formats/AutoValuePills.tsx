@@ -46,13 +46,15 @@ interface Props {
   isRequired?: (key: string) => boolean;
   /** A box was edited — the screen puts the value into its form values. */
   onChange: (key: string, value: string) => void;
+  /** No own heading row — the screen draws it (formats/fill M3 section card, owner). */
+  bare?: boolean;
 }
 
 /**
  * Owner's look: one box per line (label above, rectangular box below — like थाना / जनपद on the person card), at the
  * bottom of the form; editable, a required one may not stay empty.
  */
-export const AutoValuePills = memo(function AutoValuePills({ title, values, fallbackLabels, isRequired, onChange }: Props) {
+export const AutoValuePills = memo(function AutoValuePills({ title, values, fallbackLabels, isRequired, onChange, bare }: Props) {
   const { colorScheme } = useColorScheme();
   const C = colorScheme === 'dark' ? THEME.dark : THEME.light;
   const [focused, setFocused] = useState<string | null>(null);
@@ -64,10 +66,12 @@ export const AutoValuePills = memo(function AutoValuePills({ title, values, fall
   const labelOf = (k: string) => AUTO_PILL_LABELS_HI[k] ?? fallbackLabels?.[k] ?? k;
   return (
     <View style={{ gap: 10 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        <CheckCircle2 size={13} color="#16A34A" />
-        <Text style={{ fontSize: 12, color: C.mutedForeground, fontWeight: '500', letterSpacing: 0.4 }}>{title}</Text>
-      </View>
+      {bare ? null : (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <CheckCircle2 size={13} color="#16A34A" />
+          <Text style={{ fontSize: 12, color: C.mutedForeground, fontWeight: '500', letterSpacing: 0.4 }}>{title}</Text>
+        </View>
+      )}
       {keys.map((k) => {
         const empty = !(values[k] ?? '').trim();
         const missing = empty && !!isRequired?.(k);
