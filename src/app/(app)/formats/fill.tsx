@@ -676,7 +676,8 @@ export default function FillScreen() {
                             <Text style={{ fontSize: 13, fontWeight: '600', color: C.primary }}>{note}</Text>
                           </View>
                         ) : null}
-                        <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
+                        {/* boxes line up at the bottom even when one label wraps to 2 lines (owner) */}
+                        <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-end' }}>
                           {mates.map((m) => <View key={m.key_name} style={{ flex: 1, minWidth: 0 }}>{renderKey(m)}</View>)}
                         </View>
                       </View>
