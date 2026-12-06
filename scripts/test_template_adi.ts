@@ -229,6 +229,26 @@ test('GD वापसी (owner): opening always, "कार्य विवर�
   assert.match(t, /तस्करा अंकित किया जाता है कि –\n\nमु0अ0सं0 1\/26/);
 });
 
+test('GD वापसी 170 चालानी (owner): तस्करा / वापसी heading, "मय … गिरफ्तारी मेमो" before "के वापस थाना आया"', () => {
+  const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
+  const f = d.formats.find((x: { id: string }) => x.id === 'sys-gd-fmt-wapsi');
+  const v: Record<string, string> = {};
+  for (const k of f.keys) v[k.key_name] = k.default_value && !/^(__|@)/.test(k.default_value) ? k.default_value : '';
+  v.OfficerName = 'जीतेश सिंह';
+  const P = (n: string) => ({ name: n, relationType: 'पुत्र', fatherName: 'श्याम', address: 'ग्राम अ', gender: 'पुरुष' });
+  const one = JSON.stringify([P('रामू')]);
+  const t = generateReport(f.vivran, { ...v, doWapsi: '', h2: 'हाँ', h2Names: one }, f.keys);
+  assert.match(t, /^तस्करा दाखिला 01 नफर अभियुक्त मय 01 किता चालानी रिपोर्ट अन्तर्गत धारा 170\/126\/135 बीएनएसएस मय 01 अदद गिरफ्तारी मेमो ।\n/);
+  const w = generateReport(f.vivran, { ...v, h2: 'हाँ', h2Names: one }, f.keys);
+  assert.match(w, /^वापसी उ0नि0 व दाखिला 01 नफर अभियुक्त अन्तर्गत धारा 170 बीएनएसएस\n/);
+  assert.match(w, /दीगर कार्य सरकार मय 01 नफर अभियुक्त मय 01 किता चालानी रिपोर्ट अन्तर्गत धारा 170\/126\/135 बीएनएसएस मय 01 अदद गिरफ्तारी मेमो के वापस थाना आया।/);
+  const two = generateReport(f.vivran, { ...v, h2: 'हाँ', h2Kita: '02', h2Names: JSON.stringify([P('रामू'), P('मोहन')]), h3: 'हाँ', h3Count: '1', h3FIR: '1/26' }, f.keys);
+  assert.match(two, /^वापसी उ0नि0 व दाखिला 02 नफर अभियुक्तगण अन्तर्गत धारा 170 बीएनएसएस व दाखिला 01 अदद वाहन/);
+  assert.match(two, /सरकार मय 02 नफर अभियुक्तगण मय 02 किता चालानी रिपोर्ट अन्तर्गत धारा 170\/126\/135 बीएनएसएस मय 02 अदद गिरफ्तारी मेमो व 01 अदद वाहन के वापस थाना आया।/);
+  // vehicle alone unchanged
+  assert.match(generateReport(f.vivran, { ...v, h3: 'हाँ', h3Count: '1', h3FIR: '1/26' }, f.keys), /सरकार मय 01 अदद वाहन के वापस थाना आया।/);
+});
+
 test('{{order:Key}} … {{part:x}} … {{/order}} (owner): parts in the listed order, unlisted after them, no list = unchanged', () => {
   const T = 'H{{order:O}}<{{part:a}}{{if:a|[{{seq|1|2|3}}A]}}{{part:b}}{{if:b|[{{seq|1|2|3}}B]}}{{part:c}}{{if:c|[{{seq|1|2|3}}C]}}{{/order}}>';
   const on = { a: 'हाँ', b: 'हाँ', c: 'हाँ' };

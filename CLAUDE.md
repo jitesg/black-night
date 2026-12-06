@@ -292,6 +292,11 @@ detailed working log. Keep the guide up to date when the architecture changes.
   `{{order:WorkOrder}} {{part:h1}}… {{part:doPP}}{{if:doWapsi|…}}… {{/order}}` → templateEngine `_applyOrderTokens` (runs FIRST, so {{seq}} words
   तत्पश्चात / वहाँ से … and the "व …" rule follow the new order; `sortByOrder`: listed first, unlisted after in their own order; no list = old fixed
   order — old drafts, other screens). Tests in test_template_adi.ts + test_tick_group.ts.
+- वापसी उ0नि0 170 चालानी h2 (owner's own words; seed_version 29, backup docs/format-backups/gd_wapsi_v28_before_170_heading.json): heading part —
+  वापसी off (थाने से ही गिरफ्तार) "तस्करा दाखिला 01 नफर अभियुक्त मय {{h2Kita}} किता चालानी रिपोर्ट अन्तर्गत धारा 170/126/135 बीएनएसएस मय 01 अदद गिरफ्तारी
+  मेमो" + " ।" at the END of the heading line (only then); वापसी on (साथ लाये) "दाखिला 01 नफर अभियुक्त अन्तर्गत धारा 170 बीएनएसएस". Opening (वापसी on):
+  "…दीगर कार्य सरकार मय 01 नफर अभियुक्त(गण) मय NN किता चालानी रिपोर्ट … मय 01 अदद गिरफ्तारी मेमो{ व NN अदद वाहन} के वापस थाना आया।" — मेमो count =
+  number of अभियुक्त cards (h2Names#cnt, no new box). Body paragraph unchanged. Test in test_template_adi.ts.
 - Home bell → `(app)/notifications.tsx` (सूचनाएँ): cards `components/notifications/NoticeItem.tsx` (icon tile, title + time, body, extras: progress / meta / action from the card) built live from `src/lib/noticeCards.ts` (pure; केस डायरी लंबित,
   न्यायालय/प्रार्थना पत्र overdue or due in 3 days, reminders due today/missed; tests `scripts/test_notice_cards.ts`),
   data via `src/lib/db/noticeRepo.ts`; bell badge = `noticeBadgeCount`.
