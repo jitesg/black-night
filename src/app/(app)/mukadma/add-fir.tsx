@@ -598,6 +598,9 @@ export default function AddFIRScreen() {
               }
             >
               <Input
+                type="multiline"
+                autoGrow
+                autoGrowMinLines={1}
                 value={section}
                 onChangeText={(v) => { isDirty.current = true; setSection(v); }}
                 placeholder={t('fir.addFir.sectionPlaceholder')}

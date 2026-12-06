@@ -523,7 +523,7 @@ function FIRDetailsTab() {
         <View className="gap-4">
           <Text className="text-base font-semibold text-foreground border-b border-border pb-2">{t('fir.basicInfo')}</Text>
           <Field label={t('fir.firNumber')}><Input value={firNumber} onChangeText={setFirNumber} /></Field>
-          <Field label={t('fir.section')}><Input value={section} onChangeText={setSection} /></Field>
+          <Field label={t('fir.section')}><Input type="multiline" autoGrow autoGrowMinLines={1} value={section} onChangeText={setSection} /></Field>
         </View>
 
         {/* Complainant */}

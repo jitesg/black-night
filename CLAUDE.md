@@ -64,6 +64,7 @@ detailed working log. Keep the guide up to date when the architecture changes.
   prarthna-patra + nyayalay fill-format, nyayalay/add, हल्का (add-gp, add-hamlet, add-person, add-religious, add-shop, add-institution),
   knowledge add-checklist / add-guide, sys-format-manager + sys-knowledge-manager editors. NOT मुकदमा (add-fir, details) and NOT the केस डायरी
   कार्यवाही panel (owner) — they keep the fixed height.
+  EXCEPT the मुकदमा धारा box (owner): add-fir + details tab `<Input type="multiline" autoGrow autoGrowMinLines={1}>` — starts at 1 line, grows with the धारा.
 - `plugins/withHighRefreshRate.js` requests the max display refresh rate.
 - Tablet / Bluetooth keyboard keys (owner, sample क; Ctrl+N left out): `plugins/withHardwareKeys.js` adds MainActivity.dispatchKeyEvent — a typing
   box / editor WebView focused (onCheckIsTextEditor) → untouched; else ↓ ↑ (15 %), PgDn / PgUp / Space / Shift+Space (85 %), Home / End (MOVE_HOME /
