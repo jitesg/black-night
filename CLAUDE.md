@@ -245,6 +245,13 @@ detailed working log. Keep the guide up to date when the architecture changes.
   warningContainer snoozed / blue), repeat, case (fir colour, shrinks with "…"); "आज," left out of today's time; ⋮ top-right (reminders.menu) → the
   same menu as long press. REMOVED from the card (owner): the round check, the right type icon + 🗑, the "+10 मि / +1 घं / कल सुबह" buttons — done /
   snooze / delete stay in ⋮, long press and swipe. Add button = tonal primaryContainer, radius 16. Logic unchanged.
+- M3 चरण 6 — रिमाइंडर जोड़ें / बदलें (owner, design B "और विकल्प" सूची; `reminders/add.tsx`): header ✓ GONE → `FormSaveBar` "🔔 रिमाइंडर सहेजें /
+  बदलाव सहेजें" (spinner while saving); card 1 = FormLabel "क्या याद दिलाना है *" (reminders.whatToRemind) + 48 dp title box + "नोट" (noteLabel) multiline,
+  outlineVariant border / THEME primary 2 dp on focus; card 2 "कब" = 48 dp bordered date / time boxes + quick chips; then "और विकल्प" (moreOptions, 14 / 600
+  primary) = ONE list surface of 60 dp rows (32 dp icon tile on secondary, label 15 / 600, current value 14 successText, ›): दोहराएँ (weekly → "साप्ताहिक ·
+  सो, बु"), पहले भी बताएँ, पूरा होने तक, प्रकार, प्राथमिकता, केस (FIR) (opens FirPickerModal directly, ✕ clears), ध्वनि — each other row opens ONE AppSheet
+  with its chips (+ day circles / nag hint / "टेस्ट करें"), footer "ठीक है". Chips M3 (36 dp, radius 8, chosen primaryContainer + "✓ ", colour chips own
+  tint); error box = errorContainer; delete (edit) stays at the end. Logic / save / validation unchanged.
 - Home bell → `(app)/notifications.tsx` (सूचनाएँ): cards `components/notifications/NoticeItem.tsx` (icon tile, title + time, body, extras: progress / meta / action from the card) built live from `src/lib/noticeCards.ts` (pure; केस डायरी लंबित,
   न्यायालय/प्रार्थना पत्र overdue or due in 3 days, reminders due today/missed; tests `scripts/test_notice_cards.ts`),
   data via `src/lib/db/noticeRepo.ts`; bell badge = `noticeBadgeCount`.

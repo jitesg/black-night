@@ -6,17 +6,20 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
-  AlertTriangle, Bell, CalendarDays, Check, Clock, FolderOpen, Trash2, Volume2, X,
+  AlertTriangle, Bell, BellRing, CalendarDays, ChevronRight, Clock, Flag, FolderOpen, Repeat, Trash2, Volume2, X,
 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { useColorScheme } from 'nativewind';
-import { AppHeader, HeaderIconBtn } from '@/components/ui/ds/AppHeader';
+import { AppHeader } from '@/components/ui/ds/AppHeader';
+import { AppSheet } from '@/components/common/AppSheet';
+import { FormLabel, FormSaveBar } from '@/components/common/FormParts';
 import { DatePickerModal } from '@/components/common/DatePickerModal';
 import { TimePickerModal, formatTime12 } from '@/components/common/TimePickerModal';
 import { FirPickerModal } from '@/components/reminders/FirPickerModal';
 import { CATEGORY_META, CATEGORY_ORDER, PRIORITY_META, dayLabel, dayNames, tint } from '@/components/reminders/reminderUi';
 import { useSettingsStore } from '@/hooks/useSettingsStore';
 import { THEME } from '@/lib/theme';
+import { MODULE_COLORS, ROLES } from '@/lib/designTokens';
 import * as reminderRepo from '@/lib/db/reminderRepo';
 import type { ReminderCategory, ReminderPriority, ReminderRepeatMode } from '@/lib/db/reminderRepo';
 import { requestReminderPermissions, sendTestReminder, type ReminderSound } from '@/lib/reminderNotifications';
@@ -49,47 +52,64 @@ function earlyLabel(n: number, t: (k: string) => string): string {
 }
 
 type Theme = (typeof THEME)['light'];
+type Roles = { [K in keyof (typeof ROLES)['light']]: string };
 
-function Card({ c, title: label, children, right }: { c: Theme; title: string; children: React.ReactNode; right?: React.ReactNode }) {
+/** Plain M3 card (outlineVariant border, radius 16). */
+function Card({ c, r, children }: { c: Theme; r: Roles; children: React.ReactNode }) {
   return (
-    <View style={{ backgroundColor: c.card, borderWidth: 1, borderColor: c.border, borderRadius: 18, padding: 14, marginBottom: 12 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 10 }}>
-        <Text style={{ flex: 1, color: c.mutedForeground, fontSize: 12.5, fontWeight: '700' }}>{label}</Text>
-        {right}
-      </View>
+    <View style={{ backgroundColor: c.card, borderWidth: 1, borderColor: r.outlineVariant, borderRadius: 16, padding: 16, marginBottom: 12 }}>
       {children}
     </View>
   );
 }
 
-function Chip({ c, isDark, active, label, onPress, color, icon }: {
-  c: Theme; isDark: boolean; active: boolean; label: string; onPress: () => void; color?: string; icon?: React.ReactNode;
+/** M3 filter chip: height 36, radius 8; chosen = primaryContainer + "✓ " (or the option's own colour tint). */
+function Chip({ c, r, isDark, active, label, onPress, color, icon }: {
+  c: Theme; r: Roles; isDark: boolean; active: boolean; label: string; onPress: () => void; color?: string; icon?: React.ReactNode;
 }) {
-  const accent = color ?? c.primary;
+  const bg = active ? (color ? tint(color, isDark, true) : r.primaryContainer) : c.card;
+  const fg = active ? (color ?? r.onPrimaryContainer) : c.foreground;
   return (
     <Pressable
       onPress={onPress}
-      className="active:opacity-70"
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
       style={{
-        height: 34, paddingHorizontal: 13, borderRadius: 999, flexDirection: 'row', alignItems: 'center', gap: 5,
-        backgroundColor: active ? (color ? tint(accent, isDark, true) : accent) : c.secondary,
-        borderWidth: 1, borderColor: active ? accent : 'transparent',
+        height: 36, paddingHorizontal: 12, borderRadius: 8, flexDirection: 'row', alignItems: 'center', gap: 5,
+        backgroundColor: bg, borderWidth: 1, borderColor: active ? (color ?? bg) : r.outlineVariant,
       }}
     >
       {icon}
-      <Text
-        textBreakStrategy="simple"
-        numberOfLines={1}
-        style={{
-          color: active ? (color ? accent : c.primaryForeground) : c.secondaryForeground,
-          fontSize: 13, lineHeight: 18, fontWeight: '600', includeFontPadding: false,
-        }}
-      >
-        {label}
+      <Text textBreakStrategy="simple" numberOfLines={1} style={{ color: fg, fontSize: 13.5, lineHeight: 18, fontWeight: '600', includeFontPadding: false }}>
+        {active && !color ? '✓ ' : ''}{label}
       </Text>
     </Pressable>
   );
 }
+
+/** One row of the "और विकल्प" list: icon tile · label · current value · ›. */
+function OptionRow({ c, r, icon, label, value, onPress, last, right }: {
+  c: Theme; r: Roles; icon: React.ReactNode; label: string; value: string; onPress: () => void; last?: boolean; right?: React.ReactNode;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${label}: ${value}`}
+      style={{ minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, borderBottomWidth: last ? 0 : 1, borderBottomColor: r.outlineVariant }}
+    >
+      <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: c.secondary, alignItems: 'center', justifyContent: 'center' }}>{icon}</View>
+      <View style={{ flex: 1, paddingVertical: 10 }}>
+        <Text numberOfLines={1} textBreakStrategy="simple" style={{ color: c.foreground, fontSize: 15, fontWeight: '600' }}>{label}</Text>
+        <Text numberOfLines={1} style={{ color: r.successText, fontSize: 14, marginTop: 2 }}>{value}</Text>
+      </View>
+      {right}
+      <ChevronRight size={18} color={c.mutedForeground} />
+    </Pressable>
+  );
+}
+
+type SheetKind = 'repeat' | 'early' | 'nag' | 'category' | 'priority' | 'sound' | null;
 
 export default function ReminderEditorScreen() {
   const router = useRouter();
@@ -100,6 +120,7 @@ export default function ReminderEditorScreen() {
   const { colorScheme } = useColorScheme();
   const isDark = colorScheme === 'dark';
   const c = THEME[colorScheme ?? 'light'];
+  const r = ROLES[isDark ? 'dark' : 'light'];
 
   const [init] = useState(() => defaultDue(settings.reminderTime));
   const [title, setTitle] = useState(params.title ? String(params.title) : '');
@@ -219,216 +240,239 @@ export default function ReminderEditorScreen() {
   };
 
   const row = { flexDirection: 'row' as const, flexWrap: 'wrap' as const, gap: 8 };
+  const [sheet, setSheet] = useState<SheetKind>(null);
+  const [focus, setFocus] = useState<'title' | 'note' | null>(null);
+  const boxStyle = (on: boolean) => ({
+    minHeight: 48, borderRadius: 12, borderWidth: on ? 2 : 1, borderColor: on ? c.primary : r.outlineVariant,
+    backgroundColor: c.card, paddingHorizontal: on ? 13 : 14, color: c.foreground, fontSize: 15,
+  });
+  const pickBox = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 8, height: 48, borderRadius: 12, borderWidth: 1, borderColor: r.outlineVariant, backgroundColor: c.card, paddingHorizontal: 12 };
+
+  // Current value shown on each "और विकल्प" row.
+  const repeatValue = repeat === 'weekly'
+    ? `${t('reminders.repeat.weekly')} · ${(days.length ? days : target ? [target.getDay()] : []).map((d) => names[d]).join(', ')}`
+    : t(`reminders.repeat.${repeat}`);
+  const nagValue = nagMin === 0 ? t('reminders.nagOff') : t('reminders.nagEvery', { n: nagMin });
+  const soundValue = soundOptions.find((o) => o.value === sound)?.label ?? '';
+  const CatIcon = CATEGORY_META[category].icon;
+  const sheetTitle: Record<Exclude<SheetKind, null>, string> = {
+    repeat: t('reminders.repeatEvery'), early: t('reminders.early'), nag: t('reminders.nag'),
+    category: t('reminders.category'), priority: t('reminders.priority'), sound: t('reminders.soundLabel'),
+  };
 
   return (
     <View className="flex-1 bg-background">
-      <AppHeader
-        title={editId ? t('reminders.editReminder') : t('reminders.newReminder')}
-        showBack
-        actions={<HeaderIconBtn icon={Check} label={t('reminders.saveReminder')} onPress={handleSave} />}
-      />
+      <AppHeader title={editId ? t('reminders.editReminder') : t('reminders.newReminder')} showBack />
 
       <ScrollView
-        contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
+        contentContainerStyle={{ padding: 16, paddingBottom: 24 }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
         {error ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 14, marginBottom: 12, backgroundColor: tint(c.destructive, isDark) }}>
-            <AlertTriangle size={18} color={c.destructive} />
-            <Text style={{ flex: 1, color: c.destructive, fontWeight: '600', fontSize: 13.5 }}>{error}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 12, marginBottom: 12, backgroundColor: r.errorContainer }}>
+            <AlertTriangle size={18} color={r.onErrorContainer} />
+            <Text style={{ flex: 1, color: r.onErrorContainer, fontWeight: '600', fontSize: 13.5 }}>{error}</Text>
           </View>
         ) : null}
 
         {/* What */}
-        <View style={{ backgroundColor: c.card, borderWidth: 1, borderColor: c.border, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10, marginBottom: 12 }}>
+        <Card c={c} r={r}>
+          <FormLabel label={t('reminders.whatToRemind')} required />
           <TextInput
             value={title}
             onChangeText={(v) => { setTitle(v); if (error) setError(null); }}
             placeholder={t('reminders.fieldTitlePlaceholder')}
             placeholderTextColor={c.mutedForeground}
             autoFocus={!editId && !params.title}
-            style={{ color: c.foreground, fontSize: 18, fontWeight: '700', paddingVertical: 8 }}
+            onFocus={() => setFocus('title')}
+            onBlur={() => setFocus(null)}
+            style={[boxStyle(focus === 'title'), { fontWeight: '600' }]}
           />
-          <View style={{ height: 1, backgroundColor: c.border }} />
+          <View style={{ height: 14 }} />
+          <FormLabel label={t('reminders.noteLabel')} />
           <TextInput
             value={note}
             onChangeText={setNote}
             placeholder={t('reminders.fieldNotePlaceholder')}
             placeholderTextColor={c.mutedForeground}
             multiline
-            style={{ color: c.foreground, fontSize: 14.5, minHeight: 56, paddingVertical: 10, textAlignVertical: 'top' }}
+            onFocus={() => setFocus('note')}
+            onBlur={() => setFocus(null)}
+            style={[boxStyle(focus === 'note'), { minHeight: 72, paddingVertical: 12, textAlignVertical: 'top', textAlign: 'justify' }]}
           />
-        </View>
+        </Card>
 
         {/* When */}
-        <Card c={c} title={t('reminders.when')}>
+        <Card c={c} r={r}>
+          <FormLabel label={t('reminders.when')} />
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <Pressable
-              onPress={() => setShowDate(true)}
-              className="active:opacity-70"
-              style={{ flex: 1, height: 50, borderRadius: 14, backgroundColor: c.secondary, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12 }}
-            >
+            <Pressable onPress={() => setShowDate(true)} accessibilityRole="button" accessibilityLabel={t('reminders.fieldDate')} style={[pickBox, { flex: 1 }]}>
               <CalendarDays size={18} color={c.primary} />
-              <Text numberOfLines={1} textBreakStrategy="simple" style={{ flex: 1, color: c.foreground, fontSize: 15, fontWeight: '700' }}>
+              <Text numberOfLines={1} textBreakStrategy="simple" style={{ flex: 1, color: c.foreground, fontSize: 15, fontWeight: '600' }}>
                 {target ? dayLabel(target.getTime(), t, i18n.language, true) : t('reminders.pickDate')}
               </Text>
             </Pressable>
-            <Pressable
-              onPress={() => setShowTime(true)}
-              className="active:opacity-70"
-              style={{ minWidth: 126, height: 50, borderRadius: 14, backgroundColor: c.secondary, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12 }}
-            >
+            <Pressable onPress={() => setShowTime(true)} accessibilityRole="button" accessibilityLabel={t('reminders.pickTime')} style={[pickBox, { minWidth: 124 }]}>
               <Clock size={18} color={c.primary} />
-              <Text style={{ color: c.foreground, fontSize: 15, fontWeight: '700' }}>{formatTime12(timeStr)}</Text>
+              <Text numberOfLines={1} textBreakStrategy="simple" style={{ color: c.foreground, fontSize: 15, fontWeight: '600' }}>{formatTime12(timeStr)}</Text>
             </Pressable>
           </View>
           <View style={[row, { marginTop: 10 }]}>
             {quick.map((q) => (
-              <Chip c={c} isDark={isDark} key={q.key} active={false} label={t(`reminders.${q.key}`)} onPress={() => applyDate(q.make())} />
+              <Chip c={c} r={r} isDark={isDark} key={q.key} active={false} label={t(`reminders.${q.key}`)} onPress={() => applyDate(q.make())} />
             ))}
           </View>
         </Card>
 
-        {/* Repeat */}
-        <Card c={c} title={t('reminders.repeatEvery')}>
-          <View style={row}>
-            {(['once', 'daily', 'weekly', 'monthly'] as const).map((m) => (
-              <Chip c={c} isDark={isDark} key={m} active={repeat === m} label={t(`reminders.repeat.${m}`)} onPress={() => setRepeat(m)} />
-            ))}
-          </View>
-          {repeat === 'weekly' ? (
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 12 }}>
-              {names.map((n, d) => {
-                const on = days.length ? days.includes(d) : target?.getDay() === d;
-                return (
-                  <Pressable
-                    key={d}
-                    onPress={() => {
-                      const base = days.length ? days : target ? [target.getDay()] : [];
-                      setDays(base.includes(d) ? base.filter((x) => x !== d) : [...base, d].sort());
-                    }}
-                    style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.primary : c.secondary }}
-                  >
-                    <Text style={{ color: on ? c.primaryForeground : c.secondaryForeground, fontWeight: '700', fontSize: 13 }}>{n}</Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-          ) : null}
-        </Card>
-
-        {/* Alerts */}
-        <Card c={c} title={t('reminders.early')}>
-          <View style={row}>
-            {EARLY_OPTIONS.map((n) => (
-              <Chip c={c} isDark={isDark} key={n} active={earlyMin === n} label={earlyLabel(n, t)} onPress={() => setEarlyMin(n)} />
-            ))}
-          </View>
-        </Card>
-
-        <Card c={c} title={t('reminders.nag')}>
-          <View style={row}>
-            {NAG_OPTIONS.map((n) => (
-              <Chip c={c} isDark={isDark} key={n} active={nagMin === n} label={n === 0 ? t('reminders.nagOff') : t('reminders.nagEvery', { n })} onPress={() => setNagMin(n)} />
-            ))}
-          </View>
-          <Text style={{ color: c.mutedForeground, fontSize: 12, marginTop: 8 }}>{t('reminders.nagHint')}</Text>
-        </Card>
-
-        {/* Type + priority */}
-        <Card c={c} title={t('reminders.category')}>
-          <View style={row}>
-            {CATEGORY_ORDER.map((k) => {
-              const meta = CATEGORY_META[k];
-              const Icon = meta.icon;
-              return (
-                <Chip c={c} isDark={isDark} key={k} active={category === k} color={meta.color} label={t(meta.labelKey)} icon={<Icon size={14} color={category === k ? meta.color : c.secondaryForeground} />} onPress={() => setCategory(k)} />
-              );
-            })}
-          </View>
-          <Text style={{ color: c.mutedForeground, fontSize: 12.5, fontWeight: '700', marginTop: 14, marginBottom: 8 }}>{t('reminders.priority')}</Text>
-          <View style={row}>
-            {(['high', 'normal', 'low'] as const).map((p) => (
-              <Chip c={c} isDark={isDark} key={p} active={priority === p} color={PRIORITY_META[p].color} label={t(PRIORITY_META[p].labelKey)} onPress={() => setPriority(p)} />
-            ))}
-          </View>
-        </Card>
-
-        {/* Case link */}
-        <Card c={c} title={t('reminders.linkCase')}>
-          {fir ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <View style={{ width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: tint('#7C3AED', isDark) }}>
-                <FolderOpen size={18} color="#7C3AED" />
-              </View>
-              <Pressable onPress={() => setShowFir(true)} style={{ flex: 1 }}>
-                <Text numberOfLines={1} style={{ color: c.foreground, fontWeight: '700', fontSize: 14.5 }}>{fir.label}</Text>
+        {/* More options — one list surface, each row opens a sheet */}
+        <Text accessibilityRole="header" style={{ color: c.primary, fontSize: 14, fontWeight: '600', marginTop: 4, marginBottom: 8, marginLeft: 4 }}>
+          {t('reminders.moreOptions')}
+        </Text>
+        <View style={{ backgroundColor: c.card, borderWidth: 1, borderColor: r.outlineVariant, borderRadius: 16, overflow: 'hidden', marginBottom: 16 }}>
+          <OptionRow c={c} r={r} icon={<Repeat size={16} color={c.foreground} />} label={t('reminders.repeatEvery')} value={repeatValue} onPress={() => setSheet('repeat')} />
+          <OptionRow c={c} r={r} icon={<Bell size={16} color={c.foreground} />} label={t('reminders.early')} value={earlyLabel(earlyMin, t)} onPress={() => setSheet('early')} />
+          <OptionRow c={c} r={r} icon={<BellRing size={16} color={c.foreground} />} label={t('reminders.nag')} value={nagValue} onPress={() => setSheet('nag')} />
+          <OptionRow c={c} r={r} icon={<CatIcon size={16} color={CATEGORY_META[category].color} />} label={t('reminders.category')} value={t(CATEGORY_META[category].labelKey)} onPress={() => setSheet('category')} />
+          <OptionRow c={c} r={r} icon={<Flag size={16} color={PRIORITY_META[priority].color} />} label={t('reminders.priority')} value={t(PRIORITY_META[priority].labelKey)} onPress={() => setSheet('priority')} />
+          <OptionRow
+            c={c} r={r}
+            icon={<FolderOpen size={16} color={MODULE_COLORS.fir[isDark ? 'dark' : 'light']} />}
+            label={t('reminders.linkCase')}
+            value={fir ? fir.label : t('reminders.pickCase')}
+            onPress={() => setShowFir(true)}
+            right={fir ? (
+              <Pressable onPress={() => setFir(null)} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('common.delete')}>
+                <X size={18} color={c.mutedForeground} />
               </Pressable>
-              <Pressable onPress={() => setFir(null)} hitSlop={8}><X size={18} color={c.mutedForeground} /></Pressable>
-            </View>
-          ) : (
-            <Pressable
-              onPress={() => setShowFir(true)}
-              className="active:opacity-70"
-              style={{ height: 44, borderRadius: 12, borderWidth: 1, borderStyle: 'dashed', borderColor: c.border, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 }}
-            >
-              <FolderOpen size={16} color={c.primary} />
-              <Text style={{ color: c.primary, fontWeight: '600' }}>{t('reminders.pickCase')}</Text>
-            </Pressable>
-          )}
-        </Card>
-
-        {/* Sound */}
-        <Card
-          c={c}
-          title={t('reminders.soundLabel')}
-          right={
-            <Pressable
-              onPress={async () => setInfo((await sendTestReminder(sound, 5)) ? t('reminders.testSent') : t('reminders.permDesc'))}
-              hitSlop={8}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}
-            >
-              <Volume2 size={15} color={c.primary} />
-              <Text style={{ color: c.primary, fontSize: 13, fontWeight: '600' }}>{t('reminders.testSound')}</Text>
-            </Pressable>
-          }
-        >
-          <View style={row}>
-            {soundOptions.map((o) => (
-              <Chip c={c} isDark={isDark} key={o.value} active={sound === o.value} label={o.label} onPress={() => setSound(o.value)} />
-            ))}
-          </View>
-          {info ? <Text style={{ color: c.mutedForeground, fontSize: 12, marginTop: 8 }}>{info}</Text> : null}
-        </Card>
-
-        <Pressable
-          onPress={handleSave}
-          disabled={!canSave}
-          className="active:opacity-80"
-          style={{ height: 52, borderRadius: 16, backgroundColor: c.primary, opacity: canSave ? 1 : 0.5, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 4 }}
-        >
-          {saving ? <ActivityIndicator color={c.primaryForeground} /> : (
-            <>
-              <Bell size={18} color={c.primaryForeground} />
-              <Text style={{ color: c.primaryForeground, fontSize: 16, fontWeight: '700' }}>
-                {editId ? t('reminders.saveChanges') : t('reminders.saveReminder')}
-              </Text>
-            </>
-          )}
-        </Pressable>
+            ) : undefined}
+          />
+          <OptionRow c={c} r={r} last icon={<Volume2 size={16} color={c.foreground} />} label={t('reminders.soundLabel')} value={soundValue} onPress={() => setSheet('sound')} />
+        </View>
 
         {editId ? (
           <Pressable
             onPress={handleDelete}
-            className="active:opacity-70"
-            style={{ height: 48, borderRadius: 16, borderWidth: 1, borderColor: `${c.destructive}66`, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 12 }}
+            accessibilityRole="button"
+            style={{ height: 48, borderRadius: 12, borderWidth: 1, borderColor: `${c.destructive}66`, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}
           >
             <Trash2 size={17} color={c.destructive} />
             <Text style={{ color: c.destructive, fontSize: 15, fontWeight: '600' }}>{t('reminders.deleteReminder')}</Text>
           </Pressable>
         ) : null}
       </ScrollView>
+
+      {saving ? (
+        <View style={{ paddingVertical: 24, alignItems: 'center', backgroundColor: c.card, borderTopWidth: 1, borderTopColor: c.border }}>
+          <ActivityIndicator color={c.primary} />
+        </View>
+      ) : (
+        <FormSaveBar
+          label={`🔔 ${editId ? t('reminders.saveChanges') : t('reminders.saveReminder')}`}
+          onPress={handleSave}
+          disabled={!canSave}
+        />
+      )}
+
+      <AppSheet
+        visible={sheet !== null}
+        onClose={() => setSheet(null)}
+        title={sheet ? sheetTitle[sheet] : ''}
+        footer={
+          <Pressable onPress={() => setSheet(null)} accessibilityRole="button" style={{ height: 48, borderRadius: 12, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ color: c.primaryForeground, fontSize: 15, fontWeight: '700' }}>{t('common.ok')}</Text>
+          </Pressable>
+        }
+      >
+        {sheet === 'repeat' ? (
+          <View>
+            <View style={row}>
+              {(['once', 'daily', 'weekly', 'monthly'] as const).map((m) => (
+                <Chip c={c} r={r} isDark={isDark} key={m} active={repeat === m} label={t(`reminders.repeat.${m}`)} onPress={() => setRepeat(m)} />
+              ))}
+            </View>
+            {repeat === 'weekly' ? (
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 14 }}>
+                {names.map((n, d) => {
+                  const on = days.length ? days.includes(d) : target?.getDay() === d;
+                  return (
+                    <Pressable
+                      key={d}
+                      onPress={() => {
+                        const base = days.length ? days : target ? [target.getDay()] : [];
+                        setDays(base.includes(d) ? base.filter((x) => x !== d) : [...base, d].sort());
+                      }}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: on }}
+                      style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.primary : c.secondary }}
+                    >
+                      <Text style={{ color: on ? c.primaryForeground : c.secondaryForeground, fontWeight: '700', fontSize: 13 }}>{n}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            ) : null}
+          </View>
+        ) : null}
+
+        {sheet === 'early' ? (
+          <View style={row}>
+            {EARLY_OPTIONS.map((n) => (
+              <Chip c={c} r={r} isDark={isDark} key={n} active={earlyMin === n} label={earlyLabel(n, t)} onPress={() => setEarlyMin(n)} />
+            ))}
+          </View>
+        ) : null}
+
+        {sheet === 'nag' ? (
+          <View>
+            <View style={row}>
+              {NAG_OPTIONS.map((n) => (
+                <Chip c={c} r={r} isDark={isDark} key={n} active={nagMin === n} label={n === 0 ? t('reminders.nagOff') : t('reminders.nagEvery', { n })} onPress={() => setNagMin(n)} />
+              ))}
+            </View>
+            <Text style={{ color: c.mutedForeground, fontSize: 13, marginTop: 10 }}>{t('reminders.nagHint')}</Text>
+          </View>
+        ) : null}
+
+        {sheet === 'category' ? (
+          <View style={row}>
+            {CATEGORY_ORDER.map((k) => {
+              const meta = CATEGORY_META[k];
+              const Icon = meta.icon;
+              return (
+                <Chip c={c} r={r} isDark={isDark} key={k} active={category === k} color={meta.color} label={t(meta.labelKey)} icon={<Icon size={14} color={category === k ? meta.color : c.mutedForeground} />} onPress={() => setCategory(k)} />
+              );
+            })}
+          </View>
+        ) : null}
+
+        {sheet === 'priority' ? (
+          <View style={row}>
+            {(['high', 'normal', 'low'] as const).map((p) => (
+              <Chip c={c} r={r} isDark={isDark} key={p} active={priority === p} color={PRIORITY_META[p].color} label={t(PRIORITY_META[p].labelKey)} onPress={() => setPriority(p)} />
+            ))}
+          </View>
+        ) : null}
+
+        {sheet === 'sound' ? (
+          <View>
+            <View style={row}>
+              {soundOptions.map((o) => (
+                <Chip c={c} r={r} isDark={isDark} key={o.value} active={sound === o.value} label={o.label} onPress={() => setSound(o.value)} />
+              ))}
+            </View>
+            <Pressable
+              onPress={async () => setInfo((await sendTestReminder(sound, 5)) ? t('reminders.testSent') : t('reminders.permDesc'))}
+              accessibilityRole="button"
+              style={{ marginTop: 14, height: 44, borderRadius: 12, borderWidth: 1, borderColor: r.outlineVariant, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}
+            >
+              <Volume2 size={16} color={c.primary} />
+              <Text style={{ color: c.primary, fontSize: 14, fontWeight: '600' }}>{t('reminders.testSound')}</Text>
+            </Pressable>
+            {info ? <Text style={{ color: c.mutedForeground, fontSize: 13, marginTop: 8 }}>{info}</Text> : null}
+          </View>
+        ) : null}
+      </AppSheet>
 
       <DatePickerModal
         visible={showDate}
