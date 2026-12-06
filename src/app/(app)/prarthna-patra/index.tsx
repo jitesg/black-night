@@ -43,7 +43,7 @@ import {
 } from '@/lib/db/prarthnaPatraRepo';
 import { useColorScheme } from 'nativewind';
 import { THEME } from '@/lib/theme';
-import { MODULE_COLORS, ROLES, moduleTint } from '@/lib/designTokens';
+import { MODULE_COLORS, ROLES } from '@/lib/designTokens';
 import { useTranslation } from 'react-i18next';
 import { useSettingsStore } from '@/hooks/useSettingsStore';
 import { useGoHome } from '@/lib/goHome';
@@ -195,11 +195,8 @@ const PPCard = memo(function PPCard({
         }}
         accessibilityState={selecting ? { selected: !!selected } : undefined}
       >
-        {/* Top (owner, M3 चरण 2): module tile · type kicker over the big name · status chip · ⋮ */}
+        {/* Top (owner, M3 चरण 2): type kicker over the big name · status chip · ⋮ */}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <View style={{ width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: moduleTint('pp', scheme) }}>
-            <Text textBreakStrategy="simple" numberOfLines={1} style={{ fontSize: 13, fontWeight: '700', color: MODULE_COLORS.pp[scheme] }}>प्रा</Text>
-          </View>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text numberOfLines={1} style={{ fontSize: 12, fontWeight: '600', color: MODULE_COLORS.pp[scheme] }}>{pp.petition_type}</Text>
             {highlight

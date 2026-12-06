@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState, memo } from '
 import { useTranslation } from 'react-i18next';
 import { logger } from '@/lib/logger';
 import {
-  ActivityIndicator, BackHandler, Dimensions, FlatList, LayoutAnimation, Modal, Platform, Pressable,
+  ActivityIndicator, BackHandler, Dimensions, FlatList, LayoutAnimation, Modal, Pressable,
   Text, View,
 } from 'react-native';
 import { NAV_BAR_INSET } from '@/lib/navBarInset';
@@ -12,7 +12,7 @@ import { AppHeader, HeaderIconBtn } from '@/components/ui/ds/AppHeader';
 import { AppDrawer } from '@/components/common/AppDrawer';
 import {
   FileWarning, Plus, ChevronDown,
-  Edit2, Trash2, MapPin, Calendar, CalendarDays, FileDown, Check, Clock, MoreVertical, CheckCheck, ChevronUp, X,
+  Edit2, Trash2, CalendarDays, FileDown, Check, MoreVertical, CheckCheck, ChevronUp, X,
 } from 'lucide-react-native';
 import { exportKaryvahiDocx, exportKaryvahisDocx } from '@/lib/nirodhatmak/karyvahiDocx';
 import { SearchBar } from '@/components/SearchBar';
@@ -31,6 +31,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { useListBottomPadding } from '@/hooks/useListBottomPadding';
 import { THEME } from '@/lib/theme';
+import { MODULE_COLORS, ROLES } from '@/lib/designTokens';
 import { extractKaryvahiFacts } from '@/lib/nirodhatmak/extractKaryvahi';
 import { useGoHome } from '@/lib/goHome';
 import { dateToDmy, isoToDmy } from '@/lib/dateDisplay';
@@ -103,28 +104,7 @@ function ActionMenu({
   );
 }
 
-// ─── Record Card ──────────────────────────────────────────────────────────
-// Same look as the home dashboard tiles (owner): theme card surface, no border, soft shadow, rounded 16,
-// the headline (village) big and bold in the accent green, small muted labels. Content is unchanged:
-// village (pin + "गाँव का नाम"), कार्यवाही type, dispute in a serif Hindi face with an opening quote,
-// checklist, then date (left) and the section badge (right).
-// Village / dispute / sections are read from the editor text (fallbacks: saved fields).
-const CARD_COLORS = {
-  dark: {
-    bg: THEME.dark.card, border: THEME.dark.border, pinBg: '#DC262626', pin: '#F87171', muted: THEME.dark.mutedForeground,
-    village: '#16A34A', type: '#D97706', dispute: '#EF4444', divider: THEME.dark.border, badgeBg: '#0F766E33', badgeFg: '#5EEAD4',
-    // चलानी लंबित = light red line + faint red card, प्रेषित = light green (owner, design "C"; tint = 6% over the card)
-    pendLine: '#F8717199', pendBg: '#292D24', doneLine: '#4ADE8099', doneBg: '#1C3526',
-  },
-  light: {
-    bg: THEME.light.card, border: THEME.light.border, pinBg: '#DC26261A', pin: '#DC2626', muted: THEME.light.mutedForeground,
-    village: '#16A34A', type: '#D97706', dispute: '#DC2626', divider: THEME.light.border, badgeBg: '#0F766E1A', badgeFg: '#0F766E',
-    pendLine: '#F87171', pendBg: '#FEF3F3', doneLine: '#4ADE80', doneBg: '#F1FBF5',
-  },
-} as const;
-// "Kokila" is not on phones; Android's serif face carries Noto Serif Devanagari.
-const SERIF_HINDI = Platform.select({ android: 'serif', ios: 'Kohinoor Devanagari', default: 'Kokila, "Noto Serif Devanagari", serif' });
-
+// ─── Record Card (owner, M3 चरण 3 sample approved) ─────────────────────────
 function cardDate(item: NirodhatmakKaryvahi): string {
   const raw = item.proceeding_date ?? '';
   let d: Date | null = null;
@@ -158,7 +138,6 @@ const KaryvahiCard = memo(function KaryvahiCard({
   selected?: boolean;
 }) {
   const { t } = useTranslation();
-  const c = CARD_COLORS[scheme];
   const dateStr = cardDate(item);
   const menuBtnRef = useRef<View>(null);
   const facts = useMemo(
@@ -185,49 +164,54 @@ const KaryvahiCard = memo(function KaryvahiCard({
   const [prashit, setPrashit] = useState(() => !!parseKaryvahiChecklist(item.checklist_json).prashit);
   useEffect(() => { setPrashit(!!parseKaryvahiChecklist(item.checklist_json).prashit); }, [item.checklist_json]);
 
+  const P = THEME[scheme];
+  const R = ROLES[scheme];
+  const accent = MODULE_COLORS.nk[scheme];
+  const secLine = facts.sections.length
+    ? facts.sections.map((x) => (/^धारा/.test(x) ? x : `धारा ${x}`)).join(' · ')
+    : '';
+
   return (
     <Pressable
       onPress={onPress}
       onLongPress={onLongPress}
       delayLongPress={350}
-      className="shadow-sm shadow-black/5 active:opacity-70"
+      className="bg-card border border-border rounded-2xl p-4"
       style={{
-        borderCurve: 'continuous', borderRadius: 16, padding: 16, backgroundColor: prashit ? c.doneBg : c.pendBg,
-        // light red (चलानी लंबित) / light green (प्रेषित) line; the red module ring while selected
-        borderWidth: 2, borderColor: selected ? MODULE_COLOR : (prashit ? c.doneLine : c.pendLine),
+        borderCurve: 'continuous', gap: 10,
+        // the red module ring + faint tint while chosen (selection mode)
+        ...(selected ? { borderWidth: 2, borderColor: MODULE_COLOR, backgroundColor: `${MODULE_COLOR}14` } : {}),
       }}
       accessibilityRole="button"
       accessibilityLabel={[village, typeLabel, dispute, dateStr, sections.join(', ')].filter(Boolean).join(', ')}
     >
-      {/* 1. Village: pin circle aligned with the label's top edge */}
-      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
-        <View style={{ width: 20, height: 20, borderRadius: 10, marginTop: 1, backgroundColor: c.pinBg, alignItems: 'center', justifyContent: 'center' }}>
-          <MapPin size={11} color={c.pin} strokeWidth={2.5} />
-        </View>
-        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-          <Text style={{ fontSize: 11, lineHeight: 14, color: c.muted, letterSpacing: 0.2 }}>गाँव का नाम</Text>
+      {/* Top (owner, M3 चरण 3): type kicker over "ग्राम …" · चलानी chip · ⋮ — no tile, no red / green card border any more */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text numberOfLines={1} style={{ fontSize: 12, fontWeight: '600', color: accent }}>{typeLabel}</Text>
           {village ? (
             <HighlightText
               text={village}
               query={query}
-              style={{ fontSize: 20, lineHeight: 30, fontWeight: '700', color: c.village }}
-              numberOfLines={2}
+              style={{ fontSize: 16, lineHeight: 24, fontWeight: '600', color: P.cardForeground }}
+              numberOfLines={1}
             />
           ) : (
-            <Text style={{ fontSize: 20, lineHeight: 30, fontWeight: '700', color: c.muted }} numberOfLines={1}>
+            <Text style={{ fontSize: 16, lineHeight: 24, fontWeight: '600', color: P.mutedForeground }} numberOfLines={1}>
               {t('nirodhatmak.card.defaultTitle')}
             </Text>
           )}
-          {/* कार्यवाही का प्रकार (e.g. बीट सूचना) */}
-          <Text textBreakStrategy="simple" numberOfLines={1} style={{ fontSize: 12.5, lineHeight: 18, fontWeight: '600', color: c.type }}>
-            {typeLabel}
+        </View>
+        <View style={{ borderRadius: 8, paddingHorizontal: 10, paddingVertical: 2, backgroundColor: prashit ? R.primaryContainer : R.warningContainer }}>
+          <Text textBreakStrategy="simple" numberOfLines={1} style={{ fontSize: 12, fontWeight: '600', color: prashit ? R.onPrimaryContainer : R.onWarningContainer }}>
+            {prashit ? '✓ चलानी प्रेषित' : 'चलानी लंबित'}
           </Text>
         </View>
-        {/* ⋮ — same menu as press-and-hold (संपादित / Word export / हटाएं) */}
+        {/* ⋮ — same menu as before (संपादित / Word export / हटाएं); a tick circle while choosing */}
         {selecting ? (
           <View style={{
-            width: 24, height: 24, borderRadius: 12, marginTop: -2, borderWidth: 2,
-            borderColor: selected ? MODULE_COLOR : c.muted, backgroundColor: selected ? MODULE_COLOR : 'transparent',
+            width: 24, height: 24, borderRadius: 12, borderWidth: 2,
+            borderColor: selected ? MODULE_COLOR : P.mutedForeground, backgroundColor: selected ? MODULE_COLOR : 'transparent',
             alignItems: 'center', justifyContent: 'center',
           }}>
             {selected ? <Check size={15} color="#FFFFFF" strokeWidth={3} /> : null}
@@ -239,45 +223,24 @@ const KaryvahiCard = memo(function KaryvahiCard({
             hitSlop={10}
             accessibilityRole="button"
             accessibilityLabel="और विकल्प"
-            style={{ width: 32, height: 32, marginTop: -6, marginRight: -8, borderRadius: 16, alignItems: 'center', justifyContent: 'center' }}
+            style={{ width: 32, height: 32, marginRight: -8, borderRadius: 16, alignItems: 'center', justifyContent: 'center' }}
             className="active:opacity-50"
           >
-            <MoreVertical size={20} color={c.muted} />
+            <MoreVertical size={20} color={P.mutedForeground} />
           </Pressable>
         )}
       </View>
 
-      {/* 2. Dispute — serif Hindi, coral, opening quote */}
-      {dispute ? (
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 6, marginTop: 12, paddingLeft: 32 }}>
-          <Text style={{ fontFamily: SERIF_HINDI, fontSize: 20, lineHeight: 22, color: c.dispute, fontWeight: '700' }}>“</Text>
-          <Text textBreakStrategy="simple" style={{ flex: 1, fontFamily: SERIF_HINDI, fontSize: 14, lineHeight: 21, color: c.dispute }}>
-            {dispute}
-          </Text>
+      {/* Dispute in quotes (14) + धारा (13 muted) */}
+      {dispute || secLine ? (
+        <View>
+          {dispute ? <Text style={{ fontSize: 14, lineHeight: 21, color: P.cardForeground }}>“{dispute}”</Text> : null}
+          {secLine ? <Text numberOfLines={1} style={{ fontSize: 13, color: P.mutedForeground }}>{secLine}</Text> : null}
         </View>
       ) : null}
 
-      {/* 3. Checklist: चलानी प्रेषित → नोटिस प्राप्त → तामील */}
-      <KaryvahiChecklistRows itemId={item.id} json={item.checklist_json} scheme={scheme} onPrashit={setPrashit} />
-
-      {/* 4. Footer: date + section badge */}
-      <View style={{
-        flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10,
-        marginTop: 16, paddingTop: 12, borderTopWidth: 1, borderTopColor: c.divider,
-      }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <Calendar size={13} color={c.muted} />
-          <Text style={{ fontSize: 12.5, color: c.muted }}>{dateStr}</Text>
-        </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 }}>
-          <View style={{ backgroundColor: c.badgeBg, borderRadius: 8, paddingVertical: 4, paddingHorizontal: 10, flexShrink: 1 }}>
-            <Text textBreakStrategy="simple" numberOfLines={1} style={{ fontSize: 11.5, fontWeight: '700', color: c.badgeFg }}>{sections[0]}</Text>
-          </View>
-          {sections.length > 1 ? (
-            <Text style={{ fontSize: 11.5, fontWeight: '700', color: c.muted }}>+{sections.length - 1}</Text>
-          ) : null}
-        </View>
-      </View>
+      {/* Footer: date · चेकलिस्ट n/3 ▾ + 3-part bar (rows open under it) */}
+      <KaryvahiChecklistRows itemId={item.id} json={item.checklist_json} scheme={scheme} onPrashit={setPrashit} date={dateStr} />
     </Pressable>
   );
 });
@@ -348,13 +311,15 @@ function DateRangeBoxes({ draft, setDraft, scheme }: {
 }
 
 // ─── Checklist rows on the card ───────────────────────────────────────────
-function KaryvahiChecklistRows({ itemId, json, scheme, onPrashit }: {
-  itemId: string; json?: string; scheme: 'light' | 'dark'; onPrashit?: (on: boolean) => void;
+function KaryvahiChecklistRows({ itemId, json, scheme, onPrashit, date }: {
+  itemId: string; json?: string; scheme: 'light' | 'dark'; onPrashit?: (on: boolean) => void; date: string;
 }) {
   const [ticks, setTicks] = useState<KaryvahiChecklist>(() => parseKaryvahiChecklist(json));
   useEffect(() => { setTicks(parseKaryvahiChecklist(json)); }, [json]);
-  const c = CARD_COLORS[scheme];
-  const green = scheme === 'dark' ? '#4ADE80' : '#15803D';
+  const P = THEME[scheme];
+  const R = ROLES[scheme];
+  const green = R.successText;
+  const amber = R.warningText;
 
   const toggle = (key: keyof KaryvahiChecklist) => {
     const next = { ...ticks, [key]: !ticks[key] };
@@ -363,27 +328,20 @@ function KaryvahiChecklistRows({ itemId, json, scheme, onPrashit }: {
     setKaryvahiChecklist(itemId, next).catch(() => { setTicks(ticks); onPrashit?.(!!ticks.prashit); });
   };
 
-  const amber = scheme === 'dark' ? '#FBBF24' : '#B45309';
   // Ticks stay hidden until the "चेकलिस्ट n/3" button is pressed (closed again on every visit).
   const [open, setOpen] = useState(false);
   const done = KARYVAHI_CHECKLIST.filter((r) => ticks[r.key]).length;
   const all = done === KARYVAHI_CHECKLIST.length;
-  const btnColor = all ? green : c.muted;
+  const btnColor = all ? green : P.foreground;
   const toggleOpen = () => {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     setOpen((o) => !o);
   };
   return (
-    <View style={{ marginTop: 14, gap: 2 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-        {!ticks.prashit ? (
-          // Pending until "चलानी प्रेषित की जा चुकी है" is ticked (also in सूचनाएँ + daily 9 AM alert).
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6,
-            paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, backgroundColor: `${amber}1F`, borderWidth: 1, borderColor: `${amber}55` }}>
-            <Clock size={12} color={amber} />
-            <Text style={{ fontSize: 12, fontWeight: '700', color: amber }}>चलानी प्रेषण लंबित</Text>
-          </View>
-        ) : <View />}
+    <View style={{ borderTopWidth: 1, borderTopColor: P.border, paddingTop: 6 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <Text style={{ fontSize: 13, color: P.mutedForeground }}>{date}</Text>
+        <View style={{ flex: 1 }} />
         <Pressable
           onPress={toggleOpen}
           hitSlop={6}
@@ -391,27 +349,20 @@ function KaryvahiChecklistRows({ itemId, json, scheme, onPrashit }: {
           accessibilityState={{ expanded: open }}
           accessibilityLabel={`चेकलिस्ट ${done}/${KARYVAHI_CHECKLIST.length}`}
           className="active:opacity-60"
-          style={{
-            flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999,
-            borderWidth: 1, borderColor: all ? `${green}66` : c.border, backgroundColor: all ? `${green}14` : 'transparent',
-          }}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 40, paddingHorizontal: 4 }}
         >
-          {all ? <Check size={13} color={green} strokeWidth={3} /> : null}
-          <Text style={{ fontSize: 12.5, fontWeight: '700', color: btnColor }}>चेकलिस्ट {done}/{KARYVAHI_CHECKLIST.length}</Text>
-          {open ? <ChevronUp size={15} color={btnColor} /> : <ChevronDown size={15} color={btnColor} />}
+          {all ? <Check size={14} color={green} strokeWidth={3} /> : null}
+          <Text style={{ fontSize: 13, fontWeight: '600', color: btnColor }}>चेकलिस्ट {done}/{KARYVAHI_CHECKLIST.length}</Text>
+          {open ? <ChevronUp size={16} color={btnColor} /> : <ChevronDown size={16} color={btnColor} />}
         </Pressable>
-      </View>
-      {/* Progress bar (owner): one part per checklist item, filled as they are ticked — amber, green at 3/3 */}
-      <View
-        accessibilityLabel={`प्रगति ${done}/${KARYVAHI_CHECKLIST.length}`}
-        style={{ flexDirection: 'row', gap: 4, marginTop: 8, marginBottom: open ? 4 : 0 }}
-      >
-        {KARYVAHI_CHECKLIST.map((r, i) => (
-          <View
-            key={r.key}
-            style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: i < done ? (all ? green : amber) : `${c.muted}33` }}
-          />
-        ))}
+        {/* Progress bar (owner): one part per checklist item — amber, green at 3/3 */}
+        {!all ? (
+          <View accessibilityLabel={`प्रगति ${done}/${KARYVAHI_CHECKLIST.length}`} style={{ flexDirection: 'row', gap: 3, width: 54 }}>
+            {KARYVAHI_CHECKLIST.map((r, i) => (
+              <View key={r.key} style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: i < done ? amber : R.outlineVariant }} />
+            ))}
+          </View>
+        ) : null}
       </View>
       {open && KARYVAHI_CHECKLIST.map((row) => {
         const on = !!ticks[row.key];
@@ -423,16 +374,16 @@ function KaryvahiChecklistRows({ itemId, json, scheme, onPrashit }: {
             accessibilityRole="checkbox"
             accessibilityState={{ checked: on }}
             accessibilityLabel={row.label}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 }}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 40 }}
           >
             <View style={{
               width: 20, height: 20, borderRadius: 5, borderWidth: 1.5,
-              borderColor: on ? green : c.muted, backgroundColor: on ? green : 'transparent',
+              borderColor: on ? green : P.mutedForeground, backgroundColor: on ? green : 'transparent',
               alignItems: 'center', justifyContent: 'center',
             }}>
-              {on ? <Check size={14} color="#FFFFFF" strokeWidth={3} /> : null}
+              {on ? <Check size={14} color={scheme === 'dark' ? '#0B1F12' : '#FFFFFF'} strokeWidth={3} /> : null}
             </View>
-            <Text style={{ flex: 1, fontSize: 13.5, color: on ? green : c.muted, fontWeight: on ? '600' : '400' }}>
+            <Text style={{ flex: 1, fontSize: 14, color: on ? green : P.cardForeground, fontWeight: on ? '600' : '400' }}>
               {row.label}
             </Text>
           </Pressable>

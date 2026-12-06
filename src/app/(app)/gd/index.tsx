@@ -11,7 +11,9 @@ import { useColorScheme } from 'nativewind';
 import { HighlightText } from '@/components/HighlightText';
 import { AppHeader, HeaderIconBtn } from '@/components/ui/ds/AppHeader';
 import { AppDrawer } from '@/components/common/AppDrawer';
-import { BookMarked, Calendar, Copy, Edit2, Plus, Share2, Star, Trash2 } from 'lucide-react-native';
+import { BookMarked, Copy, Plus, Share2, Star } from 'lucide-react-native';
+import { CardActionMenu, CardMenuButton, useCardMenu } from '@/components/common/CardActionMenu';
+import { MODULE_COLORS, ROLES } from '@/lib/designTokens';
 import { SearchBar } from '@/components/SearchBar';
 import { ActiveFilterChips, FilterSearchButton, FilterSheet, activeFilterCount, type FilterGroupDef, type FilterValues } from '@/components/common/FilterSheet';
 import {
@@ -26,20 +28,12 @@ import { useSettingsStore } from '@/hooks/useSettingsStore';
 import { useListBottomPadding } from '@/hooks/useListBottomPadding';
 import { THEME } from '@/lib/theme';
 import { useGoHome } from '@/lib/goHome';
-import { isoToDmy as fmtDate, tsToDmy as fmtTs } from '@/lib/dateDisplay';
+import { isoToDmy as fmtDate, tsToDmy as fmtTs, tsToDmyTime } from '@/lib/dateDisplay';
 import { closedBy, hhmm, mayCreateGd, openRawangis, sinceLabel, type RawangiGdRow } from '@/lib/rawangiAlert';
 import { appAlert } from '@/lib/appAlert';
 
 // ─── Design Tokens ────────────────────────────────────────────────────────
-const ACCENT = '#6366F1';
 const GD_COLOR = '#D97706';
-
-const TYPE_COLORS: Record<string, string> = {
-  'रवानगी': '#6366F1',
-  'वापसी':  '#059669',
-  'तस्करा': '#DC2626',
-  'अन्य':   '#6B7280',
-};
 
 // ─── Chip theme tokens (inactive state — must be readable on bg-background) ──
 // Light: #F1F5F9 bg (4.5:1 on #F4F7FE) + #475569 text (7.0:1 on #F1F5F9) ✓
@@ -87,68 +81,44 @@ const GdCard = memo(function GdCard({
 }) {
   const { colorScheme } = useColorScheme();
   const { t } = useTranslation();
-  const palette = THEME[colorScheme === 'dark' ? 'dark' : 'light'];
-  const typeColor = TYPE_COLORS[entry.gd_type] ?? '#6B7280';
+  const scheme = colorScheme === 'dark' ? 'dark' : 'light';
+  const palette = THEME[scheme];
+  const R = ROLES[scheme];
+  const accent = MODULE_COLORS.gd[scheme];
+  const menu = useCardMenu();
   const rawPreview = stripHtmlTags(entry.vivran_content);
   const preview = rawPreview.replace(/\s+/g, ' ').trim().slice(0, 100);
+  const typeWord = GD_TYPE_KEYS[entry.gd_type] ? t('gd.type.' + GD_TYPE_KEYS[entry.gd_type]) : entry.gd_type;
+  const kicker = [typeWord, entry.rapat_no ? `रपट ${entry.rapat_no}` : ''].filter(Boolean).join(' · ');
+  // The date once (owner): GD date + the time it was written; "बाद में बदला" only when it was edited on another day.
+  const made = tsToDmyTime(entry.created_at);
+  const title = [fmtDate(entry.preparation_date), made ? made.split(', ')[1] : ''].filter(Boolean).join(', ');
+  const editedDay = fmtTs(entry.updated_at);
+  const editedLater = !!editedDay && editedDay !== fmtTs(entry.created_at);
+  const iconC = palette.foreground;
 
   return (
     <Pressable
       onPress={onPress}
-      className="bg-card border border-border rounded-2xl p-4 gap-3 active:opacity-75"
-      style={{ borderCurve: 'continuous' }}
+      accessibilityRole="button"
+      accessibilityLabel={`${kicker} ${title}`}
+      className="bg-card border border-border rounded-2xl p-4"
+      style={{ borderCurve: 'continuous', gap: 10 }}
     >
-      {/* Top row */}
-      <View className="flex-row items-start gap-3">
-        <View
-          className="w-10 h-10 rounded-xl items-center justify-center mt-0.5"
-          style={{ backgroundColor: `${typeColor}15` }}
-        >
-          <BookMarked size={17} color={typeColor} />
+      {/* Top (owner, M3 चरण 3): type (+ रपट नं0) kicker over the date-time · वापसी chip · ⋮ — no module tile */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text numberOfLines={1} style={{ fontSize: 12, fontWeight: '600', color: accent }}>{kicker}</Text>
+          <Text numberOfLines={1} style={{ fontSize: 16, fontWeight: '600', lineHeight: 24, color: palette.cardForeground }}>{title}</Text>
         </View>
-        <View className="flex-1 gap-1" style={{ minWidth: 0 }}>
-          <View className="flex-row items-center gap-2">
-            <View
-              className="self-start rounded-full px-2.5 py-1"
-              style={{ backgroundColor: `${typeColor}15` }}
-            >
-              <Text textBreakStrategy="simple" className="text-xs font-semibold" style={{ color: typeColor }}>
-                {GD_TYPE_KEYS[entry.gd_type] ? t('gd.type.' + GD_TYPE_KEYS[entry.gd_type]) : entry.gd_type}
-              </Text>
-            </View>
-            {rawangiNote ? (
-              <View className="rounded-full px-2.5 py-1" style={{ backgroundColor: rawangiNote.done ? '#16A34A1A' : '#D977061F' }}>
-                <Text textBreakStrategy="simple" className="text-xs font-semibold" style={{ color: rawangiNote.done ? (colorScheme === 'dark' ? '#4ADE80' : '#15803D') : (colorScheme === 'dark' ? '#FBBF24' : '#B45309') }}>
-                  {rawangiNote.text}
-                </Text>
-              </View>
-            ) : null}
-            {entry.ta_da_flag === 1 && (
-              <View className="rounded-full bg-amber-50 border border-amber-200 px-2.5 py-1 dark:bg-amber-500/15 dark:border-amber-500/30">
-                <Text textBreakStrategy="simple" className="text-xs font-medium text-amber-700 dark:text-amber-300">TA/DA</Text>
-              </View>
-            )}
+        {rawangiNote ? (
+          <View style={{ borderRadius: 8, paddingHorizontal: 10, paddingVertical: 2, backgroundColor: rawangiNote.done ? R.primaryContainer : R.warningContainer }}>
+            <Text textBreakStrategy="simple" numberOfLines={1} style={{ fontSize: 12, fontWeight: '600', color: rawangiNote.done ? R.onPrimaryContainer : R.onWarningContainer }}>
+              {rawangiNote.text}
+            </Text>
           </View>
-          <View className="flex-row items-center gap-1">
-            <Calendar size={11} color={palette.mutedForeground} />
-            <Text className="text-xs text-muted-foreground">{fmtDate(entry.preparation_date)}</Text>
-          </View>
-        </View>
-        {/* Star: 36×36dp container + hitSlop 4 = 44dp minimum touch target */}
-        <Pressable
-          onPress={onFavorite}
-          className="items-center justify-center active:opacity-60"
-          style={{ width: 36, height: 36 }}
-          hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
-          accessibilityRole="button"
-          accessibilityLabel={entry.is_favorite ? t('gd.card.removeFromFavorites') : t('gd.card.addToFavorites')}
-        >
-          <Star
-            size={18}
-            color={entry.is_favorite ? GD_COLOR : palette.mutedForeground}
-            fill={entry.is_favorite ? GD_COLOR : 'none'}
-          />
-        </Pressable>
+        ) : null}
+        <CardMenuButton btnRef={menu.btnRef} onPress={menu.openAt} />
       </View>
 
       {/* Vivran preview */}
@@ -157,66 +127,52 @@ const GdCard = memo(function GdCard({
           <HighlightText
             text={preview + (rawPreview.length > 100 ? '…' : '')}
             query={query}
-            style={{ fontSize: 14, lineHeight: 20, color: palette.cardForeground }}
+            style={{ fontSize: 14, lineHeight: 21, color: palette.cardForeground }}
             numberOfLines={2}
             typoTolerant={typoTolerant}
           />
         ) : (
-          <Text style={{ fontSize: 14, lineHeight: 20, color: palette.cardForeground }} numberOfLines={2}>
+          <Text style={{ fontSize: 14, lineHeight: 21, color: palette.cardForeground }} numberOfLines={2}>
             {preview + (rawPreview.length > 100 ? '…' : '')}
           </Text>
         )
       )}
 
-      {/* Footer */}
-      <View className="flex-row items-center justify-between pt-1 border-t border-border/50">
-        <Text className="text-xs text-muted-foreground">
-          {t('gd.card.modified', { date: fmtTs(entry.updated_at) })}
-        </Text>
-        {/* Action buttons: 36×36dp + hitSlop 4 = 44dp minimum touch target each */}
-        <View className="flex-row items-center gap-1">
-          <Pressable
-            onPress={onEdit}
-            className="w-9 h-9 rounded-lg items-center justify-center active:opacity-60"
-            style={{ backgroundColor: '#6366F110' }}
-            hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
-            accessibilityRole="button"
-            accessibilityLabel={t('gd.card.editAccessibility')}
-          >
-            <Edit2 size={14} color="#6366F1" />
-          </Pressable>
-          <Pressable
-            onPress={onDuplicate}
-            className="w-9 h-9 rounded-lg items-center justify-center active:opacity-60"
-            style={{ backgroundColor: '#05966910' }}
-            hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
-            accessibilityRole="button"
-            accessibilityLabel={t('gd.card.duplicateAccessibility')}
-          >
-            <Copy size={14} color="#059669" />
-          </Pressable>
-          <Pressable
-            onPress={onShare}
-            className="w-9 h-9 rounded-lg items-center justify-center active:opacity-60"
-            style={{ backgroundColor: '#0891B210' }}
-            hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
-            accessibilityRole="button"
-            accessibilityLabel={t('gd.card.shareAccessibility')}
-          >
-            <Share2 size={14} color="#0891B2" />
-          </Pressable>
-          <Pressable
-            onPress={onDelete}
-            className="w-9 h-9 rounded-lg items-center justify-center active:opacity-60"
-            style={{ backgroundColor: '#DC262610' }}
-            hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
-            accessibilityRole="button"
-            accessibilityLabel={t('gd.card.deleteAccessibility')}
-          >
-            <Trash2 size={14} color={palette.destructive} />
-          </Pressable>
-        </View>
+      {/* Footer: TA/DA · "✎ बाद में बदला" · ⭐ */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, borderTopWidth: 1, borderTopColor: palette.border, paddingTop: 6 }}>
+        {entry.ta_da_flag === 1 ? (
+          <View style={{ borderRadius: 8, paddingHorizontal: 10, paddingVertical: 2, backgroundColor: R.surfaceContainer, borderWidth: 1, borderColor: R.outlineVariant }}>
+            <Text textBreakStrategy="simple" numberOfLines={1} style={{ fontSize: 12, fontWeight: '600', color: palette.mutedForeground }}>TA/DA</Text>
+          </View>
+        ) : null}
+        {editedLater ? (
+          <Text numberOfLines={1} style={{ fontSize: 13, color: palette.mutedForeground, flexShrink: 1 }}>✎ बाद में बदला: {editedDay}</Text>
+        ) : null}
+        <View style={{ flex: 1 }} />
+        {/* Star: 40×40 + hitSlop 4 = 48dp touch target */}
+        <Pressable
+          onPress={onFavorite}
+          style={{ width: 40, height: 40, marginRight: -8, alignItems: 'center', justifyContent: 'center' }}
+          hitSlop={4}
+          accessibilityRole="button"
+          accessibilityLabel={entry.is_favorite ? t('gd.card.removeFromFavorites') : t('gd.card.addToFavorites')}
+        >
+          <Star size={20} color={entry.is_favorite ? accent : palette.mutedForeground} fill={entry.is_favorite ? accent : 'none'} />
+        </Pressable>
       </View>
+
+      {/* ⋮ (owner): देखें / संपादित करें / कॉपी बनाएँ / साझा करें / हटाएँ — were 4 small buttons in the footer */}
+      <CardActionMenu
+        anchor={menu.anchor}
+        onClose={menu.close}
+        onView={onPress}
+        onEdit={onEdit}
+        onDelete={onDelete}
+        extra={[
+          { icon: <Copy size={16} color={iconC} />, label: 'कॉपी बनाएँ', onPress: onDuplicate },
+          { icon: <Share2 size={16} color={iconC} />, label: 'साझा करें', onPress: onShare },
+        ]}
+      />
     </Pressable>
   );
 });

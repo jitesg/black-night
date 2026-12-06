@@ -15,6 +15,9 @@ import { useWorkspace } from '@/context/WorkspaceContext';
 import { AppHeader, HeaderIconBtn } from '@/components/ui/ds/AppHeader';
 import { AppDrawer } from '@/components/common/AppDrawer';
 import { useGoHome } from '@/lib/goHome';
+import { useColorScheme } from 'nativewind';
+import { THEME } from '@/lib/theme';
+import { ROLES } from '@/lib/designTokens';
 
 const STAT_CONFIG = [
   { key: 'totalGP',               label: 'Gram\nPanchayats',    icon: BookOpen,     color: '#2D52B8', category: 'gramPanchayats'    },
@@ -51,24 +54,30 @@ function AnalyticsCard({ item, value, width }: { item: (typeof STAT_CONFIG)[numb
   );
 }
 
-function GPCard({ gp }: { gp: GramPanchayat }) {
+/** One ग्राम पंचायत row (owner, M3 चरण 3): all rows on ONE card surface, thin divider between, 60dp, no icon tile. */
+function GPRow({ gp, first, last }: { gp: GramPanchayat; first: boolean; last: boolean }) {
+  const { colorScheme } = useColorScheme();
+  const scheme = colorScheme === 'dark' ? 'dark' : 'light';
+  const P = THEME[scheme];
+  const meta = [gp.tehsil, gp.district].filter(Boolean).join(' · ');
   return (
     <Pressable
       onPress={() => router.push(`/(app)/halka/${gp.id}` as never)}
-      className="bg-card border border-border rounded-2xl px-5 py-4 flex-row items-center gap-4 active:opacity-70"
-      style={{ borderCurve: 'continuous' }}
+      accessibilityRole="button"
+      accessibilityLabel={gp.name}
+      style={{
+        backgroundColor: P.card, borderColor: P.border, borderLeftWidth: 1, borderRightWidth: 1,
+        borderTopWidth: 1, borderTopColor: first ? P.border : ROLES[scheme].outlineVariant, borderBottomWidth: last ? 1 : 0,
+        borderTopLeftRadius: first ? 16 : 0, borderTopRightRadius: first ? 16 : 0,
+        borderBottomLeftRadius: last ? 16 : 0, borderBottomRightRadius: last ? 16 : 0,
+        minHeight: 60, paddingHorizontal: 16, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 12,
+      }}
     >
-      <View className="w-10 h-10 rounded-xl bg-accent items-center justify-center">
-        <BookOpen size={18} color="#2D52B8" />
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text numberOfLines={1} style={{ fontSize: 16, fontWeight: '600', lineHeight: 24, color: P.cardForeground }}>{gp.name}</Text>
+        {meta ? <Text numberOfLines={1} style={{ fontSize: 13, color: P.mutedForeground }}>{meta}</Text> : null}
       </View>
-      <View className="flex-1">
-        <Text className="text-base font-semibold text-foreground">{gp.name}</Text>
-        <Text className="text-sm text-muted-foreground mt-0.5 flex-row items-center">
-          <Text>{gp.tehsil}</Text>
-          {gp.district ? <Text> · {gp.district}</Text> : null}
-        </Text>
-      </View>
-      <ChevronRight size={16} color="#9CA3AF" />
+      <ChevronRight size={18} color={P.mutedForeground} />
     </Pressable>
   );
 }
@@ -158,11 +167,11 @@ export default function HalkaHomeScreen() {
           maxToRenderPerBatch={5}
           windowSize={10}
           removeClippedSubviews
-          contentContainerClassName="px-6 py-5 gap-4"
+          contentContainerClassName="px-6 py-5"
           showsVerticalScrollIndicator={false}
           contentInsetAdjustmentBehavior="automatic"
           ListHeaderComponent={
-            <View className="gap-4">
+            <View className="gap-4" style={{ marginBottom: 12 }}>
               {/* Station info */}
               {workspace.police_station ? (
                 <View className="flex-row items-center gap-2 mb-1">
@@ -174,7 +183,7 @@ export default function HalkaHomeScreen() {
               ) : null}
 
               {/* Analytics grid */}
-              <Text className="text-xs font-bold uppercase tracking-widest" style={{ color: '#6B7280' }}>
+              <Text className="text-foreground" style={{ fontSize: 16, fontWeight: '600' }} accessibilityRole="header">
                 {t('halka.analyticsHeading')}
               </Text>
               <View className="flex-row flex-wrap gap-3">
@@ -184,12 +193,12 @@ export default function HalkaHomeScreen() {
               </View>
 
               <View className="h-px bg-border my-1" />
-              <Text className="text-xs font-bold uppercase tracking-widest" style={{ color: '#6B7280' }}>
+              <Text className="text-foreground" style={{ fontSize: 16, fontWeight: '600' }} accessibilityRole="header">
                 {t('halka.gpCountHeading', { count: gps.length })}
               </Text>
             </View>
           }
-          renderItem={({ item }) => <GPCard gp={item} />}
+          renderItem={({ item, index }) => <GPRow gp={item} first={index === 0} last={index === gps.length - 1} />}
           ListEmptyComponent={
             <View className="items-center justify-center py-16 gap-4">
               <View className="w-16 h-16 rounded-2xl bg-accent items-center justify-center">

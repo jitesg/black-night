@@ -11,6 +11,7 @@ import { THEME } from '@/lib/theme';
 import { NAV_BAR_INSET } from '@/lib/navBarInset';
 import { isoToDmy } from '@/lib/dateDisplay';
 
+type MenuExtra = { icon: React.ReactNode; label: string; onPress: () => void };
 type Anchor = { x: number; y: number; w: number; h: number };
 const MENU_W = 196;
 const ROW_H = 44;
@@ -52,14 +53,15 @@ export function CardActionMenu({ anchor, onClose, onView, onEdit, onDelete, extr
   onView: () => void;
   onEdit: () => void;
   onDelete: () => void;
-  /** one more row before हटाएँ (मुकदमा card: "AI से पूछें") */
-  extra?: { icon: React.ReactNode; label: string; onPress: () => void };
+  /** more rows before हटाएँ (मुकदमा card: "AI से पूछें"; GD: कॉपी बनाएँ, साझा करें) */
+  extra?: MenuExtra | MenuExtra[];
 }) {
   const { colorScheme } = useColorScheme();
   const C = colorScheme === 'dark' ? THEME.dark : THEME.light;
   if (!anchor) return null;
+  const extras = extra ? (Array.isArray(extra) ? extra : [extra]) : [];
   const { width: sw, height: sh } = Dimensions.get('window');
-  const menuH = ROW_H * (extra ? 4 : 3) + 8;
+  const menuH = ROW_H * (3 + extras.length) + 8;
   // Right edge under the ⋮ button; opens upwards when there is no room below.
   const left = Math.max(8, Math.min(anchor.x + anchor.w - MENU_W, sw - MENU_W - 8));
   const below = anchor.y + anchor.h + 4;
@@ -85,7 +87,7 @@ export function CardActionMenu({ anchor, onClose, onView, onEdit, onDelete, extr
         }}>
           {row(<Eye size={16} color={C.foreground} />, 'देखें', onView)}
           {row(<Edit2 size={16} color={C.foreground} />, 'संपादित करें', onEdit)}
-          {extra ? row(extra.icon, extra.label, extra.onPress) : null}
+          {extras.map((e) => <React.Fragment key={e.label}>{row(e.icon, e.label, e.onPress)}</React.Fragment>)}
           {row(<Trash2 size={16} color={C.destructive} />, 'हटाएँ', onDelete, true)}
         </View>
       </Pressable>

@@ -38,6 +38,7 @@ import { isSensitiveId } from '@/lib/regulations/regCore';
 import { buildCaseItems } from '@/lib/cases/caseCore';
 import { getRegIndex } from '@/lib/regulations/regIndex';
 import { tsToDmy as fmtTs } from '@/lib/dateDisplay';
+import { ROLES } from '@/lib/designTokens';
 
 export const KNOWLEDGE_DIAG_BUILD = 'L18D';
 
@@ -48,8 +49,11 @@ type SourceFilter = (typeof SOURCE_FILTERS)[number];
 
 // ─── Record Card ──────────────────────────────────────────────────────────
 function RecordCard({
-  item, userNote, color, query, highlight, typoTolerant, onPress, onEdit, onDelete, sopActions, showDate,
+  item, userNote, color, query, highlight, typoTolerant, onPress, onEdit, onDelete, sopActions, showDate, first = true, last = true,
 }: {
+  /** M3 चरण 3 (owner): the rows of one group sit on ONE surface — first / last get the round corners, others a thin divider on top */
+  first?: boolean;
+  last?: boolean;
   /** परिपत्र (owner, new layout part 8): "📅 13 जन0 2013" + नया */
   showDate?: boolean;
   /** SOP list (owner, new layout part 5): पढ़ें / चेकलिस्ट / समझें buttons on the card */
@@ -66,7 +70,9 @@ function RecordCard({
 }) {
   const { t } = useTranslation();
   const { colorScheme } = useColorScheme();
-  const C = colorScheme === 'dark' ? THEME.dark : THEME.light;
+  const scheme = colorScheme === 'dark' ? 'dark' : 'light';
+  const C = THEME[scheme];
+  const R = ROLES[scheme];
   const isSystem = item.source === 'system';
   const hasUserNote = Boolean(userNote && userNote.trim());
   const derivedStatus = getEntryStatus(item, hasUserNote);
@@ -81,44 +87,29 @@ function RecordCard({
     .filter(Boolean)
     .slice(0, 3);
 
+  // Kicker (owner, M3 चरण 3): परिपत्र number · date in the category colour, one small line over the title (was 2 chips / "📅")
+  const cd = showDate ? circularDate(item) : null;
+  const kicker = [circChip, cd ? `${cd.d} ${shortMonth(cd.m)} ${cd.y}` : ''].filter(Boolean).join(' · ');
+  const isNew = showDate && !!cd && isRecent(item);
+
   return (
     <Pressable
       onPress={onPress}
-      className="bg-card border border-border rounded-2xl p-4 gap-3 active:opacity-75"
-      style={{ borderCurve: 'continuous' }}
+      style={{
+        backgroundColor: C.card, borderColor: C.border, borderLeftWidth: 1, borderRightWidth: 1,
+        borderTopWidth: 1, borderTopColor: first ? C.border : R.outlineVariant, borderBottomWidth: last ? 1 : 0,
+        borderTopLeftRadius: first ? 16 : 0, borderTopRightRadius: first ? 16 : 0,
+        borderBottomLeftRadius: last ? 16 : 0, borderBottomRightRadius: last ? 16 : 0,
+        padding: 16, gap: 10,
+      }}
     >
       {/* Title row */}
       <View className="flex-row items-start gap-3">
         <View className="flex-1" style={{ minWidth: 0 }}>
-          {showDate ? (() => {
-            const d = circularDate(item);
-            if (!d) return null;
-            return (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 }}>
-                <Text style={{ fontSize: 12, fontWeight: '700', color }}>{`📅 ${d.d} ${shortMonth(d.m)} ${d.y}`}</Text>
-                {isRecent(item) ? (
-                  <View style={{ borderRadius: 999, paddingHorizontal: 7, paddingVertical: 1, backgroundColor: colorScheme === 'dark' ? '#78350F' : '#FEF3C7' }}>
-                    <Text style={{ fontSize: 10.5, fontWeight: '800', color: colorScheme === 'dark' ? '#FCD34D' : '#92400E' }}>नया</Text>
-                  </View>
-                ) : null}
-              </View>
-            );
-          })() : null}
-          {circChip ? (
-            <View className="flex-row items-center mb-1.5">
-              <View
-                className="rounded-md px-2 py-0.5 border"
-                style={{ backgroundColor: `${color}15`, borderColor: `${color}30` }}
-              >
-                <Text className="text-[11px] font-semibold" style={{ color }}>
-                  {circChip}
-                </Text>
-              </View>
-            </View>
-          ) : null}
-          <Text className="text-sm font-semibold text-foreground leading-5" numberOfLines={2}>
+          {kicker ? <Text numberOfLines={1} style={{ fontSize: 12, fontWeight: '600', color, marginBottom: 2 }}>{kicker}</Text> : null}
+          <Text className="text-foreground" style={{ fontSize: 14, fontWeight: '600', lineHeight: 21 }} numberOfLines={2}>
             {highlight
-              ? <HighlightText text={displayTitle} query={query} style={{ fontSize: 14, fontWeight: '600', lineHeight: 20 }} numberOfLines={2} typoTolerant={typoTolerant} />
+              ? <HighlightText text={displayTitle} query={query} style={{ fontSize: 14, fontWeight: '600', lineHeight: 21 }} numberOfLines={2} typoTolerant={typoTolerant} />
               : displayTitle
             }
           </Text>
@@ -169,6 +160,11 @@ function RecordCard({
               <SourceBadge source={derivedStatus} size="xs" />
             </View>
         </View>
+        {isNew ? (
+          <View style={{ borderRadius: 8, paddingHorizontal: 10, paddingVertical: 2, backgroundColor: R.warningContainer }}>
+            <Text textBreakStrategy="simple" numberOfLines={1} style={{ fontSize: 12, fontWeight: '600', color: R.onWarningContainer }}>नया</Text>
+          </View>
+        ) : null}
         <View className="flex-row gap-1 mt-0.5">
           {!isSystem ? (
             <>
@@ -196,8 +192,8 @@ function RecordCard({
       {/* Description (POCSO / women-Act rows: title only — sensitive content) */}
       {item.description && !isSensitiveId(item.id) ? (
         highlight
-          ? <HighlightText text={getEntryPreviewText(stripHtmlTags(item.description))} query={query} style={{ fontSize: 12, lineHeight: 16, color: 'inherit' }} numberOfLines={2} typoTolerant={typoTolerant} />
-          : <Text style={{ fontSize: 12, lineHeight: 16 }} numberOfLines={2}>{getEntryPreviewText(stripHtmlTags(item.description))}</Text>
+          ? <HighlightText text={getEntryPreviewText(stripHtmlTags(item.description))} query={query} style={{ fontSize: 13, lineHeight: 20, color: C.mutedForeground }} numberOfLines={2} typoTolerant={typoTolerant} />
+          : <Text style={{ fontSize: 13, lineHeight: 20, color: C.mutedForeground }} numberOfLines={2}>{getEntryPreviewText(stripHtmlTags(item.description))}</Text>
       ) : null}
 
       {/* मेरा नोट Card Indicator */}
@@ -207,9 +203,9 @@ function RecordCard({
           style={{ backgroundColor: `${C.primary}08` }}
         >
           <View className="flex-row items-center gap-1">
-            <Text className="text-[11px] font-semibold text-foreground">📝 मेरा नोट</Text>
+            <Text className="text-xs font-semibold text-foreground">📝 मेरा नोट</Text>
           </View>
-          <Text className="text-[12px] text-muted-foreground leading-4" numberOfLines={1}>
+          <Text className="text-[13px] text-muted-foreground" numberOfLines={1}>
             {userNote!.split('\n')[0]}
           </Text>
         </View>
@@ -610,12 +606,14 @@ export default function KnowledgeListScreen() {
           removeClippedSubviews={true}
           data={listRows}
           keyExtractor={(row) => row.key}
-          contentContainerClassName="px-6 py-4 gap-3 pb-10"
+          contentContainerClassName="px-6 py-4 pb-10"
           showsVerticalScrollIndicator={false}
           contentInsetAdjustmentBehavior="automatic"
           refreshing={false}
           onRefresh={() => loadData()}
-          ListHeaderComponent={isLawCategory ? <RegulationsEntryCard /> : category === 'Court Judgment' ? <CasesEntryCard /> : isSopCategory ? (
+          ListHeaderComponent={(isLawCategory || category === 'Court Judgment' || isSopCategory) ? (
+            <View style={{ marginBottom: 12 }}>
+              {isLawCategory ? <RegulationsEntryCard /> : category === 'Court Judgment' ? <CasesEntryCard /> : isSopCategory ? (
             <SopListHeader
               color={color}
               chips={(filterGroups[0]?.options ?? []) as { value: string; label: string }[]}
@@ -624,10 +622,12 @@ export default function KnowledgeListScreen() {
               inProgress={query.trim() ? [] : sopProgress}
             />
           ) : null}
-          renderItem={({ item: row }) => row.kind === 'head' ? (
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 6 }}>
-              <Text style={{ fontSize: 12.5, fontWeight: '800', letterSpacing: 0.3, color: C.mutedForeground }}>{row.label}</Text>
-              <Text style={{ fontSize: 12, fontWeight: '700', color: C.mutedForeground }}>{row.count}</Text>
+            </View>
+          ) : null}
+          renderItem={({ item: row, index }) => row.kind === 'head' ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: index === 0 ? 0 : 20, paddingBottom: 8 }}>
+              <Text accessibilityRole="header" style={{ fontSize: 16, fontWeight: '600', color: C.foreground }}>{row.label}</Text>
+              <Text style={{ fontSize: 13, color: C.mutedForeground }}>· {row.count}</Text>
             </View>
           ) : ((item: KnowledgeEntry) => (
             <RecordCard
@@ -646,6 +646,8 @@ export default function KnowledgeListScreen() {
               onDelete={() => setDeleteTarget(item)}
               sopActions={isSopCategory}
               showDate={isCircular}
+              first={index === 0 || listRows[index - 1]?.kind === 'head'}
+              last={index === listRows.length - 1 || listRows[index + 1]?.kind === 'head'}
             />
           ))(row.item)}
           ListEmptyComponent={

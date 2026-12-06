@@ -14,7 +14,7 @@ import {
   Plus, FileText, Sparkles, NotebookPen,
 } from 'lucide-react-native';
 import { CardActionMenu, CardMenuButton, useCardMenu } from '@/components/common/CardActionMenu';
-import { MODULE_COLORS, ROLES, moduleTint } from '@/lib/designTokens';
+import { MODULE_COLORS, ROLES } from '@/lib/designTokens';
 import { SearchBar } from '@/components/SearchBar';
 import { ActiveFilterChips, FilterSearchButton, FilterSheet, activeFilterCount, type FilterGroupDef, type FilterValues } from '@/components/common/FilterSheet';
 import { matchesQuery, fuzzyMatch } from '@/lib/searchUtils';
@@ -71,7 +71,7 @@ function CdGapBadge({ fir, scheme }: { fir: FIR; scheme: 'light' | 'dark' }) {
 }
 
 /**
- * मुकदमा list card (owner, M3 चरण 2 sample approved — same design as न्यायालय / प्रार्थना पत्र): 40dp module tile,
+ * मुकदमा list card (owner, M3 चरण 2 sample approved — same design as न्यायालय / प्रार्थना पत्र): no module tile (owner),
  * "FIR क्र." kicker + मु0अ0सं0 (16), status chip, ⋮ menu (देखें / संपादित करें / AI से पूछें / हटाएँ — was a 3-button row),
  * वादी (14) + अपराध · धारा (13 muted), thin divider, दर्ज date + केस डायरी chip.
  */
@@ -114,9 +114,6 @@ const FIRCard = memo(function FIRCard({
       style={{ borderCurve: 'continuous', gap: 10 }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <View style={{ width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: moduleTint('fir', scheme) }}>
-          <Text textBreakStrategy="simple" numberOfLines={1} style={{ fontSize: 13, fontWeight: '700', color: accent }}>मु</Text>
-        </View>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text numberOfLines={1} style={{ fontSize: 12, fontWeight: '600', color: accent }}>{t('fir.list.firNoLabel')}</Text>
           {highlight ? (

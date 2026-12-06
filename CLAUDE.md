@@ -152,11 +152,21 @@ detailed working log. Keep the guide up to date when the architecture changes.
   primaryContainer. SummaryBento v3: one surface split in 3 (count in module colour) — the gradient tiles are gone. Every home touchable has
   accessibilityRole + label. i18n home.seeAll / startNew / showLess, home.prod.weekShort / monthShort. Other screens move in चरण 2–4.
 - M3 चरण 2 — header + list cards (owner, sample approved): AppHeader (every screen) 64 dp tall (was 56), title 20 (was 17), subtitle 13
-  (was 11). मुकदमा / न्यायालय / प्रार्थना पत्र list cards = ONE M3 design: 40 dp module tile ("मु" / "न्या" / "प्रा", MODULE_COLORS + moduleTint),
+  (was 11). मुकदमा / न्यायालय / प्रार्थना पत्र list cards = ONE M3 design: NO left module tile (owner removed the "मु" / "न्या" / "प्रा" tiles after चरण 3),
   kicker in module colour (FIR क्र. / कागज़ प्रकार · sub type / PP type) over the name (16 / 600), status chip radius 8 from ROLES (warning = लंबित /
   विचाराधीन, error = समय निकला, primaryContainer + "✓ " = निस्तारित / समाप्त), ⋮, meta 13–14, thin divider, date strip 13. मुकदमा card: the
   संपादित / हटाएँ / AI से पूछें row moved into the ⋮ menu (CardActionMenu `extra` row "AI से पूछें"; संपादित opens details as before), केस डायरी
-  लंबित chip = warning / error container. Selection, office border, filters unchanged. Next: चरण 3 (GD, निरोधात्मक, हल्का, ज्ञानकोष lists).
+  लंबित chip = warning / error container. Selection, office border, filters unchanged.
+- M3 चरण 3 — module lists (owner, sample approved; NO module tiles on any list card / row): GD card = kicker type (+ "रपट n") in MODULE_COLORS.gd over
+  "dd/mm/yyyy, hh:mm" (preparation_date + created_at time — the date shows ONCE), वापसी chip (warning "⏳ वापसी बाकी" / primaryContainer "✓ वापसी
+  hh:mm"), ⋮ = CardActionMenu देखें / संपादित / कॉपी बनाएँ / साझा करें / हटाएँ (`extra` now takes an array; the 4 footer buttons are gone), preview 2
+  lines, footer TA/DA chip + "✎ बाद में बदला: …" (only when updated on another day than created) + ⭐ (48 dp). निरोधात्मक card = bg-card border 1
+  (the red / green 2px line + tint are gone; chosen = red ring + tint), kicker type (nk colour) over "ग्राम …" 16 / 600, chip "चलानी लंबित" (warning) /
+  "✓ चलानी प्रेषित" (primaryContainer, follows the tick at once), "“dispute”" 14 + "धारा …" 13, footer date · "चेकलिस्ट n/3 ▾" + small 3-part bar
+  (hidden at 3/3), tick rows open below (40 dp). हल्का GP list = `GPRow` rows on ONE surface (first / last rounded, outlineVariant divider, 60 dp,
+  name 16 + tehsil · district 13, ›), headings 16 / 600 (were tiny uppercase). ज्ञानकोष list (`knowledge/list.tsx`): RecordCard rows of one group
+  on one surface (`first` / `last`), kicker "<परिपत्र no> · <date>" in the category colour (the 📅 line + 11px chip gone), title 14 / 600, preview
+  13 muted, "नया" chip warningContainer 12 at the right; group heads 16 / 600 + "· n"; list header wrapped with 12 dp gap. Next: चरण 4.
 - Home bell → `(app)/notifications.tsx` (सूचनाएँ): cards `components/notifications/NoticeItem.tsx` (icon tile, title + time, body, extras: progress / meta / action from the card) built live from `src/lib/noticeCards.ts` (pure; केस डायरी लंबित,
   न्यायालय/प्रार्थना पत्र overdue or due in 3 days, reminders due today/missed; tests `scripts/test_notice_cards.ts`),
   data via `src/lib/db/noticeRepo.ts`; bell badge = `noticeBadgeCount`.

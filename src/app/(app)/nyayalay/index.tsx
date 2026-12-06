@@ -36,7 +36,7 @@ import {
 import { useSettingsStore } from '@/hooks/useSettingsStore';
 import { useListBottomPadding } from '@/hooks/useListBottomPadding';
 import { THEME } from '@/lib/theme';
-import { MODULE_COLORS, ROLES, moduleTint } from '@/lib/designTokens';
+import { MODULE_COLORS, ROLES } from '@/lib/designTokens';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -182,11 +182,8 @@ const DocCard = memo(function DocCard({
       }}
       accessibilityState={selecting ? { selected: !!selected } : undefined}
     >
-      {/* Top (owner, M3 चरण 2): module tile · type (+ sub type) kicker over the big name · status chip · ⋮ */}
+      {/* Top (owner, M3 चरण 2): type (+ sub type) kicker over the big name · status chip · ⋮ */}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <View style={{ width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: moduleTint('court', scheme) }}>
-          <Text textBreakStrategy="simple" numberOfLines={1} style={{ fontSize: 13, fontWeight: '700', color: MODULE_COLORS.court[scheme] }}>न्या</Text>
-        </View>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text numberOfLines={1} style={{ fontSize: 12, fontWeight: '600', color: MODULE_COLORS.court[scheme] }}>
             {[t(DOC_TYPE_I18N_KEYS[doc.doc_type]), doc.sub_type].filter(Boolean).join(' · ')}
