@@ -201,6 +201,11 @@ detailed working log. Keep the guide up to date when the architecture changes.
   start / end HH:MM) + 2 "दौरे के स्थान" (box + fir "+" 48 dp, added places as pills with ✕, dashed quick chips "+ थाना कार्यालय" / "+ घटना स्थल" then
   the places of this मुकदमा's other diaries, newest first, max 6, already added left out); क्र. in the header subtitle; header save → FormSaveBar.
   Save / checks / navigation unchanged.
+- M3 चरण 5 ख — डायरी देखें (owner, design B "पर्चा" of 3 samples; `view-case-diary.tsx`): header "केस डायरी क्र. NN" (fir.viewCaseDiary.titleNo) +
+  "मु0अ0सं0 …" (firSubtitle); FirBasisCard, then ONE paper card `ParchaPaper` = the diary's पर्चा paragraphs from `loadParchaParas(firId, diaryId)` (same
+  text as Word / A4: yellow-highlight bold पर्चा line, red bold entry names, blank lines, gap between entries) — the old summary card + per-entry
+  timeline cards (KaryvahiEntryCard / NarrativeEntryCard, NAVY #6366F1) are gone; no entries → the old empty note. The 34 dp button row under the
+  header → bottom bar of 48 dp buttons जानकारी · प्रविष्टियाँ (filled fir purple) · A4 · Word (barInfo / barEntries; Word only with entries; same handlers).
 - Home bell → `(app)/notifications.tsx` (सूचनाएँ): cards `components/notifications/NoticeItem.tsx` (icon tile, title + time, body, extras: progress / meta / action from the card) built live from `src/lib/noticeCards.ts` (pure; केस डायरी लंबित,
   न्यायालय/प्रार्थना पत्र overdue or due in 3 days, reminders due today/missed; tests `scripts/test_notice_cards.ts`),
   data via `src/lib/db/noticeRepo.ts`; bell badge = `noticeBadgeCount`.

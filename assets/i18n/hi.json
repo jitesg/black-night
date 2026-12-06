@@ -964,7 +964,11 @@
       "goBack": "वापस जाएं",
       "editEntry": "प्रविष्टि संपादित करें",
       "editInfo": "जानकारी बदलें",
-      "editEntries": "प्रविष्टियाँ संपादित करें"
+      "editEntries": "प्रविष्टियाँ संपादित करें",
+      "barInfo": "जानकारी",
+      "barEntries": "प्रविष्टियाँ",
+      "titleNo": "केस डायरी क्र. {{no}}",
+      "firSubtitle": "मु0अ0सं0 {{no}}"
     },
     "editCaseDiaryEntry": {
       "title": "प्रविष्टि संपादित करें",

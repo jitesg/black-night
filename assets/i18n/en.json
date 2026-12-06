@@ -964,7 +964,11 @@
       "goBack": "Go Back",
       "editEntry": "Edit Entry",
       "editInfo": "Edit Info",
-      "editEntries": "Edit Entries"
+      "editEntries": "Edit Entries",
+      "barInfo": "Info",
+      "barEntries": "Entries",
+      "titleNo": "Case diary no. {{no}}",
+      "firSubtitle": "Crime no. {{no}}"
     },
     "editCaseDiaryEntry": {
       "title": "Edit Entry",

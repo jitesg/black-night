@@ -1,116 +1,61 @@
 /**
- * view-case-diary.tsx — Read-only expanded view of a Case Diary.
- * Shows the unified timeline: Narrative + Karyvahi entries in sequence_order.
+ * view-case-diary.tsx — Read-only view of a Case Diary (owner, design B of 3 samples — M3 चरण 5 ख):
+ * the diary shown like its पर्चा (the same paragraphs as the Word export / A4 preview, `loadParchaParas`) on one
+ * paper card; actions in a 48 dp bar at the bottom (जानकारी · प्रविष्टियाँ · A4 · Word).
  * Route: /(app)/mukadma/[firId]/view-case-diary?diaryId=<uuid>
  */
 import { useState, useCallback } from 'react';
 import {
   View, Text, ScrollView, Pressable, ActivityIndicator,
 } from 'react-native';
-import { stripHtmlTags } from '@/lib/stringUtils';
 import { useLocalSearchParams, router, useFocusEffect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { AppHeader } from '@/components/ui/ds/AppHeader';
-import { Clock, MapPin, BookOpen, CheckCircle2, FileText, CheckSquare, Download, Pencil, ListChecks } from 'lucide-react-native';
+import { BookOpen, FileText, Download, Pencil, ListChecks } from 'lucide-react-native';
 import { exportCaseDiaryToDocx, loadParchaParas } from '@/lib/caseDiaryExport';
 import {
-  getCaseDiaryById, getEntriesByDiary, deserializePlaces, getCaseDiariesByFIR,
-  type CaseDiary, type CaseDiaryEntry,
+  getCaseDiaryById, getEntriesByDiary, getCaseDiariesByFIR,
+  type CaseDiary,
 } from '@/lib/db/caseDiaryRepo';
 import { getFIRById, type FIR } from '@/lib/db/firRepo';
 import { FirBasisCard } from '@/components/caseDiary/FirBasisCard';
 import { CaseDiaryA4Preview } from '@/components/caseDiary/CaseDiaryA4Preview';
-import { parchaHtml } from '@/lib/caseDiaryParcha';
-
+import { parchaHtml, type ParchaPara } from '@/lib/caseDiaryParcha';
 import { useColorScheme } from 'nativewind';
-import { tsToDmy, isoToDmy } from '@/lib/dateDisplay';
+import { THEME } from '@/lib/theme';
+import { MODULE_COLORS, ROLES } from '@/lib/designTokens';
 
-const NAVY = '#6366F1';
+// पर्चा colours on the paper card (Word file: yellow highlight, red names) — softened for a phone screen, per theme.
+const PAPER = {
+  light: { hl: '#FEF08A', red: '#C81E1E' },
+  dark: { hl: '#5C4B12', red: '#F87171' },
+};
 
-function MetaRow({ icon: Icon, value }: { icon: React.ComponentType<{ size: number; color: string }>; value: string }) {
-  return (
-    <View className="flex-row items-center gap-2">
-      <Icon size={13} color="#9CA3AF" />
-      <Text className="text-sm text-muted-foreground">{value}</Text>
-    </View>
-  );
-}
-
-function SectionLabel({ label }: { label: string }) {
-  return (
-    <Text className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-2 mt-4">
-      {label}
-    </Text>
-  );
-}
-
-// ── Timeline entry cards — READ-ONLY ─────────────────────────────────────────
-
-function KaryvahiEntryCard({ entry, idx }: {
-  entry: CaseDiaryEntry; idx: number;
-}) {
-  const { t } = useTranslation();
+/** The पर्चा paragraphs as they print: highlight = yellow bold, red = red bold, blank = one empty line,
+ *  gapBefore = the 1.5-line gap between two entries. */
+function ParchaPaper({ paras, dark }: { paras: ParchaPara[]; dark: boolean }) {
+  const c = dark ? PAPER.dark : PAPER.light;
+  const LINE = 24;
   return (
     <View
-      className="bg-card border border-border rounded-2xl overflow-hidden mb-3"
-      style={{ borderCurve: 'continuous' }}
+      className="bg-card border border-border"
+      style={{ borderRadius: 12, padding: 14, marginTop: 12, borderCurve: 'continuous' }}
     >
-      <View className="flex-row items-center gap-3 px-4 py-3 bg-secondary">
-        <View className="w-6 h-6 rounded-full items-center justify-center" style={{ backgroundColor: NAVY }}>
-          <Text className="text-white text-xs font-bold">{idx + 1}</Text>
-        </View>
-        <CheckSquare size={13} color={NAVY} />
-        <Text className="flex-1 text-sm font-bold text-foreground" numberOfLines={2}>
-          {entry.karyvahi_name ?? '—'}
-        </Text>
-        <CheckCircle2 size={16} color="#16a34a" />
-      </View>
-      {entry.format_used ? (
-        <View className="px-4 py-2 border-b border-border bg-purple-50 dark:bg-purple-500/15">
-          <Text className="text-xs font-semibold" style={{ color: '#7C3AED' }}>{t('fir.viewCaseDiary.formatLabel', { title: entry.format_used })}</Text>
-        </View>
-      ) : null}
-      {entry.vivran ? (
-        <View className="px-4 py-4">
-          <Text className="text-sm text-foreground leading-6">{stripHtmlTags(entry.vivran)}</Text>
-        </View>
-      ) : (
-        <View className="px-4 py-4">
-          <Text className="text-xs text-muted-foreground italic">{t('fir.viewCaseDiary.noVivran')}</Text>
-        </View>
-      )}
-    </View>
-  );
-}
-
-function NarrativeEntryCard({ entry, idx }: {
-  entry: CaseDiaryEntry; idx: number;
-}) {
-  const { t } = useTranslation();
-  return (
-    <View
-      className="bg-card border border-border rounded-2xl overflow-hidden mb-3"
-      style={{ borderCurve: 'continuous' }}
-    >
-      <View className="flex-row items-center gap-3 px-4 py-3 bg-secondary">
-        <View className="w-6 h-6 rounded-full items-center justify-center bg-secondary">
-          <Text className="text-foreground text-xs font-bold">{idx + 1}</Text>
-        </View>
-        <FileText size={13} color="#6B7280" />
-        <Text className="flex-1 text-sm font-semibold text-muted-foreground">{t('fir.viewCaseDiary.narrativeLabel')}</Text>
-      </View>
-      {entry.narrative_template ? (
-        <View className="px-4 py-2 border-b border-border bg-purple-50 dark:bg-purple-500/15">
-          <Text className="text-xs font-semibold" style={{ color: '#7C3AED' }}>{t('fir.viewCaseDiary.formatLabel', { title: entry.narrative_template })}</Text>
-        </View>
-      ) : null}
-      <View className="px-4 py-4">
-        {entry.narrative_text ? (
-          <Text className="text-sm text-foreground leading-6">{stripHtmlTags(entry.narrative_text)}</Text>
-        ) : (
-          <Text className="text-xs text-muted-foreground italic">{t('fir.viewCaseDiary.noNarrative')}</Text>
-        )}
-      </View>
+      {paras.map((p, i) => ('blank' in p
+        ? <View key={i} style={{ height: LINE }} />
+        : (
+          <Text
+            key={i}
+            className="text-foreground"
+            style={{ fontSize: 14, lineHeight: LINE, textAlign: 'justify', marginTop: p.gapBefore ? p.gapBefore * LINE * 0.6 : 0 }}
+          >
+            {p.runs.map((r, j) => (r.highlight
+              ? <Text key={j} style={{ backgroundColor: c.hl, fontWeight: '700' }}>{r.text}</Text>
+              : r.red
+                ? <Text key={j} style={{ color: c.red, fontWeight: '700' }}>{r.text}</Text>
+                : <Text key={j}>{r.text}</Text>))}
+          </Text>
+        )))}
     </View>
   );
 }
@@ -121,7 +66,8 @@ export default function ViewCaseDiaryScreen() {
   const { firId, diaryId } = useLocalSearchParams<{ firId: string; diaryId: string }>();
   const { t } = useTranslation();
   const [diary, setDiary]         = useState<CaseDiary | null>(null);
-  const [entries, setEntries]     = useState<CaseDiaryEntry[]>([]);
+  const [entryCount, setEntryCount] = useState(0);
+  const [paras, setParas]         = useState<ParchaPara[]>([]);
   const [fir, setFir]             = useState<FIR | null>(null);
   const [loading, setLoading]     = useState(true);
   const [exporting, setExporting] = useState(false);
@@ -129,14 +75,14 @@ export default function ViewCaseDiaryScreen() {
   const [diaryNo, setDiaryNo] = useState<number | null>(null);
   const [a4Html, setA4Html] = useState('');
   const dark = useColorScheme().colorScheme === 'dark';
-  const AC = dark
-    ? { info: '#9CAFA3', entries: '#A5B4FC', a4: '#FBBF24', export: '#4ADE80' }
-    : { info: '#6B7280', entries: NAVY, a4: '#B45309', export: '#059669' };
+  const tc = dark ? THEME.dark : THEME.light;
+  const R = dark ? ROLES.dark : ROLES.light;
+  const FIR_C = dark ? MODULE_COLORS.fir.dark : MODULE_COLORS.fir.light;
   // A4 प्रीव्यू = the same पर्चा layout as the Word export (owner's sample)
   const openA4 = async () => {
     if (!diary) return;
     try {
-      setA4Html(parchaHtml(await loadParchaParas(diary.fir_id, diary.id)));
+      setA4Html(parchaHtml(paras.length ? paras : await loadParchaParas(diary.fir_id, diary.id)));
     } catch (err) {
       setExportError(err instanceof Error ? err.message : 'A4 प्रीव्यू नहीं बन सका');
     }
@@ -158,8 +104,10 @@ export default function ViewCaseDiaryScreen() {
           const pos = [...all].sort((a, b) => a.created_at - b.created_at).findIndex((x) => x.id === diaryId);
           setDiaryNo(pos >= 0 ? pos + 1 : null);
           setDiary(d);
-          setEntries(e);
+          setEntryCount(e.length);
           if (f) setFir(f);
+          // The पर्चा text (same as Word / A4); a failure only hides the paper card.
+          try { setParas(d && e.length ? await loadParchaParas(d.fir_id, d.id) : []); } catch { setParas([]); }
         } catch { /* ignore */ }
         finally { setLoading(false); }
       })();
@@ -182,7 +130,7 @@ export default function ViewCaseDiaryScreen() {
   if (loading) {
     return (
       <View className="flex-1 bg-background items-center justify-center">
-        <ActivityIndicator size="large" color={NAVY} />
+        <ActivityIndicator size="large" color={FIR_C} />
       </View>
     );
   }
@@ -190,149 +138,68 @@ export default function ViewCaseDiaryScreen() {
   if (!diary) {
     return (
       <View className="flex-1 bg-background items-center justify-center gap-3 px-8">
-        <BookOpen size={32} color="#9CA3AF" />
+        <BookOpen size={32} color={tc.mutedForeground} />
         <Text className="text-base font-bold text-foreground text-center">{t('fir.viewCaseDiary.notFound')}</Text>
-        <Pressable onPress={() => router.back()} className="rounded-xl px-5 py-3 mt-2 active:opacity-70" style={{ backgroundColor: NAVY }}>
+        <Pressable onPress={() => router.back()} className="rounded-xl px-5 py-3 mt-2 active:opacity-70" style={{ backgroundColor: MODULE_COLORS.fir.light }}>
           <Text className="text-white text-sm font-bold">{t('fir.viewCaseDiary.goBack')}</Text>
         </Pressable>
       </View>
     );
   }
 
-  const places    = deserializePlaces(diary.places_visited);
-  // updated_at is a Unix epoch in seconds — multiply by 1000 for JS Date
-  const lastMod   = tsToDmy(diary.updated_at);
-  const karyvahiCount  = entries.filter((e) => e.entry_type === 'karyvahi').length;
-  const narrativeCount = entries.filter((e) => e.entry_type === 'narrative').length;
+  const noText = diaryNo ? String(diaryNo).padStart(2, '0') : '';
+  const bar = [
+    {
+      key: 'info', label: t('fir.viewCaseDiary.barInfo'), a11y: t('fir.viewCaseDiary.editInfo'), Icon: Pencil,
+      onPress: () => router.push({ pathname: '/(app)/mukadma/[firId]/add-case-diary' as never, params: { firId, diaryId } }),
+    },
+    {
+      key: 'entries', label: t('fir.viewCaseDiary.barEntries'), a11y: t('fir.viewCaseDiary.editEntries'), Icon: ListChecks, primary: true,
+      onPress: () => router.push({ pathname: '/(app)/mukadma/[firId]/add-case-diary-karyvahi' as never, params: { firId, diaryId } }),
+    },
+    { key: 'a4', label: 'A4', a11y: 'A4', Icon: FileText, onPress: openA4 },
+    ...(entryCount > 0 ? [{
+      key: 'word', label: exporting ? '…' : 'Word', a11y: t('fir.viewCaseDiary.export'), Icon: Download,
+      onPress: handleExport, busy: exporting,
+    }] : []),
+  ];
 
   return (
     <View className="flex-1 bg-background">
       <AppHeader
-        title={isoToDmy(diary.preparation_date)}
-        subtitle={t('fir.viewCaseDiary.subtitle')}
+        title={noText ? t('fir.viewCaseDiary.titleNo', { no: noText }) : t('fir.viewCaseDiary.subtitle')}
+        subtitle={fir?.fir_number ? t('fir.viewCaseDiary.firSubtitle', { no: fir.fir_number }) : t('fir.viewCaseDiary.subtitle')}
         showBack
       />
-      {/* Actions under the header (in the header they ran off the screen next to 🤖 / 🔔). Owner: one row, 4 equal buttons, same
-          height (34), label on one line — Android measured the Hindi labels too wide (empty space, "निर्यात" pushed to a 2nd row). */}
-      <View className="flex-row items-center gap-2 px-5 pt-3 pb-1">
-        {[
-          {
-            key: 'info', label: t('fir.viewCaseDiary.editInfo'), color: AC.info, Icon: Pencil,
-            onPress: () => router.push({ pathname: '/(app)/mukadma/[firId]/add-case-diary' as never, params: { firId, diaryId } }),
-          },
-          {
-            key: 'entries', label: 'प्रविष्टियाँ', a11y: t('fir.viewCaseDiary.editEntries'), color: AC.entries, Icon: ListChecks,
-            onPress: () => router.push({ pathname: '/(app)/mukadma/[firId]/add-case-diary-karyvahi' as never, params: { firId, diaryId } }),
-          },
-          { key: 'a4', label: 'A4', color: AC.a4, Icon: FileText, onPress: openA4 },
-          ...(entries.length > 0 ? [{
-            key: 'export', label: exporting ? t('fir.viewCaseDiary.exporting') : t('fir.viewCaseDiary.export'), color: AC.export,
-            Icon: Download, onPress: handleExport, busy: exporting,
-          }] : []),
-        ].map((b) => (
-          <Pressable
-            key={b.key}
-            onPress={b.onPress}
-            disabled={'busy' in b ? !!b.busy : false}
-            accessibilityRole="button"
-            accessibilityLabel={'a11y' in b ? b.a11y : b.label}
-            className="flex-1 flex-row items-center justify-center gap-1.5 active:opacity-70 border border-border bg-card"
-            style={{ height: 34, borderRadius: 10, paddingHorizontal: 6 }}
-          >
-            {'busy' in b && b.busy
-              ? <ActivityIndicator size="small" color={b.color} />
-              : <b.Icon size={12} color={b.color} />}
-            <Text
-              numberOfLines={1}
-              textBreakStrategy="simple"
-              style={{ flexShrink: 1, fontSize: 12, fontWeight: '700', color: b.color, includeFontPadding: false }}
-            >
-              {b.label}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
       <CaseDiaryA4Preview
         visible={!!a4Html}
         html={a4Html}
-        title={`केस डायरी${diaryNo ? ` संख्या ${String(diaryNo).padStart(2, '0')}` : ''} — A4 प्रीव्यू`}
+        title={`केस डायरी${noText ? ` संख्या ${noText}` : ''} — A4 प्रीव्यू`}
         onClose={() => setA4Html('')}
       />
       <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 60 }}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 24 }}
         showsVerticalScrollIndicator={false}
         contentInsetAdjustmentBehavior="automatic"
       >
-        {/* ── FIR आधार Collapsible Card ────────────────────────────────────── */}
         <FirBasisCard fir={fir} />
 
         {/* Export error banner */}
         {exportError ? (
-          <View className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 mb-3 flex-row items-center gap-2">
+          <View className="rounded-xl px-4 py-3 mt-3 flex-row items-center gap-2" style={{ backgroundColor: R.errorContainer }}>
             <Text className="text-sm text-destructive flex-1">{exportError}</Text>
-            <Pressable onPress={() => setExportError('')} className="p-1 active:opacity-60">
+            <Pressable onPress={() => setExportError('')} className="p-1 active:opacity-60" accessibilityRole="button" accessibilityLabel="✕">
               <Text className="text-xs text-muted-foreground">✕</Text>
             </Pressable>
           </View>
         ) : null}
-        {/* Diary summary */}
-        <View className="bg-card border border-border rounded-2xl p-5 gap-3" style={{ borderCurve: 'continuous' }}>
-          <Text className="text-base font-bold text-foreground">{isoToDmy(diary.preparation_date)}</Text>
-          {(diary.start_time || diary.end_time) ? (
-            <MetaRow icon={Clock} value={`${diary.start_time ?? '—'}  →  ${diary.end_time ?? '—'}`} />
-          ) : null}
-          {places.length > 0 ? (
-            <View className="gap-1">
-              <View className="flex-row items-center gap-2">
-                <MapPin size={13} color="#9CA3AF" />
-                <Text className="text-sm text-muted-foreground font-semibold">{t('fir.viewCaseDiary.placesVisited')}</Text>
-              </View>
-              <View className="flex-row flex-wrap gap-2 pl-5">
-                {places.map((p) => (
-                  <View key={p} className="bg-secondary rounded-full px-2.5 py-1">
-                    <Text textBreakStrategy="simple" className="text-xs text-foreground">{p}</Text>
-                  </View>
-                ))}
-              </View>
-            </View>
-          ) : null}
-          <View className="flex-row items-center justify-between pt-1 border-t border-border">
-            <View className="flex-row items-center gap-3">
-              {karyvahiCount > 0 && (
-                <View className="flex-row items-center gap-1">
-                  <CheckCircle2 size={13} color="#16a34a" />
-                  <Text className="text-xs font-semibold" style={{ color: '#16a34a' }}>
-                    {karyvahiCount} karyvahi
-                  </Text>
-                </View>
-              )}
-              {narrativeCount > 0 && (
-                <View className="flex-row items-center gap-1">
-                  <FileText size={13} color="#6B7280" />
-                  <Text className="text-xs font-semibold text-muted-foreground">
-                    {narrativeCount} narrative
-                  </Text>
-                </View>
-              )}
-            </View>
-            <Text className="text-xs text-muted-foreground">Modified {lastMod}</Text>
-          </View>
-        </View>
 
-        {/* Timeline */}
-        {entries.length > 0 ? (
-          <>
-            <SectionLabel label={t('fir.viewCaseDiary.timeline', { count: entries.length })} />
-            {entries.map((entry, i) =>
-              entry.entry_type === 'narrative'
-                ? <NarrativeEntryCard key={entry.id} entry={entry} idx={i} />
-                : <KaryvahiEntryCard key={entry.id} entry={entry} idx={i} />
-            )}
-          </>
+        {paras.length > 0 ? (
+          <ParchaPaper paras={paras} dark={dark} />
         ) : (
           <View className="items-center py-10 gap-3">
             <View className="w-12 h-12 rounded-2xl bg-secondary items-center justify-center">
-              <BookOpen size={20} color="#9CA3AF" />
+              <BookOpen size={20} color={tc.mutedForeground} />
             </View>
             <Text className="text-sm text-muted-foreground text-center">
               {t('fir.viewCaseDiary.noEntries')}
@@ -340,6 +207,39 @@ export default function ViewCaseDiaryScreen() {
           </View>
         )}
       </ScrollView>
+
+      {/* Bottom bar (owner, design B): 48 dp buttons; प्रविष्टियाँ filled in the मुकदमा colour. */}
+      <View className="flex-row bg-card" style={{ gap: 8, paddingHorizontal: 12, paddingVertical: 8, borderTopWidth: 1, borderTopColor: R.outlineVariant }}>
+        {bar.map((b) => {
+          const fg = 'primary' in b && b.primary ? '#FFFFFF' : FIR_C;
+          return (
+            <Pressable
+              key={b.key}
+              onPress={b.onPress}
+              disabled={'busy' in b ? !!b.busy : false}
+              accessibilityRole="button"
+              accessibilityLabel={b.a11y}
+              className="flex-1 items-center justify-center"
+              style={{
+                height: 48, borderRadius: 12, borderWidth: 1,
+                borderColor: 'primary' in b && b.primary ? MODULE_COLORS.fir.light : R.outlineVariant,
+                backgroundColor: 'primary' in b && b.primary ? MODULE_COLORS.fir.light : tc.card,
+              }}
+            >
+              {'busy' in b && b.busy
+                ? <ActivityIndicator size="small" color={fg} />
+                : <b.Icon size={16} color={fg} />}
+              <Text
+                numberOfLines={1}
+                textBreakStrategy="simple"
+                style={{ fontSize: 12, fontWeight: '700', color: fg, includeFontPadding: false, marginTop: 2 }}
+              >
+                {b.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
     </View>
   );
 }
