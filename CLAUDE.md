@@ -317,6 +317,12 @@ detailed working log. Keep the guide up to date when the architecture changes.
   थाना उपस्थित आकर मय गिरफ्तारशुदा 01 नफर अभियुक्त {{h6Names#num}} सम्बन्धित मु0अ0सं0 … के जेर निगरानी व हिरासत खुद के मय NN किता गिरफ्तारी मेमो के दाखिला
   किये।" + the 3 boxes; वापसी paragraph = the 3 boxes (all empty → the old "…को मय गिरफ्तारी प्रपत्र दाखिल हवालात किया गया।"). The "तस्करा अंकित किया जाता है कि"
   line is left out when only h2 / h6 are ticked; their thana paragraphs are spaced by `{{seq:t|…}}`. Test in test_template_adi.ts.
+- वापसी उ0नि0 = ONLY वापसी (owner: "कम्पलीट वापसी ही रखो, तस्करे के लिए अलग से है" — तस्करा अभियुक्त दाखिला gets those changes later; seed_version 33,
+  backup docs/format-backups/gd_wapsi_v32_before_wapsi_only.json): the `doWapsi` switch "मैं वापस थाने आया … थाने पर ही तस्करा हो तो हटाएँ" is GONE; every
+  `{{if:doWapsi|X}}` → X, every `{{ifnot:doWapsi|…}}` removed (one-off script, balanced braces), so the तस्करा heading / opening line / थाने पर h2 + h6
+  paragraphs are gone and h2Jama / h2Vivran / h2Suchna were deleted; "doWapsi" dropped from every showIf (h6Mal → "h6", BoxWork members always shown);
+  title "वापसी उ0नि0 (हैडिंग सहित)". Checked: 300 random tick / order sets print exactly what v32 printed with वापसी on. The h2 / h6 entries above that
+  talk about "थाने से / वापसी off" describe the old v31 / v32 text.
 - Home bell → `(app)/notifications.tsx` (सूचनाएँ): cards `components/notifications/NoticeItem.tsx` (icon tile, title + time, body, extras: progress / meta / action from the card) built live from `src/lib/noticeCards.ts` (pure; केस डायरी लंबित,
   न्यायालय/प्रार्थना पत्र overdue or due in 3 days, reminders due today/missed; tests `scripts/test_notice_cards.ts`),
   data via `src/lib/db/noticeRepo.ts`; bell badge = `noticeBadgeCount`.

@@ -223,10 +223,9 @@ test('GD वापसी (owner): opening always, "कार्य विवर�
   const pf = generateReport(f.vivran, { ...v, h4: 'हाँ', h4FIR: '1/26', h4Dhara: '352 BNS', doBeat: 'हाँ' }, f.keys);
   assert.match(pf, /–\n\nमु0अ0सं0 1\/26 में विवेचना के दौरान की गयी तमामी/);
   assert.match(pf, /\n\nतत्पश्चात बालाबाला रवाना होकर अपने बीट/);
-  // वापसी off → works are not printed even if ticked earlier
-  const t = generateReport(f.vivran, { ...v, doWapsi: '', doBeat: 'हाँ', h4: 'हाँ', h4FIR: '1/26', h4Dhara: '352 BNS' }, f.keys);
-  assert.doesNotMatch(t, /बीट|बालाबाला|रवानाशुदा/);
-  assert.match(t, /तस्करा अंकित किया जाता है कि –\n\nमु0अ0सं0 1\/26/);
+  // owner: this format is वापसी only — the वापसी on / off switch is gone (तस्करा = its own formats)
+  assert.ok(!f.keys.some((k: { key_name: string }) => k.key_name === 'doWapsi'));
+  assert.doesNotMatch(f.vivran, /doWapsi|तस्करा अंकित किया जाता है कि/);
 });
 
 test('GD वापसी 170 चालानी (owner): तस्करा / वापसी heading, "मय … गिरफ्तारी मेमो" before "के वापस थाना आया"', () => {
@@ -237,8 +236,6 @@ test('GD वापसी 170 चालानी (owner): तस्करा / �
   v.OfficerName = 'जीतेश सिंह';
   const P = (n: string) => ({ name: n, relationType: 'पुत्र', fatherName: 'श्याम', address: 'ग्राम अ', gender: 'पुरुष' });
   const one = JSON.stringify([P('रामू')]);
-  const t = generateReport(f.vivran, { ...v, doWapsi: '', h2: 'हाँ', h2Names: one }, f.keys);
-  assert.match(t, /^तस्करा दाखिला 01 नफर अभियुक्त मय 01 किता चालानी रिपोर्ट अन्तर्गत धारा 170\/126\/135 बीएनएसएस मय 01 अदद गिरफ्तारी मेमो ।\n/);
   const w = generateReport(f.vivran, { ...v, h2: 'हाँ', h2Names: one }, f.keys);
   assert.match(w, /^वापसी उ0नि0 व दाखिला 01 नफर अभियुक्त अन्तर्गत धारा 170 बीएनएसएस\n/);
   assert.match(w, /दीगर कार्य सरकार मय 01 नफर अभियुक्त मय 01 किता चालानी रिपोर्ट अन्तर्गत धारा 170\/126\/135 बीएनएसएस मय 01 अदद गिरफ्तारी मेमो के वापस थाना आया।/);
@@ -522,10 +519,6 @@ test('GD वापसी / तस्करा: heading joined with व, था�
   assert.match(a, /\n\nवहाँ से बालाबाला रवाना होकर बीट।/);
   // दाखिला वाहन = one work paragraph like the others (owner, "कार्य विवरण इस प्रकार है –" always)
   assert.match(a, /\n\nतत्पश्चात बालाबाला रवाना होकर मु0अ0सं0 104\/26 से सम्बन्धित बाइक को घटनास्थल से उचित व्यवस्था कर थाना हाजा लाया। उक्त वाहन को थाना परिसर में खड़ा कराया गया। वाहन के दाखिला के सम्बन्ध में हे0मो0 को अवगत कराया गया। विस्तृत विवरण जरिये सीडी प्रेषित किया जाएगा।/);
-  const b = generateReport(f.vivran, { ...base, doWapsi: '', h4: 'हाँ', h4FIR: '1/26', h4Dhara: '106 BNS', h6: 'हाँ', h6FIR: '1/26', h6Names: JSON.stringify(['क', 'ख', 'ग'].map((name) => ({ name, fatherOrHusbandName: '', fullAddress: 'ग्राम अ', relationType: 'पुत्र', gender: 'पुरुष' }))) }, f.keys);
-  assert.match(b, /^तस्करा बावत धारा घटोत्तरी सम्बन्धित मु0अ0सं0 1\/26 व दाखिला 03 नफर अभियुक्तगण सम्बन्धित मु0अ0सं0 1\/26 मय 03 किता गिरफ्तारी मेमो\n/);
-  assert.match(b, /तस्करा अंकित किया जाता है कि –/);
-  assert.doesNotMatch(b, /रवानाशुदा/);
   const none = generateReport(f.vivran, { ...base, doWapsi: 'हाँ' }, f.keys);
   assert.match(none, /^वापसी उ0नि0\n/);
 });
@@ -536,7 +529,7 @@ test('GD वापसी / तस्करा: धारा घटोत्त�
   assert.equal(f.keys.filter((k: { key_name: string }) => /^h\dExtra$/.test(k.key_name)).length, 6); // h1, h3 none; h5 merged into h4 (owner)
   const aadhar = f.keys.find((k: { key_name: string }) => k.key_name === 'h4Extra');
   assert.equal(aadhar.label, 'आधार लिखें');
-  const v = { pad: 'उपनिरीक्षक', OfficerName: 'क', doWapsi: '', h4: 'हाँ', h4FIR: '1/26', h4PlusSec: '118(1) BNS', h4Extra: aadhar.default_value };
+  const v = { pad: 'उपनिरीक्षक', OfficerName: 'क', h4: 'हाँ', h4FIR: '1/26', h4PlusSec: '118(1) BNS', h4Extra: aadhar.default_value };
   assert.match(generateReport(f.vivran, v, f.keys), /मु0अ0सं0 1\/26 में विवेचना के दौरान की गयी तमामी विवेचनात्मक कार्यवाही, वादी मुकदमा एवं स्वतंत्र गवाहों के बयान तथा संकलित अन्य साक्ष्यों के अवलोकन से अभियोग में/);
   assert.match(generateReport(f.vivran, { ...v, h4Extra: '' }, f.keys), /मु0अ0सं0 1\/26 की विवेचना में संकलित साक्ष्यों के आधार पर अभियोग में/);
 });
@@ -550,7 +543,7 @@ test('GD प्रकाश में / नामजदगी गलत (owner):
   assert.equal(k('h8Extra').label, 'आधार लिखें');
   const raj = { name: 'राज', relationType: 'पुत्र', fatherOrHusbandName: 'राम सेवक', fullAddress: 'कुटी मोहल्ला वार्ड 4 बछरावां', mobile: '7380849580' };
   const sun = { name: 'सुनीता', relationType: 'पत्नी', fatherOrHusbandName: 'मोहन', fullAddress: 'ग्राम अघौरा' };
-  const base = { pad: 'उपनिरीक्षक', OfficerName: 'क', doWapsi: '', h8Extra: AAD, h9Extra: AAD };
+  const base = { pad: 'उपनिरीक्षक', OfficerName: 'क', h8Extra: AAD, h9Extra: AAD };
   const a = generateReport(f.vivran, { ...base, h8: 'हाँ', h8FIR: '106/2026', h8Sec: '281/106(1) BNS', h8Names: JSON.stringify([raj]) }, f.keys);
   assert.ok(a.includes(`मु0अ0सं0 106/2026 धारा 281/106(1) BNS ${AAD} अभियुक्त राज पुत्र राम सेवक निवासी कुटी मोहल्ला वार्ड 4 बछरावां का नाम प्रकाश में आया है। मुकदमा उपरोक्त की अग्रिम विवेचना अन्तर्गत धारा 281/106(1) BNS बनाम अभियुक्त राज पुत्र राम सेवक नि0 कुटी मोहल्ला वार्ड 4 बछरावां मो0 7380849580 के विरुद्ध सम्पादित की जायेगी ।`), a);
   const a2 = generateReport(f.vivran, { ...base, h8: 'हाँ', h8FIR: '1/26', h8Extra: '', h8Names: JSON.stringify([raj, sun]) }, f.keys);
@@ -572,10 +565,10 @@ test('अग्रिम विवेचना धारा = पूर्व �
   assert.equal(M.minusDhara('281/125(b) BNS', '304 BNS'), '');
   const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
   const f = d.formats.find((x: { id: string }) => x.id === 'sys-gd-fmt-wapsi');
-  const out = generateReport(f.vivran, { pad: 'उपनिरीक्षक', OfficerName: 'क', doWapsi: '', h4: 'हाँ', h4FIR: '106/2026', h4Sec: '281/125(b)/106(1) BNS', h4Dhara: '106(1) BNS', h4PlusSec: '118(1) BNS' }, f.keys);
-  assert.match(out, /^तस्करा बावत धारा घटोत्तरी व बढ़ोत्तरी सम्बन्धित मु0अ0सं0 106\/2026 धारा 281\/125\(b\)\/106\(1\) BNS/);
+  const out = generateReport(f.vivran, { pad: 'उपनिरीक्षक', OfficerName: 'क', h4: 'हाँ', h4FIR: '106/2026', h4Sec: '281/125(b)/106(1) BNS', h4Dhara: '106(1) BNS', h4PlusSec: '118(1) BNS' }, f.keys);
+  assert.match(out, /^वापसी उ0नि0 व तस्करा बावत धारा घटोत्तरी व बढ़ोत्तरी सम्बन्धित मु0अ0सं0 106\/2026 धारा 281\/125\(b\)\/106\(1\) BNS/);
   assert.match(out, /अभियोग में धारा 106\(1\) BNS के अंतर्गत अपराध का घटित होना नहीं पाया गया तथा धारा 118\(1\) BNS के अंतर्गत अपराध का घटित होना पाया गया। अतः विवेचना से धारा 106\(1\) BNS का लोप तथा धारा 118\(1\) BNS की बढ़ोत्तरी की जाती है। अभियोग की अग्रिम विवेचना अंतर्गत धारा 281\/125\(b\)\/118\(1\) BNS में संपादित की जाएगी। तस्करा अंकित किया गया।$/m);
-  const ghat = generateReport(f.vivran, { pad: 'उपनिरीक्षक', OfficerName: 'क', doWapsi: '', h4: 'हाँ', h4FIR: '1/26', h4Sec: '303(2)/109(1) BNS', h4Dhara: '303(2) BNS' }, f.keys);
+  const ghat = generateReport(f.vivran, { pad: 'उपनिरीक्षक', OfficerName: 'क', h4: 'हाँ', h4FIR: '1/26', h4Sec: '303(2)/109(1) BNS', h4Dhara: '303(2) BNS' }, f.keys);
   assert.match(ghat, /अभियोग में धारा 303\(2\) BNS के अंतर्गत अपराध का घटित होना नहीं पाया गया। अतः विवेचना से धारा 303\(2\) BNS का लोप किया जाता है। अभियोग की अग्रिम विवेचना अंतर्गत धारा 109\(1\) BNS में संपादित की जाएगी। तस्करा अंकित किया गया।/);
   assert.doesNotMatch(out, /\{\{|\}\}/);
 });
@@ -583,7 +576,7 @@ test('अग्रिम विवेचना धारा = पूर्व �
 test('घटोत्तरी: when the removed धारा is not in the पूर्व धारा, the अग्रिम विवेचना sentence is left out', async () => {
   const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
   const f = d.formats.find((x: { id: string }) => x.id === 'sys-gd-fmt-wapsi');
-  const out = generateReport(f.vivran, { pad: 'उपनिरीक्षक', OfficerName: 'क', doWapsi: '', h4: 'हाँ', h4FIR: '1/26', h4Sec: '281 BNS', h4Dhara: '304 BNS' }, f.keys);
+  const out = generateReport(f.vivran, { pad: 'उपनिरीक्षक', OfficerName: 'क', h4: 'हाँ', h4FIR: '1/26', h4Sec: '281 BNS', h4Dhara: '304 BNS' }, f.keys);
   assert.match(out, /अतः विवेचना से धारा 304 BNS का लोप किया जाता है। तस्करा अंकित किया गया।$/m);
   assert.doesNotMatch(out, /अग्रिम विवेचना/);
 });
@@ -671,10 +664,6 @@ test('GD वापसी — दाखिला वाहन: मुकदमा
   const s2 = generateReport(f.vivran, { ...base, doWapsi: 'हाँ', h3Why: 'सुरक्षार्थ' }, f.keys);
   assert.match(s2, /^वापसी उ0नि0 व दाखिला 01 अदद वाहन सुरक्षार्थ\n\n/);
   assert.match(s2, /के वापस थाना आया। कार्य विवरण इस प्रकार है – दौराने क्षेत्र भ्रमण ग्राम ___ के पास ___ मार्ग पर हुई सड़क दुर्घटना/);
-  // तस्करा (वापसी off): the same kind text after the तस्करा opening, no रवानाशुदा line
-  const t = generateReport(f.vivran, { ...base, doWapsi: '', h3Why: 'मुकदमा' }, f.keys);
-  assert.match(t, /^दाखिला 01 अदद वाहन सम्बन्धित मु0अ0सं0 123\/24 धारा 223 BNS\n\nइस समय मुझ .* द्वारा तस्करा अंकित किया जाता है कि –\n\nमु0अ0सं0 123\/24 धारा 223 BNS से सम्बन्धित दुर्घटनाकारक वाहन/);
-  assert.doesNotMatch(t, /रवानाशुदा/);
   // 2 vehicles → वाहनों
   assert.match(generateReport(f.vivran, { ...base, doWapsi: 'हाँ', h3Why: 'मुकदमा', h3Count: '02' }, f.keys), /वाहनों के दाखिला के सम्बन्ध में/);
   const k = (n: string) => f.keys.find((x: { key_name: string }) => x.key_name === n);
@@ -848,29 +837,11 @@ test('183 बयान v14 (owner): all 3 letters close "अतः प्रा�
   assert.equal(f.vivran.split('[[समापन]] अतः प्रार्थना-पत्र सादर सेवा में प्रेषित है।').length - 1, 3);
 });
 
-test('GD वापसी 170 थाने पर गिरफ्तारी (owner, 3 boxes): तस्करा पैरा = "थाना उपस्थित आकर …" + जामा तलाशी / विवरण गिरफ्तारी / सूचना', () => {
+test('GD वापसी: थाने पर गिरफ्तारी 170 boxes gone with the वापसी switch (owner: तस्करा अभियुक्त दाखिला is its own format)', () => {
   const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
   const f = d.formats.find((x: { id: string }) => x.id === 'sys-gd-fmt-wapsi');
-  const v: Record<string, string> = {};
-  for (const k of f.keys) v[k.key_name] = k.default_value && !/^(__|@)/.test(k.default_value) ? k.default_value : '';
-  v.OfficerName = 'राजेश कुमार';
-  v.h2Vivran = v.h2Vivran.replace('{{OfficerName}}', v.OfficerName); // formats/fill: fillWorkspaceDefault on open
-  const one = JSON.stringify([{ name: 'नितेश गौतम', relationType: 'पुत्र', fatherOrHusbandName: 'श्री कृष्ण', fullAddress: 'ग्राम दोस्तपुर', age: '24', gender: 'पुरुष' }]);
-  const t = generateReport(f.vivran, { ...v, doWapsi: '', h2: 'हाँ', h2Names: one }, f.keys);
-  assert.doesNotMatch(t, /\{\{|तस्करा अंकित किया जाता है कि/);
-  assert.match(t, /बीएनएसएस मय 01 अदद गिरफ्तारी मेमो ।\n\nइस समय उ0नि0 राजेश कुमार थाना उपस्थित आकर मय गिरफ्तारशुदा 01 नफर अभियुक्त 1\.नितेश गौतम पुत्र श्री कृष्ण उम्र करीब 24 वर्ष निवासी ग्राम दोस्तपुर के जेर निगरानी व हिरासत खुद के मय 01 किता चालानी रिपोर्ट अन्तर्गत धारा 170\/126\/135 भा0ना0सु0सं0 मय 01 अदद गिरफ्तारी प्रपत्र के दाखिला किये। अभियुक्त की जामा तलाशी/);
-  assert.match(t, /चाबी पूर्ववत है। विवरण गिरफ्तारी इस प्रकार है - मै उ0नि0 .*भंग कर सकता था। दौराने गिरफ्तारी .*न्यायालय भेजना सुनिश्चित करें।$/);
-  // empty boxes → their parts left out
-  const e = generateReport(f.vivran, { ...v, doWapsi: '', h2: 'हाँ', h2Names: one, h2Jama: '', h2Vivran: '', h2Suchna: '' }, f.keys);
-  assert.match(e, /प्रपत्र के दाखिला किये।$/);
-  // with another work: the usual opening stays, h2 paragraph after it
-  const t2 = generateReport(f.vivran, { ...v, doWapsi: '', h2: 'हाँ', h1: 'हाँ', h2Names: one, WorkOrder: 'h1,h2' }, f.keys);
-  assert.match(t2, /तस्करा अंकित किया जाता है कि –\n\nशान्ति व्यवस्था बनाये रखने .*की गयी।\n\nइस समय उ0नि0 राजेश कुमार थाना उपस्थित आकर/);
-  // वापसी on: old short paragraph, the 3 boxes not printed
-  const w = generateReport(f.vivran, { ...v, h2: 'हाँ', h2Names: one }, f.keys);
-  assert.match(w, /कार्य विवरण इस प्रकार है – शान्ति व्यवस्था भंग होने की प्रबल आशंका पर 01 नफर/);
-  assert.doesNotMatch(w, /जामा तलाशी|थाना उपस्थित आकर/);
-  for (const k of ['h2Jama', 'h2Vivran', 'h2Suchna']) assert.equal(JSON.parse(f.keys.find((x: { key_name: string }) => x.key_name === k).dropdown_options).showIf, 'h2 & !doWapsi');
+  for (const k of ['h2Jama', 'h2Vivran', 'h2Suchna']) assert.ok(!f.keys.some((x: { key_name: string }) => x.key_name === k));
+  assert.doesNotMatch(f.vivran, /थाना उपस्थित आकर/);
 });
 
 test('GD वापसी h6 मुकदमे में दाखिला (owner): हैडिंग / वापसी लाइन "01 नफर … मय 01 किता गिरफ्तारी मेमो" + 3 खाने', () => {
@@ -882,15 +853,6 @@ test('GD वापसी h6 मुकदमे में दाखिला (own
   for (const k of ['h6Vivran', 'h6Mal']) v[k] = v[k].replace(/\{\{OfficerName\}\}/g, 'जीतेश सिंह').replace('{{PoliceStation}}', 'बछरावाँ').replace('{{District}}', 'रायबरेली');
   const one = JSON.stringify([{ name: 'बसन्त', relationType: 'पुत्र', fatherOrHusbandName: 'स्व0 शंकर', fullAddress: 'ग्राम पश्चिमगांव', age: '34', gender: 'पुरुष' }]);
   const base = { ...v, h6: 'हाँ', h6Names: one, h6FIR: '548/2024', h6Sec: '115(2)/352 BNS', h6Mal: '80 रुपये चिटबन्दीशुदा थाना बछरावाँ जनपद रायबरेली' };
-  // थाने से (वापसी बंद)
-  const t = generateReport(f.vivran, { ...base, doWapsi: '' }, f.keys);
-  assert.doesNotMatch(t, /\{\{|तस्करा अंकित किया जाता है कि|जामा तलाशी से प्राप्त 80/);
-  assert.match(t, /^तस्करा दाखिला 01 नफर अभियुक्त सम्बन्धित मु0अ0सं0 548\/2024 धारा 115\(2\)\/352 BNS मय 01 किता गिरफ्तारी मेमो\n\nइस समय उ0नि0 जीतेश सिंह थाना उपस्थित आकर मय गिरफ्तारशुदा 01 नफर अभियुक्त 1\.बसन्त पुत्र स्व0 शंकर उम्र करीब 34 वर्ष निवासी ग्राम पश्चिमगांव सम्बन्धित मु0अ0सं0 548\/2024 धारा 115\(2\)\/352 BNS के जेर निगरानी व हिरासत खुद के मय 01 किता गिरफ्तारी मेमो के दाखिला किये। अभियुक्त की बाद लिवाने जामा तलाशी/);
-  assert.match(t, /रखवाये गये। विवरण गिरफ्तारी इस प्रकार है - मैं उ0नि0 जीतेश सिंह .*अलामात बनवाये गये। दौराने गिरफ्तारी .*सुनिश्चित करें।$/);
-  // h2 + h6 थाने से: no opening line, paragraphs one blank line apart
-  const one2 = JSON.stringify([{ name: 'नितेश', relationType: 'पुत्र', fatherOrHusbandName: 'कृष्ण', fullAddress: 'ग्राम दोस्तपुर', age: '24', gender: 'पुरुष' }]);
-  const t2 = generateReport(f.vivran, { ...base, doWapsi: '', h2: 'हाँ', h2Names: one2, h6Jama: '', h6Vivran: '', h6Suchna: '', h2Jama: '', h2Vivran: '', h2Suchna: '', WorkOrder: 'h2,h6' }, f.keys);
-  assert.match(t2, /बीएनएसएस मय 01 अदद गिरफ्तारी मेमो व दाखिला 01 नफर अभियुक्त सम्बन्धित मु0अ0सं0 548\/2024 धारा 115\(2\)\/352 BNS मय 01 किता गिरफ्तारी मेमो ।\n\nइस समय उ0नि0 जीतेश सिंह थाना उपस्थित आकर मय गिरफ्तारशुदा 01 नफर अभियुक्त 1\.नितेश[^\n]*दाखिला किये।\n\nइस समय उ0नि0 जीतेश सिंह थाना उपस्थित आकर मय गिरफ्तारशुदा 01 नफर अभियुक्त 1\.बसन्त[^\n]*दाखिला किये।$/);
   // वापसी चालू
   const w = generateReport(f.vivran, base, f.keys);
   assert.match(w, /^वापसी उ0नि0 व दाखिला 01 नफर अभियुक्त सम्बन्धित मु0अ0सं0 548\/2024 धारा 115\(2\)\/352 BNS\n/);

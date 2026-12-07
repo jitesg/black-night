@@ -29,7 +29,7 @@ test('fields go into their member card', () => {
   assert.equal(of('h3'), '');
   // no field is left outside a card except the top ones
   const loose = f.keys.filter((k: { key_name: string; field_type: string }) => !T.isTickGroup(k) && !m.has(k.key_name) && !T.cardMemberOf(k, m)).map((k: { key_name: string }) => k.key_name);
-  assert.deepEqual(loose, ['doWapsi', 'pad', 'OfficerName', 'Hamrah', 'RawangiNo', 'RawangiDate']);
+  assert.deepEqual(loose, ['pad', 'OfficerName', 'Hamrah', 'RawangiNo', 'RawangiDate']);
 });
 
 test('chosen members in box order', () => {
