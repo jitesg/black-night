@@ -824,6 +824,8 @@ function _applyIfTokens(template: string, values: Record<string, string>): strin
  *   {{Key#shortp}}        → like #short, but ONE person has no "1." (GD नामजदगी गलत: "…से अभियुक्त A पुत्र X का नाम पृथक…")
  *   {{Key#nimo}}          → each "A पुत्र X नि0 <address> मो0 <mobile>" (one person no "1."; empty parts left out) — GD प्रकाश में,
  *                            "अग्रिम विवेचना … बनाम अभियुक्त … के विरुद्ध" (owner)
+ *   {{Key#numc}}          → "1. A पुत्र X … निवासी <addr>, 2. B … तथा 3. C …" (each own address; one person no "1.")
+ *   {{Key#all}}           → "दोनों / तीनों / चारों …" (one person → nothing)
  *   {{Key#num}}           → the usual prose ({{Key}}), but one person also gets "1." (126/135 formats)
  *   All of these number a single person "1." too (owner's choice for 126/135 and 170).
  *   {{Key#count}}         → number of people in words (एक, दो, तीन …)
@@ -871,6 +873,7 @@ function _groupListLines(entries: StatusEntry[]): string {
   }).join('\n');
 }
 
+const ALL_WORDS = ['', '', 'दोनों', 'तीनों', 'चारों', 'पाँचों', 'छहों', 'सातों', 'आठों', 'नौओं', 'दसों'];
 const COUNT_WORDS = ['शून्य', 'एक', 'दो', 'तीन', 'चार', 'पाँच', 'छः', 'सात', 'आठ', 'नौ', 'दस'];
 
 /** One person's words without the address: "1.A पुत्र X उम्र करीब 30 वर्ष जाति Y" (nameOnly: "1.A पुत्र X"). */
@@ -885,10 +888,22 @@ function _personWords(e: StatusEntry, i: number, nameOnly = false): string {
 }
 
 /** {{Key#block}} / {{Key#inline}} / {{Key#short}} (see above). */
-function _groupPeople(entries: StatusEntry[], kind: 'block' | 'inline' | 'short' | 'prose' | 'shortp' | 'nimo'): string {
+function _groupPeople(entries: StatusEntry[], kind: 'block' | 'inline' | 'short' | 'prose' | 'shortp' | 'nimo' | 'numc' | 'all'): string {
   const people = entries.filter((e) => String(e?.name ?? '').trim());
   if (!people.length) return '';
   const many = people.length > 1;
+  // #all (owner, GD वापसी 170): "दोनों / तीनों / चारों …" — one person → '' (the box text says "गिरफ्तारशुदा «गिनती» व्यक्तियों")
+  if (kind === 'all') return many ? (ALL_WORDS[people.length] ?? 'सभी') : '';
+  // #numc (owner, GD वापसी 170): "1. A पुत्र X उम्र करीब 20 वर्ष निवासी <addr>, 2. B … तथा 3. C …" — own address each; one person no "1."
+  if (kind === 'numc') {
+    const s = (v: unknown) => String(v ?? '').trim();
+    const one = people.map((e, i) => {
+      const w = _personWords(e, i).replace(/^(\d+)\./, many ? '$1. ' : '');
+      const a = s(e.fullAddress) || s(e.address);
+      return a ? `${w} निवासी ${a}` : w;
+    });
+    return one.length > 1 ? `${one.slice(0, -1).join(', ')} तथा ${one[one.length - 1]}` : one[0];
+  }
   if (kind === 'short') return people.map((e, i) => _personWords(e, i, true)).join(' ');
   if (kind === 'shortp') return people.map((e, i) => (many ? _personWords(e, i, true) : _personWords(e, i, true).replace(/^1\./, ''))).join(' ');
   if (kind === 'nimo') {
@@ -951,14 +966,14 @@ function _applyGroupStatus(template: string, values: Record<string, string>, key
     (isGroup(key) ? (count(key) > 1 ? many : one) : match));
 
   // 3) {{Key#summary}} / {{Key#wanted}} / {{Key#list|block|inline|short}}
-  return out.replace(/\{\{([A-Za-z0-9_]+)#(summary|wanted|list|block|inline|short|prose|num|shortp|nimo)\}\}/g, (match, key: string, kind: string) => {
+  return out.replace(/\{\{([A-Za-z0-9_]+)#(summary|wanted|list|block|inline|short|prose|num|shortp|nimo|numc|all)\}\}/g, (match, key: string, kind: string) => {
     if (!isGroup(key)) return match;
     if (kind === 'num') {
       const list = _parseGroupEntries<StatusEntry>(values[key] ?? '').filter((e) => String(e?.name ?? '').trim());
       const prose = _buildGroupProse(list as never, (typeMap.get(key) ?? 'person_group') as 'accused_group' | 'person_group');
       return list.length === 1 && prose && !/^\d+\./.test(prose) ? `1.${prose}` : prose;
     }
-    if (kind === 'block' || kind === 'inline' || kind === 'short' || kind === 'prose' || kind === 'shortp' || kind === 'nimo') {
+    if (kind === 'block' || kind === 'inline' || kind === 'short' || kind === 'prose' || kind === 'shortp' || kind === 'nimo' || kind === 'numc' || kind === 'all') {
       return _groupPeople(_parseGroupEntries<StatusEntry>(values[key] ?? ''), kind);
     }
     if (kind === 'list') return _groupListLines(_parseGroupEntries<StatusEntry>(values[key] ?? ''));
@@ -1175,11 +1190,12 @@ export function generateReport(
   template: string,
   values: Record<string, string>,
   keyDefs?: KeyDefForRender[],
-  opts?: { keepMarkers?: boolean },
+  opts?: { keepMarkers?: boolean; noMarks?: boolean },
 ): string {
   // Layout marks ([[शीर्षक]] …) are only for the print pipeline (formats/fill).
   if (!opts?.keepMarkers) return stripFormatMarkers(generateReport(template, values, keyDefs, { keepMarkers: true }));
   values = deriveFormatValues(values, keyDefs); // पहर from a time, picked-person fields (src/lib/formatDerived.ts)
+  if (!opts?.noMarks) values = _applyValueMarks(values, keyDefs);
   let processed = _applySeqTokens(_applyDharaTokens(_applyIfTokens(_applyTickCount(_applyItemTokens(_applySentenceFields(_applyOrderTokens(template, values), values, keyDefs), values), values), values), values)); // Step -3/-2 (item lists, {{if:Key|…}}, {{seq|…}})
   if (keyDefs && keyDefs.length > 0) {
     processed = _applyGroupStatus(processed, values, keyDefs);            // Step -1 (accused status)
@@ -1191,6 +1207,32 @@ export function generateReport(
     processed = _applyWholeGroupSubstitution(processed, values, keyDefs); // Step 4
   }
   return tidyRepeats(processed.replace(/\{\{([A-Za-z0-9_]+)\}\}/g, (_, key) => values[key] ?? ''));
+}
+
+/**
+ * Box marks (owner, GD वापसी 170 — "नाम कार्डों से अपने-आप"): a key option {"marks": {"«अभियुक्तों के नाम»": "{{h2Names#numc}}",
+ * "«गिनती»": "{{h2Names#all}}"}} — the box text keeps the readable «…» word (the officer can move / delete it), and the report gets
+ * that small template rendered with the form's values. Empty result → the mark and one space beside it go. Box text itself is
+ * never read as a template (a typed "{{" stays as typed). Tests: scripts/test_template_adi.ts
+ */
+function _applyValueMarks(values: Record<string, string>, keyDefs?: KeyDefForRender[]): Record<string, string> {
+  if (!keyDefs?.length) return values;
+  let out: Record<string, string> | null = null;
+  for (const kd of keyDefs) {
+    const v = (out ?? values)[kd.key_name];
+    if (!v || !v.includes('«') || !kd.dropdown_options?.includes('marks')) continue;
+    let marks: Record<string, unknown> | null = null;
+    try { marks = (JSON.parse(kd.dropdown_options) as { marks?: Record<string, unknown> }).marks ?? null; } catch { marks = null; }
+    if (!marks || typeof marks !== 'object') continue;
+    let nv = v;
+    for (const [mark, spec] of Object.entries(marks)) {
+      if (typeof spec !== 'string' || !mark || !nv.includes(mark)) continue;
+      const rep = generateReport(spec, values, keyDefs, { keepMarkers: true, noMarks: true }).trim();
+      nv = rep ? nv.split(mark).join(rep) : nv.split(` ${mark}`).join('').split(mark).join('');
+    }
+    if (nv !== v) { out ??= { ...values }; out[kd.key_name] = nv; }
+  }
+  return out ?? values;
 }
 
 /**

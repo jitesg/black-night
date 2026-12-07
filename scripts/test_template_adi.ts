@@ -234,11 +234,12 @@ test('GD वापसी 170 चालानी (owner): तस्करा / �
   const v: Record<string, string> = {};
   for (const k of f.keys) v[k.key_name] = k.default_value && !/^(__|@)/.test(k.default_value) ? k.default_value : '';
   v.OfficerName = 'जीतेश सिंह';
+  for (let i = 1; i <= 6; i += 1) v[`h2R${i}`] = ''; // v35: the 6 boxes empty → the old वापसी line (checked here)
   const P = (n: string) => ({ name: n, relationType: 'पुत्र', fatherName: 'श्याम', address: 'ग्राम अ', gender: 'पुरुष' });
   const one = JSON.stringify([P('रामू')]);
   const w = generateReport(f.vivran, { ...v, h2: 'हाँ', h2Names: one }, f.keys);
   assert.match(w, /^वापसी उ0नि0 व दाखिला 01 नफर अभियुक्त अन्तर्गत धारा 170 बीएनएसएस\n/);
-  assert.match(w, /दीगर कार्य सरकार मय गिरफ्तारशुदा 01 नफर अभियुक्त 1\.रामू निवासी ग्राम अ के जेर निगरानी खुद व हिरासत स्वयं के मय 01 किता चालानी रिपोर्ट अन्तर्गत धारा 170\/126\/135 भा0ना0सु0सं0 मय 01 अदद गिरफ्तारी प्रपत्र के वापस थाना आया। अभियुक्तगण की जामा तलाशी/);
+  assert.match(w, /दीगर कार्य सरकार मय गिरफ्तारशुदा 01 नफर अभियुक्त 1\.रामू निवासी ग्राम अ के जेर निगरानी खुद व हिरासत स्वयं के मय 01 किता चालानी रिपोर्ट अन्तर्गत धारा 170\/126\/135 भा0ना0सु0सं0 मय 01 अदद गिरफ्तारी प्रपत्र के वापस थाना आया। शान्ति व्यवस्था भंग होने की प्रबल आशंका पर 01 नफर अभियुक्त रामू/);
   const two = generateReport(f.vivran, { ...v, h2: 'हाँ', h2Kita: '02', h2Names: JSON.stringify([P('रामू'), P('मोहन')]), h3: 'हाँ', h3Count: '1', h3FIR: '1/26' }, f.keys);
   assert.match(two, /^वापसी उ0नि0 व दाखिला 02 नफर अभियुक्तगण अन्तर्गत धारा 170 बीएनएसएस व दाखिला 01 अदद वाहन/);
   assert.match(two, /के जेर निगरानी खुद व हिरासत स्वयं के मय 02 किता चालानी रिपोर्ट अन्तर्गत धारा 170\/126\/135 भा0ना0सु0सं0 मय 02 अदद गिरफ्तारी प्रपत्र व 01 अदद वाहन के वापस थाना आया।/);
@@ -837,26 +838,37 @@ test('183 बयान v14 (owner): all 3 letters close "अतः प्रा�
   assert.equal(f.vivran.split('[[समापन]] अतः प्रार्थना-पत्र सादर सेवा में प्रेषित है।').length - 1, 3);
 });
 
-test('GD वापसी 170 (owner, v34): वापसी लाइन "मय गिरफ्तारशुदा … के जेर निगरानी खुद व हिरासत हमराह के …" + 3 खाने right after it', () => {
+test('GD वापसी 170 (owner, v35): 6 खाने in order, each its own paragraph; names + "चारों" from the cards («…» marks)', () => {
   const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
   const f = d.formats.find((x: { id: string }) => x.id === 'sys-gd-fmt-wapsi');
   const v: Record<string, string> = {};
-  for (const k of f.keys) v[k.key_name] = k.default_value && !/^(__|@)/.test(k.default_value) ? k.default_value.replace(/\{\{OfficerName\}\}/g, 'जीतेश सिंह') : '';
+  for (const k of f.keys) v[k.key_name] = k.default_value && !/^(__|@)/.test(k.default_value) ? k.default_value : '';
   v.OfficerName = 'जीतेश सिंह';
-  const P = (name: string, father: string) => ({ name, relationType: 'पुत्र', fatherOrHusbandName: father, age: '20', fullAddress: 'ग्राम पठानगांव', gender: 'पुरुष' });
-  const base = { ...v, Hamrah: 'का0 रामसनेही', h2: 'हाँ', h2Kita: '02', h2Names: JSON.stringify([P('शिवम यादव', 'सूरज कुमार'), P('हरिकेश', 'ब्रजेश यादव')]) };
+  const P = (name: string, father: string, addr: string) => ({ name, relationType: 'पुत्र', fatherOrHusbandName: father, age: '20', fullAddress: addr, gender: 'पुरुष' });
+  const four = JSON.stringify([P('शिवम यादव', 'सूरज कुमार', 'ग्राम असरेन्दा'), P('हरिकेश', 'ब्रजेश यादव', 'ग्राम पठानगांव'), P('विजय', 'छोटेलाल', 'ग्राम शम्भूखेड़ा'), P('दुर्गेश', 'श्रीकांत यादव', 'ग्राम पठानगांव')]);
+  const base = { ...v, Hamrah: 'का0 रामसनेही', h2: 'हाँ', h2Kita: '02', h2Names: four };
   const w = generateReport(f.vivran, base, f.keys);
-  assert.match(w, /सरकार मय गिरफ्तारशुदा 02 नफर अभियुक्तगण 1\.शिवम यादव पुत्र सूरज कुमार उम्र करीब 20 वर्ष 2\.हरिकेश पुत्र ब्रजेश यादव उम्र करीब 20 वर्ष निवासीगण ग्राम पठानगांव के जेर निगरानी खुद व हिरासत हमराह के मय 02 किता चालानी रिपोर्ट अन्तर्गत धारा 170\/126\/135 भा0ना0सु0सं0 मय 02 अदद गिरफ्तारी प्रपत्र के वापस थाना आया। अभियुक्तगण की जामा तलाशी सन्तरी पहरा से/);
-  assert.match(w, /चाबी पूर्ववत है। विवरण गिरफ्तारी इस प्रकार है - मैं उ0नि0 जीतेश सिंह मय हमराह ……… थाना हाजा से प्रस्थान कर क्षेत्र भ्रमण में मामूर था कि पीआरवी/);
-  assert.match(w, /भंग कर सकते थे। दौराने गिरफ्तारी मा0 सर्वोच्च न्यायालय .* भेजना सुनिश्चित करे।$/);
-  assert.doesNotMatch(w, /कार्य विवरण इस प्रकार है|तस्करा|\{\{/);
-  // another work too → "कार्य विवरण इस प्रकार है –" after the 3 boxes; that work gets no order word
+  assert.match(w, /^वापसी उ0नि0 व दाखिला 04 नफर अभियुक्तगण अन्तर्गत धारा 170 बीएनएसएस\n\nइस समय मैं उ0नि0 जीतेश सिंह मय हमराह का0 रामसनेही के रवानाशुदा रो0आम तारीखी इमरोजा से बाद देखभाल क्षेत्र, चेकिंग संदिग्ध व्यक्ति व वाहन, रोकथाम जुर्म जरायम, जांच पेण्डिंग विवेचना, तलाश वांछित वारण्टी एवं अन्य दीगर कार्य सरकार क्षेत्र भ्रमण में मामूर था कि दौराने क्षेत्र भ्रमण पीआरवी के माध्यम से सूचना प्राप्त हुई कि ग्राम ……… में/);
+  assert.match(w, /मारपीट करने पर आमादा हैं।\n\nउक्त सूचना पर तत्काल मौके पर पहुंचा/);
+  assert.match(w, /संभव नहीं हो सका।\n\nअतः धारा 170 बीएनएसएस .* उपरोक्त व्यक्तियों 1\. शिवम यादव पुत्र सूरज कुमार उम्र करीब 20 वर्ष निवासी ग्राम असरेन्दा, 2\. हरिकेश पुत्र ब्रजेश यादव उम्र करीब 20 वर्ष निवासी ग्राम पठानगांव, 3\. विजय .* तथा 4\. दुर्गेश पुत्र श्रीकांत यादव उम्र करीब 20 वर्ष निवासी ग्राम पठानगांव को समय करीब ……… बजे/);
+  assert.match(w, /का पालन किया गया।\n\nथाना वापसी पर गिरफ्तारशुदा चारों व्यक्तियों की जामा तलाशी/);
+  assert.match(w, /\n\nइसके उपरान्त गिरफ्तारशुदा व्यक्तियों को सरकारी कम्बल .*\n\nगिरफ्तारी एवं चालानी कार्यवाही .* प्रस्तुत करना सुनिश्चित करें।$/);
+  assert.doesNotMatch(w, /«|»|\{\{|के जेर निगरानी|के वापस थाना आया|कार्य विवरण/);
+  // 1 person: no "1.", «गिनती» and its space go
+  const one = generateReport(f.vivran, { ...base, h2Names: JSON.stringify([P('रामू', 'श्याम', 'ग्राम अ')]) }, f.keys);
+  assert.match(one, /उपरोक्त व्यक्तियों रामू पुत्र श्याम उम्र करीब 20 वर्ष निवासी ग्राम अ को समय/);
+  assert.match(one, /थाना वापसी पर गिरफ्तारशुदा व्यक्तियों की/);
+  // another work → "कार्य विवरण इस प्रकार है –" after box 6
   const more = generateReport(f.vivran, { ...base, doBeat: 'हाँ' }, f.keys);
-  assert.match(more, /भेजना सुनिश्चित करे। कार्य विवरण इस प्रकार है – अपने बीट क्षेत्र में/);
-  // all 3 boxes empty → the short fixed line
-  const empty = generateReport(f.vivran, { ...base, h2Jama: '', h2Vivran: '', h2Suchna: '' }, f.keys);
-  assert.match(empty, /के वापस थाना आया। शान्ति व्यवस्था भंग होने की प्रबल आशंका पर 02 नफर अभियुक्तगण/);
-  assert.equal(f.keys.find((k: { key_name: string }) => k.key_name === 'h2Suchna').label, 'प्रक्रिया व गिरफ़्तारी सूचना');
+  assert.match(more, /प्रस्तुत करना सुनिश्चित करें। कार्य विवरण इस प्रकार है – अपने बीट क्षेत्र में/);
+  // an empty box is left out; box 1 empty → "…के वापस थाना आया।"
+  const gap = generateReport(f.vivran, { ...base, h2R1: '', h2R5: '' }, f.keys);
+  assert.match(gap, /दीगर कार्य सरकार के वापस थाना आया।\n\nउक्त सूचना/);
+  assert.doesNotMatch(gap, /इसके उपरान्त/);
+  // a typed "{{" in a box stays as typed
+  assert.match(generateReport(f.vivran, { ...base, h2R6: 'क {{OfficerName}}' }, f.keys), /\n\nक \{\{OfficerName\}\}$/);
+  assert.deepEqual(f.keys.filter((k: { key_name: string }) => /^h2R\d$/.test(k.key_name)).map((k: { label: string }) => k.label.slice(0, 2)), ['1.', '2.', '3.', '4.', '5.', '6.']);
+  assert.ok(!f.keys.some((k: { key_name: string }) => ['h2Jama', 'h2Vivran', 'h2Suchna'].includes(k.key_name)));
 });
 
 test('GD वापसी h6 मुकदमे में दाखिला (owner): हैडिंग / वापसी लाइन "01 नफर … मय 01 किता गिरफ्तारी मेमो" + 3 खाने', () => {

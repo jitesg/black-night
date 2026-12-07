@@ -331,6 +331,17 @@ detailed working log. Keep the guide up to date when the architecture changes.
   owner's words as sent (अभियुक्तगण); empty box left out, all 3 empty → the old short "शान्ति व्यवस्था भंग …" line. The h2 work paragraph left the ordered body,
   h2 no longer counts for "कार्य विवरण इस प्रकार है –" / तत्पश्चात … (printed only when another work is chosen). The "तस्करा" थाने वाला text the owner saw in a
   sample = अभियुक्त दाखिला format ("दूसरे अधिकारी ने लाकर" + 170), unchanged. Test in test_template_adi.ts.
+- वापसी उ0नि0 170 = 6 खाने (owner's own GD text, sample approved 1A 2A 3A; seed_version 35, backup
+  docs/format-backups/gd_wapsi_v34_before_170_six_boxes.json): h2 ticked → the old "…मय गिरफ्तारशुदा … के वापस थाना आया।" line and the 3 boxes
+  h2Jama / h2Vivran / h2Suchna are GONE; in their place 6 multiline boxes h2R1–h2R6 (showIf h2, after h2Names; labels "1. रवानगी व सूचना", "2. मौके पर
+  आना …", "3. गिरफ़्तारी की आवश्यकता …", "4. जामा तलाशी व चोट का विवरण", "5. … हवालात मर्दाना करना", "6. HM को हिदायत …"), each its OWN paragraph. Box 1
+  prints after a fixed start "इस समय मैं उ0नि0 X{ मय हमराह Y के} रवानाशुदा रो0आम … जांच पेण्डिंग विवेचना, तलाश वांछित वारण्टी एवं अन्य दीगर कार्य सरकार"
+  (box 1 empty → "के वापस थाना आया।"); an empty box is left out; all 6 empty → the old वापसी line + short "शान्ति व्यवस्था भंग …" line. Other works follow
+  box 6 with "कार्य विवरण इस प्रकार है –". With h2 ticked the h6 / h3 "मय …" part of the old वापसी line is not printed (their heading + paragraphs are).
+  Engine (templateEngine): key option {"marks": {"«अभियुक्तों के नाम»": "{{h2Names#numc}}", "«गिनती»": "{{h2Names#all}}"}} → `_applyValueMarks` (after
+  deriveFormatValues) puts the rendered mini template in place of the «…» word in the box text (empty → the mark + one space go; box text is never
+  read as a template). New group tokens `#numc` ("1. A पुत्र X … निवासी <addr>, 2. B … तथा 3. C …", one person no "1.") and `#all` (दोनों / तीनों /
+  चारों …, one person ''). Test in test_template_adi.ts.
 - Home bell → `(app)/notifications.tsx` (सूचनाएँ): cards `components/notifications/NoticeItem.tsx` (icon tile, title + time, body, extras: progress / meta / action from the card) built live from `src/lib/noticeCards.ts` (pure; केस डायरी लंबित,
   न्यायालय/प्रार्थना पत्र overdue or due in 3 days, reminders due today/missed; tests `scripts/test_notice_cards.ts`),
   data via `src/lib/db/noticeRepo.ts`; bell badge = `noticeBadgeCount`.
