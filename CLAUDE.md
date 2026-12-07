@@ -323,6 +323,14 @@ detailed working log. Keep the guide up to date when the architecture changes.
   paragraphs are gone and h2Jama / h2Vivran / h2Suchna were deleted; "doWapsi" dropped from every showIf (h6Mal → "h6", BoxWork members always shown);
   title "वापसी उ0नि0 (हैडिंग सहित)". Checked: 300 random tick / order sets print exactly what v32 printed with वापसी on. The h2 / h6 entries above that
   talk about "थाने से / वापसी off" describe the old v31 / v32 text.
+- वापसी उ0नि0 170 वापसी लाइन + 3 खाने (owner's own GD text, option B "के वापस थाना आया"; seed_version 34, backup
+  docs/format-backups/gd_wapsi_v33_before_170_wapsi_boxes.json): h2 ticked → "…दीगर कार्य सरकार मय गिरफ्तारशुदा NN नफर अभियुक्त(गण) {{h2Names#inline}} के जेर
+  निगरानी खुद व हिरासत हमराह (no हमराह → स्वयं) के मय NN किता चालानी रिपोर्ट अन्तर्गत धारा 170/126/135 भा0ना0सु0सं0 मय NN अदद गिरफ्तारी प्रपत्र{ व h6 / वाहन} के
+  वापस थाना आया।" then RIGHT AFTER it the 3 boxes back (showIf h2, after h2Names): h2Jama "जामा तलाशी व चोट", h2Vivran "गिरफ्तारी विवरण" (after "विवरण गिरफ्तारी
+  इस प्रकार है - "; default = owner's PRV story with ……… , starts "मैं उ0नि0 {{OfficerName}} मय हमराह ………"), h2Suchna "प्रक्रिया व गिरफ़्तारी सूचना" — defaults =
+  owner's words as sent (अभियुक्तगण); empty box left out, all 3 empty → the old short "शान्ति व्यवस्था भंग …" line. The h2 work paragraph left the ordered body,
+  h2 no longer counts for "कार्य विवरण इस प्रकार है –" / तत्पश्चात … (printed only when another work is chosen). The "तस्करा" थाने वाला text the owner saw in a
+  sample = अभियुक्त दाखिला format ("दूसरे अधिकारी ने लाकर" + 170), unchanged. Test in test_template_adi.ts.
 - Home bell → `(app)/notifications.tsx` (सूचनाएँ): cards `components/notifications/NoticeItem.tsx` (icon tile, title + time, body, extras: progress / meta / action from the card) built live from `src/lib/noticeCards.ts` (pure; केस डायरी लंबित,
   न्यायालय/प्रार्थना पत्र overdue or due in 3 days, reminders due today/missed; tests `scripts/test_notice_cards.ts`),
   data via `src/lib/db/noticeRepo.ts`; bell badge = `noticeBadgeCount`.
