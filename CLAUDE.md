@@ -342,6 +342,18 @@ detailed working log. Keep the guide up to date when the architecture changes.
   deriveFormatValues) puts the rendered mini template in place of the «…» word in the box text (empty → the mark + one space go; box text is never
   read as a template). New group tokens `#numc` ("1. A पुत्र X … निवासी <addr>, 2. B … तथा 3. C …", one person no "1.") and `#all` (दोनों / तीनों /
   चारों …, one person ''). Test in test_template_adi.ts.
+- 170 क्षेत्र भ्रमण / मौके पर = 6 खाने + वापसी GD (owner, samples approved — रवानगी design A; seed_version ek 11, उभय 13; backup
+  docs/format-backups/bnss170_kshetra_before_six_boxes_gd.json): boxes Purpose / Matter / Advice / ArrestTime / InformedTo (+ InformedTo2) GONE; हमराह now optional;
+  new multiline Kr1–Kr6 = the वापसी उ0नि0 v35 GD boxes (same labels / owner's words; ek: one-side wording in 1 + 2, "चालानी रिपोर्ट" in 6), Kr1–3 required, 4–6
+  optional (empty → left out). 170 letter(s) = "सादर अवगत कराना है कि मैं <pad> <name>{ मय हमराह X के} थाना हाजा से रवाना होकर देखभाल क्षेत्र … दीगर कार्य सरकार
+  <Kr1>" + Kr2 + Kr3 as own paragraphs (then Remand / संलग्नक as before; 135(3) letters unchanged). New LAST sheet "[[बीच]] वापसी का GD प्रारूप" (like the 126/135
+  "चालानी का GD प्रारूप"): owner's line "इस समय मैं उ0नि0 X{ मय हमराह} रवानाशुदा रो0आम <R> से बाद … मय गिरफ्तारशुदा व्यक्ति NN नफर मय 01 (उभय 02) किता चालानी
+  170/126/135 BNSS व NN किता गिरफ़्तारी मेमो के थाना हाजा उपस्थित आया। कार्य विवरण व गिरफ़्तारी विवरण इस प्रकार है – मैं उ0नि0 X … रवानाशुदा रो0आम <R> से … <Kr1>"
+  then Kr2–Kr6. <R> = dropdown RawangiMode "रपट संख्या व दिनांक" (→ RawangiNo number + RawangiDate date dd.mm.yyyy, side by side, showIf, fromRawangi = open रवानगी GD)
+  / "तारीखी इमरोजा". Marks: Kr1 «गाँव» → {{village}}, Kr3 «अभियुक्तों के नाम», Kr4 «गिनती». Engine (templateEngine): `{{A+B#kind}}` joins person groups (cards of A
+  then B, blank left out; numbered on, #cnt / #all / #numc / #n together — उभय GD = both पक्ष) and key option {"markSets": {"p2": {…}, "gd": {…}}} →
+  values "<Key>__p2" / "<Key>__gd" (that set's marks, default marks for the rest) → उभय: letter 1 {{Kr3}} = प्रथम पक्ष, letter 2 {{Kr3__p2}} = द्वितीय पक्ष, GD
+  {{Kr3__gd}} = all. Tests in test_template_adi.ts (old ArrestTime / InformedTo / Matter tests now skip क्षेत्र भ्रमण).
 - Home bell → `(app)/notifications.tsx` (सूचनाएँ): cards `components/notifications/NoticeItem.tsx` (icon tile, title + time, body, extras: progress / meta / action from the card) built live from `src/lib/noticeCards.ts` (pure; केस डायरी लंबित,
   न्यायालय/प्रार्थना पत्र overdue or due in 3 days, reminders due today/missed; tests `scripts/test_notice_cards.ts`),
   data via `src/lib/db/noticeRepo.ts`; bell badge = `noticeBadgeCount`.

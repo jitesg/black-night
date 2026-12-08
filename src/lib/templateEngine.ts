@@ -930,6 +930,21 @@ function _applyGroupStatus(template: string, values: Record<string, string>, key
   for (const kd of keyDefs) typeMap.set(kd.key_name, kd.field_type);
   const isGroup = (k: string) => REPEATABLE_GROUP_TYPES.has(typeMap.get(k) ?? '');
 
+  // {{A+B#kind}} (owner, 170 क्षेत्र भ्रमण उभय GD: both पक्ष in one list) → the cards of A then B as ONE group, numbered on
+  // (1. 2. 3. 4.), counted together (#cnt 04, #all चारों). Blank cards left out.
+  if (template.includes('+')) {
+    let j = 0;
+    template = template.replace(/\{\{([A-Za-z0-9_]+(?:\+[A-Za-z0-9_]+)+)#/g, (match, keys: string) => {
+      const ks = keys.split('+');
+      if (!ks.every(isGroup)) return match;
+      const name = `__join${j++}`;
+      const people = ks.flatMap((k) => _parseGroupEntries<StatusEntry>(values[k] ?? '')).filter((e) => String(e?.name ?? '').trim());
+      values = { ...values, [name]: people.length ? JSON.stringify(people) : '' };
+      typeMap.set(name, 'person_group');
+      return `{{${name}#`;
+    });
+  }
+
   // 1) {{Key#ifWanted|…}} — the text can contain {{…}}, so find the matching "}}".
   let out = '';
   let rest = template;
@@ -1220,17 +1235,32 @@ function _applyValueMarks(values: Record<string, string>, keyDefs?: KeyDefForRen
   let out: Record<string, string> | null = null;
   for (const kd of keyDefs) {
     const v = (out ?? values)[kd.key_name];
-    if (!v || !v.includes('«') || !kd.dropdown_options?.includes('marks')) continue;
+    if (!v || !kd.dropdown_options?.includes('mark')) continue; // "marks" / "markSets" (a markSets box without «…» still gets its copies)
     let marks: Record<string, unknown> | null = null;
     try { marks = (JSON.parse(kd.dropdown_options) as { marks?: Record<string, unknown> }).marks ?? null; } catch { marks = null; }
     if (!marks || typeof marks !== 'object') continue;
-    let nv = v;
-    for (const [mark, spec] of Object.entries(marks)) {
-      if (typeof spec !== 'string' || !mark || !nv.includes(mark)) continue;
-      const rep = generateReport(spec, values, keyDefs, { keepMarkers: true, noMarks: true }).trim();
-      nv = rep ? nv.split(mark).join(rep) : nv.split(` ${mark}`).join('').split(mark).join('');
-    }
+    const fill = (text: string, set: Record<string, unknown>): string => {
+      let nv = text;
+      for (const [mark, spec] of Object.entries(set)) {
+        if (typeof spec !== 'string' || !mark || !nv.includes(mark)) continue;
+        const rep = generateReport(spec, values, keyDefs, { keepMarkers: true, noMarks: true }).trim();
+        nv = rep ? nv.split(mark).join(rep) : nv.split(` ${mark}`).join('').split(mark).join('');
+      }
+      return nv;
+    };
+    // {"markSets": {"p2": {"«…»": "…"}}} → also values["<Key>__p2"] = the box with that set (the default marks for the rest), used
+    // as {{Key__p2}} where one box prints into several letters (170 क्षेत्र भ्रमण उभय: पत्र 2 = द्वितीय पक्ष, GD = both पक्ष).
+    let sets: Record<string, unknown> | null = null;
+    try { sets = (JSON.parse(kd.dropdown_options) as { markSets?: Record<string, unknown> }).markSets ?? null; } catch { sets = null; }
+    const nv = fill(v, marks);
     if (nv !== v) { out ??= { ...values }; out[kd.key_name] = nv; }
+    if (sets && typeof sets === 'object') {
+      for (const [id, set] of Object.entries(sets)) {
+        if (!set || typeof set !== 'object') continue;
+        out ??= { ...values };
+        out[`${kd.key_name}__${id}`] = fill(fill(v, set as Record<string, unknown>), marks);
+      }
+    }
   }
   return out ?? values;
 }

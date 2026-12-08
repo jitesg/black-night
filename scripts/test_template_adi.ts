@@ -111,7 +111,7 @@ test('170 चालानी formats (7): fill + render, no token left; ubhay = 
     const marked = generateReport(f.vivran, v, f.keys, { keepMarkers: true });
     assert.doesNotMatch(marked, /\{\{|\}\}/, f.id);
     const html = P2.renderTextForPrint(marked);
-    assert.equal((html.match(/class="doc-letter"/g) ?? []).length, /ubhay|kshetra$/.test(f.id) ? 4 : 2, f.id);
+    assert.equal((html.match(/class="doc-letter"/g) ?? []).length, (/ubhay|kshetra$/.test(f.id) ? 4 : 2) + (/kshetra/.test(f.id) ? 1 : 0), f.id); // क्षेत्र भ्रमण: + "वापसी का GD प्रारूप" sheet
     assert.match(html, /<b>अतः श्रीमान से निवेदन है कि [^<]*14 दिवस का रिमांड/, f.id);
     assert.match(html, /party-head">\( बनाम- /, f.id);
     const own = generateReport(f.vivran, { ...v, Remand: 'का 07 दिवस का रिमांड स्वीकृत करने की कृपा करें।' }, f.keys, { keepMarkers: true });
@@ -764,7 +764,7 @@ test('170 formats: "… बजे हिरासत पुलिस में �
     assert.ok(!/BNSS हिरासत पुलिस/.test(f.vivran), f.id);
     n += f.vivran.split('बजे हिरासत पुलिस में लिया गया।').length - 1;
   }
-  assert.equal(n, 10);
+  assert.equal(n, 7); // क्षेत्र भ्रमण (3) now prints the 6 GD खाने instead
 });
 
 test('170 प्रार्थना पत्र उभय (owner): वार्ता line + boxes क्या करने लगे / आपने क्या किया / गिरफ्तारी की सूचना किसे दी', () => {
@@ -788,7 +788,7 @@ test('170 प्रार्थना पत्र उभय (owner): वार�
 
 test('170 उभय formats (owner): each 170 letter takes into custody ONLY its own पक्ष', () => {
   const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
-  for (const id of ['sys-fmt-bnss170-prv-ubhay', 'sys-fmt-bnss170-prarthna-ubhay', 'sys-fmt-bnss170-kshetra']) {
+  for (const id of ['sys-fmt-bnss170-prv-ubhay', 'sys-fmt-bnss170-prarthna-ubhay']) {
     const f = d.formats.find((x: { id: string }) => x.id === id);
     assert.ok(!/उपरोक्त व द्वितीय पक्ष के \{\{secondpartyDetail#short\}\} उपरोक्त को समय/.test(f.vivran), id);
     const letters = f.vivran.split('[[पत्र]]');
@@ -801,7 +801,7 @@ test('170 उभय formats (owner): each 170 letter takes into custody ONLY its
 
 test('170 उभय formats (owner): गिरफ्तारी की सूचना = 2 required boxes, प्रथम पक्ष → letter 1, द्वितीय पक्ष → letter 2', () => {
   const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
-  for (const [id, a, b] of [['sys-fmt-bnss170-prv-ubhay', 'InformLine', 'InformLine2'], ['sys-fmt-bnss170-prarthna-ubhay', 'InformLine', 'InformLine2'], ['sys-fmt-bnss170-kshetra', 'InformedTo', 'InformedTo2']]) {
+  for (const [id, a, b] of [['sys-fmt-bnss170-prv-ubhay', 'InformLine', 'InformLine2'], ['sys-fmt-bnss170-prarthna-ubhay', 'InformLine', 'InformLine2']]) {
     const f = d.formats.find((x: { id: string }) => x.id === id);
     const k = (n: string) => f.keys.find((x: { key_name: string }) => x.key_name === n);
     assert.equal(k(a).is_required, 1, id); assert.equal(k(b).is_required, 1, id);
@@ -888,4 +888,75 @@ test('GD वापसी h6 मुकदमे में दाखिला (own
   // वापसी, boxes empty → old short sentence; h6Mal empty → no जामा तलाशी part
   const w2 = generateReport(f.vivran, { ...base, h6Jama: '', h6Vivran: '', h6Suchna: '', h6Mal: '' }, f.keys);
   assert.match(w2, /मय 01 किता गिरफ्तारी मेमो के वापस थाना आया। कार्य विवरण इस प्रकार है – मु0अ0सं0 548\/2024 धारा 115\(2\)\/352 BNS से सम्बन्धित गिरफ्तारशुदा 01 नफर अभियुक्त बसन्त/);
+});
+
+test('170 क्षेत्र भ्रमण (owner): पत्र = खाने 1–3, last sheet "वापसी का GD प्रारूप" = खाने 1–6; रवानगी 2 तरीके; उभय names per letter', async () => {
+  const P2 = (await import('../src/lib/printLayout.ts'));
+  const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
+  const A = (name: string, father: string, age: string) => ({ ...P(name, father, age), fullAddress: 'ग्राम अघौरा थाना सलोन जनपद रायबरेली' });
+  const W = 'देखभाल क्षेत्र, चेकिंग संदिग्ध व्यक्ति व वाहन, रोकथाम जुर्म जरायम, जांच पेण्डिंग विवेचना, तलाश वांछित वारण्टी एवं अन्य दीगर कार्य सरकार';
+  for (const id of ['sys-fmt-bnss170-kshetra-ek', 'sys-fmt-bnss170-kshetra']) {
+    const ub = id === 'sys-fmt-bnss170-kshetra';
+    const f = d.formats.find((x: { id: string }) => x.id === id);
+    const names = f.keys.map((k: { key_name: string }) => k.key_name);
+    for (const gone of ['Purpose', 'Matter', 'Advice', 'ArrestTime', 'InformedTo', 'InformedTo2']) assert.ok(!names.includes(gone), `${id} ${gone}`);
+    const order = [...f.keys].sort((a: { sort_order: number }, b: { sort_order: number }) => a.sort_order - b.sort_order).map((k: { key_name: string }) => k.key_name);
+    assert.deepEqual(order.slice(order.indexOf('Kr1'), order.indexOf('Kr1') + 11), ['Kr1', 'Kr2', 'Kr3', 'Kr4', 'Kr5', 'Kr6', 'Remand', 'Hamrah', 'RawangiMode', 'RawangiNo', 'RawangiDate'], id);
+    const v: Record<string, string> = { Magistrate: 'उप जिला मजिस्ट्रेट', Tehsil: 'सलोन', village: 'अघौरा', pad: 'उपनिरीक्षक', OfficerName: 'जीतेश सिंह', PoliceStation: 'सलोन', District: 'रायबरेली',
+      Hamrah: 'का0 राम सिंह, का0 अजय यादव', RawangiMode: 'रपट संख्या व दिनांक', RawangiNo: '52', RawangiDate: '2026-03-12', Remand: '' };
+    for (const k of f.keys) if (/^Kr\d$/.test(k.key_name)) v[k.key_name] = k.default_value;
+    const one = [A('रामू', 'श्याम लाल', '35'), A('सुरेश', 'राम प्रसाद', '40')], two = [A('मोहन', 'हरि राम', '30'), A('सोहन', 'हरि राम', '28')];
+    if (ub) { v.firstpartyDetails = JSON.stringify(one); v.secondpartyDetail = JSON.stringify(two); } else v.Accused = JSON.stringify(one);
+    const marked = generateReport(f.vivran, v, f.keys, { keepMarkers: true });
+    assert.doesNotMatch(marked, /\{\{|\}\}|«|»/, id);
+    const sheets = marked.split('[[पत्र]]');
+    assert.equal((P2.renderTextForPrint(marked).match(/class="doc-letter"/g) ?? []).length, ub ? 5 : 3, id);
+    const gd = sheets[sheets.length - 1];
+    assert.match(gd, /^\n\[\[बीच\]\] वापसी का GD प्रारूप\n/, id);
+    const n = ub ? '04' : '02';
+    assert.ok(gd.includes(`इस समय मैं उ0नि0 जीतेश सिंह मय हमराह का0 राम सिंह, का0 अजय यादव के रवानाशुदा रो0आम रपट संख्या 52 दिनांक 12.03.2026 से बाद ${W} मय गिरफ्तारशुदा व्यक्ति ${n} नफर मय ${ub ? '02' : '01'} किता चालानी 170/126/135 BNSS व ${n} किता गिरफ़्तारी मेमो के थाना हाजा उपस्थित आया। कार्य विवरण व गिरफ़्तारी विवरण इस प्रकार है – मैं उ0नि0 जीतेश सिंह मय हमराह का0 राम सिंह, का0 अजय यादव के रवानाशुदा रो0आम रपट संख्या 52 दिनांक 12.03.2026 से ${W} क्षेत्र भ्रमण में मामूर था कि दौराने क्षेत्र भ्रमण पीआरवी के माध्यम से सूचना प्राप्त हुई कि ग्राम अघौरा में `), id);
+    const all = ub ? '1. रामू पुत्र श्याम लाल उम्र करीब 35 वर्ष निवासी ग्राम अघौरा थाना सलोन जनपद रायबरेली, 2. सुरेश पुत्र राम प्रसाद उम्र करीब 40 वर्ष निवासी ग्राम अघौरा थाना सलोन जनपद रायबरेली, 3. मोहन पुत्र हरि राम उम्र करीब 30 वर्ष निवासी ग्राम अघौरा थाना सलोन जनपद रायबरेली तथा 4. सोहन'
+      : '1. रामू पुत्र श्याम लाल उम्र करीब 35 वर्ष निवासी ग्राम अघौरा थाना सलोन जनपद रायबरेली तथा 2. सुरेश पुत्र राम प्रसाद उम्र करीब 40 वर्ष निवासी ग्राम अघौरा थाना सलोन जनपद रायबरेली को समय करीब';
+    assert.ok(gd.includes(`उपरोक्त व्यक्तियों ${all}`), id);
+    assert.ok(gd.includes(`थाना वापसी पर गिरफ्तारशुदा ${ub ? 'चारों' : 'दोनों'} व्यक्तियों`), id);
+    assert.ok(gd.includes(ub ? 'तथा दोनों चालानी रिपोर्ट' : 'तथा चालानी रिपोर्ट सम्बन्धित'), id);
+    assert.equal(gd.split('\n\n').length, 7, id); // heading + 6 paragraphs
+    // letters: only खाने 1–3, own पक्ष names; 4–6 only in the GD
+    const letters = sheets.filter((s: string) => s.includes('रिपोर्ट चालानी अन्तर्गत धारा 170/126/135'));
+    assert.equal(letters.length, ub ? 2 : 1, id);
+    letters.forEach((l: string, i: number) => {
+      assert.ok(l.includes(`सादर अवगत कराना है कि मैं उपनिरीक्षक जीतेश सिंह मय हमराह का0 राम सिंह, का0 अजय यादव के थाना हाजा से रवाना होकर ${W} क्षेत्र भ्रमण में मामूर था`), id);
+      assert.ok(!l.includes('जामा तलाशी') && !l.includes('हवालात') && !l.includes('हेड मोहर्रिर'), id);
+      const names = (i === 0 ? one : two).map((p) => p.name);
+      assert.match(l, new RegExp(`उपरोक्त व्यक्तियों 1\\. ${names[0]} .* तथा 2\\. ${names[1]} .* को समय करीब`), id);
+      if (ub) assert.ok(!l.includes(`उपरोक्त व्यक्तियों 1. ${(i === 0 ? two : one)[0].name}`), id);
+      assert.match(l, /पालन किया गया।\n\nअतः माननीय न्यायालय से निवेदन है कि/, id);
+    });
+    // तरीका 2, no हमराह, empty 4–6
+    const t2 = generateReport(f.vivran, { ...v, RawangiMode: 'तारीखी इमरोजा', Hamrah: '', Kr4: '', Kr5: '', Kr6: '' }, f.keys, { keepMarkers: true });
+    const gd2 = t2.split('[[पत्र]]').pop()!;
+    assert.ok(gd2.includes(`इस समय मैं उ0नि0 जीतेश सिंह रवानाशुदा रो0आम तारीखी इमरोजा से बाद ${W} मय`), id);
+    assert.ok(gd2.includes(`इस प्रकार है – मैं उ0नि0 जीतेश सिंह रवानाशुदा रो0आम तारीखी इमरोजा से ${W} क्षेत्र`), id);
+    assert.ok(!t2.includes('मय हमराह') && !t2.includes('रपट संख्या') && !gd2.includes('जामा तलाशी'), id);
+    assert.equal(gd2.split('\n\n').length, 4, id);
+    // रपट संख्या / दिनांक boxes show only for तरीका 1, side by side, filled from the open रवानगी GD
+    const ro = (n: string) => JSON.parse(f.keys.find((k: { key_name: string }) => k.key_name === n).dropdown_options);
+    assert.equal(ro('RawangiNo').showIf, 'RawangiMode=रपट संख्या व दिनांक'); assert.equal(ro('RawangiDate').showIf, 'RawangiMode=रपट संख्या व दिनांक');
+    assert.equal(ro('RawangiNo').row, ro('RawangiDate').row); assert.equal(ro('RawangiDate').dateFormat, 'dd.mm.yyyy');
+  }
+});
+
+test('{{A+B#…}} joins two groups (numbered on, counted together); markSets give one box a copy per letter', () => {
+  const keys = [
+    { key_name: 'a', label: 'a', field_type: 'person_group' }, { key_name: 'b', label: 'b', field_type: 'person_group' },
+    { key_name: 'box', label: 'x', field_type: 'multiline', dropdown_options: JSON.stringify({ marks: { '«N»': '{{a#numc}}' }, markSets: { p2: { '«N»': '{{b#numc}}' }, all: { '«N»': '{{a+b#numc}}' } } }) },
+  ] as never;
+  const v = { a: JSON.stringify([P('क', 'ख', '30')]), b: JSON.stringify([P('ग', 'घ', '20'), { name: '' }, P('च', 'छ', '25')]), box: 'लोग «N» पकड़े' };
+  assert.equal(generateReport('{{a+b#cnt}} | {{a+b#all}} | {{a+b#n|एक|कई}}', v, keys), '03 | तीनों | कई');
+  const out = generateReport('{{box}}\n{{box__p2}}\n{{box__all}}', v, keys);
+  const [l1, l2, l3] = out.split('\n');
+  assert.match(l1, /^लोग क पुत्र ख .* पकड़े$/);
+  assert.match(l2, /^लोग 1\. ग .* तथा 2\. च .* पकड़े$/);
+  assert.match(l3, /^लोग 1\. क .*, 2\. ग .* तथा 3\. च .* पकड़े$/);
+  assert.equal(generateReport('{{box__p2}}', { ...v, box: 'बिना निशान' }, keys), 'बिना निशान');
 });
