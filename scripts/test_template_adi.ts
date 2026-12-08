@@ -968,3 +968,18 @@ test('{{Key#niumr}} (owner, 170 थाने पर तस्करा GD): name
   const two = { a: JSON.stringify([P('क', 'ख', '30'), P('ग', 'घ', '20')]) };
   assert.match(generateReport('{{a#niumr}}', two, keys), /^1\. क पुत्र ख निवासी .+ उम्र करीब 30 वर्ष तथा 2\. ग पुत्र घ निवासी .+ उम्र करीब 20 वर्ष$/);
 });
+
+test('{{Key#ladyhelp}} / #ladyjama / #hawalat (owner, अभियुक्ता के लिए महिला अधिकारी)', () => {
+  const keys = [{ key_name: 'a', label: 'a', field_type: 'person_group' }] as never;
+  const man = P('नितेश', 'श्री कृष्ण', '24');
+  const woman = { ...P('सुनीता', 'रामू', '32'), relationType: 'पत्नी', gender: 'female', ladyCop: 'म0का0 रेखा' };
+  const r = (tpl: string, list: unknown[]) => generateReport(tpl, { a: JSON.stringify(list) }, keys);
+  assert.equal(r('{{a#ladyhelp}}', [man]), '');
+  assert.equal(r('{{a#hawalat}}', [man]), 'हवालात मर्दाना');
+  assert.equal(r('{{a#ladyhelp}}', [woman]), 'म0का0 रेखा की मदद से');
+  assert.equal(r('{{a#ladyjama}}', [woman]), 'म0का0 रेखा द्वारा');
+  assert.equal(r('{{a#hawalat}}', [woman]), 'हवालात महिला');
+  assert.equal(r('{{a#ladyhelp}}', [man, woman]), '(अभियुक्ता सुनीता को म0का0 रेखा की मदद से)');
+  assert.equal(r('{{a#ladyjama}}', [man, woman]), '(अभियुक्ता सुनीता की म0का0 रेखा द्वारा)');
+  assert.equal(r('{{a#hawalat}}', [man, woman]), 'हवालात मर्दाना व हवालात महिला');
+});

@@ -888,7 +888,7 @@ function _personWords(e: StatusEntry, i: number, nameOnly = false): string {
 }
 
 /** {{Key#block}} / {{Key#inline}} / {{Key#short}} (see above). */
-function _groupPeople(entries: StatusEntry[], kind: 'block' | 'inline' | 'short' | 'prose' | 'shortp' | 'nimo' | 'numc' | 'all' | 'niumr'): string {
+function _groupPeople(entries: StatusEntry[], kind: 'block' | 'inline' | 'short' | 'prose' | 'shortp' | 'nimo' | 'numc' | 'all' | 'niumr' | 'ladyhelp' | 'ladyjama' | 'hawalat'): string {
   const people = entries.filter((e) => String(e?.name ?? '').trim());
   if (!people.length) return '';
   const many = people.length > 1;
@@ -903,6 +903,23 @@ function _groupPeople(entries: StatusEntry[], kind: 'block' | 'inline' | 'short'
       return a ? `${w} निवासी ${a}` : w;
     });
     return one.length > 1 ? `${one.slice(0, -1).join(', ')} तथा ${one[one.length - 1]}` : one[0];
+  }
+  // Woman accused (owner, 170 थाने पर): a feminine card can carry "ladyCop" = the woman officer who helps arrest / search her.
+  // #ladyhelp: one person → "म0का0 X की मदद से"; more → "(अभियुक्ता A को म0का0 X की मदद से, …)". #ladyjama: "म0का0 X द्वारा" /
+  // "(अभियुक्ता A की म0का0 X द्वारा, …)". Nobody with a woman officer → ''. #hawalat: all women → "हवालात महिला",
+  // men and women → "हवालात मर्दाना व हवालात महिला", else "हवालात मर्दाना".
+  if (kind === 'ladyhelp' || kind === 'ladyjama') {
+    const s = (v: unknown) => String(v ?? '').trim();
+    const cop = (e: StatusEntry) => (isFeminine(e as { gender?: string; relationType?: string }) ? s((e as { ladyCop?: unknown }).ladyCop) : '');
+    const withCop = people.filter((e) => cop(e));
+    if (!withCop.length) return '';
+    if (!many) return kind === 'ladyhelp' ? `${cop(people[0])} की मदद से` : `${cop(people[0])} द्वारा`;
+    const one = withCop.map((e) => (kind === 'ladyhelp' ? `अभियुक्ता ${s(e.name)} को ${cop(e)} की मदद से` : `अभियुक्ता ${s(e.name)} की ${cop(e)} द्वारा`));
+    return `(${one.join(', ')})`;
+  }
+  if (kind === 'hawalat') {
+    const fem = people.filter((e) => isFeminine(e as { gender?: string; relationType?: string })).length;
+    return fem === 0 ? 'हवालात मर्दाना' : fem === people.length ? 'हवालात महिला' : 'हवालात मर्दाना व हवालात महिला';
   }
   // #niumr (owner, 170 थाने पर तस्करा GD): "A पुत्र X निवासी <addr> उम्र करीब 24 वर्ष" — address BEFORE age; one person no "1.",
   // more → "1. A …, 2. B … तथा 3. C …"
@@ -992,14 +1009,14 @@ function _applyGroupStatus(template: string, values: Record<string, string>, key
     (isGroup(key) ? (count(key) > 1 ? many : one) : match));
 
   // 3) {{Key#summary}} / {{Key#wanted}} / {{Key#list|block|inline|short}}
-  return out.replace(/\{\{([A-Za-z0-9_]+)#(summary|wanted|list|block|inline|short|prose|num|shortp|nimo|numc|all|niumr)\}\}/g, (match, key: string, kind: string) => {
+  return out.replace(/\{\{([A-Za-z0-9_]+)#(summary|wanted|list|block|inline|short|prose|num|shortp|nimo|numc|all|niumr|ladyhelp|ladyjama|hawalat)\}\}/g, (match, key: string, kind: string) => {
     if (!isGroup(key)) return match;
     if (kind === 'num') {
       const list = _parseGroupEntries<StatusEntry>(values[key] ?? '').filter((e) => String(e?.name ?? '').trim());
       const prose = _buildGroupProse(list as never, (typeMap.get(key) ?? 'person_group') as 'accused_group' | 'person_group');
       return list.length === 1 && prose && !/^\d+\./.test(prose) ? `1.${prose}` : prose;
     }
-    if (kind === 'block' || kind === 'inline' || kind === 'short' || kind === 'prose' || kind === 'shortp' || kind === 'nimo' || kind === 'numc' || kind === 'all' || kind === 'niumr') {
+    if (kind === 'block' || kind === 'inline' || kind === 'short' || kind === 'prose' || kind === 'shortp' || kind === 'nimo' || kind === 'numc' || kind === 'all' || kind === 'niumr' || kind === 'ladyhelp' || kind === 'ladyjama' || kind === 'hawalat') {
       return _groupPeople(_parseGroupEntries<StatusEntry>(values[key] ?? ''), kind);
     }
     if (kind === 'list') return _groupListLines(_parseGroupEntries<StatusEntry>(values[key] ?? ''));
