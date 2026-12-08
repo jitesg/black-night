@@ -960,3 +960,11 @@ test('{{A+B#…}} joins two groups (numbered on, counted together); markSets giv
   assert.match(l3, /^लोग 1\. क .*, 2\. ग .* तथा 3\. च .* पकड़े$/);
   assert.equal(generateReport('{{box__p2}}', { ...v, box: 'बिना निशान' }, keys), 'बिना निशान');
 });
+
+test('{{Key#niumr}} (owner, 170 थाने पर तस्करा GD): name, father, then निवासी <addr> उम्र करीब N वर्ष; one person no "1."', () => {
+  const keys = [{ key_name: 'a', label: 'a', field_type: 'person_group' }] as never;
+  const one = { a: JSON.stringify([P('नितेश', 'श्री कृष्ण', '24')]) };
+  assert.match(generateReport('{{a#niumr}}', one, keys), /^नितेश पुत्र श्री कृष्ण निवासी .+ उम्र करीब 24 वर्ष$/);
+  const two = { a: JSON.stringify([P('क', 'ख', '30'), P('ग', 'घ', '20')]) };
+  assert.match(generateReport('{{a#niumr}}', two, keys), /^1\. क पुत्र ख निवासी .+ उम्र करीब 30 वर्ष तथा 2\. ग पुत्र घ निवासी .+ उम्र करीब 20 वर्ष$/);
+});
