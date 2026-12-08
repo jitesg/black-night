@@ -200,7 +200,7 @@ test('every मु0अ0सं0 box has its धारा box (same showIf) so a p
 test('170 उभय formats: "विवाद" box comes after द्वितीय पक्ष (owner) — keys are shown by sort_order', async () => {
   const { readFileSync } = await import('node:fs');
   const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8')) as { formats: { id: string; keys: { key_name: string; sort_order: number }[] }[] };
-  for (const id of ['sys-fmt-bnss170-prv-ubhay', 'sys-fmt-bnss170-prarthna-ubhay']) { // क्षेत्र भ्रमण: no विवाद box any more (6 खाने)
+  for (const id of ['sys-fmt-bnss170-prv-ubhay']) { // क्षेत्र भ्रमण + प्रार्थना पत्र उभय: no विवाद box any more (6 खाने)
     const f = d.formats.find((x) => x.id === id)!;
     const so = (n: string) => f.keys.find((k) => k.key_name === n)!.sort_order;
     assert.ok(so('Matter') > so('secondpartyDetail'), id);
@@ -234,4 +234,17 @@ test('countFrom (owner, वापसी गिरफ्तारी मेमो
   assert.equal(followCount(g('रामू'), g('रामू', 'मोहन'), '5'), null); // typed by hand → stays
   assert.equal(followCount(g('रामू'), g('रामू'), '1'), null);       // count same → nothing
   assert.equal(followCount(g('रामू'), g(''), '1'), '');            // last card emptied → box empty
+});
+
+test('{"onePara": true}: a multiline box prints as ONE paragraph — blank lines joined (owner, 170 थाने पर खाने)', async () => {
+  const { isOneParaKey } = await import('../src/lib/formatDerived.ts');
+  assert.equal(isOneParaKey('{"onePara": true}'), true);
+  assert.equal(isOneParaKey('{"hint": "x"}'), false);
+  const k = [
+    { key_name: 'Kr1', label: '1. थाने पर उपस्थिति', field_type: 'multiline', dropdown_options: '{"onePara": true}' },
+    { key_name: 'Note', label: 'विवरण', field_type: 'multiline', dropdown_options: null },
+  ] as never;
+  const v = deriveFormatValues({ Kr1: 'मैं थाने पर था।\n\nआवेदक आये।\nपूछताछ की।  ', Note: 'क।\n\nख।' }, k);
+  assert.equal(v.Kr1, 'मैं थाने पर था। आवेदक आये। पूछताछ की।');
+  assert.equal(v.Note, 'क।\n\nख।'); // others keep the blank line = new paragraph
 });

@@ -119,7 +119,10 @@ export function deriveFormatValues(values: Record<string, string>, keyDefs?: Der
     if (!v) continue;
     if (isOneLineKey(kd.dropdown_options)) { const c = oneLineText(v); if (c !== v) set(kd.key_name, c); continue; }
     if (kd.field_type !== 'multiline') continue;
-    const c = multilineModeOf(kd) === 'lines' ? tidyLines(v) : tidyFlow(v);
+    let c = multilineModeOf(kd) === 'lines' ? tidyLines(v) : tidyFlow(v);
+    // {"onePara": true} (owner, 170 थाने पर खाने): a blank line typed in the box does NOT start a new paragraph — the box's
+    // text joins the paragraph it stands in ({{Kr1}} {{Kr2}} … in one paragraph).
+    if (isOneParaKey(kd.dropdown_options)) c = c.replace(/\s*\n+\s*/g, ' ');
     if (c !== v) set(kd.key_name, c);
   }
 
@@ -399,6 +402,11 @@ export function oneLineText(v: string | null | undefined): string {
 
 const LINES_LABEL = /सेवा\s*में|सेवा\s*मे\b|किसको|संलग्नक|^\s*(?:\d+\.\s*)?धारा/;
 const LINES_KEY = /(?:^|[a-z0-9])(?:SECTION|Sections?|Sec|Dhara)$/;
+
+/** Key option {"onePara": true}: the multiline box prints as ONE paragraph (blank lines joined with a space). */
+export function isOneParaKey(raw: string | null | undefined): boolean {
+  return (parseJson(raw) as { onePara?: unknown } | null)?.onePara === true;
+}
 
 /** 'lines' = keep the typed lines, 'flow' = one running paragraph per blank-line block. */
 export function multilineModeOf(kd: { key_name: string; label?: string | null; dropdown_options?: string | null }): 'lines' | 'flow' {

@@ -20,11 +20,11 @@ test('parse / print / show', () => {
   assert.equal(timeWordHi({ h: 0, m: 0 }), 'रात 12:00');
 });
 
-test('every गिरफ्तारी का समय box is a 24-hour time box (owner: all 8 formats + the अभियुक्त दाखिला card slot; 170 क्षेत्र भ्रमण lost its box — time goes in खाना 3)', () => {
+test('every गिरफ्तारी का समय box is a 24-hour time box (owner: all formats + the अभियुक्त दाखिला card slot; 170 क्षेत्र भ्रमण + थाने पर मुकदमा / प्रार्थना पत्र lost their box — time goes in खाना 3)', () => {
   const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
   const ids: string[] = [];
   for (const f of d.formats) for (const k of f.keys) if (k.key_name === 'ArrestTime') { assert.equal(k.field_type, 'time', f.id); ids.push(f.id); }
-  assert.equal(ids.length, 8);
+  assert.equal(ids.length, 5);
   const ad = d.formats.find((f: { id: string }) => f.id === 'sys-gd-fmt-abhiyukt-dakhila');
   const slot = JSON.parse(ad.keys.find((k: { key_name: string }) => k.key_name === 'ArrestDetail').dropdown_options).slots.time;
   assert.equal(slot.type, 'time');

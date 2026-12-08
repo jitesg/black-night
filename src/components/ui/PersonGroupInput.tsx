@@ -72,8 +72,8 @@ function useGroupTokens() {
 }
 
 /** One typed box under a card (format option "cardText" — e.g. अभियुक्त का अपना बयान); divider above like the card's other parts. */
-const CardTextBox = memo(({ C, cfg, value, onChange }: {
-  C: ReturnType<typeof useGroupTokens>; cfg: CardTextCfg; value: string; onChange: (v: string) => void;
+const CardTextBox = memo(({ C, cfg, value, onChange, oneLine }: {
+  C: ReturnType<typeof useGroupTokens>; cfg: CardTextCfg; value: string; onChange: (v: string) => void; oneLine?: boolean;
 }) => (
   <View style={{ marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: C.cardBorder, gap: 6 }}>
     <Text style={{ fontSize: 12, color: C.label, fontWeight: '600' }}>{cfg.label}</Text>
@@ -82,10 +82,10 @@ const CardTextBox = memo(({ C, cfg, value, onChange }: {
       onChangeText={onChange}
       placeholder={cfg.placeholder}
       placeholderTextColor={C.placeholder}
-      multiline
+      multiline={!oneLine}
       scrollEnabled={false}
-      textAlignVertical="top"
-      style={{ minHeight: 64, borderWidth: 1, borderColor: C.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10,
+      textAlignVertical={oneLine ? 'center' : 'top'}
+      style={{ minHeight: oneLine ? 48 : 64, borderWidth: 1, borderColor: C.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10,
         fontSize: 15, color: C.text, backgroundColor: C.bg }}
     />
   </View>
@@ -797,20 +797,24 @@ export interface PersonGroupInputProps {
   newEntryExtra?: Record<string, string>;
   /** Format key's dropdown_options (fill screens) — card extras the FORMAT asks for (owner, अभियुक्त का बयान):
    *  {"cardBadge": "अभियुक्त", "cardBadgeF": "अभियुक्ता", "addLabel": "+ और अभियुक्त जोड़ें",
-   *   "cardText": {"field": "own", "label": "…", "placeholder": "…"}} → badge by the सम्बन्ध, own add text, one typed box under every card */
+   *   "cardText": {"field": "own", "label": "…", "placeholder": "…"}} → badge by the सम्बन्ध, own add text, one typed box under every card;
+   *  "ladyCop": {"label": "…", "placeholder": "…"} → one-line box (card field ladyCop) ONLY on a feminine card — the woman officer who
+   *  helps arrest an अभियुक्ता (owner, 170 थाने पर; printed by {{Key#ladyhelp}} / {{Key#ladyjama}}). */
   formatOptions?: string | null;
 }
 
 type CardTextCfg = { field: string; label: string; placeholder?: string };
 /** Card extras from a format key's options (see formatOptions). Pure. */
-export function cardOptionsOf(raw: string | null | undefined): { badge?: string; badgeF?: string; addLabel?: string; text?: CardTextCfg } {
+export function cardOptionsOf(raw: string | null | undefined): { badge?: string; badgeF?: string; addLabel?: string; text?: CardTextCfg; lady?: CardTextCfg } {
   let o: Record<string, unknown> | null = null;
   try { const v = JSON.parse(String(raw ?? '')); o = v && typeof v === 'object' && !Array.isArray(v) ? v : null; } catch { o = null; }
   if (!o) return {};
   const str = (x: unknown) => (typeof x === 'string' && x.trim() ? x : undefined);
   const ct = o.cardText as Record<string, unknown> | undefined;
   const text = ct && str(ct.field) && str(ct.label) ? { field: String(ct.field), label: String(ct.label), placeholder: str(ct.placeholder) } : undefined;
-  return { badge: str(o.cardBadge), badgeF: str(o.cardBadgeF), addLabel: str(o.addLabel), text };
+  const lc = o.ladyCop as Record<string, unknown> | undefined;
+  const lady = lc && typeof lc === 'object' && str(lc.label) ? { field: 'ladyCop', label: String(lc.label), placeholder: str(lc.placeholder) } : undefined;
+  return { badge: str(o.cardBadge), badgeF: str(o.cardBadgeF), addLabel: str(o.addLabel), text, lady };
 }
 
 export const PersonGroupInput = memo(({
@@ -978,9 +982,17 @@ export const PersonGroupInput = memo(({
             : fo.badge && entry.name.trim() ? (fo.badgeF && isFeminine(entry) ? fo.badgeF : fo.badge) : undefined}
           extra={renderCardExtra
             ? renderCardExtra(entry as PersonEntry & Record<string, unknown>, i, (f, v) => handleChange(i, f as keyof PersonEntry, v))
-            : fo.text ? (
-              <CardTextBox C={C} cfg={fo.text} value={String((entry as unknown as Record<string, unknown>)[fo.text.field] ?? '')}
-                onChange={(v) => handleChange(i, fo.text!.field as keyof PersonEntry, v)} />
+            : fo.text || (fo.lady && isFeminine(entry)) ? (
+              <>
+                {fo.lady && isFeminine(entry) ? (
+                  <CardTextBox C={C} cfg={fo.lady} oneLine value={String((entry as unknown as Record<string, unknown>).ladyCop ?? '')}
+                    onChange={(v) => handleChange(i, 'ladyCop' as keyof PersonEntry, v)} />
+                ) : null}
+                {fo.text ? (
+                  <CardTextBox C={C} cfg={fo.text} value={String((entry as unknown as Record<string, unknown>)[fo.text.field] ?? '')}
+                    onChange={(v) => handleChange(i, fo.text!.field as keyof PersonEntry, v)} />
+                ) : null}
+              </>
             ) : undefined}
         />
       ))}

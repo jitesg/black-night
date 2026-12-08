@@ -354,6 +354,20 @@ detailed working log. Keep the guide up to date when the architecture changes.
   then B, blank left out; numbered on, #cnt / #all / #numc / #n together — उभय GD = both पक्ष) and key option {"markSets": {"p2": {…}, "gd": {…}}} →
   values "<Key>__p2" / "<Key>__gd" (that set's marks, default marks for the rest) → उभय: letter 1 {{Kr3}} = प्रथम पक्ष, letter 2 {{Kr3__p2}} = द्वितीय पक्ष, GD
   {{Kr3__gd}} = all. Tests in test_template_adi.ts (old ArrestTime / InformedTo / Matter tests now skip क्षेत्र भ्रमण).
+- 170/126/135 थाने पर (owner, samples approved; मुकदमा v12, प्रार्थना पत्र v10, प्रार्थना पत्र उभय v15; backup
+  docs/format-backups/bnss170_thane_par_before_taskara_gd.json): like क्षेत्र भ्रमण — ArrestTime / InformedTo / InformLine(2) / Matter / Behaviour /
+  OurAction / Facts / ApplicantName gone (मुकदमा keeps Complainant); multiline GdStart "GD शुरुआती" (only GD) + Kr1–Kr6 (Kr1–3 letter + GD, Kr4–6 only GD;
+  Kr1 "1. थाने पर उपस्थिति" = "मैं «पद व नाम» थाना हाजा पर मौजूद था। …"; मुकदमा Kr2 / Kr3 / Kr6 = owner's texts; PP Kr2 "2. पूछताछ, विवाद की जानकारी …" =
+  "पूछताछ के दौरान पाया कि … थाने पर ही …" — no मौके; Kr4 "थाना हाजा पर ही गिरफ्तारशुदा …"); letter "[[विवरण]] सादर अवगत कराना है कि {{Kr1}} {{Kr2}} {{Kr3}}",
+  new last sheet "[[बीच]] तस्करा का GD प्रारूप" + heading line + "[[विवरण सीधा]] {{GdStart}} {{Kr1}} … {{Kr6}}" (one paragraph, no indent). Key option
+  {"onePara": true} on GdStart / Kr1–6 → formatDerived `isOneParaKey`: blank lines in the box joined (never a new paragraph). Gendered word
+  {{Accused|एक-पुरुष:अभियुक्त|एक-महिला:अभियुक्ता|बहु:अभियुक्तगण}} in marks; new group tokens `#niumr` (नाम पिता निवासी … उम्र करीब N वर्ष), `#ladyhelp`
+  ("<cop> की मदद से" / many: "(अभियुक्ता A को <cop> की मदद से, …)"), `#ladyjama` ("<cop> द्वारा" / "(अभियुक्ता A की <cop> द्वारा)"), `#hawalat` (हवालात
+  मर्दाना / महिला / मर्दाना व महिला) — marks «महिला अधिकारी» (Kr3, Kr4) and «हवालात» (Kr5); उभय Kr3 letter 1 = प्रथम पक्ष, p2 = द्वितीय, gd = both.
+  Card field (person_group key option {"ladyCop": {"label", "placeholder"}}) → PersonGroupInput `cardOptionsOf().lady`: one-line box "👮‍♀️ महिला अधिकारी
+  (जिसकी मदद से गिरफ़्तारी)" ONLY on a feminine card (isFeminine), value entry.ladyCop. New mark `[[विवरण सीधा]]` = body paragraph without the first-line
+  indent (formatMarkers role bodyFlat → bodyBlock para `flat`; print class doc-flat, Word no firstLine, editor data-fmt "विवरण सीधा" text-indent 0, round
+  trip). Tests in test_template_adi.ts / test_format_markers.ts / test_format_derived.ts (old ArrestTime / InformLine / Matter tests skip these 3 now).
 - Home bell → `(app)/notifications.tsx` (सूचनाएँ): cards `components/notifications/NoticeItem.tsx` (icon tile, title + time, body, extras: progress / meta / action from the card) built live from `src/lib/noticeCards.ts` (pure; केस डायरी लंबित,
   न्यायालय/प्रार्थना पत्र overdue or due in 3 days, reminders due today/missed; tests `scripts/test_notice_cards.ts`),
   data via `src/lib/db/noticeRepo.ts`; bell badge = `noticeBadgeCount`.

@@ -38,7 +38,7 @@ import type { DocumentModel } from './formatParsingEngine';
 
 export type MarkRole =
   | 'letter' | 'header' | 'sewa' | 'subject' | 'party' | 'salutation'
-  | 'body' | 'closing' | 'witness' | 'attachments' | 'signature'
+  | 'body' | 'bodyFlat' | 'closing' | 'witness' | 'attachments' | 'signature'
   | 'center' | 'centerU' | 'right' | 'split' | 'list' | 'listIn' | 'table' | 'image';
 
 export const MARK_ROLES: Record<string, MarkRole> = {
@@ -50,6 +50,7 @@ export const MARK_ROLES: Record<string, MarkRole> = {
   'पक्ष': 'party',
   'महोदय': 'salutation',
   'विवरण': 'body',
+  'विवरण सीधा': 'bodyFlat',
   'समापन': 'closing',
   'गवाह': 'witness',
   'संलग्नक': 'attachments',
@@ -68,7 +69,7 @@ export const MARK_ROLES: Record<string, MarkRole> = {
 
 const ROLE_NAME: Record<MarkRole, string> = {
   letter: 'पत्र', header: 'शीर्षक', sewa: 'सेवा में', subject: 'विषय', party: 'पक्ष',
-  salutation: 'महोदय', body: 'विवरण', closing: 'समापन', witness: 'गवाह',
+  salutation: 'महोदय', body: 'विवरण', bodyFlat: 'विवरण सीधा', closing: 'समापन', witness: 'गवाह',
   attachments: 'संलग्नक', signature: 'हस्ताक्षर',
   center: 'बीच', centerU: 'बीच रेखा', right: 'दाएँ', split: 'दोनों ओर', list: 'सूची', listIn: 'सूची अंदर', table: 'तालिका', image: 'चित्र',
 };
@@ -215,9 +216,11 @@ export function parseMarkedLetter(text: string): DocumentModel {
   let role: MarkRole = 'header';
   let para: string[] = [];
   const clean = (s: string) => s.replace(/\s{2,}/g, ' ').trim();
+  // [[विवरण सीधा]] = a body paragraph WITHOUT the first-line indent (owner: the GD text under a letter).
+  const isBody = (r: MarkRole) => r === 'body' || r === 'bodyFlat';
   const flushPara = () => {
     const p = clean(para.join(' '));
-    if (p) { model.body.push(p); model.bodyBlocks!.push({ kind: 'para', text: p }); }
+    if (p) { model.body.push(p); model.bodyBlocks!.push(role === 'bodyFlat' ? { kind: 'para', text: p, flat: true } : { kind: 'para', text: p }); }
     para = [];
   };
   const join = (a: string, b: string) => (a ? `${a} ${b}` : b);
@@ -231,13 +234,13 @@ export function parseMarkedLetter(text: string): DocumentModel {
     const mk = readMark(raw);
     let line = raw;
     if (mk) {
-      if (role === 'body') flushPara();
+      if (isBody(role)) flushPara();
       flushTable();
       role = mk.role === 'letter' ? role : mk.role;
       line = mk.rest;
     }
     const t = line.trim();
-    if (!t) { if (role === 'body') flushPara(); flushTable(); continue; }
+    if (!t) { if (isBody(role)) flushPara(); flushTable(); continue; }
     switch (role) {
       case 'header': model.header = join(model.header, clean(t)); break;
       case 'sewa': model.sewaMein.push(t); break;
@@ -247,7 +250,7 @@ export function parseMarkedLetter(text: string): DocumentModel {
         if (!model.salutation) model.salutation = t;
         else { role = 'body'; para.push(t); }
         break;
-      case 'body': para.push(t); break;
+      case 'body': case 'bodyFlat': para.push(t); break;
       case 'closing': model.closing = join(model.closing, clean(t)); break;
       case 'witness': model.witnessLine = join(model.witnessLine ?? '', clean(t)); break;
       case 'attachments':
@@ -326,7 +329,7 @@ export function editorHtmlToMarkedText(html: string): string {
     if (!t) { out.push(''); return; }
     if (role && role !== lastRole) { out.push(`[[${role}]] ${t}`); lastRole = role; return; }
     // Body paragraphs stay separate paragraphs.
-    if (role === markName('body')) out.push('');
+    if (role === markName('body') || role === markName('bodyFlat')) out.push('');
     out.push(t);
   };
   const flush = () => { if (buf.trim()) emit(buf, current()); buf = ''; };
@@ -351,7 +354,7 @@ export function editorHtmlToMarkedText(html: string): string {
     }
     if (name === 'br') { if (cell !== null) cell += ` ${CELL_BREAK} `; else if (buf.trim()) flush(); continue; }
     // Bold inside a body paragraph → **…** (centre / party lines are bold by their own role).
-    if ((name === 'b' || name === 'strong') && cell === null && (current() === markName('body') || current() === markName('list') || current() === markName('listIn') || current() === markName('party') || current() === markName('subject'))) { buf += '**'; continue; }
+    if ((name === 'b' || name === 'strong') && cell === null && (current() === markName('body') || current() === markName('bodyFlat') || current() === markName('list') || current() === markName('listIn') || current() === markName('party') || current() === markName('subject'))) { buf += '**'; continue; }
     if (name === 'td' || name === 'th') {
       if (!closing) cell = '';
       else if (cell !== null) { cells?.push(cell.replace(/\s+/g, ' ').trim()); cell = null; }

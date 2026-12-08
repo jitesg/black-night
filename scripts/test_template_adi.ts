@@ -111,7 +111,7 @@ test('170 चालानी formats (7): fill + render, no token left; ubhay = 
     const marked = generateReport(f.vivran, v, f.keys, { keepMarkers: true });
     assert.doesNotMatch(marked, /\{\{|\}\}/, f.id);
     const html = P2.renderTextForPrint(marked);
-    assert.equal((html.match(/class="doc-letter"/g) ?? []).length, (/ubhay|kshetra$/.test(f.id) ? 4 : 2) + (/kshetra/.test(f.id) ? 1 : 0), f.id); // क्षेत्र भ्रमण: + "वापसी का GD प्रारूप" sheet
+    assert.equal((html.match(/class="doc-letter"/g) ?? []).length, (/ubhay|kshetra$/.test(f.id) ? 4 : 2) + (/kshetra|mukadma|prarthna/.test(f.id) ? 1 : 0), f.id); // क्षेत्र भ्रमण: + "वापसी का GD प्रारूप", थाने पर (मुकदमा / प्रा0 पत्र): + "तस्करा का GD प्रारूप" sheet
     assert.match(html, /<b>अतः श्रीमान से निवेदन है कि [^<]*14 दिवस का रिमांड/, f.id);
     assert.match(html, /party-head">\( बनाम- /, f.id);
     const own = generateReport(f.vivran, { ...v, Remand: 'का 07 दिवस का रिमांड स्वीकृत करने की कृपा करें।' }, f.keys, { keepMarkers: true });
@@ -764,31 +764,12 @@ test('170 formats: "… बजे हिरासत पुलिस में �
     assert.ok(!/BNSS हिरासत पुलिस/.test(f.vivran), f.id);
     n += f.vivran.split('बजे हिरासत पुलिस में लिया गया।').length - 1;
   }
-  assert.equal(n, 7); // क्षेत्र भ्रमण (3) now prints the 6 GD खाने instead
-});
-
-test('170 प्रार्थना पत्र उभय (owner): वार्ता line + boxes क्या करने लगे / आपने क्या किया / गिरफ्तारी की सूचना किसे दी', () => {
-  const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
-  const f = d.formats.find((x: { id: string }) => x.id === 'sys-fmt-bnss170-prarthna-ubhay');
-  const v: Record<string, string> = { pad: 'उपनिरीक्षक', OfficerName: 'जीतेश', ArrestTime: '13.30', Avedak: 'आवेदिका', Applicant: 'रचना देवी', Matter: 'जमीन को लेकर विवाद है' };
-  for (const k of f.keys) if (k.field_type === 'person_group') v[k.key_name] = JSON.stringify([P(k.key_name.startsWith('first') ? 'राम' : 'श्याम', 'मोहन', '40')]);
-  else if (k.default_value && !(k.key_name in v)) v[k.key_name] = k.default_value;
-  const out = generateReport(f.vivran, v, f.keys);
-  const re = /के मध्य जमीन को लेकर विवाद है । मुझ उपनिरीक्षक द्वारा दोनों पक्षों से वार्ता करते हुए आरोपों की जाँच की जा रही थी। इसी दौरान दोनों पक्ष एक-दूसरे पर आरोप-प्रत्यारोप लगाते हुए लड़ाई-झगड़ा करने पर आमादा फसाद होने लगे। मुझ उपनिरीक्षक जीतेश द्वारा उभय पक्षों को पुनः समझाया-बुझाया गया कि .* धमकी देने लगे। क्षेत्र में परिशान्ति/g;
-  assert.equal(out.match(re)?.length, 2);
-  assert.equal(out.split('पालन किया गया। गिरफ्तारी की सूचना अभियुक्तगण के परिजनों को दी गयी।').length - 1, 2);
-  assert.ok(!out.includes('झूठा प्रार्थना पत्र') && !out.includes('{{'));
-  const empty = generateReport(f.vivran, { ...v, Behaviour: '', OurAction: '' }, f.keys);
-  assert.doesNotMatch(empty, /आमादा फसाद|समझाया-बुझाया/);
-  assert.match(empty, /की जा रही थी। क्षेत्र में परिशान्ति/);
-  assert.equal(f.keys.find((k: { key_name: string }) => k.key_name === 'InformedTo'), undefined);
-  const order = [...f.keys].sort((a: { sort_order: number }, b: { sort_order: number }) => a.sort_order - b.sort_order).map((k: { key_name: string }) => k.key_name);
-  assert.deepEqual(order.slice(order.indexOf('Matter'), order.indexOf('Matter') + 6), ['Matter', 'Behaviour', 'OurAction', 'InformLine', 'InformLine2', 'Remand']);
+  assert.equal(n, 3); // क्षेत्र भ्रमण (3) and थाने पर मुकदमा / प्रार्थना पत्र (3) now print the 6 GD खाने instead
 });
 
 test('170 उभय formats (owner): each 170 letter takes into custody ONLY its own पक्ष', () => {
   const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
-  for (const id of ['sys-fmt-bnss170-prv-ubhay', 'sys-fmt-bnss170-prarthna-ubhay']) {
+  for (const id of ['sys-fmt-bnss170-prv-ubhay']) { // प्रार्थना पत्र उभय = थाने पर 6 खाने now (own test)
     const f = d.formats.find((x: { id: string }) => x.id === id);
     assert.ok(!/उपरोक्त व द्वितीय पक्ष के \{\{secondpartyDetail#short\}\} उपरोक्त को समय/.test(f.vivran), id);
     const letters = f.vivran.split('[[पत्र]]');
@@ -801,7 +782,7 @@ test('170 उभय formats (owner): each 170 letter takes into custody ONLY its
 
 test('170 उभय formats (owner): गिरफ्तारी की सूचना = 2 required boxes, प्रथम पक्ष → letter 1, द्वितीय पक्ष → letter 2', () => {
   const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
-  for (const [id, a, b] of [['sys-fmt-bnss170-prv-ubhay', 'InformLine', 'InformLine2'], ['sys-fmt-bnss170-prarthna-ubhay', 'InformLine', 'InformLine2']]) {
+  for (const [id, a, b] of [['sys-fmt-bnss170-prv-ubhay', 'InformLine', 'InformLine2']]) { // प्रार्थना पत्र उभय: खाना 3 holds the सूचना now
     const f = d.formats.find((x: { id: string }) => x.id === id);
     const k = (n: string) => f.keys.find((x: { key_name: string }) => x.key_name === n);
     assert.equal(k(a).is_required, 1, id); assert.equal(k(b).is_required, 1, id);
@@ -982,4 +963,56 @@ test('{{Key#ladyhelp}} / #ladyjama / #hawalat (owner, अभियुक्त�
   assert.equal(r('{{a#ladyhelp}}', [man, woman]), '(अभियुक्ता सुनीता को म0का0 रेखा की मदद से)');
   assert.equal(r('{{a#ladyjama}}', [man, woman]), '(अभियुक्ता सुनीता की म0का0 रेखा द्वारा)');
   assert.equal(r('{{a#hawalat}}', [man, woman]), 'हवालात मर्दाना व हवालात महिला');
+});
+
+test('170 थाने पर (owner; मुकदमा v12, प्रार्थना पत्र v10, उभय v15): 6 खाने, "तस्करा का GD प्रारूप" sheet, no मौके / थाना वापसी, महिला अधिकारी from the card', () => {
+  const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
+  const man = P('नितेश', 'श्री कृष्ण', '24');
+  const woman = { ...P('सुनीता', 'रामू', '32'), relationType: 'पत्नी', gender: 'महिला', ladyCop: 'म0का0 रेखा' };
+  for (const id of ['sys-fmt-bnss170-mukadma', 'sys-fmt-bnss170-prarthna', 'sys-fmt-bnss170-prarthna-ubhay']) {
+    const f = d.formats.find((x: { id: string }) => x.id === id);
+    const ub = id.endsWith('ubhay');
+    const has = (n: string) => f.keys.some((k: { key_name: string }) => k.key_name === n);
+    for (const n of ['GdStart', 'Kr1', 'Kr2', 'Kr3', 'Kr4', 'Kr5', 'Kr6']) {
+      assert.ok(has(n), `${id} ${n}`);
+      assert.equal(JSON.parse(f.keys.find((k: { key_name: string }) => k.key_name === n).dropdown_options).onePara, true, `${id} ${n}`);
+    }
+    for (const n of ['ArrestTime', 'InformedTo', 'InformLine', 'Matter', 'Behaviour', 'OurAction']) assert.ok(!has(n), `${id} ${n}`);
+    for (const k of f.keys) {
+      if (k.field_type === 'person_group') assert.ok(JSON.parse(k.dropdown_options).ladyCop?.label, `${id} ${k.key_name}`);
+      if (/^Kr|GdStart/.test(k.key_name)) assert.doesNotMatch(k.default_value, /मौके|थाना वापसी|\n/, `${id} ${k.key_name}`);
+    }
+    assert.equal(f.keys.find((k: { key_name: string }) => k.key_name === 'Kr1').label, '1. थाने पर उपस्थिति');
+    assert.match(f.vivran, /\[\[बीच\]\] तस्करा का GD प्रारूप[\s\S]*\[\[विवरण सीधा\]\] \{\{GdStart\}\} \{\{Kr1\}\}/);
+    const run = (people: unknown[], second?: unknown[]) => {
+      const v: Record<string, string> = { pad: 'उपनिरीक्षक', OfficerName: 'धर्मेन्द्र', FIRNO: '245/2026', SECTION: '115(2) बीएनएस', Complainant: 'वादी राम', Applicant: 'रंजना', Avedak: 'आवेदिका' };
+      for (const k of f.keys) {
+        if (k.field_type === 'person_group') v[k.key_name] = JSON.stringify(k.key_name === 'secondpartyDetail' ? (second ?? [P('मोहन', 'हरि', '30')]) : people);
+        else if (!(k.key_name in v) && k.default_value && !String(k.default_value).startsWith('@')) v[k.key_name] = k.default_value;
+      }
+      const out = generateReport(f.vivran, v, f.keys);
+      assert.doesNotMatch(out, /\{\{|«|मौके पर पहुंचा|थाना वापसी/, id);
+      return out;
+    };
+    const m = run([man]);
+    assert.match(m, /हवालात मर्दाना में/, id);
+    assert.doesNotMatch(m, /की मदद से|हवालात महिला/, id);
+    assert.match(m, /थाना हाजा पर ही गिरफ्तारशुदा/, id);
+    if (!ub) {
+      const w = run([woman]);
+      assert.match(w, /सुनीता पत्नी रामू [^।]*को म0का0 रेखा की मदद से समय करीब/, id);
+      assert.match(w, /जामा तलाशी म0का0 रेखा द्वारा नियमानुसार/, id);
+      assert.match(w, /हवालात महिला में/, id);
+      const x = run([man, woman]);
+      assert.match(x, /\(अभियुक्ता सुनीता को म0का0 रेखा की मदद से\) समय करीब/, id);
+      assert.match(x, /हवालात मर्दाना व हवालात महिला में/, id);
+    } else {
+      // only the second पक्ष has a woman: letter 1 says nothing, letter 2 and the GD name her
+      const out = run([man], [woman]);
+      const [l1, l2] = out.split('( बनाम- द्वितीय पक्ष )');
+      assert.doesNotMatch(l1, /की मदद से/);
+      assert.match(l2, /म0का0 रेखा की मदद से/);
+      assert.match(out.slice(out.indexOf('तस्करा का GD प्रारूप')), /\(अभियुक्ता सुनीता को म0का0 रेखा की मदद से\)/);
+    }
+  }
 });

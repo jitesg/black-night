@@ -145,7 +145,7 @@ function letterBlocks(model: DocumentModel, first: boolean): (Paragraph | Table)
       else if (b.kind === 'split') {
         const at = b.text.indexOf('|');
         push(twoCol([[at < 0 ? b.text : b.text.slice(0, at).trim(), at < 0 ? '' : b.text.slice(at + 1).trim()]], Math.round(TEXT_W / 2)));
-      } else p(b.text, { align: AlignmentType.JUSTIFIED, firstLine: INDENT, after: 60, before: prevKind === 'right' ? 360 : prevKind === 'line' ? 60 : 0 });
+      } else p(b.text, { align: AlignmentType.JUSTIFIED, firstLine: b.flat ? undefined : INDENT, after: 60, before: prevKind === 'right' ? 360 : prevKind === 'line' ? 60 : 0 });
     }
   } else {
     for (const b of [...(headerIsBody ? [model.header] : []), ...(model.body ?? [])]) {

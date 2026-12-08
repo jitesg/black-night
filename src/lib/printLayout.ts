@@ -139,7 +139,7 @@ export function renderLetterHtml(model: DocumentModel): string {
           const r = at < 0 ? '' : b.text.slice(at + 1).trim();
           return `<table class="doc-split"><tr><td>${esc(l)}</td><td>${esc(r)}</td></tr></table>`;
         }
-        return `<p>${inlineBoldHtml(esc(b.text))}</p>`;
+        return `<p${b.flat ? ' class="doc-flat"' : ''}>${inlineBoldHtml(esc(b.text))}</p>`;
       }).join('')}</div>`);
     }
   } else {
@@ -240,6 +240,7 @@ export const LETTER_SHEET_CSS = `
   /* one blank line between a right-aligned signature line and the paragraph below it (प्रतिलिपि) */
   .letters .doc-body p.doc-right + p:not(.doc-right) { margin-top: 1.5em; }
   .letters .doc-body p.doc-line { text-align: left; text-indent: 0; margin: 0; }
+  .letters .doc-body p.doc-flat { text-indent: 0; }
   .letters .doc-body p.doc-line-in { padding-left: var(--doc-indent); }
   .letters .doc-body p.doc-line + p:not(.doc-line) { margin-top: 0.3em; }
   .letters .doc-split { width: 100%; border-collapse: collapse; margin: 0.4em 0; }

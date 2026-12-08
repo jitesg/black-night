@@ -361,3 +361,19 @@ test('183 बयान v15 (owner): bold — विषय line, मु0अ0स�
   const back = editorHtmlToMarkedText(markedToEditorHtml('[[पत्र]]\n[[विषय]] **विषय – क**\n[[विवरण]] ख'));
   assert.match(back, /\[\[विषय\]\] \*\*विषय – क\*\*/);
 });
+
+test('[[विवरण सीधा]]: body paragraph WITHOUT the first-line indent (print class, editor, round trip) — 170 थाने पर GD (owner)', () => {
+  const marked = '[[पत्र]]\n[[विवरण]] सादर अवगत कराना है कि पत्र।\n\n[[बीच]] तस्करा का GD प्रारूप\n\n[[विवरण सीधा]] इस समय थाना हाजा पर\nमौजूद।';
+  const model = M.parseMarkedLetter(M.splitMarkedLetters(marked)[0]);
+  assert.deepEqual(model.bodyBlocks!.filter((b) => b.kind === 'para').map((b) => [b.text, !!b.flat]),
+    [['सादर अवगत कराना है कि पत्र।', false], ['इस समय थाना हाजा पर मौजूद।', true]]);
+  const html = P.renderTextForPrint(marked);
+  assert.match(html, /<p class="doc-flat">इस समय थाना हाजा पर मौजूद।<\/p>/);
+  assert.match(html, /<p>सादर अवगत/);
+  assert.match(P.LETTER_SHEET_CSS, /p\.doc-flat \{ text-indent: 0; \}/);
+  const ed = E.renderModelsForEditor([model]);
+  assert.match(ed, /data-fmt="विवरण सीधा" style="text-align:justify;text-indent:0;"/);
+  const back = M.editorHtmlToMarkedText(ed);
+  assert.match(back, /\[\[विवरण सीधा\]\] इस समय थाना हाजा पर मौजूद।/);
+  assert.match(back, /\[\[विवरण\]\] सादर अवगत/);
+});
