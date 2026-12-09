@@ -1230,6 +1230,8 @@ detailed working log. Keep the guide up to date when the architecture changes.
 - Justify while typing (owner, sample approved): DocumentEditor EDITOR_CSS `text-align: justify` (lines with their own inline alignment — format
   marks centre / right / सूची left — keep it; `.pell-content td` left; indent stays print-only); every MULTILINE `<Input>` / AutocompleteInput /
   item_group multiline cell → TextInput `textAlign: 'justify'` (Android 8+ justificationMode; older = left); LiveStrip sentence justify.
+  REMOVED again from every TextInput (owner, build 65 bug: Android EditText drew the cursor at the un-justified place in Hindi lines — blinking
+  between the wrong letters): typing boxes are left-aligned; the editor WebView, live strip and print keep justify. Never justify a TextInput.
   Option क (owner): a growing (autoGrow) `<Input>` that has a live sentence strip (`aboveBox`) is capped at TYPING_MAX_LINES 4 lines while focused
   (maxHeight + scrollEnabled = capWhileTyping, scrolls inside) so the strip stays ≤ 3 lines above the typing line; on blur it grows again. Item_group
   multiline cells: maxHeight 4 lines while focused. Boxes without a live strip are unchanged.

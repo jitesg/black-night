@@ -190,8 +190,7 @@ export const AutocompleteInput = memo(({
             color: C.text,
             paddingVertical: 0,
             backgroundColor: 'transparent',
-            // multi-line box: both edges even (justify), like the print (owner)
-            ...(multiline ? { textAlign: 'justify' as const } : {}),
+            // no justify while typing (owner): Android put the cursor in the wrong place
             ...(Platform.OS === 'web' ? { outlineStyle: 'none', outlineWidth: 0 } as never : {}),
           }}
         />

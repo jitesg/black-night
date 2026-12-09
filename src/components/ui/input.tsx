@@ -431,8 +431,7 @@ export const Input = memo(forwardRef<TextInput, InputProps>(function Input(
     flex: 1,
     ...T.subhead,
     color: C.text,
-    // multi-line boxes: both edges even (justify), like the printed report (owner) — Android 8+; older phones stay left
-    ...(isMultiline ? { textAlign: 'justify' as const } : {}),
+    // no justify in a typing box (owner): Android drew the cursor at the un-justified place in Hindi text (print / live strip keep it)
     ...(capWhileTyping ? { maxHeight: TYPING_MAX_LINES * (T.subhead.lineHeight ?? 20) + 4 } : {}),
     paddingVertical: 0,
     backgroundColor: 'transparent',

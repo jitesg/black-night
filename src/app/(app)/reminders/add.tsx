@@ -299,7 +299,7 @@ export default function ReminderEditorScreen() {
             multiline
             onFocus={() => setFocus('note')}
             onBlur={() => setFocus(null)}
-            style={[boxStyle(focus === 'note'), { minHeight: 72, paddingVertical: 12, textAlignVertical: 'top', textAlign: 'justify' }]}
+            style={[boxStyle(focus === 'note'), { minHeight: 72, paddingVertical: 12, textAlignVertical: 'top' }]}
           />
         </Card>
 

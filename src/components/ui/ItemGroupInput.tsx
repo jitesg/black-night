@@ -294,8 +294,8 @@ function ItemTextCell({ label, value, onChange, multiline, keyName, listJson, ro
           multiline={multiline}
           textAlignVertical={multiline ? 'top' : undefined}
           style={{ flex: 1, paddingVertical: 10, fontSize: 15, lineHeight: 22, color: c.foreground, minHeight: multiline ? 110 : undefined,
-            // multi-line cell (owner): justify like the print; while typing at most 4 lines tall (scrolls inside) so the live sentence stays near
-            ...(multiline ? { textAlign: 'justify' as const } : {}), ...(multiline && focused ? { maxHeight: 4 * 22 + 20 } : {}) }}
+            // multi-line cell (owner): left-aligned (justify put the cursor in the wrong place); while typing at most 4 lines tall so the live sentence stays near
+            ...(multiline && focused ? { maxHeight: 4 * 22 + 20 } : {}) }}
         />
         {tools.icons}
       </View>
