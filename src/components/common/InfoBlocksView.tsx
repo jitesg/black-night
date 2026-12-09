@@ -147,6 +147,7 @@ function InfoBlocksInner({ blocks, copySamples, onUseSample }: { blocks: InfoBlo
   const th = THEME[dark ? 'dark' : 'light'];
   const C = dark ? INFO_DARK : INFO_LIGHT;
   const txt = { fontSize: 15, lineHeight: 25, color: th.foreground };
+  // paragraphs, list lines and the info / warn box read with both edges even (owner, sample B); headings stay as they are
   const cell = { fontSize: 13.5, lineHeight: 21, color: th.foreground };
 
   const renderBlock = (b: InfoBlock, i: number) => {
@@ -168,7 +169,7 @@ function InfoBlocksInner({ blocks, copySamples, onUseSample }: { blocks: InfoBlo
         return (
           <View key={i} style={{ backgroundColor: warn ? C.warnBg : C.infoBg, borderLeftWidth: 4, borderLeftColor: warn ? C.warnBar : C.navy,
             borderRadius: 8, paddingHorizontal: 12, paddingVertical: 9, marginVertical: 8 }}>
-            <Text style={{ fontSize: 14.5, lineHeight: 24, color: warn ? C.warnText : C.infoText }}>
+            <Text style={{ fontSize: 14.5, lineHeight: 24, color: warn ? C.warnText : C.infoText, textAlign: 'justify' }}>
               {b.label ? <Text style={{ fontWeight: '700' }}>{hl(b.label)}: </Text> : null}{hl(b.x)}
             </Text>
           </View>
@@ -194,7 +195,7 @@ function InfoBlocksInner({ blocks, copySamples, onUseSample }: { blocks: InfoBlo
         );
       }
       case 'p':
-        return <Rich key={i} s={b.x} style={{ ...txt, marginVertical: 3 }} />;
+        return <Rich key={i} s={b.x} style={{ ...txt, textAlign: 'justify', marginVertical: 3 }} />;
       case 'tag':
         return (
           <View key={i} style={{ alignSelf: 'flex-start', backgroundColor: C.infoBg, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, marginVertical: 4 }}>
@@ -231,7 +232,7 @@ function InfoBlocksInner({ blocks, copySamples, onUseSample }: { blocks: InfoBlo
                 <Text style={{ ...txt, minWidth: b.t === 'ol' ? 20 : 12, color: C.navyText, fontWeight: '700' }}>
                   {b.t === 'ol' ? `${j + 1}.` : b.t === 'check' ? '☐' : '•'}
                 </Text>
-                <View style={{ flex: 1 }}><Rich s={item} style={txt} /></View>
+                <View style={{ flex: 1 }}><Rich s={item} style={{ ...txt, textAlign: 'justify' }} /></View>
               </View>
             ))}
           </View>
