@@ -714,6 +714,8 @@ detailed working log. Keep the guide up to date when the architecture changes.
   × CaseType (मुकदमा / 170 BNSS चालानी) → heading line + opening; standard जामा तलाशी/जरावात/खाना/हवालात/ताला text, optional
   बरामदगी, चोट, हवालात मर्दाना/महिला, हुलिया item_group (`{text~col~after}`), free "विवरण गिरफ्तारी", सूचना की/के by relation;
   `{{Key#cnt}}` = 01/03 नफर.
+  v12 (owner): the "किस मामले में" box `CaseType` is GONE — format is only मुकदमा (every {{if:CaseType=मुकदमा|X}} → X, the 170 BNSS चालानी parts
+  removed, FIRNo / Sections always shown, ArrestDetail basis slot no showIf / whenHidden); backup docs/format-backups/gd_abhiyukt_dakhila_v11_before_no_casetype.json.
 - Field type "sentence" (card + coloured blanks, owner's idea): `src/lib/sentenceField.ts` (pure: config `{hint,cards:[{id,icon,label,text}],
   slots:{name:{label,title,type text|multiline|choice|date,default ("today"),optional,before,after,showIf,whenHidden,remember}},extraLabel}`,
   card text = template text with blanks `<<name>>` — never inside a {{…}} token), value JSON `{card,s,extra}` (old plain text used as is);

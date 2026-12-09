@@ -326,19 +326,21 @@ test('{{Key#cnt}} two digits; {text~col~after} in item rows', () => {
   assert.equal(generateReport('{{each:H|{who}{ उम्र करीब ~age~ वर्ष}|, }}', { H: JSON.stringify([{ who: 'क', age: '20' }, { who: 'ख', age: '' }]) }, []), 'क उम्र करीब 20 वर्ष, ख');
 });
 
-test('अभियुक्त दाखिला: every mode × case type fills with no token left', () => {
+test('अभियुक्त दाखिला: every mode fills with no token left (only मुकदमा — CaseType box removed, owner)', () => {
   const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
   const f = d.formats.find((x: { id: string }) => x.id === 'sys-gd-fmt-abhiyukt-dakhila');
   const def: Record<string, string> = {};
   for (const k of f.keys) def[k.key_name] = k.default_value && !/^(__|@)/.test(k.default_value) ? k.default_value : 'क';
   const opts = (raw: string) => { const v = JSON.parse(raw); return Array.isArray(v) ? v : v.options; }; // hints moved lists under "options"
   const modes = opts(f.keys.find((k: { key_name: string }) => k.key_name === 'Mode').dropdown_options);
-  const types = opts(f.keys.find((k: { key_name: string }) => k.key_name === 'CaseType').dropdown_options);
-  for (const Mode of modes) for (const CaseType of types) {
-    const t = generateReport(f.vivran, { ...def, Mode, CaseType, doHulia: 'हाँ', Accused: JSON.stringify([P('रवि', 'रामपाल', '24')]),
+  assert.equal(f.keys.some((k: { key_name: string }) => k.key_name === 'CaseType'), false);
+  assert.doesNotMatch(f.vivran, /CaseType|चालानी/);
+  for (const Mode of modes) {
+    const t = generateReport(f.vivran, { ...def, Mode, doHulia: 'हाँ', Accused: JSON.stringify([P('रवि', 'रामपाल', '24')]),
       Hulia: JSON.stringify([{ who: 'रवि', kad: 'औसत', rang: 'गेंहुआ', jism: 'इकहरा', age: '24' }]) }, f.keys);
-    assert.doesNotMatch(t, /\{\{|\}\}|\{[a-z#]/, `${Mode} ${CaseType}`);
-    assert.match(t, /दाखिला 01 नफर अभियुक्त (सम्बन्धित|मय)/, `${Mode} ${CaseType}`);
+    assert.doesNotMatch(t, /\{\{|\}\}|\{[a-z#]/, Mode);
+    assert.match(t, /दाखिला 01 नफर अभियुक्त सम्बन्धित मु0अ0सं0/, Mode);
+    assert.match(t, /विस्तृत विवरण जरिये सीडी इरसाल है।/);
     assert.match(t, /मा0 न्यायालय रवाना करना सुनिश्चित करें।/);
   }
 });
@@ -397,7 +399,7 @@ test('अभियुक्त दाखिला: विवरण गिरफ�
   assert.equal(cfg.cards.length, 8);
   const one = JSON.stringify([{ name: 'रामू', fatherName: 'श्यामलाल', address: 'रामपुर' }]);
   const base = { Mode: 'मैं वापस आकर दाखिल कर रहा (वापसी)', Hamrah: 'का0 सुरेश', Purpose: 'गश्त', pad: 'उपनिरीक्षक', OfficerName: 'राजेश कुमार',
-    CaseType: 'मुकदमा', FIRNo: '245/2025', Accused: one, Injury: 'कोई जाहिरा चोट नहीं', Hawalat: 'मर्दाना' };
+    FIRNo: '245/2025', Accused: one, Injury: 'कोई जाहिरा चोट नहीं', Hawalat: 'मर्दाना' };
   const val = (card: string, s: Record<string, string>, extra = '') => SF.serializeSentenceValue({ card, s, extra });
   const out = (v: Record<string, string>) => {
     const t = generateReport(f.vivran, v, f.keys);
@@ -410,9 +412,9 @@ test('अभियुक्त दाखिला: विवरण गिरफ�
   s = out({ ...base, Mode: 'दूसरे अधिकारी ने लाकर दाखिल किया', BringerRank: 'उ0नि0', BringerName: 'अमित सिंह',
     ArrestDetail: val('dabish', { date: '01.10.2025', place: 'अभियुक्त के घर', basis: 'अपराध करते समय रंगे हाथ' }, 'घेराबन्दी कर पकड़ा गया।') });
   assert.equal(s, 'दिनांक 01.10.2025 को उ0नि0 अमित सिंह द्वारा अभियुक्त के घर पर दबिश देकर अभियुक्त उपरोक्त को अपराध करते समय रंगे हाथ गिरफ्तार किया गया। घेराबन्दी कर पकड़ा गया।');
-  // 170 चालानी → basis replaced by the 170 wording, no place blank on "स्वयं थाने आया"
-  s = out({ ...base, CaseType: '170 BNSS चालानी (शांति भंग)', ArrestDetail: val('swayam', { date: '30.10.2025' }) });
-  assert.match(s, /थाना परिसर से अभियुक्त उपरोक्त को शांति व्यवस्था भंग होने की प्रबल आशंका के दृष्टिगत धारा 170 भा0ना0सु0सं0 के अन्तर्गत गिरफ्तार/);
+  // "स्वयं थाने आया" — no place blank; basis = मुकदमा wording (170 option removed, owner)
+  s = out({ ...base, ArrestDetail: val('swayam', { date: '30.10.2025' }) });
+  assert.doesNotMatch(s, /धारा 170/);
   // every card renders with its blanks filled
   for (const c of cfg.cards) out({ ...base, ArrestDetail: val(c.id, { date: '30.10.2025', place: 'क', prv: '12', court: 'ख', own: 'ग' }) });
   // validation: no card / blank left / complete / old plain text
