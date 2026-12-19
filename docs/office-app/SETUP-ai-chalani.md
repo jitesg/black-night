@@ -1,0 +1,41 @@
+# AI से चालानी — Supabase सेटअप (मालिक खुद करेंगे, एक बार)
+
+Claude की key **सिर्फ़ Supabase की Secrets में** रहेगी — app, GitHub या chat में कभी नहीं।
+app रफ़ text Supabase function को भेजता है → function key लगाकर Claude से खाने अलग करवाता है → जवाब app को।
+
+## कदम 1 — गिनती वाली टेबल (SQL)
+Supabase dashboard → बाएँ **SQL Editor** → **New query** → `sql/005_ai_usage.sql` की पूरी लिखावट चिपकाएँ → **Run**।
+नीचे **"005 पूरा"** आना चाहिए। (दोबारा चलाने से कुछ नहीं बिगड़ता।)
+
+## कदम 2 — function बनाएँ
+1. बाएँ **Edge Functions** → **Deploy a new function** → **Via Editor**।
+2. नाम ठीक यही लिखें: **ai-chalani-extract**
+3. पहले से लिखा सारा code हटाएँ → `functions/ai-chalani-extract/index.ts` की पूरी लिखावट चिपकाएँ → **Deploy function**।
+4. function की settings में **"Verify JWT" / "Enforce JWT verification" चालू (ON)** रहे (पहले से चालू होता है)।
+फ़ोन पर पूरी फ़ाइल copy न हो तो बताइए — 2 हिस्सों में भेज दूँगा।
+
+## कदम 3 — Claude की key Secrets में डालें
+1. **Edge Functions** → **Secrets** (या Project Settings → Edge Functions → Secrets)।
+2. **Add new secret** → Name: **ANTHROPIC_API_KEY** → Value: platform.claude.com → API Keys से बनी key → **Save**।
+3. (वैकल्पिक) **AI_USER_DAILY_CAP** = एक फ़ोन रोज़ कितनी बार (न डालें तो 30), **AI_DAY_CAP** = पूरे app का रोज़ (न डालें तो 300)।
+
+key किसी को न भेजें, मुझे भी नहीं। कभी key बाहर चली जाए तो platform.claude.com पर उसे **Delete** करके नई बनाएँ और यहीं बदल दें —
+नई APK की ज़रूरत नहीं।
+
+## कदम 4 — खर्च की सीमा (सलाह)
+platform.claude.com → **Billing / Limits** → महीने की खर्च सीमा, जैसे **$5**। (एक बार अलग करने में ≈ 5–10 पैसे।)
+
+## कदम 5 — जाँच
+app में "✨ AI से अलग करें" वाली APK आने के बाद पहली बार चलाएँ। **Edge Functions → ai-chalani-extract → Logs** में हर बार
+एक लाइन दिखेगी; लाल error आए तो उसकी फ़ोटो भेजें। (dashboard का "Test" बटन काम नहीं करेगा — function सिर्फ़ फ़ोन के login से चलता है।)
+
+## सुरक्षा (सरल शब्दों में)
+| बात | कैसे |
+|---|---|
+| key | सिर्फ़ Supabase Secrets में; app में नहीं |
+| कौन चला सकता | सिर्फ़ InvestSuite app में login फ़ोन (Supabase session) |
+| खर्च | एक फ़ोन रोज़ 30 बार, पूरा app रोज़ 300 बार; text 2000 अक्षर तक; सबसे सस्ता मॉडल (Claude Haiku) |
+| क्या जाता है | सिर्फ़ अधिकारी का लिखा रफ़ text; AI सिर्फ़ खाने अलग करता है — चालानी app का अपना प्रारूप बनाता है |
+| गिनती | टेबल ai_usage — फ़ोन न देख सकते न बदल सकते (सिर्फ़ function) |
+
+जाँचा गया: `bash scripts/office/test_sql.sh` (local Postgres) — फ़ोन की सीमा, पूरे app की सीमा, फ़ोन से टेबल / function बंद।

@@ -1668,6 +1668,16 @@ detailed working log. Keep the guide up to date when the architecture changes.
   detail banner (time, from, टिप्पणी, रद्द), delete dialogs add OFFICE_DELETE_WARNING. सूचनाएँ: kind 'office' card (noticeCards `officeNew`, noticeRepo
   `getOfficeNewRows`, NoticeItem Landmark tile, filter chip).
 
+- AI से चालानी (owner, step 1 = server side; app screen "⚡ झटपट चालानी" + "✨ AI से अलग करें" next, after the owner's sample choices):
+  the Claude key is NEVER in the app — Supabase Edge Function `docs/office-app/functions/ai-chalani-extract/index.ts` (owner deploys it from the
+  dashboard, secret ANTHROPIC_API_KEY; steps `docs/office-app/SETUP-ai-chalani.md`): POST {text} with the phone's Supabase session (anonymous sign-in,
+  officeApi.ts) → admin.auth.getUser → `ai_take_quota` (SQL `sql/005_ai_usage.sql`: per phone AI_USER_DAILY_CAP 30, whole app AI_DAY_CAP 300 per India
+  day; table ai_usage RLS on, only service_role) → @anthropic-ai/sdk 1.14.0 `messages.parse` + jsonSchemaOutputFormat (model AI_MODEL, default
+  claude-haiku-5-5, effort low) → {ok, data: {source beat|yaksh|thanabhraman|mukadma|ncr|prarthna|unknown, refNo, refDate, sections, applicant,
+  firstParty[], secondParty[] {name, relation पुत्र|पुत्री|पत्नी|'', father, age, village, address}, village, dispute}} or {ok:false, error code}
+  (refused / limit / key / api / network → the app falls back to its own no-AI splitter). AI only splits fields; the चालानी text is always the app's
+  own 126/135 format. Checked: `npx deno@2.9.9 check` + `bash scripts/office/test_sql.sh` (scripts/office/test_ai_quota.sql).
+
 ## SOP library
 - Seeds in `assets/seed/`: `sop_index.json`, `sop_struct_1.json`, `sop_struct_2.json`,
   `sop_explain_1.json` (owner's files, byte-for-byte — except owner-asked fixes: sop-up-b2-01 शारीरिक क्षति "सामान्य कारण"

@@ -20,5 +20,8 @@ echo "the 4 parts ran again without errors"
 "${PSQL[@]}" -f "$ROOT/docs/office-app/sql/003_claim_for_app.sql"
 "${PSQL[@]}" -f "$ROOT/docs/office-app/sql/004_leave.sql"
 "${PSQL[@]}" -f "$ROOT/docs/office-app/sql/004_leave.sql"
+"${PSQL[@]}" -f "$ROOT/docs/office-app/sql/005_ai_usage.sql"
+"${PSQL[@]}" -f "$ROOT/docs/office-app/sql/005_ai_usage.sql"
+"${PSQL[@]}" -f "$ROOT/scripts/office/test_ai_quota.sql" 2>&1 | grep -E "ok:|FAILED|ERROR" || true
 "${PSQL[@]}" -f "$ROOT/docs/office-app/sql/002_check.sql"
 "${PSQL[@]}" -f "$ROOT/scripts/office/test_rls.sql" 2>&1 | grep -E "ok:|FAILED|PASSED|ERROR" || true
