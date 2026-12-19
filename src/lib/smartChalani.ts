@@ -1,0 +1,336 @@
+/**
+ * स्मार्ट चालानी (owner) — rough text → the fields of the 126/135 BNSS चालानी formats.
+ *
+ * The officer types / speaks one rough text ("प्रथम पक्ष रामपाल पुत्र श्यामलाल उम्र 45 व मोहन पुत्र रामपाल उम्र 22, द्वितीय पक्ष सुरेश
+ * पुत्र बाबूलाल उम्र 40, सभी निवासी ग्राम अघौरा, रास्ते से निकलने को लेकर झगड़ा, बीट सूचना GD नं0 23"). The AI (Supabase function
+ * ai-chalani-extract) or — without internet / AI — `ruleExtract` here splits it into `ChalaniExtract`; `chalaniValues` turns that into
+ * the values of the chosen sys-fmt-bnss126-* format; the screen builds the letters with the app's own template engine.
+ * The AI never writes the चालानी text. Pure, no imports — tests: scripts/test_smart_chalani.ts
+ */
+
+export type ChalaniSource = 'beat' | 'yaksh' | 'thanabhraman' | 'mukadma' | 'ncr' | 'prarthna';
+
+export const CHALANI_SOURCES: readonly { id: ChalaniSource; label: string; formatId: string }[] = [
+  { id: 'beat', label: 'बीट सूचना', formatId: 'sys-fmt-bnss126-beat' },
+  { id: 'yaksh', label: 'यक्ष ऐप', formatId: 'sys-fmt-bnss126-yaksh' },
+  { id: 'thanabhraman', label: 'क्षेत्र भ्रमण', formatId: 'sys-fmt-bnss126-thanabhraman' },
+  { id: 'mukadma', label: 'मुकदमा', formatId: 'sys-fmt-bnss126-mukadma' },
+  { id: 'ncr', label: 'NCR', formatId: 'sys-fmt-bnss126-ncr' },
+  { id: 'prarthna', label: 'प्रार्थना पत्र', formatId: 'sys-fmt-bnss126-prarthna' },
+];
+
+export function formatIdOf(source: ChalaniSource): string {
+  return (CHALANI_SOURCES.find((s) => s.id === source) ?? CHALANI_SOURCES[0]).formatId;
+}
+
+export interface ChalaniPerson {
+  name: string;
+  relation: string;   // पुत्र | पुत्री | पत्नी | ''
+  father: string;
+  age: string;
+  village: string;
+  address: string;    // the rest of the address (मोहल्ला …), '' when none
+}
+
+export interface ChalaniExtract {
+  source: ChalaniSource | 'unknown';
+  refNo: string;
+  refDate: string;    // dd/mm/yyyy or ''
+  sections: string;
+  applicant: string;
+  firstParty: ChalaniPerson[];
+  secondParty: ChalaniPerson[];
+  village: string;
+  dispute: string;
+}
+
+// ── AI answer check ─────────────────────────────────────────────────────────
+
+const SOURCES = new Set(['beat', 'yaksh', 'thanabhraman', 'mukadma', 'ncr', 'prarthna', 'unknown']);
+const RELS = new Set(['पुत्र', 'पुत्री', 'पत्नी', '']);
+const str = (v: unknown, max = 200) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');
+
+function cleanPerson(raw: unknown): ChalaniPerson | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Record<string, unknown>;
+  const name = stripWord(str(r.name, 60));
+  if (!name) return null;
+  const rel = str(r.relation, 10);
+  const age = str(r.age, 3).replace(/\D/g, '');
+  return {
+    name,
+    relation: RELS.has(rel) ? rel : '',
+    father: stripWord(str(r.father, 60)),
+    age: age && Number(age) > 0 && Number(age) < 120 ? age : '',
+    village: villageWord(str(r.village, 60)),
+    address: str(r.address, 120),
+  };
+}
+
+/** The function's JSON, checked again on the phone (never trust a network answer). null = unusable. */
+export function cleanAiExtract(raw: unknown): ChalaniExtract | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Record<string, unknown>;
+  const list = (v: unknown) => (Array.isArray(v) ? v.slice(0, 12).map(cleanPerson).filter((p): p is ChalaniPerson => !!p) : []);
+  const src = str(r.source, 20);
+  const out: ChalaniExtract = {
+    source: (SOURCES.has(src) ? src : 'unknown') as ChalaniExtract['source'],
+    refNo: str(r.refNo, 30),
+    refDate: dmyOrEmpty(str(r.refDate, 12)),
+    sections: str(r.sections, 120),
+    applicant: str(r.applicant, 120),
+    firstParty: list(r.firstParty),
+    secondParty: list(r.secondParty),
+    village: villageWord(str(r.village, 60)),
+    dispute: str(r.dispute, 400).replace(/^के\s+मध्य\s+/, '').replace(/[।.\s]+$/, ''),
+  };
+  return out.firstParty.length || out.secondParty.length ? out : null;
+}
+
+// ── No-AI splitter ──────────────────────────────────────────────────────────
+
+const REL_WORDS: Record<string, string> = {
+  पुत्र: 'पुत्र', पुत्री: 'पुत्री', पुत्रि: 'पुत्री', पत्नी: 'पत्नी', पत्नि: 'पत्नी', 'पु0': 'पुत्र', 'पुत्र0': 'पुत्र', 'प0': 'पत्नी',
+};
+/** Words that end a name / father name. */
+const STOP = new Set([
+  'प्रथम', 'द्वितीय', 'पक्ष', 'पक्ष:', 'पक्ष-', 'व', 'तथा', 'और', 'एवं', 'एवम', 'उम्र', 'उम्र:', 'आयु', 'करीब', 'लगभग', 'वर्ष', 'साल',
+  'निवासी', 'निवासीगण', 'नि0', 'नि0गण', 'साकिन', 'ग्राम', 'गाँव', 'गांव', 'मौजा', 'मजरा', 'सभी', 'सब', 'थाना', 'जनपद', 'जिला',
+  'के', 'की', 'का', 'को', 'से', 'में', 'ने', 'पर', 'है', 'हैं', 'बनाम', 'श्री', 'श्रीमती', 'नामक', 'मय', ',', '।', '-', ':',
+]);
+
+const tokens = (s: string) =>
+  s.replace(/[,،;]/g, ' , ').replace(/।/g, ' । ').replace(/\s+-\s+/g, ' - ').split(/\s+/).filter(Boolean);
+
+function stripWord(s: string): string {
+  return s.replace(/^(श्री|श्रीमती|सुश्री|नामक)\s+/, '').replace(/[,।:;-]+$/, '').trim();
+}
+
+function villageWord(s: string): string {
+  return s.replace(/^(ग्राम|गाँव|गांव|मौजा|मजरा|कस्बा)\s+/, '').replace(/[,।]+$/, '').trim();
+}
+
+/** "18/12/2026", "18.12.26" → "18/12/2026"; anything else → ''. */
+export function dmyOrEmpty(s: string): string {
+  const m = /^(\d{1,2})[./-](\d{1,2})[./-](\d{2}|\d{4})$/.exec(s.trim());
+  if (!m) return '';
+  const d = Number(m[1]); const mo = Number(m[2]);
+  if (d < 1 || d > 31 || mo < 1 || mo > 12) return '';
+  const y = m[3].length === 2 ? `20${m[3]}` : m[3];
+  return `${String(d).padStart(2, '0')}/${String(mo).padStart(2, '0')}/${y}`;
+}
+
+/** dd/mm/yyyy → YYYY-MM-DD (date boxes store ISO); '' stays ''. */
+export function dmyToIso(dmy: string): string {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(dmy);
+  return m ? `${m[3]}-${m[2]}-${m[1]}` : '';
+}
+
+/** Hindi digits → 0–9. */
+const asciiDigits = (s: string) => s.replace(/[०-९]/g, (c) => String(c.charCodeAt(0) - 0x0966));
+
+function readPeople(segment: string): ChalaniPerson[] {
+  const t = tokens(segment);
+  const out: ChalaniPerson[] = [];
+  for (let i = 0; i < t.length; i++) {
+    const rel = REL_WORDS[t[i]];
+    if (!rel) continue;
+    // name: up to 3 words back, stopping at a stop word
+    const nameW: string[] = [];
+    for (let j = i - 1; j >= 0 && nameW.length < 3; j--) {
+      if (STOP.has(t[j]) || REL_WORDS[t[j]] || /^\d+$/.test(t[j])) break;
+      nameW.unshift(t[j]);
+    }
+    // father: up to 3 words after
+    const fatherW: string[] = [];
+    let k = i + 1;
+    for (; k < t.length && fatherW.length < 3; k++) {
+      if (STOP.has(t[k]) || REL_WORDS[t[k]] || /^\d+$/.test(t[k])) break;
+      fatherW.push(t[k]);
+    }
+    // age + own village: until the next person (next relation word's name start)
+    let age = '';
+    let village = '';
+    const nextRel = t.findIndex((w, idx) => idx > i && !!REL_WORDS[w]);
+    const end = nextRel === -1 ? t.length : nextRel;
+    for (let q = k; q < end; q++) {
+      if (!age && /^(उम्र|उम्र:|आयु)$/.test(t[q])) {
+        for (let z = q + 1; z < Math.min(q + 4, end); z++) {
+          const n = t[z].replace(/\D/g, '');
+          if (n) { age = n; break; }
+        }
+      }
+      if (!village && /^(ग्राम|गाँव|गांव|मौजा)$/.test(t[q]) && t[q + 1] && !STOP.has(t[q + 1])) {
+        // only when this person's own "निवासी ग्राम X" (no "सभी" just before)
+        const before = t.slice(Math.max(k, q - 3), q).join(' ');
+        if (!/सभी|सब|निवासीगण|नि0गण/.test(before)) village = t[q + 1];
+      }
+    }
+    const name = nameW.join(' ');
+    if (!name) continue;
+    out.push({ name, relation: rel, father: fatherW.join(' '), age: age && Number(age) < 120 ? age : '', village, address: '' });
+  }
+  return out;
+}
+
+const DISPUTE_CUES = /(को\s+लेकर|के\s+कारण|की\s+वजह|विवाद|झगड़|झगड|रंजिश|मारपीट|कहासुनी|तनाव|कब्जे|कब्ज़े|बँटवारे|बंटवारे)/;
+
+/** Best-effort split of the officer's rough text (used when the AI is not available). */
+export function ruleExtract(text: string): ChalaniExtract {
+  const raw = asciiDigits((text ?? '').replace(/\s+/g, ' ').trim());
+  const low = raw.toLowerCase();
+
+  // where from
+  let source: ChalaniExtract['source'] = 'unknown';
+  if (/यक्ष/.test(raw)) source = 'yaksh';
+  else if (/\bncr\b|एनसीआर|एन0सी0आर0/.test(low)) source = 'ncr';
+  else if (/मु0\s*अ0\s*सं0|मु\.?\s*अ\.?\s*सं|मुकदमा\s*(सं|संख्या|नं)|\bfir\b|एफआईआर|अपराध\s*सं/.test(low)) source = 'mukadma';
+  else if (/प्रार्थना\s*-?\s*पत्र|प्रा0\s*पत्र|आवेदन\s*पत्र|शिकायती\s*पत्र/.test(raw)) source = 'prarthna';
+  else if (/बीट|\bgd\b|जीडी|जी0डी0|रपट/.test(low)) source = 'beat';
+  else if (/भ्रमण|गश्त|देखभाल\s*क्षेत्र/.test(raw)) source = 'thanabhraman';
+
+  // number + date
+  let refNo = '';
+  const num = (re: RegExp) => { const m = re.exec(raw); return m ? m[1] : ''; };
+  if (source === 'ncr') refNo = num(/(?:ncr|एनसीआर|एन0सी0आर0)\s*(?:नं0|नं|न0|सं0|संख्या|no\.?)?\s*[:-]?\s*(\d+(?:\/\d{2,4})?)/i);
+  else if (source === 'mukadma') refNo = num(/(?:मु0\s*अ0\s*सं0|मुकदमा\s*(?:सं0|संख्या|नं0)?|fir\s*(?:no\.?)?|एफआईआर|अपराध\s*सं0?)\s*[:-]?\s*(\d+(?:\/\d{2,4})?)/i);
+  else refNo = num(/(?:gd|जीडी|जी0डी0|रपट)\s*(?:नं0|नं|न0|नम्बर|नंबर|सं0|संख्या|no\.?)?\s*[:-]?\s*(\d+)/i);
+  const dm = /(\d{1,2}[./-]\d{1,2}[./-](?:\d{4}|\d{2}))(?!\d)/.exec(raw);
+  const refDate = dm ? dmyOrEmpty(dm[1]) : '';
+  const secM = /धारा\s+([0-9][0-9()\s,/]*(?:\s*(?:बीएनएस|BNS|भा0\s*न्या0\s*सं0))?)/i.exec(raw);
+  const sections = secM ? secM[1].replace(/[,\s]+$/, '').trim() : '';
+
+  // parties
+  let firstSeg = raw;
+  let secondSeg = '';
+  const split = /(द्वितीय\s*पक्ष|दूसरा\s*पक्ष|दूसरी\s*तरफ|विपक्षी(?:गण)?|बनाम)/.exec(raw);
+  if (split) { firstSeg = raw.slice(0, split.index); secondSeg = raw.slice(split.index + split[0].length); }
+  let firstParty = readPeople(firstSeg);
+  let secondParty = secondSeg ? readPeople(secondSeg) : [];
+  if (!split && firstParty.length > 1) { secondParty = firstParty.slice(1); firstParty = firstParty.slice(0, 1); }
+
+  // village of the matter
+  const vm = /(?:ग्राम|गाँव|गांव|मौजा)\s+([^\s,।]+)/.exec(raw);
+  const village = vm && !STOP.has(vm[1]) ? villageWord(vm[1]) : (firstParty[0]?.village ?? '');
+  for (const p of [...firstParty, ...secondParty]) if (!p.village) p.village = village;
+
+  // dispute = the first clause with a dispute word that is not about a person
+  let dispute = '';
+  for (const clause of raw.split(/[,।]/)) {
+    const c = clause.trim();
+    if (!c || !DISPUTE_CUES.test(c) || /पुत्र|पुत्री|पत्नी|निवासी/.test(c)) continue;
+    dispute = c.replace(/^(?:और|तथा|व|एवं)\s+/, '').replace(/^(?:दोनों\s+पक्षों?\s+(?:में|के\s+बीच|के\s+मध्य)\s+)/, '').replace(/^के\s+मध्य\s+/, '');
+    break;
+  }
+
+  const applicant = source === 'prarthna' ? (firstParty[0] ? personLine(firstParty[0]) : '') : '';
+  return { source, refNo, refDate, sections, applicant, firstParty, secondParty, village, dispute };
+}
+
+/** AI answer first; anything it left empty comes from the no-AI split of the same text. */
+export function mergeExtract(ai: ChalaniExtract | null, rule: ChalaniExtract): ChalaniExtract {
+  if (!ai) return rule;
+  return {
+    source: ai.source !== 'unknown' ? ai.source : rule.source,
+    refNo: ai.refNo || rule.refNo,
+    refDate: ai.refDate || rule.refDate,
+    sections: ai.sections || rule.sections,
+    applicant: ai.applicant || rule.applicant,
+    firstParty: ai.firstParty.length ? ai.firstParty : rule.firstParty,
+    secondParty: ai.secondParty.length ? ai.secondParty : rule.secondParty,
+    village: ai.village || rule.village,
+    dispute: ai.dispute || rule.dispute,
+  };
+}
+
+// ── Into the format ─────────────────────────────────────────────────────────
+
+/** A blank the officer fills in the editor (the editor marks "………" yellow). */
+export const BLANK = '………';
+
+/** "रास्ते से निकलने को लेकर झगड़ा" → the formats' sentence "रास्ते से निकलने को लेकर हुए वाद विवाद के कारण कसीदगी व तनाव व्याप्त है". */
+export function matterFromDispute(dispute: string): string {
+  const d = dispute.replace(/\s+/g, ' ').trim().replace(/[।.\s]+$/, '');
+  if (!d) return '';
+  if (/तनाव|कसीदगी|व्याप्त|शान्ति\s*भंग/.test(d)) return d;
+  const core = d.replace(/\s+(?:हुआ|हुई|हुए|है|था|थी)$/, '').replace(/\s+(?:का|की|को)?\s*(?:झगड़ा|झगडा|झगड़े|विवाद|वाद\s*विवाद|मारपीट|कहासुनी)$/, '').trim();
+  if (/के\s+कारण$|की\s+वजह\s+से$/.test(core)) return `${core} उत्पन्न वाद विवाद से कसीदगी व तनाव व्याप्त है`;
+  if (/को\s+लेकर$/.test(core)) return `${core} हुए वाद विवाद के कारण कसीदगी व तनाव व्याप्त है`;
+  return `${core} को लेकर हुए वाद विवाद के कारण कसीदगी व तनाव व्याप्त है`;
+}
+
+/** "रामपाल पुत्र श्यामलाल निवासी ग्राम अघौरा" (the प्रार्थना पत्र format's आवेदक box). */
+export function personLine(p: ChalaniPerson): string {
+  const rel = p.relation || 'पुत्र';
+  const village = p.village ? ` निवासी ग्राम ${p.village}` : '';
+  return `${p.name}${p.father ? ` ${rel} ${p.father}` : ''}${village}`;
+}
+
+export interface CardCtx { thana: string; district: string; stamp: number }
+
+/** One person → the PersonGroupInput card JSON entry (address in parts, like a hand-filled card). */
+export function personCard(p: ChalaniPerson, i: number, ctx: CardCtx): Record<string, string> {
+  const rel = p.relation || (p.father ? 'पुत्र' : '');
+  const gender = rel === 'पुत्र' ? 'पुरुष' : rel === 'पुत्री' || rel === 'पत्नी' ? 'महिला' : '';
+  const village = villageWord(p.village);
+  const house = p.address.replace(/\s*(?:थाना|जनपद|जिला)\s+\S+/g, '').trim();
+  const parts = [house, village ? `ग्राम ${village}` : '', ctx.thana ? `थाना ${ctx.thana}` : '', ctx.district ? `जनपद ${ctx.district}` : ''];
+  return {
+    _id: `per_${ctx.stamp}_${i}`,
+    name: p.name, fatherOrHusbandName: p.father, relationType: rel, gender,
+    age: p.age, mobile: '', caste: '', email: '',
+    addrMode: 'parts', house, village, villageKind: 'ग्राम', thana: ctx.thana, district: ctx.district,
+    fullAddress: parts.filter(Boolean).join(' '),
+  };
+}
+
+export interface ValuesCtx extends CardCtx {
+  /** today's date, YYYY-MM-DD */
+  today: string;
+  tehsil: string;
+}
+
+/** The values the screen merges OVER the format's own defaults (मजिस्ट्रेट, गवाहान, पद …) and workspace keys. */
+export function chalaniValues(ex: ChalaniExtract, source: ChalaniSource, ctx: ValuesCtx): Record<string, string> {
+  const group = (list: ChalaniPerson[], off: number) => JSON.stringify(list.map((p, i) => personCard(p, off + i, ctx)));
+  const v: Record<string, string> = {
+    Tehsil: ctx.tehsil || BLANK,
+    village: villageWord(ex.village) || BLANK,
+    DateOfAction: ctx.today,
+    firstpartyDetails: group(ex.firstParty, 0),
+    secondpartyDetail: group(ex.secondParty, ex.firstParty.length),
+  };
+  const matter = matterFromDispute(ex.dispute);
+  if (matter) v.Matter = matter;
+  const date = dmyToIso(ex.refDate);
+  if (source === 'beat') { v.GD = ex.refNo || BLANK; v.DateOfBeet = date || BLANK; }
+  if (source === 'ncr') { v.NCR = ex.refNo || BLANK; v.DateOfNCR = date || BLANK; }
+  if (source === 'mukadma') { v.FIRNO = ex.refNo || BLANK; v.SECTION = ex.sections || BLANK; }
+  if (source === 'prarthna') {
+    const first = ex.firstParty[0];
+    v.Applicant = ex.applicant || (first ? personLine(first) : BLANK);
+    v.Avedak = first && (first.relation === 'पुत्री' || first.relation === 'पत्नी') ? 'आवेदिका' : 'आवेदक';
+    v.PPDate = date;
+  }
+  return v;
+}
+
+/** What the officer must still look at (shown above the editor; "………" are left in the letters). */
+export function chalaniProblems(ex: ChalaniExtract, source: ChalaniSource, tehsil: string): string[] {
+  const out: string[] = [];
+  if (!ex.firstParty.length) out.push('प्रथम पक्ष का कोई नाम नहीं मिला');
+  if (!ex.secondParty.length) out.push('द्वितीय पक्ष का कोई नाम नहीं मिला');
+  if (!villageWord(ex.village)) out.push('गाँव का नाम नहीं मिला');
+  if (!ex.dispute.trim()) out.push('विवाद का कारण नहीं मिला — प्रारूप वाला वाक्य लगा है');
+  if (!tehsil.trim()) out.push('तहसील नहीं मिली');
+  if ((source === 'beat' || source === 'ncr') && !ex.refNo) out.push(`${source === 'ncr' ? 'NCR' : 'GD'} नम्बर नहीं मिला`);
+  if ((source === 'beat' || source === 'ncr') && !ex.refDate) out.push(`${source === 'ncr' ? 'NCR' : 'GD'} की तारीख नहीं मिली`);
+  if (source === 'mukadma' && !ex.refNo) out.push('मु0अ0सं0 नहीं मिला');
+  if (source === 'mukadma' && !ex.sections) out.push('धारा नहीं मिली');
+  return out;
+}
+
+/** The source when the text says nothing: बीट सूचना (the most common). */
+export function sourceOrDefault(s: ChalaniExtract['source']): ChalaniSource {
+  return s === 'unknown' ? 'beat' : s;
+}

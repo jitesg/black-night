@@ -12,7 +12,7 @@ import { AppHeader, HeaderIconBtn } from '@/components/ui/ds/AppHeader';
 import { AppDrawer } from '@/components/common/AppDrawer';
 import {
   FileWarning, Plus, ChevronDown,
-  Edit2, Trash2, CalendarDays, FileDown, Check, MoreVertical, CheckCheck, ChevronUp, X,
+  Edit2, Trash2, CalendarDays, FileDown, Check, MoreVertical, CheckCheck, ChevronUp, X, Sparkles,
 } from 'lucide-react-native';
 import { exportKaryvahiDocx, exportKaryvahisDocx } from '@/lib/nirodhatmak/karyvahiDocx';
 import { SearchBar } from '@/components/SearchBar';
@@ -641,6 +641,21 @@ export default function NirodhatmakHomeScreen() {
           trailing={<FilterSearchButton count={activeFilterCount(filterValues, filterGroups)} onPress={() => setShowFilters(true)} accent={MODULE_COLOR} />}
         />
         <ActiveFilterChips groups={filterGroups} values={filterValues} onRemove={removeFilter} accent={MODULE_COLOR} />
+        {/* ✨ स्मार्ट चालानी (owner): rough text → 126/135 चालानी → this list */}
+        {!selecting ? (
+          <Pressable
+            onPress={() => router.push('/(app)/nirodhatmak/smart-chalani' as never)}
+            accessibilityRole="button"
+            accessibilityLabel="स्मार्ट चालानी — विवरण लिखकर चालानी बनाएँ"
+            style={{
+              minHeight: 48, borderRadius: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
+              backgroundColor: THEME[scheme].primary,
+            }}
+          >
+            <Sparkles size={18} color={THEME[scheme].primaryForeground} />
+            <Text style={{ fontSize: 15, fontWeight: '700', color: THEME[scheme].primaryForeground }}>स्मार्ट चालानी</Text>
+          </Pressable>
+        ) : null}
       </View>
       <FilterSheet
         visible={showFilters}

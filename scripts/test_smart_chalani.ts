@@ -1,0 +1,107 @@
+/**
+ * स्मार्ट चालानी — rough text → 126/135 format values (src/lib/smartChalani.ts), checked against the real seed formats and the
+ * real template engine. Run: node --experimental-strip-types --test scripts/test_smart_chalani.ts
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { register } from 'node:module';
+import { readFileSync } from 'node:fs';
+
+register('data:text/javascript,' + encodeURIComponent(
+  "export async function resolve(s, c, next) { if (s === 'expo-sqlite/localStorage/install') return { url: 'data:text/javascript,', shortCircuit: true }; try { return await next(s, c); } catch (e) { if (s.startsWith('.') && !/\\.[a-z]+$/.test(s)) return next(s + '.ts', c); throw e; } }",
+));
+(globalThis as Record<string, unknown>).__DEV__ = false;
+const S = await import('../src/lib/smartChalani.ts');
+const { generateReport } = await import('../src/lib/templateEngine.ts');
+
+const OWNER = 'प्रथम पक्ष रामपाल पुत्र श्यामलाल उम्र 45 व मोहन पुत्र रामपाल उम्र 22, द्वितीय पक्ष सुरेश पुत्र बाबूलाल उम्र 40, सभी निवासी ग्राम अघौरा, रास्ते से निकलने को लेकर झगड़ा, बीट सूचना GD नं0 23';
+
+test("owner's example is split without AI", () => {
+  const ex = S.ruleExtract(OWNER);
+  assert.equal(ex.source, 'beat');
+  assert.equal(ex.refNo, '23');
+  assert.equal(ex.village, 'अघौरा');
+  assert.deepEqual(ex.firstParty.map((p) => [p.name, p.relation, p.father, p.age, p.village]),
+    [['रामपाल', 'पुत्र', 'श्यामलाल', '45', 'अघौरा'], ['मोहन', 'पुत्र', 'रामपाल', '22', 'अघौरा']]);
+  assert.deepEqual(ex.secondParty.map((p) => [p.name, p.father, p.age]), [['सुरेश', 'बाबूलाल', '40']]);
+  assert.equal(ex.dispute, 'रास्ते से निकलने को लेकर झगड़ा');
+  assert.equal(S.matterFromDispute(ex.dispute), 'रास्ते से निकलने को लेकर हुए वाद विवाद के कारण कसीदगी व तनाव व्याप्त है');
+});
+
+test('other sources, dates, women, बनाम', () => {
+  const a = S.ruleExtract('NCR नं0 45/2026 दिनांक 12.12.2026, सीता पत्नी राम उम्र 30 बनाम गीता पुत्री श्याम उम्र 25 निवासी ग्राम भदोखर, मेड़ काटने को लेकर विवाद');
+  assert.equal(a.source, 'ncr');
+  assert.equal(a.refNo, '45/2026');
+  assert.equal(a.refDate, '12/12/2026');
+  assert.equal(a.firstParty[0].relation, 'पत्नी');
+  assert.equal(a.secondParty[0].name, 'गीता');
+  assert.equal(a.village, 'भदोखर');
+  const b = S.ruleExtract('मु0अ0सं0 230/2026 धारा 115(2), 352 बीएनएस, प्रथम पक्ष राजू पुत्र कल्लू, द्वितीय पक्ष बबलू पुत्र छोटे, ग्राम सरैनी');
+  assert.equal(b.source, 'mukadma');
+  assert.equal(b.refNo, '230/2026');
+  assert.match(b.sections, /^115\(2\), 352 बीएनएस$/);
+  assert.equal(S.ruleExtract('प्रार्थना पत्र रामू पुत्र श्यामू बनाम कालू पुत्र भोलू').source, 'prarthna');
+  assert.equal(S.ruleExtract('किसी का नाम नहीं').source, 'unknown');
+  assert.equal(S.sourceOrDefault('unknown'), 'beat');
+});
+
+test('AI answer is checked again; AI gaps filled from the rule split', () => {
+  assert.equal(S.cleanAiExtract(null), null);
+  assert.equal(S.cleanAiExtract({ firstParty: [], secondParty: [] }), null);
+  const ai = S.cleanAiExtract({
+    source: 'hack', refNo: 7, refDate: '99/99/2026', sections: '', applicant: '',
+    firstParty: [{ name: 'श्री रामपाल', relation: 'बेटा', father: 'श्यामलाल', age: '45 वर्ष', village: 'ग्राम अघौरा', address: '' }],
+    secondParty: [{ name: '' }], village: '', dispute: 'के मध्य रास्ते को लेकर विवाद।',
+  });
+  assert.ok(ai);
+  assert.equal(ai.source, 'unknown');
+  assert.equal(ai.refNo, '');
+  assert.equal(ai.refDate, '');
+  assert.deepEqual([ai.firstParty[0].name, ai.firstParty[0].relation, ai.firstParty[0].age, ai.firstParty[0].village], ['रामपाल', '', '45', 'अघौरा']);
+  assert.equal(ai.secondParty.length, 0);
+  assert.equal(ai.dispute, 'रास्ते को लेकर विवाद');
+  const m = S.mergeExtract(ai, S.ruleExtract(OWNER));
+  assert.equal(m.source, 'beat');
+  assert.equal(m.refNo, '23');
+  assert.equal(m.firstParty[0].name, 'रामपाल');
+  assert.equal(m.secondParty[0].name, 'सुरेश');
+});
+
+test('matter sentence', () => {
+  assert.equal(S.matterFromDispute('मेड़ काटने'), 'मेड़ काटने को लेकर हुए वाद विवाद के कारण कसीदगी व तनाव व्याप्त है');
+  assert.equal(S.matterFromDispute('जमीन के बँटवारे के कारण'), 'जमीन के बँटवारे के कारण उत्पन्न वाद विवाद से कसीदगी व तनाव व्याप्त है');
+  assert.equal(S.matterFromDispute('नाली के पानी को लेकर हुए वाद विवाद के कारण कसीदगी व तनाव व्याप्त है।'), 'नाली के पानी को लेकर हुए वाद विवाद के कारण कसीदगी व तनाव व्याप्त है');
+  assert.equal(S.matterFromDispute(''), '');
+});
+
+test('every 126/135 format: letters built from the split, names in, no {{token}} left', () => {
+  const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
+  const ex = S.ruleExtract(OWNER);
+  for (const src of S.CHALANI_SOURCES) {
+    const f = d.formats.find((x: { id: string }) => x.id === src.formatId);
+    assert.ok(f, src.formatId);
+    const base: Record<string, string> = { PoliceStation: 'बछरावां', District: 'रायबरेली', OfficerName: 'राम सिंह' };
+    for (const k of f.keys) {
+      const dv = k.default_value as string | null;
+      if (dv && !dv.startsWith('@') && !dv.startsWith('__FROM_')) base[k.key_name] = dv;
+    }
+    const v = { ...base, ...S.chalaniValues(ex, src.id, { thana: 'बछरावां', district: 'रायबरेली', stamp: 1, today: '2026-12-19', tehsil: 'महराजगंज' }) };
+    const out = generateReport(f.vivran, v, f.keys);
+    assert.doesNotMatch(out, /\{\{|\}\}/, src.id);
+    assert.match(out, /रामपाल पुत्र श्यामलाल/, src.id);
+    assert.match(out, /सुरेश पुत्र बाबूलाल/, src.id);
+    assert.match(out, /ग्राम अघौरा/, src.id);
+    assert.match(out, /तहसील महराजगंज/, src.id);
+    assert.match(out, /रास्ते से निकलने को लेकर हुए वाद विवाद/, src.id);
+    assert.match(out, /19\/12\/2026/, src.id);
+    if (src.id === 'beat') assert.match(out, /जीडी न0 23/);
+    if (src.id === 'mukadma') assert.ok(out.includes(S.BLANK), 'missing मु0अ0सं0 left as a blank');
+  }
+});
+
+test('problems list', () => {
+  const ex = S.ruleExtract(OWNER);
+  assert.deepEqual(S.chalaniProblems(ex, 'beat', 'महराजगंज'), ['GD की तारीख नहीं मिली']);
+  assert.ok(S.chalaniProblems(ex, 'beat', '').includes('तहसील नहीं मिली'));
+  assert.ok(S.chalaniProblems(S.ruleExtract(''), 'mukadma', 'x').includes('मु0अ0सं0 नहीं मिला'));
+});

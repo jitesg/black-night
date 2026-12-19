@@ -1677,6 +1677,18 @@ detailed working log. Keep the guide up to date when the architecture changes.
   firstParty[], secondParty[] {name, relation पुत्र|पुत्री|पत्नी|'', father, age, village, address}, village, dispute}} or {ok:false, error code}
   (refused / limit / key / api / network → the app falls back to its own no-AI splitter). AI only splits fields; the चालानी text is always the app's
   own 126/135 format. Checked: `npx deno@2.9.9 check` + `bash scripts/office/test_sql.sh` (scripts/office/test_ai_quota.sql).
+- ✨ स्मार्ट चालानी (owner's flow: button → one rough text box → "⚡ चालानी बनाएँ" → चालानी in the editor below → "✓ सहेजें" → card in the
+  निरोधात्मक list): green "स्मार्ट चालानी" button under the NK search box → `(app)/nirodhatmak/smart-chalani.tsx`. Split = `aiSplitChalani`
+  (`src/lib/smartChalaniAi.ts`: officeClient().functions.invoke('ai-chalani-extract') after ensureSession, 30 s timeout; answer re-checked by
+  `cleanAiExtract`) merged over the app's own `ruleExtract` (always runs; पुत्र / पुत्री / पत्नी / उम्र / ग्राम / प्रथम-द्वितीय पक्ष / बनाम / GD / NCR / मु0अ0सं0 /
+  धारा / dd.mm.yyyy) — no internet / AI → rule split alone, note "बिना AI के अलग किया — <reason>". Rules pure `src/lib/smartChalani.ts` (tests
+  scripts/test_smart_chalani.ts build all 6 sys-fmt-bnss126-* formats with the real engine): source → format (unknown = बीट सूचना; 6 chips under
+  "बनी हुई चालानी" switch the format on the same split), `chalaniValues` (person cards in parts, Tehsil, village, DateOfAction = today, Matter =
+  `matterFromDispute` "… को लेकर हुए वाद विवाद के कारण कसीदगी व तनाव व्याप्त है", GD / DateOfBeet, NCR / DateOfNCR, FIRNO / SECTION, Applicant / Avedak /
+  PPDate) over the format's static defaults + workspace keys; anything missing = "………" (editor blankFill strip) + `chalaniProblems` warning box.
+  तहसील = हल्का (`tehsilOfVillage`: ग्राम पंचायत or its मजरा) else the last one used (`src/lib/db/smartChalaniRepo.ts`, localStorage). Letters =
+  generateReport keepMarkers → markedToEditorHtml (same layout as formats/fill). Save = createNirodhatmakKaryvahi (today, village_name, format title
+  without धारा, editor HTML, values_json) + saveReportRecord (module NK). Back with text / a चालानी → appAlert "चालानी सहेजी नहीं गई".
 
 ## SOP library
 - Seeds in `assets/seed/`: `sop_index.json`, `sop_struct_1.json`, `sop_struct_2.json`,

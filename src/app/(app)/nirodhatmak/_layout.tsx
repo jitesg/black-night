@@ -6,6 +6,7 @@ export default function NirodhatmakLayout() {
       <Stack.Screen name="index" />
       <Stack.Screen name="add-proceeding" />
       <Stack.Screen name="select-format" />
+      <Stack.Screen name="smart-chalani" />
     </Stack>
   );
 }
