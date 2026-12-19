@@ -160,10 +160,13 @@ function readPeople(segment: string): ChalaniPerson[] {
           if (n) { age = n; break; }
         }
       }
-      if (!village && /^(ग्राम|गाँव|गांव|मौजा)$/.test(t[q]) && t[q + 1] && !STOP.has(t[q + 1])) {
+      // own village: "ग्राम X", or "निवासी X" without the word ग्राम
+      const villAt = /^(ग्राम|गाँव|गांव|मौजा)$/.test(t[q]) ? q + 1
+        : /^(निवासी|नि0|साकिन)$/.test(t[q]) && t[q + 1] && !/^(ग्राम|गाँव|गांव|मौजा|मजरा|मोहल्ला)$/.test(t[q + 1]) ? q + 1 : -1;
+      if (!village && villAt > 0 && t[villAt] && !STOP.has(t[villAt])) {
         // only when this person's own "निवासी ग्राम X" (no "सभी" just before)
         const before = t.slice(Math.max(k, q - 3), q).join(' ');
-        if (!/सभी|सब|निवासीगण|नि0गण/.test(before)) village = t[q + 1];
+        if (!/सभी|सब|निवासीगण|नि0गण/.test(before)) village = t[villAt];
       }
     }
     const name = nameW.join(' ');
@@ -210,15 +213,21 @@ export function ruleExtract(text: string): ChalaniExtract {
   if (!split && firstParty.length > 1) { secondParty = firstParty.slice(1); firstParty = firstParty.slice(0, 1); }
 
   // village of the matter
-  const vm = /(?:ग्राम|गाँव|गांव|मौजा)\s+([^\s,।]+)/.exec(raw);
+  const vm = /(?:ग्राम|गाँव|गांव|मौजा)\s+([^\s,।]+)/.exec(raw) ?? /(?:निवासी(?:गण)?|साकिन)\s+([^\s,।]+)/.exec(raw);
   const village = vm && !STOP.has(vm[1]) ? villageWord(vm[1]) : (firstParty[0]?.village ?? '');
   for (const p of [...firstParty, ...secondParty]) if (!p.village) p.village = village;
 
   // dispute = the first clause with a dispute word that is not about a person
   let dispute = '';
   for (const clause of raw.split(/[,।]/)) {
-    const c = clause.trim();
-    if (!c || !DISPUTE_CUES.test(c) || /पुत्र|पुत्री|पत्नी|निवासी/.test(c)) continue;
+    let c = clause.trim();
+    if (!c || !DISPUTE_CUES.test(c)) continue;
+    if (/पुत्र|पुत्री|पत्नी|निवासी/.test(c)) {
+      // a clause that also names people: "… के बीच / के मध्य / में खेत की मेड़ को लेकर विवाद" → the part after it
+      const tail = /(?:के\s+बीच|के\s+मध्य|के\s+दरम्यान|में)\s+([^]*?(?:को\s+लेकर|के\s+कारण|की\s+वजह)[^]*)$/.exec(c);
+      if (!tail) continue;
+      c = tail[1].trim();
+    }
     dispute = c.replace(/^(?:और|तथा|व|एवं)\s+/, '').replace(/^(?:दोनों\s+पक्षों?\s+(?:में|के\s+बीच|के\s+मध्य)\s+)/, '').replace(/^के\s+मध्य\s+/, '');
     break;
   }

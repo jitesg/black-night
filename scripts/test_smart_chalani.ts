@@ -105,3 +105,10 @@ test('problems list', () => {
   assert.ok(S.chalaniProblems(ex, 'beat', '').includes('तहसील नहीं मिली'));
   assert.ok(S.chalaniProblems(S.ruleExtract(''), 'mukadma', 'x').includes('मु0अ0सं0 नहीं मिला'));
 });
+
+test('"निवासी X" without ग्राम, dispute inside a clause with names', () => {
+  const ex = S.ruleExtract('रामपाल पुत्र श्यामलाल निवासी अघौरा और सुरेश पुत्र बाबूलाल निवासी अघौरा के बीच खेत की मेड़ को लेकर विवाद');
+  assert.equal(ex.village, 'अघौरा');
+  assert.deepEqual([ex.firstParty[0].name, ex.secondParty[0].name, ex.secondParty[0].village], ['रामपाल', 'सुरेश', 'अघौरा']);
+  assert.equal(ex.dispute, 'खेत की मेड़ को लेकर विवाद');
+});

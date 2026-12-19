@@ -15,12 +15,20 @@ const REASONS: Record<string, string> = {
   too_long: 'text बहुत लंबा है (2000 अक्षर तक)',
   refused: 'AI ने यह text नहीं लिया',
   network: 'इंटरनेट / सर्वर से जवाब नहीं मिला',
+  config: 'Supabase में Claude key (ANTHROPIC_API_KEY) नहीं मिली',
+  quota_check: 'Supabase में SQL 005_ai_usage.sql नहीं चला',
+  key: 'Claude key गलत है या उसमें पैसे नहीं',
+  auth: 'फ़ोन का Supabase login नहीं हुआ',
+  api: 'Claude सर्वर से गड़बड़ जवाब',
+  bad_output: 'AI का जवाब अधूरा आया',
+  not_found: 'Supabase में ai-chalani-extract function नहीं मिला',
 };
 
 const TIMEOUT_MS = 30_000;
 
 export async function aiSplitChalani(text: string): Promise<AiSplit> {
-  const fallback = (code: string): AiSplit => ({ data: null, reason: REASONS[code] ?? 'AI से जवाब नहीं मिला' });
+  // unknown code → shown as is, so the owner can tell what went wrong
+  const fallback = (code: string): AiSplit => ({ data: null, reason: REASONS[code] ?? (code ? `AI से जवाब नहीं मिला (${code})` : 'AI के जवाब में कोई नाम नहीं था') });
   try {
     await ensureSession();
     const call = officeClient().functions.invoke('ai-chalani-extract', { body: { text } });
@@ -31,10 +39,12 @@ export async function aiSplitChalani(text: string): Promise<AiSplit> {
       // non-2xx: the function answers { ok: false, error: '<code>' }
       let code = 'network';
       try {
-        const ctx = (res.error as { context?: { json?: () => Promise<unknown> } }).context;
+        const ctx = (res.error as { context?: { status?: number; json?: () => Promise<unknown> } }).context;
+        if (ctx?.status === 404) code = 'not_found';
+        else if (ctx?.status) code = `http_${ctx.status}`;
         const body = ctx?.json ? ((await ctx.json()) as { error?: unknown }) : null;
         if (body && typeof body.error === 'string') code = body.error;
-      } catch { /* keep 'network' */ }
+      } catch { /* keep the status code */ }
       return fallback(code);
     }
     const body = res.data as { ok?: unknown; data?: unknown } | null;

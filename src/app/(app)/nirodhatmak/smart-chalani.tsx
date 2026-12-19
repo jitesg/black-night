@@ -206,7 +206,7 @@ export default function SmartChalaniScreen() {
     return () => sub.remove();
   }, [dirty, leave]));
 
-  const makeLabel = busy === 'ai' ? 'AI से अलग हो रहा है…' : busy === 'build' ? 'चालानी बन रही है…' : built ? '⚡ फिर से बनाएँ' : '⚡ चालानी बनाएँ';
+  const makeLabel = busy === 'ai' ? 'AI से अलग हो रहा है…' : busy === 'build' ? 'चालानी बन रही है…' : built ? 'फिर से बनाएँ' : 'चालानी बनाएँ';
 
   return (
     <View style={{ flex: 1, backgroundColor: P.background }}>
