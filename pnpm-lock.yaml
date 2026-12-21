@@ -164,8 +164,8 @@ importers:
         specifier: ~55.0.19
         version: 55.0.19(expo@55.0.6)
       expo-dev-client:
-        specifier: ~55.0.41
-        version: 55.0.41(expo@55.0.6)
+        specifier: ~55.0.14
+        version: 55.0.14(expo@55.0.6)
       expo-document-picker:
         specifier: ~55.0.15
         version: 55.0.15(expo@55.0.6)
@@ -3865,23 +3865,23 @@ packages:
     peerDependencies:
       expo: '*'
 
-  expo-dev-client@55.0.41:
-    resolution: {integrity: sha512-nEVrGdcsDMimSNGDTsNeQsV4KpL63JS8y75azINvwEULaGOZ6mutlFUxed3bsPvhCWc/oT7861XAEWsxpHFBbw==}
+  expo-dev-client@55.0.14:
+    resolution: {integrity: sha512-DfpQBlH3OX0XT64jdUJCz745ljlKQ61HTfbDgThM9+WTrmKtWK69iYfyYRDv1OAJw8qoqnMBqCFOPvm535efiw==}
     peerDependencies:
       expo: '*'
 
-  expo-dev-launcher@55.0.42:
-    resolution: {integrity: sha512-kjJT/Hp7pCrJutxRPSvm2xKFORK2elfyJB3G1Bsz/mPKMGvA6WOkEaO703SWEKEfUvw9aUTVcwypMFzlzMYdOg==}
+  expo-dev-launcher@55.0.15:
+    resolution: {integrity: sha512-95Kt3Ti3XO7M1QHrB3lFAkwjjI5xu6stFbmqL/TOPnQAD9+/C0Y8NVt+77XzOe2W6aqiGriFyFAcIm+yqa9Qtg==}
     peerDependencies:
       expo: '*'
 
-  expo-dev-menu-interface@55.0.2:
-    resolution: {integrity: sha512-DomUNvGzY/xliwnMdbAYY780sCv19N7zIbifc0ClcoCzJZpNSCkvJ2qGIFRPyM/7DmqmlHGCKi8di7kYYLKNEg==}
+  expo-dev-menu-interface@55.0.1:
+    resolution: {integrity: sha512-FkNtwq1q6NmYoy28pj+ZLuHmirJgc039pQbJ167MZJIaprLcMN1yy67qA7xBHK+FNJ8AN8kGCtMTPByg5UC72A==}
     peerDependencies:
       expo: '*'
 
-  expo-dev-menu@55.0.35:
-    resolution: {integrity: sha512-Dd456WfsAzPTfLrijdsBQ8WcawERsDQM+Pj7/th3mmOl0oZSczBtRU9zQfTByCjdq8rkPR0Tlf4Cz1Qz1zblrQ==}
+  expo-dev-menu@55.0.13:
+    resolution: {integrity: sha512-Z+YrgAAWrkdauiSWXvy6XWocXj/4n/ZHG0qBBHsSc9Q/NLHHX/hId98Qe0SPq6CdjinbzemUNAKF5/5dCRXOkQ==}
     peerDependencies:
       expo: '*'
 
@@ -7277,7 +7277,7 @@ snapshots:
       '@expo/prebuild-config': 55.0.19(expo@55.0.6)(typescript@5.9.3)
       '@expo/require-utils': 55.0.5(typescript@5.9.3)
       '@expo/router-server': 55.0.18(@expo/metro-runtime@55.0.11)(expo-constants@55.0.16)(expo-font@55.0.8)(expo-router@55.0.5)(expo-server@55.0.11)(expo@55.0.6)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
-      '@expo/schema-utils': 55.0.4
+      '@expo/schema-utils': 55.0.5
       '@expo/spawn-async': 1.8.0
       '@expo/ws-tunnel': 1.0.6
       '@expo/xcpretty': 4.4.4
@@ -10708,30 +10708,30 @@ snapshots:
     dependencies:
       expo: 55.0.6(patch_hash=d2507f55976f6c5da8f35d26906f4bd46415e042570afc3bd7c543c86abc5a61)(@babel/core@7.29.7)(@expo/dom-webview@55.0.6)(@expo/metro-runtime@55.0.11)(expo-router@55.0.5)(react-dom@19.2.0(react@19.2.0))(react-native-webview@13.16.0(react-native@0.83.2(@babel/core@7.29.7)(@types/react@19.2.17)(react@19.2.0))(react@19.2.0))(react-native@0.83.2(@babel/core@7.29.7)(@types/react@19.2.17)(react@19.2.0))(react@19.2.0)(typescript@5.9.3)
 
-  expo-dev-client@55.0.41(expo@55.0.6):
+  expo-dev-client@55.0.14(expo@55.0.6):
     dependencies:
       expo: 55.0.6(patch_hash=d2507f55976f6c5da8f35d26906f4bd46415e042570afc3bd7c543c86abc5a61)(@babel/core@7.29.7)(@expo/dom-webview@55.0.6)(@expo/metro-runtime@55.0.11)(expo-router@55.0.5)(react-dom@19.2.0(react@19.2.0))(react-native-webview@13.16.0(react-native@0.83.2(@babel/core@7.29.7)(@types/react@19.2.17)(react@19.2.0))(react@19.2.0))(react-native@0.83.2(@babel/core@7.29.7)(@types/react@19.2.17)(react@19.2.0))(react@19.2.0)(typescript@5.9.3)
-      expo-dev-launcher: 55.0.42(expo@55.0.6)
-      expo-dev-menu: 55.0.35(expo@55.0.6)
-      expo-dev-menu-interface: 55.0.2(expo@55.0.6)
+      expo-dev-launcher: 55.0.15(expo@55.0.6)
+      expo-dev-menu: 55.0.13(expo@55.0.6)
+      expo-dev-menu-interface: 55.0.1(expo@55.0.6)
       expo-manifests: 55.0.21(expo@55.0.6)
       expo-updates-interface: 55.1.6(expo@55.0.6)
 
-  expo-dev-launcher@55.0.42(expo@55.0.6):
+  expo-dev-launcher@55.0.15(expo@55.0.6):
     dependencies:
       '@expo/schema-utils': 55.0.5
       expo: 55.0.6(patch_hash=d2507f55976f6c5da8f35d26906f4bd46415e042570afc3bd7c543c86abc5a61)(@babel/core@7.29.7)(@expo/dom-webview@55.0.6)(@expo/metro-runtime@55.0.11)(expo-router@55.0.5)(react-dom@19.2.0(react@19.2.0))(react-native-webview@13.16.0(react-native@0.83.2(@babel/core@7.29.7)(@types/react@19.2.17)(react@19.2.0))(react@19.2.0))(react-native@0.83.2(@babel/core@7.29.7)(@types/react@19.2.17)(react@19.2.0))(react@19.2.0)(typescript@5.9.3)
-      expo-dev-menu: 55.0.35(expo@55.0.6)
+      expo-dev-menu: 55.0.13(expo@55.0.6)
       expo-manifests: 55.0.21(expo@55.0.6)
 
-  expo-dev-menu-interface@55.0.2(expo@55.0.6):
+  expo-dev-menu-interface@55.0.1(expo@55.0.6):
     dependencies:
       expo: 55.0.6(patch_hash=d2507f55976f6c5da8f35d26906f4bd46415e042570afc3bd7c543c86abc5a61)(@babel/core@7.29.7)(@expo/dom-webview@55.0.6)(@expo/metro-runtime@55.0.11)(expo-router@55.0.5)(react-dom@19.2.0(react@19.2.0))(react-native-webview@13.16.0(react-native@0.83.2(@babel/core@7.29.7)(@types/react@19.2.17)(react@19.2.0))(react@19.2.0))(react-native@0.83.2(@babel/core@7.29.7)(@types/react@19.2.17)(react@19.2.0))(react@19.2.0)(typescript@5.9.3)
 
-  expo-dev-menu@55.0.35(expo@55.0.6):
+  expo-dev-menu@55.0.13(expo@55.0.6):
     dependencies:
       expo: 55.0.6(patch_hash=d2507f55976f6c5da8f35d26906f4bd46415e042570afc3bd7c543c86abc5a61)(@babel/core@7.29.7)(@expo/dom-webview@55.0.6)(@expo/metro-runtime@55.0.11)(expo-router@55.0.5)(react-dom@19.2.0(react@19.2.0))(react-native-webview@13.16.0(react-native@0.83.2(@babel/core@7.29.7)(@types/react@19.2.17)(react@19.2.0))(react@19.2.0))(react-native@0.83.2(@babel/core@7.29.7)(@types/react@19.2.17)(react@19.2.0))(react@19.2.0)(typescript@5.9.3)
-      expo-dev-menu-interface: 55.0.2(expo@55.0.6)
+      expo-dev-menu-interface: 55.0.1(expo@55.0.6)
 
   expo-document-picker@55.0.15(expo@55.0.6):
     dependencies:
