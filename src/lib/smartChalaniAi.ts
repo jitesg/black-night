@@ -5,7 +5,7 @@
  * app's own splitter (ruleExtract), so a चालानी is always made.
  */
 import { ensureSession, officeClient } from '@/office/officeApi';
-import { cleanAiExtract, type ChalaniExtract } from './smartChalani';
+import { cleanAiExtract, type ChalaniExtract, type ChalaniSource } from './smartChalani';
 
 export interface AiSplit { data: ChalaniExtract | null; reason: string }
 
@@ -22,16 +22,28 @@ const REASONS: Record<string, string> = {
   api: 'Claude सर्वर से गड़बड़ जवाब',
   bad_output: 'AI का जवाब अधूरा आया',
   not_found: 'Supabase में ai-chalani-extract function नहीं मिला',
+  old_function: 'Supabase का ai-chalani-extract पुराना है — नया index.ts deploy करें',
 };
+
+export interface AiSplitOptions {
+  /** the चालानी type the officer chose */
+  source?: ChalaniSource;
+  /** "🔄 दोबारा लिखवाएँ": what to correct in `previous` */
+  fix?: string;
+  previous?: ChalaniExtract;
+}
 
 const TIMEOUT_MS = 30_000;
 
-export async function aiSplitChalani(text: string): Promise<AiSplit> {
+export async function aiSplitChalani(text: string, opts: AiSplitOptions = {}): Promise<AiSplit> {
   // unknown code → shown as is, so the owner can tell what went wrong
   const fallback = (code: string): AiSplit => ({ data: null, reason: REASONS[code] ?? (code ? `AI से जवाब नहीं मिला (${code})` : 'AI के जवाब में कोई नाम नहीं था') });
   try {
     await ensureSession();
-    const call = officeClient().functions.invoke('ai-chalani-extract', { body: { text } });
+    const fix = opts.fix?.trim() ?? '';
+    const call = officeClient().functions.invoke('ai-chalani-extract', {
+      body: { text, source: opts.source, ...(fix ? { fix, previous: opts.previous } : {}) },
+    });
     const timer = new Promise<'timeout'>((res) => setTimeout(() => res('timeout'), TIMEOUT_MS));
     const res = await Promise.race([call, timer]);
     if (res === 'timeout') return fallback('network');
@@ -47,7 +59,9 @@ export async function aiSplitChalani(text: string): Promise<AiSplit> {
       } catch { /* keep the status code */ }
       return fallback(code);
     }
-    const body = res.data as { ok?: unknown; data?: unknown } | null;
+    const body = res.data as { ok?: unknown; v?: unknown; data?: unknown } | null;
+    // a fix needs the new function (v 2); the old one would only split the text again
+    if (fix && body?.ok === true && !(typeof body.v === 'number' && body.v >= 2)) return fallback('old_function');
     const data = body && body.ok === true ? cleanAiExtract(body.data) : null;
     return data ? { data, reason: '' } : fallback('');
   } catch {

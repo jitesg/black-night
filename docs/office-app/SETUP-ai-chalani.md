@@ -29,6 +29,13 @@ platform.claude.com → **Billing / Limits** → महीने की खर�
 app में "✨ AI से अलग करें" वाली APK आने के बाद पहली बार चलाएँ। **Edge Functions → ai-chalani-extract → Logs** में हर बार
 एक लाइन दिखेगी; लाल error आए तो उसकी फ़ोटो भेजें। (dashboard का "Test" बटन काम नहीं करेगा — function सिर्फ़ फ़ोन के login से चलता है।)
 
+## नया version (v2 — "AI चालानी सहायक": type पहले, वर्तनी सुधार, 🔄 दोबारा लिखवाएँ)
+function का code बदला है — **एक बार फिर deploy करें** (SQL और key दोबारा नहीं):
+1. **Edge Functions** → **ai-chalani-extract** → **Code** (Edit) खोलें।
+2. सारा पुराना code हटाएँ → नए `functions/ai-chalani-extract/index.ts` की पूरी लिखावट चिपकाएँ → **Deploy**।
+पुराना function भी चलता रहेगा (खाने अलग होंगे), पर वर्तनी सुधार और "🔄 दोबारा लिखवाएँ" सिर्फ़ नए से — पुराने पर app बताएगा
+"Supabase का ai-chalani-extract पुराना है"।
+
 ## सुरक्षा (सरल शब्दों में)
 | बात | कैसे |
 |---|---|

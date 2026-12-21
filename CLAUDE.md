@@ -1695,6 +1695,14 @@ detailed working log. Keep the guide up to date when the architecture changes.
   तहसील = हल्का (`tehsilOfVillage`: ग्राम पंचायत or its मजरा) else the last one used (`src/lib/db/smartChalaniRepo.ts`, localStorage). Letters =
   generateReport keepMarkers → markedToEditorHtml (same layout as formats/fill). Save = createNirodhatmakKaryvahi (today, village_name, format title
   without धारा, editor HTML, values_json) + saveReportRecord (module NK). Back with text / a चालानी → appAlert "चालानी सहेजी नहीं गई".
+  NOW "AI चालानी सहायक" (owner, sample 1A 2A 3B 4A): ① type FIRST = 6 tiles (no chips under the चालानी any more) + only that type's boxes
+  `TYPE_FIELDS` (बीट GD नं0 + तारीख, मुकदमा मु0अ0सं0 + धारा, NCR नं0 + तारीख, क्षेत्र भ्रमण हमराह, प्रार्थना पत्र तारीख; typed wins —
+  `applyTyped`, empty box gets what the split found — `foundForBoxes`, red "ऊपर भरें" — `missingTypeFields`; another tile resets the boxes);
+  ② green strip "✓ अपने-आप भरा" pills (पद, नाम, थाना, जनपद, तहसील, मजिस्ट्रेट, आज) → "बदलें" opens boxes for THIS चालानी only (settings
+  untouched); ③ rough text → "AI से समझें" → card "AI ने समझा — जाँच लें" (persons, गाँव · विवाद; AI spelling fixes yellow via
+  `markCorrected`) → "ठीक है, चालानी बनाएँ"; ④ editor + "🔄 क्या ठीक करना है?" → `aiSplitChalani(text, {source, fix, previous})` = the
+  fixed answer REPLACES the split (boxes follow it) → built again. Function v2 (owner must re-deploy index.ts): body {text, source?, fix?,
+  previous?}, answer `corrections` [{from,to}] + `v: 2`; a fix against the old function → reason old_function. Tests in test_smart_chalani.ts.
 
 ## SOP library
 - Seeds in `assets/seed/`: `sop_index.json`, `sop_struct_1.json`, `sop_struct_2.json`,

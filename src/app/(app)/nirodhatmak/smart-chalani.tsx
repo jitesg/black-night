@@ -1,19 +1,24 @@
 /**
- * ✨ स्मार्ट चालानी (owner) — निरोधात्मक.
+ * ✨ स्मार्ट चालानी (owner) — निरोधात्मक, "AI चालानी सहायक" (sample 1A 2A 3B 4A).
  *
- * One rough text (नाम-पता, विवाद, बीट / NCR / मुकदमा …) → "⚡ चालानी बनाएँ" → the AI (Supabase function, key only on the server)
- * splits it — without internet / AI the app's own splitter does — → the right 126/135 format is filled with the app's own
- * template engine → the letters appear in the editor right below (editable, "………" = still to fill) → "✓ सहेजें" adds the card
- * to the निरोधात्मक list (चलानी लंबित, like a karyvahi made from a format). Rules: src/lib/smartChalani.ts.
+ * 1 चालानी type first (6 tiles) → only the boxes that type needs (GD नं0 + तारीख, मु0अ0सं0 + धारा …).
+ * 2 a green strip "✓ अपने-आप भरा" — पद, नाम, थाना, जनपद (settings), तहसील (गाँव → हल्का, else last used), मजिस्ट्रेट, आज की तारीख;
+ *   tap "बदलें" to edit them for this चालानी (settings never change).
+ * 3 one rough text → "✨ AI से समझें" → the AI (Supabase function ai-chalani-extract, key only on the server) splits it and fixes the
+ *   spelling — without internet / AI the app's own splitter does — → card "AI ने समझा — जाँच लें" (corrected words yellow) →
+ *   "ठीक है, चालानी बनाएँ".
+ * 4 the letters (the app's own 126/135 format + template engine) in the editor; "🔄 दोबारा लिखवाएँ" sends the officer's fix to the AI
+ *   and builds again; "✓ सहेजें" adds the card to the निरोधात्मक list (चलानी लंबित). Rules: src/lib/smartChalani.ts.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, BackHandler, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
 import { useColorScheme } from 'nativewind';
-import { AlertCircle, Sparkles, Zap } from 'lucide-react-native';
+import { AlertCircle, Check, ChevronDown, ChevronUp, RefreshCw, Sparkles } from 'lucide-react-native';
 import { AppHeader } from '@/components/ui/ds/AppHeader';
 import { Input } from '@/components/ui/input';
+import { DateField } from '@/components/common/DateField';
 import { DocumentEditor } from '@/components/common/DocumentEditor';
 import { FormSaveBar, FormSection, FormLabel } from '@/components/common/FormParts';
 import { THEME } from '@/lib/theme';
@@ -30,18 +35,87 @@ import { resolveGlobalKeys, withEmptyWorkspaceKeys, filterDynamicKeys, fillWorks
 import { htmlToPlainText } from '@/lib/stringUtils';
 import { markedToEditorHtml } from '@/lib/reportLayout';
 import { cleanFormatTitle } from '@/lib/nirodhatmak/nkCardMeta';
+import { isoToDmy } from '@/lib/dateDisplay';
 import {
-  BLANK, CHALANI_SOURCES, chalaniProblems, chalaniValues, formatIdOf, mergeExtract, ruleExtract, sourceOrDefault,
-  type ChalaniExtract, type ChalaniSource,
+  BLANK, CHALANI_SOURCES, TYPE_FIELDS, applyTyped, chalaniProblems, chalaniValues, foundForBoxes, formatIdOf, markCorrected,
+  mergeExtract, missingTypeFields, ruleExtract,
+  type ChalaniExtract, type ChalaniPerson, type ChalaniSource, type Correction,
 } from '@/lib/smartChalani';
 import { aiSplitChalani } from '@/lib/smartChalaniAi';
 
 const NK = MODULE_COLORS.nk.light;
-const EXAMPLE = 'जैसे: प्रथम पक्ष रामपाल पुत्र श्यामलाल उम्र 45 व मोहन पुत्र रामपाल उम्र 22, द्वितीय पक्ष सुरेश पुत्र बाबूलाल उम्र 40, सभी निवासी ग्राम अघौरा, रास्ते से निकलने को लेकर झगड़ा, बीट सूचना GD नं0 23';
+const EXAMPLE = 'जैसे: प्रथम पक्ष रामपाल पुत्र श्यामलाल उम्र 45 व मोहन पुत्र रामपाल उम्र 22, द्वितीय पक्ष सुरेश पुत्र बाबूलाल उम्र 40, सभी निवासी ग्राम अघौरा, रास्ते से निकलने को लेकर झगड़ा';
+const FIX_EXAMPLE = 'जैसे: द्वितीय पक्ष में दिनेश पुत्र रामू उम्र 35 भी जोड़ो';
+const TILE_ICON: Record<ChalaniSource, string> = { beat: '🚓', yaksh: '🛡️', thanabhraman: '🗺️', mukadma: '⚖️', ncr: '📒', prarthna: '📨' };
+const MAGISTRATE = 'उप जिला मजिस्ट्रेट';
+const PAD = 'उपनिरीक्षक';
+
+/** The "✓ अपने-आप भरा" values the officer may change for this चालानी (format key → label). */
+const AUTO_FIELDS: readonly { key: AutoKey; label: string }[] = [
+  { key: 'pad', label: 'पद' },
+  { key: 'OfficerName', label: 'अधिकारी का नाम' },
+  { key: 'PoliceStation', label: 'थाना' },
+  { key: 'District', label: 'जनपद' },
+  { key: 'Tehsil', label: 'तहसील' },
+  { key: 'Magistrate', label: 'मजिस्ट्रेट' },
+];
+type AutoKey = 'pad' | 'OfficerName' | 'PoliceStation' | 'District' | 'Tehsil' | 'Magistrate';
 
 function todayIso(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function personText(p: ChalaniPerson): string {
+  return `${p.name}${p.father ? ` ${p.relation || 'पुत्र'} ${p.father}` : ''}${p.age ? `, ${p.age} वर्ष` : ''}`;
+}
+
+/** Corrections of two answers together, one per corrected word. */
+function joinCorrections(a: readonly Correction[] | undefined, b: readonly Correction[] | undefined): Correction[] {
+  const seen = new Map<string, Correction>();
+  for (const c of [...(a ?? []), ...(b ?? [])]) seen.set(c.to, c);
+  return [...seen.values()];
+}
+
+type Scheme = 'light' | 'dark';
+interface Colors { P: (typeof THEME)[Scheme]; R: (typeof ROLES)[Scheme]; MARK: { bg: string; fg: string } }
+
+/** A line with the AI-corrected words marked yellow. */
+function Marked({ c, value, corrections }: { c: Colors; value: string; corrections?: readonly Correction[] }) {
+  return (
+    <Text style={{ fontSize: 14, color: c.P.foreground, lineHeight: 22 }}>
+      {markCorrected(value, corrections).map((s, i) => (
+        <Text key={i} style={s.fixed ? { backgroundColor: c.MARK.bg, color: c.MARK.fg } : undefined}>{s.t}</Text>
+      ))}
+    </Text>
+  );
+}
+
+function Box({ c, children }: { c: Colors; children: React.ReactNode }) {
+  return (
+    <View style={{ borderWidth: 1, borderColor: c.R.outlineVariant, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, gap: 2 }}>{children}</View>
+  );
+}
+
+function BigButton({ c, label, onPress, disabled, loading, tonal, icon }: {
+  c: Colors; label: string; onPress: () => void; disabled?: boolean; loading?: boolean; tonal?: boolean; icon?: React.ReactNode;
+}) {
+  const fg = tonal ? c.R.onPrimaryContainer : c.P.primaryForeground;
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={{
+        marginTop: 12, minHeight: 48, borderRadius: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
+        backgroundColor: tonal ? c.R.primaryContainer : c.P.primary, opacity: disabled ? 0.5 : 1,
+      }}
+    >
+      {loading ? <ActivityIndicator size="small" color={fg} /> : icon}
+      <Text style={{ fontSize: 15, fontWeight: '700', color: fg }}>{label}</Text>
+    </Pressable>
+  );
 }
 
 interface Built {
@@ -54,7 +128,6 @@ interface Built {
   village: string;
   tehsil: string;
   problems: string[];
-  aiNote: string;
 }
 
 export default function SmartChalaniScreen() {
@@ -62,26 +135,58 @@ export default function SmartChalaniScreen() {
   const scheme = colorScheme === 'dark' ? 'dark' : 'light';
   const P = THEME[scheme];
   const R = ROLES[scheme];
+  const MARK = scheme === 'dark' ? { bg: '#854D0E', fg: '#FEF9C3' } : { bg: '#FEF08A', fg: '#111827' };
   const { workspace } = useWorkspace();
 
+  const [source, setSource] = useState<ChalaniSource | null>(null);
+  const [typed, setTyped] = useState<Record<string, string>>({});
+  const [autoOpen, setAutoOpen] = useState(false);
+  /** officer's own values for the auto strip ('' = use the automatic one) */
+  const [autoEdit, setAutoEdit] = useState<Partial<Record<AutoKey, string>>>({});
   const [text, setText] = useState('');
-  const [busy, setBusy] = useState<'' | 'ai' | 'build'>('');
+  const [understood, setUnderstood] = useState<ChalaniExtract | null>(null);
+  const [aiNote, setAiNote] = useState('');
+  const [autoTehsil, setAutoTehsil] = useState('');
+  const [fixText, setFixText] = useState('');
+  const [busy, setBusy] = useState<'' | 'ai' | 'build' | 'fix'>('');
   const [built, setBuilt] = useState<Built | null>(null);
   const [editorHtml, setEditorHtml] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const extractRef = useRef<ChalaniExtract | null>(null);
-  const aiNoteRef = useRef('');
   const mountedRef = useRef(true);
   const scrollRef = useRef<ScrollView>(null);
-  const editorYRef = useRef(0);
+  const sectionYRef = useRef<{ card: number; editor: number }>({ card: 0, editor: 0 });
   useEffect(() => () => { mountedRef.current = false; }, []);
 
   const dirty = !!text.trim() || !!editorHtml;
+  const autoValue = (k: AutoKey): string => {
+    const own = autoEdit[k];
+    if (own !== undefined && own.trim()) return own.trim();
+    if (k === 'pad') return PAD;
+    if (k === 'Magistrate') return MAGISTRATE;
+    if (k === 'OfficerName') return workspace.officer_name?.trim() ?? '';
+    if (k === 'PoliceStation') return workspace.police_station?.trim() ?? '';
+    if (k === 'District') return workspace.district?.trim() ?? '';
+    return autoTehsil;
+  };
 
-  /** The split → letters in the editor, with the given source's format. */
-  const build = useCallback(async (ex: ChalaniExtract, source: ChalaniSource) => {
-    const formatId = formatIdOf(source);
+  const scrollTo = (where: 'card' | 'editor') => {
+    setTimeout(() => scrollRef.current?.scrollTo({ y: Math.max(0, sectionYRef.current[where] - 12), animated: true }), 250);
+  };
+
+  /** Ask before an edited चालानी below is replaced. */
+  const okToReplace = (): Promise<boolean> => {
+    if (!built || editorHtml === built.html) return Promise.resolve(true);
+    return new Promise<boolean>((res) => appAlert('नई चालानी बनाएँ?', 'नीचे बनी चालानी में किए बदलाव हट जाएँगे।', [
+      { text: 'रद्द करें', style: 'cancel', onPress: () => res(false) },
+      { text: 'हाँ, नई बनाएँ', onPress: () => res(true) },
+    ]));
+  };
+
+  /** The split + typed boxes + auto strip → letters in the editor. */
+  const build = useCallback(async (ex0: ChalaniExtract, src: ChalaniSource, boxes: Record<string, string>, tehsilAuto: string) => {
+    const ex = applyTyped(ex0, src, boxes);
+    const formatId = formatIdOf(src);
     const [f, keys] = await Promise.all([getFormatById(formatId), getFormatKeys(formatId)]);
     if (!f) throw new Error('format missing');
     const dyn = filterDynamicKeys(keys);
@@ -93,68 +198,126 @@ export default function SmartChalaniScreen() {
       const dv = k.default_value;
       if (dv && !dv.startsWith('@') && !(dv.startsWith('__FROM_') && dv.endsWith('__'))) defaults[k.key_name] = fillWorkspaceDefault(dv, workspace);
     }
-    const tehsil = (await tehsilOfVillage(ex.village)) || lastTehsil();
+    const own: Record<string, string> = {};
+    for (const a of AUTO_FIELDS) { const v = autoEdit[a.key]?.trim(); if (v) own[a.key] = v; }
+    const tehsil = own.Tehsil || tehsilAuto;
     const values = {
       ...defaults,
-      ...chalaniValues(ex, source, { thana: workspace.police_station ?? '', district: workspace.district ?? '', stamp: Date.now(), today: todayIso(), tehsil }),
+      ...chalaniValues(ex, src, {
+        thana: own.PoliceStation || workspace.police_station || '', district: own.District || workspace.district || '',
+        stamp: Date.now(), today: todayIso(), tehsil, hamrah: boxes.Hamrah,
+      }),
       ...auto,
+      ...own,
     };
     const marked = htmlToPlainText(generateReport(f.vivran, values, dyn, { keepMarkers: true }));
     const html = markedToEditorHtml(marked);
     return {
-      source, formatId, formatTitle: f.title, html, marked, values,
-      village: ex.village, tehsil, problems: chalaniProblems(ex, source, tehsil), aiNote: aiNoteRef.current,
+      source: src, formatId, formatTitle: f.title, html, marked, values,
+      village: ex.village, tehsil, problems: chalaniProblems(ex, src, tehsil),
     } satisfies Built;
-  }, [workspace]);
+  }, [workspace, autoEdit]);
 
   const show = (b: Built) => {
     setBuilt(b);
     setEditorHtml(b.html);
-    // bring the letters into view
-    setTimeout(() => scrollRef.current?.scrollTo({ y: Math.max(0, editorYRef.current - 12), animated: true }), 250);
+    scrollTo('editor');
   };
 
-  const handleMake = async () => {
+  // ── 3 ✨ AI से समझें ──────────────────────────────────────────────────────
+  const handleUnderstand = async () => {
     const t = text.trim();
-    if (!t || busy) return;
+    if (!t || !source || busy) return;
     setError('');
-    if (editorHtml && built) {
-      // a चालानी is already below — the officer may have edited it
-      const ok = await new Promise<boolean>((res) => appAlert('नई चालानी बनाएँ?', 'नीचे बनी चालानी (और उसमें किए बदलाव) हट जाएगी।', [
-        { text: 'रद्द करें', style: 'cancel', onPress: () => res(false) },
-        { text: 'हाँ, नई बनाएँ', onPress: () => res(true) },
-      ]));
-      if (!ok) return;
-    }
     try {
       setBusy('ai');
-      const rule = ruleExtract(t);
-      const ai = await aiSplitChalani(t);
+      const ai = await aiSplitChalani(t, { source });
       if (!mountedRef.current) return;
-      aiNoteRef.current = ai.data ? '✨ AI से अलग किया' : `बिना AI के अलग किया — ${ai.reason}`;
-      const ex = mergeExtract(ai.data, rule);
-      extractRef.current = ex;
+      const ex = { ...mergeExtract(ai.data, ruleExtract(t)), source };
+      setAiNote(ai.data ? '✨ AI से समझा' : `बिना AI के अलग किया — ${ai.reason}`);
+      const add = foundForBoxes(ex, source, typed);
+      if (Object.keys(add).length) setTyped((prev) => ({ ...prev, ...add }));
+      setAutoTehsil((await tehsilOfVillage(ex.village)) || lastTehsil());
+      setUnderstood(ex);
+      scrollTo('card');
+    } catch (e) {
+      logger.warn('[SmartChalani] understand failed:', e);
+      if (mountedRef.current) setError('जानकारी अलग नहीं हो सकी — दोबारा कोशिश करें।');
+    } finally {
+      if (mountedRef.current) setBusy('');
+    }
+  };
+
+  // ── ठीक है, चालानी बनाएँ ──────────────────────────────────────────────────
+  const handleBuild = async () => {
+    if (!understood || !source || busy) return;
+    if (!(await okToReplace())) return;
+    setError('');
+    try {
       setBusy('build');
-      const b = await build(ex, sourceOrDefault(ex.source));
+      const b = await build(understood, source, typed, autoTehsil);
       if (mountedRef.current) show(b);
     } catch (e) {
-      logger.warn('[SmartChalani] make failed:', e);
+      logger.warn('[SmartChalani] build failed:', e);
       if (mountedRef.current) setError('चालानी नहीं बन सकी — दोबारा कोशिश करें।');
     } finally {
       if (mountedRef.current) setBusy('');
     }
   };
 
-  /** Another source chip → same split, other format. */
-  const handleSource = async (source: ChalaniSource) => {
-    const ex = extractRef.current;
-    if (!ex || busy || source === built?.source) return;
+  /** Another tile after the split → the same people with that type's format (built again only when a चालानी is shown). */
+  const handleSource = async (s: ChalaniSource) => {
+    if (busy || s === source) return;
+    if (built && !(await okToReplace())) return;
+    // another type has other boxes (GD नं0 ≠ NCR नं0): start them again, from the split when there is one
+    const boxes = understood ? foundForBoxes(understood, s, {}) : {};
+    if (typed.Hamrah && s === 'thanabhraman') boxes.Hamrah = typed.Hamrah;
+    setSource(s);
+    setTyped(boxes);
+    setError('');
+    if (!built || !understood) return;
     try {
       setBusy('build');
-      const b = await build(ex, source);
+      const b = await build({ ...understood, source: s }, s, boxes, autoTehsil);
       if (mountedRef.current) show(b);
     } catch (e) {
       logger.warn('[SmartChalani] source switch failed:', e);
+    } finally {
+      if (mountedRef.current) setBusy('');
+    }
+  };
+
+  // ── 4 🔄 दोबारा लिखवाएँ ──────────────────────────────────────────────────
+  const handleFix = async () => {
+    const fix = fixText.trim();
+    if (!fix || !understood || !source || busy) return;
+    if (!(await okToReplace())) return;
+    setError('');
+    try {
+      setBusy('fix');
+      const previous = applyTyped(understood, source, typed);
+      const ai = await aiSplitChalani(text.trim(), { source, fix, previous });
+      if (!mountedRef.current) return;
+      if (!ai.data) { setError(`दोबारा नहीं लिख सका — ${ai.reason}। चालानी नीचे editor में ख़ुद बदल सकते हैं।`); return; }
+      // the fixed answer replaces the old one (a removed person must stay removed); boxes follow what the fix changed
+      const ex: ChalaniExtract = { ...ai.data, source, corrections: joinCorrections(understood.corrections, ai.data.corrections) };
+      const nextTyped = { ...typed };
+      for (const f of TYPE_FIELDS[source]) {
+        if (f.key === 'refNo' && ex.refNo) nextTyped.refNo = ex.refNo;
+        if (f.key === 'sections' && ex.sections) nextTyped.sections = ex.sections;
+        if (f.key === 'refDate' && ex.refDate) nextTyped.refDate = ex.refDate.split('/').reverse().join('-');
+      }
+      const tehsilAuto = ex.village !== understood.village ? ((await tehsilOfVillage(ex.village)) || autoTehsil) : autoTehsil;
+      setTyped(nextTyped);
+      setAutoTehsil(tehsilAuto);
+      setUnderstood(ex);
+      setAiNote('✨ AI ने सुधार करके दोबारा लिखा');
+      setBusy('build');
+      const b = await build(ex, source, nextTyped, tehsilAuto);
+      if (mountedRef.current) { show(b); setFixText(''); }
+    } catch (e) {
+      logger.warn('[SmartChalani] fix failed:', e);
+      if (mountedRef.current) setError('दोबारा नहीं लिख सका — दोबारा कोशिश करें।');
     } finally {
       if (mountedRef.current) setBusy('');
     }
@@ -206,94 +369,253 @@ export default function SmartChalaniScreen() {
     return () => sub.remove();
   }, [dirty, leave]));
 
-  const makeLabel = busy === 'ai' ? 'AI से अलग हो रहा है…' : busy === 'build' ? 'चालानी बन रही है…' : built ? 'फिर से बनाएँ' : 'चालानी बनाएँ';
+  const C: Colors = { P, R, MARK };
+  const corr = understood?.corrections;
+
+  const typeMissing = source ? missingTypeFields(source, typed) : [];
+  const shownTehsil = autoValue('Tehsil');
+  const autoPills = [
+    `${autoValue('pad')} ${autoValue('OfficerName') || '………'}`,
+    `थाना ${autoValue('PoliceStation') || '………'}`,
+    `जनपद ${autoValue('District') || '………'}`,
+    shownTehsil ? `तहसील ${shownTehsil}` : 'तहसील: गाँव से',
+    autoValue('Magistrate'),
+    `आज ${isoToDmy(todayIso())}`,
+  ];
 
   return (
     <View style={{ flex: 1, backgroundColor: P.background }}>
-      <AppHeader title="स्मार्ट चालानी" subtitle="धारा 126/135 BNSS · निरोधात्मक" onBack={leave} />
+      <AppHeader title="स्मार्ट चालानी" subtitle="AI चालानी सहायक · धारा 126/135 BNSS" onBack={leave} />
       <KeyboardAvoidingView behavior={process.env.EXPO_OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView ref={scrollRef} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
-          <FormSection no={1} title="विवरण लिखें या बोलें" accent={NK}>
-            <FormLabel label="नाम-पता, विवाद और मामला कहाँ से (बीट / NCR / मुकदमा …)" />
-            <Input
-              type="multiline"
-              autoGrow
-              value={text}
-              onChangeText={(v) => { setText(v); setError(''); }}
-              placeholder={EXAMPLE}
-              clearCopy
-              maxLength={2000}
-              accessibilityLabel="चालानी का विवरण"
-            />
-            <Text style={{ fontSize: 13, color: P.mutedForeground, marginTop: 6 }}>
-              🎤 keyboard के माइक से बोलकर भी लिख सकते हैं।
-            </Text>
-            <Pressable
-              onPress={handleMake}
-              disabled={!text.trim() || !!busy}
-              accessibilityRole="button"
-              accessibilityLabel="चालानी बनाएँ"
-              style={{
-                marginTop: 14, minHeight: 48, borderRadius: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-                backgroundColor: P.primary, opacity: !text.trim() || busy ? 0.5 : 1,
-              }}
-            >
-              {busy ? <ActivityIndicator size="small" color={P.primaryForeground} /> : <Zap size={18} color={P.primaryForeground} />}
-              <Text style={{ fontSize: 15, fontWeight: '700', color: P.primaryForeground }}>{makeLabel}</Text>
-            </Pressable>
+          {/* 1 — type first */}
+          <FormSection no={1} title="चालानी किस मामले से?" accent={NK}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {CHALANI_SOURCES.map((s) => {
+                const on = s.id === source;
+                return (
+                  <Pressable
+                    key={s.id}
+                    onPress={() => handleSource(s.id)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: on }}
+                    accessibilityLabel={s.label}
+                    style={{
+                      width: '31.5%', minHeight: 64, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4,
+                      borderWidth: on ? 2 : 1, borderColor: on ? NK : R.outlineVariant,
+                      backgroundColor: on ? MODULE_COLORS.nk[scheme] + '14' : 'transparent',
+                    }}
+                  >
+                    <Text style={{ fontSize: 20 }}>{TILE_ICON[s.id]}</Text>
+                    <Text numberOfLines={1} textBreakStrategy="simple" style={{ fontSize: 13, fontWeight: on ? '700' : '600', color: on ? MODULE_COLORS.nk[scheme] : P.foreground }}>
+                      {on ? '✓ ' : ''}{s.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+
+            {source ? (
+              TYPE_FIELDS[source].length ? (
+                <View style={{ marginTop: 12, gap: 10 }}>
+                  {TYPE_FIELDS[source].map((f) => (
+                    <View key={f.key}>
+                      <FormLabel label={f.label} required={f.required} />
+                      {f.kind === 'date' ? (
+                        <DateField
+                          value={typed[f.key] ?? ''}
+                          onChange={(v) => setTyped((p) => ({ ...p, [f.key]: v }))}
+                          clearable={!f.required}
+                          pickerTitle={f.label}
+                          accentColor={NK}
+                        />
+                      ) : (
+                        <Input
+                          type={f.kind === 'multiline' ? 'multiline' : f.kind === 'number' ? 'number' : 'text'}
+                          autoGrow={f.kind === 'multiline'}
+                          autoGrowMinLines={1}
+                          value={typed[f.key] ?? ''}
+                          onChangeText={(v) => setTyped((p) => ({ ...p, [f.key]: v }))}
+                          placeholder={f.placeholder}
+                          accessibilityLabel={f.label}
+                        />
+                      )}
+                    </View>
+                  ))}
+                  <Text style={{ fontSize: 12, color: P.mutedForeground }}>रफ़ जानकारी में लिखा हो तो AI ख़ुद भर देगा।</Text>
+                </View>
+              ) : (
+                <Text style={{ fontSize: 13, color: P.mutedForeground, marginTop: 10 }}>इस type में अलग से कुछ नहीं भरना।</Text>
+              )
+            ) : (
+              <Text style={{ fontSize: 13, color: P.mutedForeground, marginTop: 10 }}>पहले चालानी type चुनें।</Text>
+            )}
           </FormSection>
 
-          {built ? (
-            <View onLayout={(e) => { editorYRef.current = e.nativeEvent.layout.y; }}>
-              <FormSection no={2} title="बनी हुई चालानी" accent={NK}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-                  <Sparkles size={14} color={R.successText} />
-                  <Text style={{ flex: 1, fontSize: 13, color: R.successText }}>{built.aiNote}</Text>
-                </View>
-
-                <FormLabel label="प्रारूप (मामला कहाँ से)" />
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
-                  {CHALANI_SOURCES.map((s) => {
-                    const on = s.id === built.source;
-                    return (
-                      <Pressable
-                        key={s.id}
-                        onPress={() => handleSource(s.id)}
-                        accessibilityRole="button"
-                        accessibilityState={{ selected: on }}
-                        style={{
-                          minHeight: 36, paddingHorizontal: 12, borderRadius: 8, justifyContent: 'center',
-                          backgroundColor: on ? R.primaryContainer : 'transparent', borderWidth: 1, borderColor: on ? R.primaryContainer : R.outlineVariant,
-                        }}
-                      >
-                        <Text style={{ fontSize: 13, fontWeight: on ? '700' : '500', color: on ? R.onPrimaryContainer : P.foreground }}>
-                          {on ? '✓ ' : ''}{s.label}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-
-                {built.problems.length ? (
-                  <View style={{ backgroundColor: R.warningContainer, borderRadius: 12, padding: 12, marginBottom: 12, gap: 2 }}>
-                    <Text style={{ fontSize: 13, fontWeight: '700', color: R.onWarningContainer }}>एक बार देख लें:</Text>
-                    {built.problems.map((p) => (
-                      <Text key={p} style={{ fontSize: 13, color: R.onWarningContainer }}>• {p}</Text>
+          {source ? (
+            <>
+              {/* 2 — filled by itself */}
+              <View style={{ marginTop: 14, backgroundColor: R.primaryContainer, borderRadius: 16, padding: 12 }}>
+                <Pressable
+                  onPress={() => setAutoOpen((o) => !o)}
+                  accessibilityRole="button"
+                  accessibilityLabel="अपने-आप भरी जानकारी बदलें"
+                  hitSlop={8}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 32 }}
+                >
+                  <Check size={16} color={R.onPrimaryContainer} />
+                  <Text style={{ flex: 1, fontSize: 14, fontWeight: '700', color: R.onPrimaryContainer }}>अपने-आप भरा · {autoPills.length} जानकारी</Text>
+                  <Text style={{ fontSize: 13, fontWeight: '600', color: R.onPrimaryContainer }}>{autoOpen ? 'बंद करें' : 'बदलें'}</Text>
+                  {autoOpen ? <ChevronUp size={16} color={R.onPrimaryContainer} /> : <ChevronDown size={16} color={R.onPrimaryContainer} />}
+                </Pressable>
+                {autoOpen ? (
+                  <View style={{ marginTop: 8, gap: 8, backgroundColor: P.card, borderRadius: 12, padding: 12 }}>
+                    {AUTO_FIELDS.map((a) => (
+                      <View key={a.key}>
+                        <FormLabel label={a.label} />
+                        <Input
+                          value={autoEdit[a.key] ?? autoValue(a.key)}
+                          onChangeText={(v) => setAutoEdit((p) => ({ ...p, [a.key]: v }))}
+                          placeholder={a.key === 'Tehsil' ? 'खाली = गाँव से अपने-आप' : undefined}
+                          accessibilityLabel={a.label}
+                        />
+                      </View>
                     ))}
-                    <Text style={{ fontSize: 12, color: R.onWarningContainer, marginTop: 4 }}>पत्र में “{BLANK}” वाली जगह पर tap करके भरें।</Text>
+                    <Text style={{ fontSize: 12, color: P.mutedForeground }}>सिर्फ़ इस चालानी के लिए — सेटिंग नहीं बदलेगी।</Text>
                   </View>
-                ) : null}
+                ) : (
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+                    {autoPills.map((t) => (
+                      <View key={t} style={{ backgroundColor: P.card, borderRadius: 8, paddingHorizontal: 9, paddingVertical: 4 }}>
+                        <Text style={{ fontSize: 12.5, color: R.successText }}>{t}</Text>
+                      </View>
+                    ))}
+                  </View>
+                )}
+              </View>
 
-                <DocumentEditor
-                  value={editorHtml}
-                  onChangeText={setEditorHtml}
-                  title={built.formatTitle}
-                  placeholder="चालानी यहाँ दिखेगी"
-                  accessibilityLabel="बनी हुई चालानी"
-                  blankFill
+              {/* 3 — rough text */}
+              <FormSection no={2} title="रफ़ जानकारी लिखें" accent={NK}>
+                <FormLabel label="दोनों पक्षों के नाम, पिता, उम्र, गाँव और विवाद — जैसे-तैसे" />
+                <Input
+                  type="multiline"
+                  autoGrow
+                  value={text}
+                  onChangeText={(v) => { setText(v); setError(''); }}
+                  placeholder={EXAMPLE}
+                  clearCopy
+                  maxLength={2000}
+                  accessibilityLabel="रफ़ जानकारी"
+                />
+                <Text style={{ fontSize: 13, color: P.mutedForeground, marginTop: 6 }}>🎤 keyboard के माइक से बोलकर भी लिख सकते हैं।</Text>
+                <BigButton
+                  c={C}
+                  label={busy === 'ai' ? 'AI समझ रहा है…' : understood ? 'फिर से समझें' : 'AI से समझें'}
+                  onPress={handleUnderstand}
+                  disabled={!text.trim() || !!busy}
+                  loading={busy === 'ai'}
+                  icon={<Sparkles size={18} color={P.primaryForeground} />}
                 />
               </FormSection>
-            </View>
+
+              {/* 3B — what the AI understood */}
+              {understood ? (
+                <View onLayout={(e) => { sectionYRef.current.card = e.nativeEvent.layout.y; }}>
+                  <FormSection no={3} title="AI ने समझा — जाँच लें" accent={NK}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+                      <Sparkles size={14} color={R.successText} />
+                      <Text style={{ flex: 1, fontSize: 13, color: R.successText }}>{aiNote}</Text>
+                    </View>
+                    <FormLabel label={`प्रथम पक्ष (${understood.firstParty.length})`} />
+                    <Box c={C}>
+                      {understood.firstParty.length
+                        ? understood.firstParty.map((p, i) => <Marked key={i} c={C} corrections={corr} value={`${i + 1}. ${personText(p)}`} />)
+                        : <Text style={{ fontSize: 14, color: P.destructive }}>कोई नाम नहीं मिला</Text>}
+                    </Box>
+                    <View style={{ height: 10 }} />
+                    <FormLabel label={`द्वितीय पक्ष (${understood.secondParty.length})`} />
+                    <Box c={C}>
+                      {understood.secondParty.length
+                        ? understood.secondParty.map((p, i) => <Marked key={i} c={C} corrections={corr} value={`${i + 1}. ${personText(p)}`} />)
+                        : <Text style={{ fontSize: 14, color: P.destructive }}>कोई नाम नहीं मिला</Text>}
+                    </Box>
+                    <View style={{ height: 10 }} />
+                    <FormLabel label="गाँव · विवाद" />
+                    <Box c={C}>
+                      <Marked c={C} corrections={corr} value={`${understood.village ? `ग्राम ${understood.village}` : 'गाँव नहीं मिला'} · ${understood.dispute || 'विवाद नहीं मिला'}`} />
+                    </Box>
+                    {understood.corrections?.length ? (
+                      <Text style={{ fontSize: 12, color: P.mutedForeground, marginTop: 6 }}>🟨 पीला = AI ने वर्तनी सुधारी ({understood.corrections.length})</Text>
+                    ) : null}
+                    {typeMissing.length ? (
+                      <Text style={{ fontSize: 13, color: P.destructive, marginTop: 8 }}>ऊपर भरें: {typeMissing.join(', ')}</Text>
+                    ) : null}
+                    <Text style={{ fontSize: 12, color: P.mutedForeground, marginTop: 6 }}>कुछ गलत हो तो रफ़ जानकारी बदलकर “फिर से समझें”, या चालानी बनने के बाद “दोबारा लिखवाएँ”।</Text>
+                    <BigButton
+                      c={C}
+                      label={busy === 'build' ? 'चालानी बन रही है…' : built ? 'चालानी फिर से बनाएँ' : 'ठीक है, चालानी बनाएँ'}
+                      onPress={handleBuild}
+                      disabled={!!busy}
+                      loading={busy === 'build'}
+                      icon={<Check size={18} color={P.primaryForeground} />}
+                    />
+                  </FormSection>
+                </View>
+              ) : null}
+
+              {/* 4 — the letters + rewrite */}
+              {built ? (
+                <View onLayout={(e) => { sectionYRef.current.editor = e.nativeEvent.layout.y; }}>
+                  <FormSection no={4} title="बनी हुई चालानी" accent={NK}>
+                    {built.problems.length ? (
+                      <View style={{ backgroundColor: R.warningContainer, borderRadius: 12, padding: 12, marginBottom: 12, gap: 2 }}>
+                        <Text style={{ fontSize: 13, fontWeight: '700', color: R.onWarningContainer }}>⚠ एक बार देख लें:</Text>
+                        {built.problems.map((p) => (
+                          <Text key={p} style={{ fontSize: 13, color: R.onWarningContainer }}>• {p}</Text>
+                        ))}
+                        <Text style={{ fontSize: 12, color: R.onWarningContainer, marginTop: 4 }}>पत्र में “{BLANK}” वाली जगह पर tap करके भरें।</Text>
+                      </View>
+                    ) : null}
+
+                    <DocumentEditor
+                      value={editorHtml}
+                      onChangeText={setEditorHtml}
+                      title={built.formatTitle}
+                      placeholder="चालानी यहाँ दिखेगी"
+                      accessibilityLabel="बनी हुई चालानी"
+                      blankFill
+                    />
+                    <Text style={{ fontSize: 12, color: R.successText, marginTop: 8 }}>
+                      ✓ {understood?.corrections?.length ? `AI ने ${understood.corrections.length} शब्द सुधारे · ` : ''}{CHALANI_SOURCES.find((s) => s.id === built.source)?.label} प्रारूप
+                    </Text>
+
+                    <View style={{ marginTop: 14, borderWidth: 1, borderColor: R.outlineVariant, borderRadius: 16, padding: 12 }}>
+                      <FormLabel label="🔄 क्या ठीक करना है?" />
+                      <Input
+                        type="multiline"
+                        autoGrow
+                        autoGrowMinLines={1}
+                        value={fixText}
+                        onChangeText={(v) => { setFixText(v); setError(''); }}
+                        placeholder={FIX_EXAMPLE}
+                        maxLength={300}
+                        accessibilityLabel="क्या ठीक करना है"
+                      />
+                      <BigButton
+                        c={C}
+                        label={busy === 'fix' ? 'AI दोबारा लिख रहा है…' : 'दोबारा लिखवाएँ'}
+                        onPress={handleFix}
+                        disabled={!fixText.trim() || !!busy}
+                        loading={busy === 'fix'}
+                        tonal
+                        icon={<RefreshCw size={18} color={R.onPrimaryContainer} />}
+                      />
+                      <Text style={{ fontSize: 12, color: P.mutedForeground, marginTop: 6 }}>या ऊपर editor में ख़ुद बदलें।</Text>
+                    </View>
+                  </FormSection>
+                </View>
+              ) : null}
+            </>
           ) : null}
 
           {error ? (

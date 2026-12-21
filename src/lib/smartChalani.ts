@@ -5,7 +5,8 @@
  * पुत्र बाबूलाल उम्र 40, सभी निवासी ग्राम अघौरा, रास्ते से निकलने को लेकर झगड़ा, बीट सूचना GD नं0 23"). The AI (Supabase function
  * ai-chalani-extract) or — without internet / AI — `ruleExtract` here splits it into `ChalaniExtract`; `chalaniValues` turns that into
  * the values of the chosen sys-fmt-bnss126-* format; the screen builds the letters with the app's own template engine.
- * The AI never writes the चालानी text. Pure, no imports — tests: scripts/test_smart_chalani.ts
+ * The AI never writes the चालानी text (it splits, corrects spelling, and on "🔄 दोबारा लिखवाएँ" applies the officer's fix to the split).
+ * Pure, no imports — tests: scripts/test_smart_chalani.ts
  */
 
 export type ChalaniSource = 'beat' | 'yaksh' | 'thanabhraman' | 'mukadma' | 'ncr' | 'prarthna';
@@ -42,7 +43,11 @@ export interface ChalaniExtract {
   secondParty: ChalaniPerson[];
   village: string;
   dispute: string;
+  /** words the AI corrected (spelling), e.g. रामपल → रामपाल; absent / [] from the no-AI split */
+  corrections?: Correction[];
 }
+
+export interface Correction { from: string; to: string }
 
 // ── AI answer check ─────────────────────────────────────────────────────────
 
@@ -67,6 +72,18 @@ function cleanPerson(raw: unknown): ChalaniPerson | null {
   };
 }
 
+function cleanCorrections(raw: unknown): Correction[] {
+  if (!Array.isArray(raw)) return [];
+  const out: Correction[] = [];
+  for (const c of raw.slice(0, 30)) {
+    if (!c || typeof c !== 'object') continue;
+    const from = str((c as Record<string, unknown>).from, 40);
+    const to = str((c as Record<string, unknown>).to, 40);
+    if (from && to && from !== to) out.push({ from, to });
+  }
+  return out;
+}
+
 /** The function's JSON, checked again on the phone (never trust a network answer). null = unusable. */
 export function cleanAiExtract(raw: unknown): ChalaniExtract | null {
   if (!raw || typeof raw !== 'object') return null;
@@ -83,6 +100,7 @@ export function cleanAiExtract(raw: unknown): ChalaniExtract | null {
     secondParty: list(r.secondParty),
     village: villageWord(str(r.village, 60)),
     dispute: str(r.dispute, 400).replace(/^के\s+मध्य\s+/, '').replace(/[।.\s]+$/, ''),
+    corrections: cleanCorrections(r.corrections),
   };
   return out.firstParty.length || out.secondParty.length ? out : null;
 }
@@ -249,7 +267,90 @@ export function mergeExtract(ai: ChalaniExtract | null, rule: ChalaniExtract): C
     secondParty: ai.secondParty.length ? ai.secondParty : rule.secondParty,
     village: ai.village || rule.village,
     dispute: ai.dispute || rule.dispute,
+    corrections: ai.corrections ?? [],
   };
+}
+
+// ── Chosen type: its own boxes (owner: type first, then only the boxes that type needs) ─────────────
+
+export interface TypeField {
+  key: 'refNo' | 'refDate' | 'sections' | 'Hamrah';
+  label: string;
+  kind: 'number' | 'text' | 'date' | 'multiline';
+  required: boolean;
+  placeholder?: string;
+}
+
+/** The boxes each चालानी type asks for under the type tiles (the rest comes from the rough text / settings). */
+export const TYPE_FIELDS: Readonly<Record<ChalaniSource, readonly TypeField[]>> = {
+  beat: [
+    { key: 'refNo', label: 'GD नं0', kind: 'number', required: true, placeholder: 'जैसे: 23' },
+    { key: 'refDate', label: 'GD की तारीख', kind: 'date', required: true },
+  ],
+  yaksh: [],
+  thanabhraman: [
+    { key: 'Hamrah', label: 'हमराह (साथ गए कर्मचारी)', kind: 'multiline', required: false, placeholder: 'न हो तो खाली छोड़ें' },
+  ],
+  mukadma: [
+    { key: 'refNo', label: 'मु0अ0सं0', kind: 'text', required: true, placeholder: 'जैसे: 230/2026' },
+    { key: 'sections', label: 'धारा', kind: 'multiline', required: true, placeholder: 'जैसे: 115(2), 352 बीएनएस' },
+  ],
+  ncr: [
+    { key: 'refNo', label: 'NCR नं0', kind: 'text', required: true, placeholder: 'जैसे: 45/2026' },
+    { key: 'refDate', label: 'NCR की तारीख', kind: 'date', required: true },
+  ],
+  prarthna: [
+    { key: 'refDate', label: 'प्रार्थना पत्र की तारीख', kind: 'date', required: false },
+  ],
+};
+
+/** Typed boxes win over the split; a box left empty takes what the split found. Dates: box = YYYY-MM-DD, split = dd/mm/yyyy. */
+export function applyTyped(ex: ChalaniExtract, source: ChalaniSource, typed: Record<string, string>): ChalaniExtract {
+  const out: ChalaniExtract = { ...ex, source };
+  for (const f of TYPE_FIELDS[source]) {
+    const v = (typed[f.key] ?? '').trim();
+    if (!v) continue;
+    if (f.key === 'refNo') out.refNo = v;
+    else if (f.key === 'sections') out.sections = v;
+    else if (f.key === 'refDate') out.refDate = isoToDmyOrEmpty(v) || dmyOrEmpty(v);
+  }
+  return out;
+}
+
+/** What the split found for the type's empty boxes (shown back in them after "AI से समझें"). */
+export function foundForBoxes(ex: ChalaniExtract, source: ChalaniSource, typed: Record<string, string>): Record<string, string> {
+  const add: Record<string, string> = {};
+  for (const f of TYPE_FIELDS[source]) {
+    if ((typed[f.key] ?? '').trim()) continue;
+    if (f.key === 'refNo' && ex.refNo) add.refNo = ex.refNo;
+    if (f.key === 'sections' && ex.sections) add.sections = ex.sections;
+    if (f.key === 'refDate' && ex.refDate) add.refDate = dmyToIso(ex.refDate);
+  }
+  return add;
+}
+
+/** Required type boxes still empty (red under the tiles). */
+export function missingTypeFields(source: ChalaniSource, typed: Record<string, string>): string[] {
+  return TYPE_FIELDS[source].filter((f) => f.required && !(typed[f.key] ?? '').trim()).map((f) => f.label);
+}
+
+function isoToDmyOrEmpty(v: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
+}
+
+/** Words of a text split for showing, each marked when the AI corrected it into this spelling. */
+export function markCorrected(text: string, corrections: readonly Correction[] | undefined): { t: string; fixed: boolean }[] {
+  const fixedWords = new Set((corrections ?? []).flatMap((c) => c.to.split(/\s+/)).filter(Boolean));
+  if (!fixedWords.size) return [{ t: text, fixed: false }];
+  const out: { t: string; fixed: boolean }[] = [];
+  for (const part of text.split(/(\s+|[,।])/)) {
+    if (!part) continue;
+    const fixed = fixedWords.has(part);
+    const last = out[out.length - 1];
+    if (last && last.fixed === fixed) last.t += part; else out.push({ t: part, fixed });
+  }
+  return out;
 }
 
 // ── Into the format ─────────────────────────────────────────────────────────
@@ -297,6 +398,8 @@ export interface ValuesCtx extends CardCtx {
   /** today's date, YYYY-MM-DD */
   today: string;
   tehsil: string;
+  /** क्षेत्र भ्रमण: हमराह box (typed under the type tiles) */
+  hamrah?: string;
 }
 
 /** The values the screen merges OVER the format's own defaults (मजिस्ट्रेट, गवाहान, पद …) and workspace keys. */
@@ -315,6 +418,7 @@ export function chalaniValues(ex: ChalaniExtract, source: ChalaniSource, ctx: Va
   if (source === 'beat') { v.GD = ex.refNo || BLANK; v.DateOfBeet = date || BLANK; }
   if (source === 'ncr') { v.NCR = ex.refNo || BLANK; v.DateOfNCR = date || BLANK; }
   if (source === 'mukadma') { v.FIRNO = ex.refNo || BLANK; v.SECTION = ex.sections || BLANK; }
+  if (source === 'thanabhraman' && ctx.hamrah?.trim()) v.Hamrah = ctx.hamrah.trim();
   if (source === 'prarthna') {
     const first = ex.firstParty[0];
     v.Applicant = ex.applicant || (first ? personLine(first) : BLANK);

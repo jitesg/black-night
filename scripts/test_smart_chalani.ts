@@ -112,3 +112,40 @@ test('"निवासी X" without ग्राम, dispute inside a clause wi
   assert.deepEqual([ex.firstParty[0].name, ex.secondParty[0].name, ex.secondParty[0].village], ['रामपाल', 'सुरेश', 'अघौरा']);
   assert.equal(ex.dispute, 'खेत की मेड़ को लेकर विवाद');
 });
+
+test('type first: its own boxes, typed values win, found values fill empty boxes', () => {
+  const ex = S.ruleExtract(OWNER);
+  assert.deepEqual(S.TYPE_FIELDS.beat.map((f) => f.key), ['refNo', 'refDate']);
+  assert.deepEqual(S.missingTypeFields('beat', {}), ['GD नं0', 'GD की तारीख']);
+  assert.deepEqual(S.missingTypeFields('yaksh', {}), []);
+  assert.deepEqual(S.foundForBoxes(ex, 'beat', {}), { refNo: '23' });
+  assert.deepEqual(S.foundForBoxes(ex, 'beat', { refNo: '99' }), {});
+  const a = S.applyTyped(ex, 'beat', { refNo: '25', refDate: '2026-12-18' });
+  assert.equal(a.source, 'beat');
+  assert.equal(a.refNo, '25');
+  assert.equal(a.refDate, '18/12/2026');
+  const m = S.applyTyped(ex, 'mukadma', { refNo: '230/2026', sections: '115(2) बीएनएस' });
+  assert.deepEqual([m.refNo, m.sections], ['230/2026', '115(2) बीएनएस']);
+  const v = S.chalaniValues(a, 'beat', { thana: 'x', district: 'y', stamp: 1, today: '2026-12-19', tehsil: 't' });
+  assert.equal(v.GD, '25');
+  assert.equal(v.DateOfBeet, '2026-12-18');
+  const h = S.chalaniValues(ex, 'thanabhraman', { thana: 'x', district: 'y', stamp: 1, today: '2026-12-19', tehsil: 't', hamrah: 'का0 राजू' });
+  assert.equal(h.Hamrah, 'का0 राजू');
+});
+
+test('AI spelling corrections are kept and marked', () => {
+  const ai = S.cleanAiExtract({
+    source: 'beat', refNo: '', refDate: '', sections: '', applicant: '',
+    firstParty: [{ name: 'रामपाल', relation: 'पुत्र', father: 'श्यामलाल', age: '45', village: 'अघौरा', address: '' }],
+    secondParty: [], village: 'अघौरा', dispute: 'रास्ते से निकलने को लेकर',
+    corrections: [{ from: 'रामपल', to: 'रामपाल' }, { from: 'x', to: 'x' }, { bad: 1 }, { from: 'रासते', to: 'रास्ते' }],
+  });
+  assert.ok(ai);
+  assert.deepEqual(ai.corrections, [{ from: 'रामपल', to: 'रामपाल' }, { from: 'रासते', to: 'रास्ते' }]);
+  assert.deepEqual(S.mergeExtract(ai, S.ruleExtract(OWNER)).corrections, ai.corrections);
+  assert.deepEqual(S.markCorrected('1. रामपाल पुत्र श्यामलाल', ai.corrections), [
+    { t: '1. ', fixed: false }, { t: 'रामपाल', fixed: true }, { t: ' पुत्र श्यामलाल', fixed: false },
+  ]);
+  assert.deepEqual(S.markCorrected('abc', []), [{ t: 'abc', fixed: false }]);
+  assert.equal(S.cleanAiExtract({ firstParty: [{ name: 'क' }], secondParty: [] })?.corrections?.length, 0);
+});
