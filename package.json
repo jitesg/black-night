@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "main": "index.ts",
   "scripts": {
+    "dev:phone": "node scripts/dev-start.mjs",
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
@@ -49,6 +50,7 @@
     "expo-clipboard": "~55.0.8",
     "expo-constants": "~55.0.7",
     "expo-crypto": "~55.0.19",
+    "expo-dev-client": "~55.0.41",
     "expo-document-picker": "~55.0.15",
     "expo-file-system": "~55.0.23",
     "expo-font": "~55.0.4",

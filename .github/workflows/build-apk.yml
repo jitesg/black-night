@@ -12,7 +12,7 @@ on:
         required: false
         default: 'arm64-v8a'
       variant:
-        description: 'Which app: investsuite (officers) or office (InvestSuite कार्यालय for CM / HM)'
+        description: 'Which app: investsuite (officers), office (InvestSuite कार्यालय for CM / HM) or dev (InvestSuite Dev — live preview from the laptop)'
         required: false
         default: 'investsuite'
 
@@ -21,9 +21,12 @@ env:
   ABIS: ${{ github.event.inputs.abis || 'arm64-v8a' }}
   # two apps from one repo (owner): "office" → InvestSuite कार्यालय (own package id, installs next to InvestSuite).
   # app.config.ts reads APP_VARIANT, the JS bundle (built inside assembleRelease) reads EXPO_PUBLIC_APP_VARIANT.
-  APP_VARIANT: ${{ github.event.inputs.variant == 'office' && 'office' || '' }}
+  APP_VARIANT: ${{ (github.event.inputs.variant == 'office' || github.event.inputs.variant == 'dev') && github.event.inputs.variant || '' }}
   EXPO_PUBLIC_APP_VARIANT: ${{ github.event.inputs.variant == 'office' && 'office' || '' }}
-  APK_NAME: ${{ github.event.inputs.variant == 'office' && 'InvestSuite-Karyalay.apk' || 'InvestSuite.apk' }}
+  APK_NAME: ${{ github.event.inputs.variant == 'office' && 'InvestSuite-Karyalay.apk' || github.event.inputs.variant == 'dev' && 'InvestSuite-Dev.apk' || 'InvestSuite.apk' }}
+  # dev = debug build (expo-dev-client, JS comes from Metro on the laptop); the other two = release
+  BUILD_TYPE: ${{ github.event.inputs.variant == 'dev' && 'Debug' || 'Release' }}
+  BUILD_DIR: ${{ github.event.inputs.variant == 'dev' && 'debug' || 'release' }}
 
 permissions:
   contents: write
@@ -65,18 +68,18 @@ jobs:
       # cover the newer buildCMake* tasks, so build worklets first.
       - name: Build worklets native library
         working-directory: android
-        run: ./gradlew :react-native-worklets:mergeReleaseNativeLibs --no-daemon --build-cache -PreactNativeArchitectures=${{ env.ABIS }}
+        run: ./gradlew :react-native-worklets:merge${{ env.BUILD_TYPE }}NativeLibs --no-daemon --build-cache -PreactNativeArchitectures=${{ env.ABIS }}
         env:
           GRADLE_OPTS: -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g"
 
-      - name: Build release APK
+      - name: Build APK
         working-directory: android
-        run: ./gradlew assembleRelease --no-daemon --build-cache -PreactNativeArchitectures=${{ env.ABIS }}
+        run: ./gradlew assemble${{ env.BUILD_TYPE }} --no-daemon --build-cache -PreactNativeArchitectures=${{ env.ABIS }}
         env:
           GRADLE_OPTS: -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g"
 
       - name: Rename APK
-        run: cp android/app/build/outputs/apk/release/app-release.apk ${{ env.APK_NAME }}
+        run: cp android/app/build/outputs/apk/${{ env.BUILD_DIR }}/app-${{ env.BUILD_DIR }}.apk ${{ env.APK_NAME }}
 
       - uses: actions/upload-artifact@v4
         with:

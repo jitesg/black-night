@@ -41,6 +41,12 @@ detailed working log. Keep the guide up to date when the architecture changes.
   sometimes can't download from GitHub on the phone.
 - The Android SDK can't be downloaded in the sandbox; native code is only compiled in CI.
 
+- Live preview (owner, laptop + Dev APK): `expo-dev-client` dep; APP_VARIANT=dev (app.config.ts) = "InvestSuite Dev", package `<id>.dev`,
+  scheme investsuitedev — installs next to the real app (own data). CI `variant: dev` → assembleDebug → InvestSuite-Dev.apk (release
+  builds get dev-launcher's disabled stub). Laptop: `pnpm dev:phone` (scripts/dev-start.mjs sets APP_VARIANT=dev, `expo start --dev-client`);
+  owner's Hindi steps docs/LIVE_PREVIEW.md. After pushing JS changes tell the owner "git pull" (and `pnpm install` when the lockfile changed);
+  a new native dep / plugin / permission → a new Dev APK.
+
 ## Checks before every push
 - `npx tsc --noEmit -p .` (filter to changed files), `npx eslint <files>`
 - `CI=1 npx expo export --platform android --output-dir <scratchpad>/export`
