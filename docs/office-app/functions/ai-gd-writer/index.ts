@@ -18,7 +18,8 @@ import Anthropic from 'npm:@anthropic-ai/sdk@1.14.0';
 import { jsonSchemaOutputFormat } from 'npm:@anthropic-ai/sdk@1.14.0/helpers/json-schema';
 import { createClient } from 'npm:@supabase/supabase-js@2.103.1';
 
-const MODEL = Deno.env.get('AI_MODEL') || 'claude-haiku-5-5';
+// GD writing needs a stronger model than the field splitters (owner): own env name, so AI_MODEL (chalani / copilot) is not touched.
+const MODEL = Deno.env.get('GD_AI_MODEL') || 'claude-sonnet-5-5';
 const VERSION = 1;
 const MAX_TEXT = 2000;
 const MAX_GUIDE = 20000;
@@ -164,7 +165,7 @@ Deno.serve(async (req: Request) => {
   try {
     const msg = await client.messages.parse({
       model: MODEL,
-      max_tokens: 8000,
+      max_tokens: 16000,
       system: [
         { type: 'text', text: SYSTEM },
         { type: 'text', text: `<guide>\n${guide || '(नहीं मिला — सामान्य GD भाषा में लिखिए)'}\n</guide>`, cache_control: { type: 'ephemeral' } },

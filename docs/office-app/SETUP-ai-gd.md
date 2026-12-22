@@ -12,3 +12,6 @@ GD सूची → "✨ AI से GD लिखें" इसी function से
 
 नियम कहाँ से: अधिकारी की gd-entry-writer skill — `docs/gd-ai/SKILL.md` (function के SYSTEM में, नाम / थाना सेटिंग से) और
 `docs/gd-ai/entry-types.md` (ऐप `assets/gd-ai/gd_guide.json` में; बदलें तो `python3 -I scripts/gd_ai/build_guide.py` चलाएँ)।
+
+## Model
+यह function **claude-sonnet-5-5** पर चलता है (GD की लिखाई के लिए)। बदलना हो तो Supabase Secrets में `GD_AI_MODEL` डालें — चालानी / AI सहायक वाला `AI_MODEL` इससे नहीं बदलता।

@@ -40,7 +40,7 @@ export interface GdAiRequest {
   previous?: readonly GdAiEntry[];
 }
 
-const TIMEOUT_MS = 60_000;
+const TIMEOUT_MS = 90_000; // Sonnet writes slower than Haiku
 
 export async function aiWriteGd(r: GdAiRequest): Promise<GdAiResult> {
   const fallback = (code: string): GdAiResult => ({ data: null, reason: REASONS[code] ?? (code ? `AI से जवाब नहीं मिला (${code})` : 'AI के जवाब में कोई GD नहीं थी') });
