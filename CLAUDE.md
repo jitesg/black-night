@@ -1714,8 +1714,10 @@ detailed working log. Keep the guide up to date when the architecture changes.
   पुष्टि नहीं हुई / सुधार संकेत, "❓ AI पूछ रहा है" when facts are missing (".........." in the text), "🔄 क्या ठीक करना है?" → दोबारा लिखवाएँ;
   FormSaveBar "✓ GD सहेजें" → createGdEntry in order (1.1 s apart: created_at is whole seconds and decides रवानगी → वापसी), `pairProblem` = the add
   screen's rule. No AI → error with the reason (no rule-based writer). Tests scripts/test_gd_ai.ts.
-  Model (owner): ai-gd-writer runs on claude-sonnet-5-5 (env GD_AI_MODEL; AI_MODEL / Haiku stays for चालानी + सहायक), max_tokens 16000,
-  app timeout 90 s. अवकाश पर रवानगी = owner's own sample (rule 9 in SYSTEM + SKILL.md learned templates).
+  Model NOW (owner, cost — Sonnet ~₹2–3 per GD was too dear): claude-haiku-5-5 again (env GD_AI_MODEL), guided by the app's own samples:
+  assets/gd-ai/gd_samples.json (`python3 -I scripts/gd_ai/build_samples.py`: the 3 GD ⓘ notes' h2 samples, names around पुत्र/पत्नी + mobiles masked,
+  + the owner's approved templates first, `approved`); `pickSamples(kind, text)` (gdAi.ts; tile's samples, word overlap, ≤ MAX_SAMPLES 5000, top 3)
+  → body `samples` → <samples> + SYSTEM rule 10 (closest sample's structure; "(अधिकारी का मंज़ूर ढाँचा)" wins). max_tokens 16000, app timeout 90 s. अवकाश पर रवानगी = owner's own sample (rule 9 in SYSTEM + SKILL.md learned templates).
   जाँच अधिकारी (owner: 183 बयान पर बिना महिला आरक्षी / माता-पिता के GD बना दी): SYSTEM check list per task (महिला / पीड़िता, महिला अभियुक्ता,
   गिरफ्तारी, रिमाण्ड, रवानगी, वापसी, FIR, मजरूब, लाश) → missing fact = ".........." + questions "1. … 2. …" in `ask`; a rule the officer says was
   not met → unverified "⚠ नियम: …". Server-only (no app change); SKILL.md copy has the same section.

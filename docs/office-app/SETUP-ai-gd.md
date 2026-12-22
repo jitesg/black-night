@@ -14,4 +14,4 @@ GD सूची → "✨ AI से GD लिखें" इसी function से
 `docs/gd-ai/entry-types.md` (ऐप `assets/gd-ai/gd_guide.json` में; बदलें तो `python3 -I scripts/gd_ai/build_guide.py` चलाएँ)।
 
 ## Model
-यह function **claude-sonnet-5-5** पर चलता है (GD की लिखाई के लिए)। बदलना हो तो Supabase Secrets में `GD_AI_MODEL` डालें — चालानी / AI सहायक वाला `AI_MODEL` इससे नहीं बदलता।
+यह function **claude-haiku-5-5** पर चलता है (सस्ता; app अपने GD नमूनों में से सबसे मिलते 3 नमूने साथ भेजता है)। बदलना हो तो Supabase Secrets में `GD_AI_MODEL` डालें — चालानी / AI सहायक वाला `AI_MODEL` इससे नहीं बदलता।

@@ -5,9 +5,11 @@
  * Any problem → data null + a short Hindi reason (there is no no-AI writer: the officer can still write the GD by hand).
  */
 import { ensureSession, officeClient } from '@/office/officeApi';
-import { cleanGdAnswer, guideFor, type GdAiAnswer, type GdAiEntry, type GdAiKind } from './gdAi';
+import { cleanGdAnswer, guideFor, pickSamples, type GdAiAnswer, type GdAiEntry, type GdAiKind, type GdSample } from './gdAi';
 
 const GUIDE = require('../../assets/gd-ai/gd_guide.json') as { sections: Record<string, string> };
+// the app's own GD samples (ⓘ notes) + the owner's approved templates — the 3 closest go along (scripts/gd_ai/build_samples.py)
+const SAMPLES = (require('../../assets/gd-ai/gd_samples.json') as { samples: GdSample[] }).samples;
 
 export interface GdAiResult { data: GdAiAnswer | null; reason: string }
 
@@ -40,7 +42,7 @@ export interface GdAiRequest {
   previous?: readonly GdAiEntry[];
 }
 
-const TIMEOUT_MS = 90_000; // Sonnet writes slower than Haiku
+const TIMEOUT_MS = 90_000;
 
 export async function aiWriteGd(r: GdAiRequest): Promise<GdAiResult> {
   const fallback = (code: string): GdAiResult => ({ data: null, reason: REASONS[code] ?? (code ? `AI से जवाब नहीं मिला (${code})` : 'AI के जवाब में कोई GD नहीं थी') });
@@ -53,6 +55,7 @@ export async function aiWriteGd(r: GdAiRequest): Promise<GdAiResult> {
         text: r.text,
         officer: r.officer,
         guide: guideFor(r.kind, GUIDE.sections),
+        samples: pickSamples(r.kind, r.text, SAMPLES) || undefined,
         openRawangi: r.openRawangi?.slice(0, 1500) || undefined,
         ...(fix ? { fix, previous: r.previous ?? [] } : {}),
       },

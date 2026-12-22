@@ -38,6 +38,42 @@ export const GD_AI_KINDS: readonly GdAiKindDef[] = [
 
 export const kindDef = (k: GdAiKind): GdAiKindDef => GD_AI_KINDS.find((d) => d.id === k) ?? GD_AI_KINDS[GD_AI_KINDS.length - 1];
 
+/** One real GD from the app's ⓘ notes (or an owner-approved template) — assets/gd-ai/gd_samples.json, scripts/gd_ai/build_samples.py. */
+export interface GdSample { id: string; title: string; text: string; kinds: readonly string[]; approved: boolean }
+
+/** The function accepts this much sample text (keep in step with MAX_SAMPLES in ai-gd-writer). */
+export const MAX_SAMPLES = 5000;
+
+const sampleWords = (t: string): string[] =>
+  t.replace(/[।,.;:()\[\]"'“”‘’!?\-–—/]+/g, ' ').split(/\s+/).filter((w) => w.length >= 2 && !/^…+$/.test(w));
+
+/**
+ * The samples closest to the officer's rough text, for the AI to copy the structure from (owner: "प्रारूप के आधार पर सही से लिख दे").
+ * Only samples of the chosen tile ('other' = any); score = rough-text words found in the title (×3) and the text (×1),
+ * an owner-approved template +2; best `n`, joined as "### title\ntext" within MAX_SAMPLES. No match at all → the approved ones first.
+ */
+export function pickSamples(kind: GdAiKind, text: string, samples: readonly GdSample[], n = 3): string {
+  const pool = kind === 'other' ? samples : samples.filter((s) => s.kinds.includes(kind));
+  const words = [...new Set(sampleWords(text))];
+  const scored = pool.map((s, i) => {
+    let score = 0;
+    for (const w of words) {
+      if (s.title.includes(w)) score += 3;
+      else if (s.text.includes(w)) score += 1;
+    }
+    return { s, i, score: score + (s.approved ? 2 : 0) };
+  });
+  scored.sort((a, b) => b.score - a.score || a.i - b.i);
+  let out = '';
+  for (const { s } of scored.slice(0, n)) {
+    const part = `### ${s.approved ? '(अधिकारी का मंज़ूर ढाँचा) ' : ''}${s.title}\n${s.text}`;
+    const next = out ? `${out}\n\n${part}` : part;
+    if (next.length > MAX_SAMPLES) break;
+    out = next;
+  }
+  return out;
+}
+
 /** The function accepts this much guide text (keep in step with MAX_GUIDE in ai-gd-writer). */
 export const MAX_GUIDE = 20000;
 

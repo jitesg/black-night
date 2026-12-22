@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  GD_AI_KINDS, MAX_GUIDE, cleanGdAnswer, entryText, guideFor, needsWapsiFirst, pairProblem, splitEntryText,
+  GD_AI_KINDS, MAX_GUIDE, MAX_SAMPLES, cleanGdAnswer, entryText, guideFor, needsWapsiFirst, pairProblem, pickSamples, splitEntryText,
+  type GdSample,
 } from '../src/lib/gdAi.ts';
 
 const GUIDE = JSON.parse(readFileSync(new URL('../assets/gd-ai/gd_guide.json', import.meta.url), 'utf8')) as { sections: Record<string, string> };
@@ -69,4 +70,25 @@ test('रवानगी → वापसी pairs (4A / 4B) and the save rule',
   assert.ok(pairProblem([{ gdType: 'रवानगी' }, { gdType: 'तस्करा' }], false));
   assert.equal(pairProblem([{ gdType: 'रवानगी' }, { gdType: 'वापसी' }], false), '');
   assert.ok(pairProblem([], false));
+});
+
+const SAMPLES = (JSON.parse(readFileSync(new URL('../assets/gd-ai/gd_samples.json', import.meta.url), 'utf8')) as { samples: GdSample[] }).samples;
+
+test('app GD samples: every tile has some, no mobile numbers, approved templates first', () => {
+  for (const k of ['rawangi', 'wapsi', 'taskara', 'majroob'] as const) assert.ok(SAMPLES.some((x) => x.kinds.includes(k)), k);
+  for (const x of SAMPLES) assert.ok(!/(?<!\d)[6-9]\d{9}(?!\d)/.test(x.text), `${x.id}: mobile number left`);
+  assert.ok(SAMPLES[0].approved);
+});
+
+test('pickSamples: the closest samples of the tile, within the cap', () => {
+  const leave = pickSamples('rawangi', 'मुझे तीन दिन के आकस्मिक अवकाश पर रवाना की GD बनाओ', SAMPLES);
+  assert.ok(leave.startsWith('### (अधिकारी का मंज़ूर ढाँचा) रवानगी उ0नि0 अवकाश पर'), leave.slice(0, 80));
+  assert.ok(leave.length <= MAX_SAMPLES);
+  const court = pickSamples('rawangi', 'पीड़िता का 183 बयान कराने न्यायालय जा रहा हूँ', SAMPLES);
+  assert.ok(/पीड़िता/.test(court.split('\n')[0] + court), court.slice(0, 120));
+  const sulah = pickSamples('taskara', 'दोनों पक्षों में सुलह समझौता हो गया', SAMPLES);
+  assert.ok(sulah.split('\n')[0].includes('सुलह'), sulah.slice(0, 80));
+  // a tile never gets another tile's samples
+  assert.ok(!pickSamples('taskara', 'रवानगी', SAMPLES).includes('### रवानगी'));
+  assert.equal(pickSamples('fir', 'मुकदमा', []), '');
 });

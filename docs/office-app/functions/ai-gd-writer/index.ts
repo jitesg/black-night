@@ -7,6 +7,7 @@
  *  → 4xx / 5xx { ok: false, error: '<code>' }
  *    kind        = the GD type the officer chose (rawangi | wapsi | taskara | majroob | fir | other)
  *    guide       = the owner's register guide for that type only (app asset gd_guide.json, from his gd-entry-writer skill)
+ *    samples     = the 3 app GD samples closest to the text (app asset gd_samples.json; owner-approved templates marked)
  *    openRawangi = the open रवानगी (no वापसी yet): a वापसी repeats its work; any other type gets its वापसी first
  *    fix         = "🔄 दोबारा लिखवाएँ": what to correct in `previous` (the entries as the officer has them now)
  *
@@ -18,14 +19,15 @@ import Anthropic from 'npm:@anthropic-ai/sdk@1.14.0';
 import { jsonSchemaOutputFormat } from 'npm:@anthropic-ai/sdk@1.14.0/helpers/json-schema';
 import { createClient } from 'npm:@supabase/supabase-js@2.103.1';
 
-// GD writing needs a stronger model than the field splitters (owner): own env name, so AI_MODEL (chalani / copilot) is not touched.
-const MODEL = Deno.env.get('GD_AI_MODEL') || 'claude-sonnet-5-5';
+// Owner (cost): Haiku, guided by the app's closest real GD samples (<samples>). Own env name GD_AI_MODEL, so AI_MODEL (chalani / copilot) is not touched.
+const MODEL = Deno.env.get('GD_AI_MODEL') || 'claude-haiku-5-5';
 const VERSION = 1;
 const MAX_TEXT = 2000;
 const MAX_GUIDE = 20000;
 const MAX_OPEN = 1500;
 const MAX_FIX = 300;
 const MAX_PREVIOUS = 8000;
+const MAX_SAMPLES = 5000;
 const KINDS: Record<string, string> = {
   rawangi: 'रवानगी', wapsi: 'वापसी', taskara: 'तस्करा', majroob: 'आमद मजरूब / मेडिकल', fir: 'FIR / NCR कायमी', other: 'अन्य',
 };
@@ -94,6 +96,7 @@ const SYSTEM = `आप उत्तर प्रदेश पुलिस के
 7. अधिकारी की अपनी आवाजाही और गिरफ्तारी पहले पुरुष में ("मै <पद> <नाम> …"); हे0मो0 की दूसरों के बारे में entry (आमद, तस्करा) तीसरे पुरुष में ("इस समय …")।
 8. क्षेत्र भ्रमण रवानगी (अधिकारी का पसंद किया ढाँचा): शीर्षक "रवानगी उ0नि0 मय हमराह – क्षेत्र भ्रमण"; विवरण "इस समय मै <पद> <नाम> मय हमराह कर्मचारीगण <हमराह> के देखभाल क्षेत्र, शान्ति एवं कानून व्यवस्था बनाए रखने, रोकथाम अपराध, चेकिंग संदिग्ध व्यक्ति/वाहन, बैंक एवं सार्वजनिक स्थलों की चेकिंग, हिस्ट्रीशीटर एवं संदिग्ध व्यक्तियों की गतिविधियों की जानकारी करने, वांछित अभियुक्तों एवं वारण्टियों की तलाश, संवेदनशील स्थानों के निरीक्षण तथा क्षेत्र में गश्त करते हुए अपराध एवं अपराधियों के सम्बन्ध में जानकारी करने हेतु थाना हाजा से क्षेत्र में रवाना हुआ।" लम्बित प्रार्थना पत्र / विवेचना की बात हो तो छोटा रूप: "इस समय मै <पद> <नाम> मय हमराह <हमराह> के देखभाल क्षेत्र, शान्ति व्यवस्था, चेकिंग संदिग्ध व्यक्ति/वाहन, रोकथाम अपराध तथा लम्बित प्रार्थना पत्रों व विवेचनाओं के निस्तारण हेतु थाना हाजा से क्षेत्र में रवाना हुआ।" हमराह न हो तो "मय हमराह … के" और शीर्षक का "मय हमराह" हटाइए।
 9. अवकाश पर रवानगी (अधिकारी का दिया नमूना — इसी तरह लिखिए): शीर्षक "रवानगी उ0नि0 अवकाश पर"; विवरण "इस समय मै <पद> <नाम> श्रीमान <स्वीकृत करने वाले अधिकारी, जैसे क्षेत्राधिकारी महराजगंज> द्वारा स्वीकृत <NN> दिवस के <अवकाश का प्रकार, जैसे आकस्मिक> अवकाश दिनांक <DD.MM.YYYY> से रवाना हुआ।" 2 या ज़्यादा दिन हों और आख़िरी तारीख पता हो तो "दिनांक <से> से दिनांक <तक> तक"। दिन हमेशा दो अंक (01, 03)। "आदेशानुसार" कहा हो तो "श्रीमान" से पहले। अधिकारी का नाम / सर्किल या तारीख न दी हो तो ".........." और ask में पूछिए। पुराने रजिस्टर वाले "बाद बताकर वापसी की तारीख हिदायत मुनासिब कर रवाना किया गया" और तीसरा पुरुष नहीं।
+10. <samples> = इसी थाने के असली GD (app के नमूने), बात से सबसे मिलते हुए। जो नमूना काम से सबसे मेल खाए, उसी का शीर्षक, क्रम और तय शब्द अपनाइए; तथ्य सिर्फ़ <text> / <open_rawangi> से। नमूनों के नाम, नंबर, तारीख, जगह कभी मत लीजिए ("………" वाली जगहें अधिकारी के तथ्यों से भरिए, न मिलें तो "..........")। "(अधिकारी का मंज़ूर ढाँचा)" वाला नमूना बाकी सब पर भारी है — उसे शब्दशः मानिए। पुराने नमूनों के उर्दू शब्द नीचे की तालिका से बदलिए; पुराना तीसरा पुरुष ("… को … रवाना किया गया") अधिकारी की अपनी GD में नहीं — "मै … रवाना हुआ"।
 
 भाषा:
 - सादी हिन्दी, उर्दू शब्द नहीं (<guide> के उदाहरण उर्दू वाले रजिस्टर के हैं — उनसे सिर्फ़ ढाँचा और तथ्य लीजिए): रवानाशुदा रफ्ता रपट रो0 आम तारीखी इमरोजा से → रो0 आम में दर्ज आज की रवानगी से; इमरोजा → आज; हस्वजैल → निम्नलिखित; हस्वादेश → आदेशानुसार; बरवक्त वापसी → वापसी पर; तकमील → पूर्ण; जेर निगरानी → निगरानी में; मामूर → तैनात; रूकसत करना → विदा करना; हिदायत मुनासिब कर → उचित निर्देश देकर; तस्करा रो0 आम में दर्ज किया गया → सूचना रो0 आम में दर्ज की गयी; दाखिल / दाखिला → प्रस्तुत / जमा; तलब कर → बुलाकर; जुर्म जरायम → अपराध। जिन शब्दों का सादा रूप पुलिस में नहीं चलता वे वैसे ही (मु0अ0सं0, FIR, NCR, BNS/BNSS, पंचायतनामा, मालखाना, हवालात, चालान, बयान, सुपुर्द, रवानगी, वापसी, आमद, संतरी पहरा)। धारा, नाम, नंबर, पता कभी न बदलें।
@@ -146,7 +149,7 @@ Deno.serve(async (req: Request) => {
   if (authErr || !who?.user) return reply(401, { ok: false, error: 'auth' });
 
   // 2. The request.
-  let kind = '', text = '', guide = '', open = '', fix = '', previous = '';
+  let kind = '', text = '', guide = '', samples = '', open = '', fix = '', previous = '';
   let officer = { rank: '', name: '', thana: '', district: '' };
   let tooLong = false;
   try {
@@ -154,12 +157,13 @@ Deno.serve(async (req: Request) => {
     kind = typeof b?.kind === 'string' && KINDS[b.kind] ? b.kind : '';
     text = typeof b?.text === 'string' ? b.text.trim() : '';
     guide = typeof b?.guide === 'string' ? b.guide.trim() : '';
+    samples = typeof b?.samples === 'string' ? b.samples.trim() : '';
     open = typeof b?.openRawangi === 'string' ? b.openRawangi.trim() : '';
     fix = typeof b?.fix === 'string' ? b.fix.trim() : '';
     previous = fix && Array.isArray(b?.previous) ? JSON.stringify(b.previous) : '';
     const o = b?.officer ?? {};
     officer = { rank: s(o.rank, 30) || 'उ0नि0', name: s(o.name, 80), thana: s(o.thana, 80), district: s(o.district, 80) };
-    tooLong = text.length > MAX_TEXT || guide.length > MAX_GUIDE || open.length > MAX_OPEN || fix.length > MAX_FIX || previous.length > MAX_PREVIOUS;
+    tooLong = text.length > MAX_TEXT || guide.length > MAX_GUIDE || samples.length > MAX_SAMPLES || open.length > MAX_OPEN || fix.length > MAX_FIX || previous.length > MAX_PREVIOUS;
   } catch { /* bad JSON → empty */ }
   if (!text || !kind) return reply(400, { ok: false, error: 'empty' });
   if (tooLong) return reply(413, { ok: false, error: 'too_long' });
@@ -189,6 +193,7 @@ Deno.serve(async (req: Request) => {
         content: [
           `<officer>${officerLine}</officer>`,
           `<kind>${KINDS[kind]}</kind>`,
+          samples ? `<samples>\n${samples}\n</samples>` : '',
           open ? `<open_rawangi>\n${open}\n</open_rawangi>` : '',
           `<text>\n${text}\n</text>`,
           fix ? `<previous>\n${previous}\n</previous>\n<fix>\n${fix}\n</fix>` : '',
