@@ -15,7 +15,7 @@ import type {
   AIProviderResponse,
   AIProviderType,
 } from './L5Types';
-import { askGemini, hasGeminiKey } from '../geminiDirect';
+import { askClaude } from '../copilotClaude';
 
 // ── Default offline-rules provider ────────────────────────────────────────────
 // This is the always-available fallback: it produces structured reasoning
@@ -100,43 +100,12 @@ export class AIProviderManager {
 
       if (primary.type === 'cloud-llm' || primary.type === 'hybrid') {
         const start = Date.now();
-        // The officer's own Gemini key (Settings → AI सहायक): talk to Gemini directly.
-        if (hasGeminiKey()) {
-          const content = await askGemini({
-            prompt: req.prompt, context: req.context, history: req.history, maxTokens: req.maxTokens,
-            timeoutMs: Math.max(primary.timeoutMs ?? 0, 45000),
-          });
-          return { content, provider: primary.type, usedFallback: false, latencyMs: Date.now() - start, confidence: 85, isOffline: false };
-        }
-        if (!primary.endpoint) throw new Error('ऑनलाइन AI सेट नहीं है');
-        const SUPABASE_ANON_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
-        let res: Response;
-        try {
-          res = await Promise.race([
-            fetch(primary.endpoint, {
-              method:  'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-              },
-              body:    JSON.stringify({ prompt: req.prompt, context: req.context, max_tokens: Math.max(req.maxTokens ?? 0, 1024) }),
-            }),
-            new Promise<never>((_, rej) => setTimeout(() => rej(new Error('ऑनलाइन AI ने समय पर जवाब नहीं दिया')), Math.max(primary.timeoutMs ?? 0, 40000))),
-          ]);
-        } catch (e) {
-          throw new Error(e instanceof Error && /समय/.test(e.message) ? e.message : 'ऑनलाइन AI सर्वर से जुड़ नहीं पाए');
-        }
-        let json: Record<string, unknown> = {};
-        try { json = await res.json() as Record<string, unknown>; } catch { /* not JSON */ }
-        // A server error used to come back as an empty "answer" and was shown as if offline.
-        if (!res.ok || typeof json.error === 'string') {
-          const msg = String(json.error ?? '');
-          throw new Error(/429|rate limit/i.test(msg) ? 'Gemini की मुफ़्त सीमा अभी पूरी हो गई है'
-            : /API key missing/i.test(msg) ? 'सर्वर पर Gemini key सेट नहीं है'
-            : `ऑनलाइन AI त्रुटि ${res.status}${msg ? ` (${msg.slice(0, 80)})` : ''}`);
-        }
-        const content = typeof json.response === 'string' ? json.response.trim() : '';
-        if (!content) throw new Error('ऑनलाइन AI से खाली जवाब मिला');
+        // Only Claude (owner): the Supabase function ai-copilot holds the key; the context is the safe one
+        // (copilotSafeContext.ts). A failure throws a Hindi reason → offline answer + "⚠ …" below.
+        const content = await askClaude({
+          prompt: req.prompt, context: req.context, history: req.history,
+          timeoutMs: Math.max(primary.timeoutMs ?? 0, 50000),
+        });
         return {
           content,
           provider:     primary.type,

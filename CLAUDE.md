@@ -1715,6 +1715,15 @@ detailed working log. Keep the guide up to date when the architecture changes.
   FormSaveBar "✓ GD सहेजें" → createGdEntry in order (1.1 s apart: created_at is whole seconds and decides रवानगी → वापसी), `pairProblem` = the add
   screen's rule. No AI → error with the reason (no rule-based writer). Tests scripts/test_gd_ai.ts.
 
+- 🤖 AI सहायक = only Claude (owner: "केवल claude"): `AIProviderManager.execute` cloud branch → `askClaude` (`src/ai/copilotClaude.ts`, invoke
+  'ai-copilot' after ensureSession, 50 s, Hindi REASONS) → Supabase function `docs/office-app/functions/ai-copilot/index.ts` (owner deploys, steps
+  docs/office-app/SETUP-ai-copilot.md; same ANTHROPIC_API_KEY + ai_take_quota; messages.create, effort low, max_tokens 4000; history cleaned to
+  alternating turns). Gemini key card in settings → `ClaudeInfoCard` (geminiDirect.ts left, unused); _layout provider "Claude (AI Copilot)", no endpoint.
+  Case data sent (owner's rule) = `buildSafeCopilotContext` (`src/ai/copilotSafeContext.ts`, pure; tests scripts/test_copilot_safe_context.ts): धारा, crime
+  type, कार्यवाही names + status (+ priority; numbers in names scrubbed), law search hits, फर्द KB — NEVER मु0अ0सं0, names, address, mobile, dates,
+  कार्यवाही contents, केस डायरी, tool results. History sends user turns + only Claude's own answers (offline app answers can hold case data).
+  aiRestrictCaseData on → no case part at all. Failure → offline answer + "⚠️ ऑनलाइन AI से जवाब नहीं मिला: <reason>".
+
 ## SOP library
 - Seeds in `assets/seed/`: `sop_index.json`, `sop_struct_1.json`, `sop_struct_2.json`,
   `sop_explain_1.json` (owner's files, byte-for-byte — except owner-asked fixes: sop-up-b2-01 शारीरिक क्षति "सामान्य कारण"

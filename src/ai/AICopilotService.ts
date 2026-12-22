@@ -21,6 +21,7 @@ import { InvestigationIntelligenceEngine } from './intelligence/InvestigationInt
 import { AIProviderManager } from './level5/AIProviderManager';
 import { buildRegContext } from './regLookup';
 import { buildCaseContext } from './caseLookup';
+import { buildSafeCopilotContext } from './copilotSafeContext';
 import { bnsCopilotMatches } from '@/lib/bnsRef/bnsCompare';
 import { copilotContext, copilotOffline } from '@/lib/bnsRef/bnsCore';
 import i18n from '@/lib/i18n';
@@ -53,141 +54,45 @@ import type { Level6IntelligenceReport } from './level6/L6Types';
 
 // ── Quick action definitions ──────────────────────────────────────────────────
 
-import type { ChecklistItem } from '@/lib/db/checklistRepo';
-import type { FIRKaryvahi } from '@/lib/db/firKaryvahiRepo';
 import { detectFardType } from './fard/fardChecker';
 import { getFardEntry, getCommon } from '@/knowledge/fard/fardKb';
 
-function getPendingMandatoryPlaybookSummary(ctx: InvestigationContext): string[] {
-  const allKaryvahi = ctx.karyvahi?.all ?? [];
-  const hasAnyStepCode = allKaryvahi.some(
-    (k) => typeof k.step_code === 'string' && k.step_code.trim().length > 0
-  );
-  if (!hasAnyStepCode) return [];
-
-  const playbookSteps = ctx.playbookSteps ?? [];
-  if (playbookSteps.length === 0) return [];
-
-  const pendingMandatory: ChecklistItem[] = [];
-  for (const step of playbookSteps) {
-    if (step.priority !== 'MANDATORY') continue;
-
-    let matched: FIRKaryvahi | undefined;
-    if (step.step_code) {
-      matched = allKaryvahi.find((k) => k.step_code === step.step_code);
-    }
-    if (!matched && step.task_name) {
-      const normStep = step.task_name.trim().toLowerCase().replace(/\s+/g, ' ');
-      matched = allKaryvahi.find((k) => k.name.trim().toLowerCase().replace(/\s+/g, ' ') === normStep);
-    }
-
-    if (matched) {
-      if (matched.status === 'NOT_APPLICABLE' || matched.status === 'COMPLETED' || matched.is_completed === 1) {
-        continue;
-      }
-    }
-
-    pendingMandatory.push(step);
-  }
-
-  if (pendingMandatory.length === 0) return [];
-
-  const phaseOrder: Record<string, number> = {
-    IMMEDIATE: 1,
-    INVESTIGATION: 2,
-    CLOSURE: 3,
-  };
-
-  pendingMandatory.sort((a, b) => {
-    const pA = phaseOrder[a.phase ?? ''] ?? 99;
-    const pB = phaseOrder[b.phase ?? ''] ?? 99;
-    if (pA !== pB) return pA - pB;
-    return (a.sort_order ?? 0) - (b.sort_order ?? 0);
-  });
-
-  const top6 = pendingMandatory.slice(0, 6);
-  const block: string[] = ['Pending required investigation steps:'];
-  for (const step of top6) {
-    const risk = (step.risk_text || '').slice(0, 120);
-    block.push(`- ${step.task_name}: ${risk}`);
-  }
-  return block;
-}
-
+/**
+ * The case part sent to Claude — only what the owner allows (copilotSafeContext.ts): धारा, crime type, कार्यवाही names +
+ * status, and law / फर्द knowledge text. No names, addresses, mobiles, contents, केस डायरी text or tool results.
+ */
 function buildConciseContextSummary(
   ctx: InvestigationContext,
   toolResults: Map<AIToolName, unknown>,
   userMessage?: string
 ): string {
-  const lines: string[] = [];
-  if (ctx.fir) {
-    const f = ctx.fir;
-    lines.push(`FIR No: ${f.fir_number ?? 'N/A'}, Section: ${f.section ?? 'N/A'}, Crime: ${f.crime_type ?? 'N/A'}, Status: ${f.status ?? 'Pending'}`);
-    if (f.date_of_occurrence) lines.push(`Date of Occurrence: ${f.date_of_occurrence}`);
-  } else {
-    lines.push('No active FIR selected.');
-  }
-
-  if (ctx.caseHealth) {
-    lines.push(`Case Health: ${ctx.caseHealth.score}/100 (${ctx.caseHealth.label}), Pending Items: ${ctx.caseHealth.pendingItems}, Critical: ${ctx.caseHealth.criticalItems}`);
-  }
-
-  if (ctx.nextActions && ctx.nextActions.length > 0) {
-    const topActions = ctx.nextActions.slice(0, 4).map((a) => `[${a.priority.toUpperCase()}] ${a.title}`).join('; ');
-    lines.push(`Next Actions: ${topActions}`);
-  }
-
-  if (ctx.overdueItems && ctx.overdueItems.length > 0) {
-    const overdue = ctx.overdueItems.slice(0, 3).map((o) => o.title).join('; ');
-    lines.push(`Overdue: ${overdue}`);
-  }
-
-  const playbookSummary = getPendingMandatoryPlaybookSummary(ctx);
-  if (playbookSummary.length > 0) {
-    lines.push(playbookSummary.join('\n'));
-  }
-
   const lawResult = toolResults.get('SearchLawTool') as
     { results?: Array<{ title: string; category: string; snippet: string }> } | undefined;
-  if (lawResult?.results && lawResult.results.length > 0) {
-    const kb = lawResult.results
-      .map((r) => `- [${r.category}] ${r.title}: ${r.snippet}`)
-      .join('\n');
-    lines.push(`Relevant Knowledge Base entries:\n${kb}`);
-  }
-
-  const otherToolEntries = Array.from(toolResults.entries()).filter(
-    ([k]) => !(k === 'SearchLawTool' && lawResult?.results && lawResult.results.length > 0)
-  );
-
-  if (otherToolEntries.length > 0) {
-    const executed = otherToolEntries.map(([k, v]) => {
-      const summary = typeof v === 'object' && v !== null ? JSON.stringify(v).slice(0, 100) : String(v).slice(0, 100);
-      return `${k}: ${summary}`;
-    }).join(' | ');
-    lines.push(`Tool Results: ${executed}`);
-  }
 
   // Attach matching Fard Knowledge Base entry when user question mentions Fard keywords
+  const fardLines: string[] = [];
   const mentionsFard = /फर्द|बरामदगी|जब्ती|तलाशी|पंचनामा|शनाख्त|सुपुर्दगी/i.test(userMessage || '');
   if (mentionsFard) {
     const code = detectFardType(userMessage || '') || 'BARAMADGI';
     const entry = getFardEntry(code);
     const common = getCommon();
     if (entry) {
-      lines.push(`\n[Fard Knowledge Base — ${entry.name} (${entry.code})]`);
-      lines.push(`Legal Basis: ${entry.legal}`);
-      lines.push(`Purpose: ${entry.purpose}`);
-      lines.push(`Essentials: ${entry.essentials.join('; ')}`);
-      lines.push(`Mistakes to Avoid: ${entry.mistakes.slice(0, 3).join('; ')}`);
-      lines.push(`Court Scrutiny: ${entry.court.join('; ')}`);
-      if (common) {
-        lines.push(`Common Fard Essentials: ${common.essentials.slice(0, 5).join('; ')}`);
-      }
+      fardLines.push(`[Fard Knowledge Base — ${entry.name} (${entry.code})]`);
+      fardLines.push(`Legal Basis: ${entry.legal}`);
+      fardLines.push(`Purpose: ${entry.purpose}`);
+      fardLines.push(`Essentials: ${entry.essentials.join('; ')}`);
+      fardLines.push(`Mistakes to Avoid: ${entry.mistakes.slice(0, 3).join('; ')}`);
+      fardLines.push(`Court Scrutiny: ${entry.court.join('; ')}`);
+      if (common) fardLines.push(`Common Fard Essentials: ${common.essentials.slice(0, 5).join('; ')}`);
     }
   }
 
-  return lines.join('\n').slice(0, 3000);
+  return buildSafeCopilotContext({
+    fir: ctx.fir ? { section: ctx.fir.section, crime_type: ctx.fir.crime_type } : null,
+    karyvahi: ctx.karyvahi?.all ?? [],
+    knowledge: lawResult?.results ?? [],
+    fardLines,
+  });
 }
 
 export const QUICK_ACTIONS: QuickAction[] = [
@@ -521,7 +426,8 @@ export class AICopilotService {
           // Recent chat so follow-up questions make sense ("और इसकी सज़ा?").
           const history = this.memory.getMessages()
             .filter((m) => m.id !== assistantMsgId && !m.error && m.content && m.content !== '…'
-              && (m.role === 'user' || m.role === 'assistant'))
+              // an app (offline) answer can hold case data (names, contents) — only Claude's own answers go back
+              && (m.role === 'user' || (m.role === 'assistant' && m.isOffline === false)))
             .map((m) => ({ role: m.role as 'user' | 'assistant', content: m.content }));
           if (history.length && history[history.length - 1].role === 'user' && history[history.length - 1].content.trim() === message.trim()) history.pop();
           const cloudResponse = await AIProviderManager.execute({

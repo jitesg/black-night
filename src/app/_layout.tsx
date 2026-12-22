@@ -380,11 +380,10 @@ function InvestRootLayout() {
   useEffect(() => {
     AIProviderManager.registerProvider({
       type: 'cloud-llm',
-      name: 'Gemini (AI Copilot)',
+      name: 'Claude (AI Copilot)', // Supabase function ai-copilot (src/ai/copilotClaude.ts)
       isAvailable: true,
       isDefault: true,
-      endpoint: `${process.env.EXPO_PUBLIC_SUPABASE_URL}/functions/v1/ai-copilot-provider`,
-      timeoutMs: 15000,
+      timeoutMs: 50000,
       fallbackProvider: 'offline-rules',
     });
     AIProviderManager.setDefaultProvider('cloud-llm');
