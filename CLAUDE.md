@@ -1723,6 +1723,9 @@ detailed working log. Keep the guide up to date when the architecture changes.
   type, कार्यवाही names + status (+ priority; numbers in names scrubbed), law search hits, फर्द KB — NEVER मु0अ0सं0, names, address, mobile, dates,
   कार्यवाही contents, केस डायरी, tool results. History sends user turns + only Claude's own answers (offline app answers can hold case data).
   aiRestrictCaseData on → no case part at all. Failure → offline answer + "⚠️ ऑनलाइन AI से जवाब नहीं मिला: <reason>".
+  Copilot sheet keyboard (owner's screenshot: a blank band under the composer, "हमेशा खुली रहती है"): Android no longer uses KeyboardAvoidingView
+  'height' — `useCopilotKeyboardPad` (AICopilotModal.tsx, like DocumentEditor: grow-only while open, 0 on hide, suspendKeyboardInset) pads the body by
+  kb + NAV_BAR_INSET while the keyboard is up; composer bottom = NAV_BAR_INSET when closed. iOS keeps KAV 'padding'.
 
 ## SOP library
 - Seeds in `assets/seed/`: `sop_index.json`, `sop_struct_1.json`, `sop_struct_2.json`,

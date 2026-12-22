@@ -14,6 +14,7 @@ import React, {
 } from 'react';
 import {
   FlatList,
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Pressable,
@@ -25,6 +26,8 @@ import {
   Animated,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { NAV_BAR_INSET } from '@/lib/navBarInset';
+import { suspendKeyboardInset } from '@/components/common/KeyboardInsetView';
 import { X, Send, Bot, Brain, Cpu } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import type { RelativePathString } from 'expo-router';
@@ -107,9 +110,32 @@ interface Props {
   initialQuery?: string;
 }
 
+/**
+ * Android: pad the chat body by the keyboard ourselves (KeyboardAvoidingView 'height' left a blank band under the
+ * composer on the owner's phone — "हमेशा खुली रहती है"). Same rule as the full-screen editor: grow-only while open,
+ * 0 on hide; the screen underneath stops reacting to the keyboard meanwhile. RN's height leaves the nav bar out.
+ */
+function useCopilotKeyboardPad(visible: boolean): number {
+  const [kb, setKb] = useState(0);
+  const kbRef = React.useRef(0);
+  useEffect(() => {
+    if (process.env.EXPO_OS !== 'android' || !visible) return;
+    const resume = suspendKeyboardInset();
+    const set = (h: number) => { kbRef.current = h; setKb(h); };
+    const show = Keyboard.addListener('keyboardDidShow', (e) => {
+      const h = Math.round(e.endCoordinates?.height ?? 0);
+      if (h > kbRef.current) set(h);
+    });
+    const hide = Keyboard.addListener('keyboardDidHide', () => set(0));
+    return () => { show.remove(); hide.remove(); set(0); resume(); };
+  }, [visible]);
+  return kb;
+}
+
 export function AICopilotModal({ visible, onClose, activeFirId, initialQuery }: Props) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const keyboardPad = useCopilotKeyboardPad(visible);
   const { colorScheme } = useColorScheme();
   const colors = THEME[colorScheme ?? 'light'];
   const router = useRouter();
@@ -835,9 +861,9 @@ export function AICopilotModal({ visible, onClose, activeFirId, initialQuery }: 
   //   Web  → undefined: KAV is effectively a no-op; keyboard overlaps (browser handles it)
   //   Android → 'height': system already resizes the window; KAV adjusts remaining space
   const kavBehavior =
-    process.env.EXPO_OS === 'ios' ? 'padding' :
-    process.env.EXPO_OS === 'web' ? undefined  :
-    'height' as const;
+    process.env.EXPO_OS === 'ios' ? 'padding' : undefined; // Android: own padding below (useCopilotKeyboardPad)
+  const isAndroid = process.env.EXPO_OS === 'android';
+  const kbOpen = isAndroid && keyboardPad > 0;
 
   return (
     <Modal
@@ -928,7 +954,8 @@ export function AICopilotModal({ visible, onClose, activeFirId, initialQuery }: 
         */}
         <KeyboardAvoidingView
           behavior={kavBehavior}
-          style={{ flex: 1 }}
+          enabled={!isAndroid}
+          style={{ flex: 1, paddingBottom: kbOpen ? keyboardPad + NAV_BAR_INSET : 0 }}
           keyboardVerticalOffset={headerHeight}
         >
           {/*
@@ -1002,7 +1029,7 @@ export function AICopilotModal({ visible, onClose, activeFirId, initialQuery }: 
                 onChangeText={setInput}
                 onSend={() => handleSend(input)}
                 isProcessing={isProcessing}
-                bottomInset={insets.bottom}
+                bottomInset={kbOpen ? 0 : (isAndroid ? NAV_BAR_INSET : insets.bottom)}
                 colors={colors}
               />
             </View>
