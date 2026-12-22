@@ -1704,6 +1704,17 @@ detailed working log. Keep the guide up to date when the architecture changes.
   fixed answer REPLACES the split (boxes follow it) → built again. Function v2 (owner must re-deploy index.ts): body {text, source?, fix?,
   previous?}, answer `corrections` [{from,to}] + `v: 2`; a fix against the old function → reason old_function. Tests in test_smart_chalani.ts.
 
+- ✨ AI GD लेखक (owner's gd-entry-writer skill, sample 1A 2A 3A 4A): GD list button "AI से GD लिखें" (MODULE_COLORS.gd.light) → `(app)/gd/ai-writer.tsx`:
+  1 GD type first = 6 tiles रवानगी / वापसी / तस्करा / आमद मजरूब / FIR-NCR / अन्य (`GD_AI_KINDS` in pure `src/lib/gdAi.ts`; each names the parts of
+  `assets/gd-ai/gd_guide.json` it sends — built from the owner's docs/gd-ai/entry-types.md by `python3 -I scripts/gd_ai/build_guide.py`, ≤ MAX_GUIDE 20000);
+  green strip पद (उ0नि0) / नाम / थाना / जनपद from settings ("बदलें" = this GD only); open रवानगी box (4A वापसी repeats its work, 4B other type → AI
+  writes its वापसी first = 2 GDs); 2 rough text → "GD लिखें" → Supabase function `docs/office-app/functions/ai-gd-writer/index.ts` (owner deploys,
+  steps docs/office-app/SETUP-ai-gd.md; same ANTHROPIC_API_KEY + ai_take_quota as स्मार्ट चालानी; SYSTEM = the skill's rules with the officer from
+  <officer>, guide cached) via `src/lib/gdAiClient.ts`; 3 each entry an editable box (first line = heading) + cards सुधरे शब्द / जोड़ी गयी बातें /
+  पुष्टि नहीं हुई / सुधार संकेत, "❓ AI पूछ रहा है" when facts are missing (".........." in the text), "🔄 क्या ठीक करना है?" → दोबारा लिखवाएँ;
+  FormSaveBar "✓ GD सहेजें" → createGdEntry in order (1.1 s apart: created_at is whole seconds and decides रवानगी → वापसी), `pairProblem` = the add
+  screen's rule. No AI → error with the reason (no rule-based writer). Tests scripts/test_gd_ai.ts.
+
 ## SOP library
 - Seeds in `assets/seed/`: `sop_index.json`, `sop_struct_1.json`, `sop_struct_2.json`,
   `sop_explain_1.json` (owner's files, byte-for-byte — except owner-asked fixes: sop-up-b2-01 शारीरिक क्षति "सामान्य कारण"

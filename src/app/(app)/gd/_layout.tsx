@@ -6,6 +6,7 @@ export default function GdLayout() {
       <Stack.Screen name="index" />
       <Stack.Screen name="add-gd" />
       <Stack.Screen name="select-format" />
+      <Stack.Screen name="ai-writer" />
       <Stack.Screen name="[gdId]" />
     </Stack>
   );

@@ -11,7 +11,7 @@ import { useColorScheme } from 'nativewind';
 import { HighlightText } from '@/components/HighlightText';
 import { AppHeader, HeaderIconBtn } from '@/components/ui/ds/AppHeader';
 import { AppDrawer } from '@/components/common/AppDrawer';
-import { BookMarked, Copy, Plus, Share2, Star } from 'lucide-react-native';
+import { BookMarked, Copy, Plus, Share2, Sparkles, Star } from 'lucide-react-native';
 import { CardActionMenu, CardMenuButton, useCardMenu } from '@/components/common/CardActionMenu';
 import { MODULE_COLORS, ROLES } from '@/lib/designTokens';
 import { SearchBar } from '@/components/SearchBar';
@@ -369,6 +369,19 @@ export default function GdScreen() {
           trailing={<FilterSearchButton count={activeFilterCount(filterValues)} onPress={() => setShowFilters(true)} accent={GD_COLOR} />}
         />
         <ActiveFilterChips groups={filterGroups} values={filterValues} onRemove={() => handleFilter('All')} accent={GD_COLOR} />
+        {/* ✨ AI GD लेखक (owner, sample 1A): rough words → the finished रो0आम entry (owner's gd-entry-writer skill) */}
+        <Pressable
+          onPress={() => router.push('/(app)/gd/ai-writer' as never)}
+          accessibilityRole="button"
+          accessibilityLabel="AI से GD लिखें — घटना बताकर पूरी GD लिखवाएँ"
+          style={{
+            minHeight: 48, borderRadius: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
+            backgroundColor: MODULE_COLORS.gd.light,
+          }}
+        >
+          <Sparkles size={18} color="#FFFFFF" />
+          <Text style={{ fontSize: 15, fontWeight: '700', color: '#FFFFFF' }}>AI से GD लिखें</Text>
+        </Pressable>
         {openRaw[0] ? (
           <Pressable
             onPress={() => router.push('/(app)/gd/add-gd?type=वापसी' as never)}
