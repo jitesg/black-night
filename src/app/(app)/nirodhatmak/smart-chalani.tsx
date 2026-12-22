@@ -9,13 +9,17 @@
  *   "ठीक है, चालानी बनाएँ".
  * 4 the letters (the app's own 126/135 format + template engine) in the editor; "🔄 दोबारा लिखवाएँ" sends the officer's fix to the AI
  *   and builds again; "✓ सहेजें" adds the card to the निरोधात्मक list (चलानी लंबित). Rules: src/lib/smartChalani.ts.
+ * AI विवरण (owner, sample 1A 2A 3A): the AI also writes the विवाद का विवरण (→ Matter, in the style of the officer's saved चालानियाँ,
+ *   names masked), shown light blue inside the letters (1A); "✏️ विवरण में क्या बदलना है?" + quick chips rewrites only that part (2A);
+ *   the free "🛡 जाँच" card on top of the letters (3A) — names in every letter, both पक्ष, boxes / blanks, धारा 126/135, nothing new in
+ *   the विवरण.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, BackHandler, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
 import { useColorScheme } from 'nativewind';
-import { AlertCircle, Check, ChevronDown, ChevronUp, RefreshCw, Sparkles } from 'lucide-react-native';
+import { AlertCircle, Check, ChevronDown, ChevronUp, PenLine, RefreshCw, ShieldCheck, Sparkles } from 'lucide-react-native';
 import { AppHeader } from '@/components/ui/ds/AppHeader';
 import { Input } from '@/components/ui/input';
 import { DateField } from '@/components/common/DateField';
@@ -29,7 +33,7 @@ import { logger } from '@/lib/logger';
 import { getFormatById, getFormatKeys } from '@/lib/db/predefinedFormatRepo';
 import { createNirodhatmakKaryvahi, type NirodhatmakType } from '@/lib/db/nirodhatmakRepo';
 import { saveReportRecord } from '@/lib/db/reportRecordRepo';
-import { lastTehsil, rememberTehsil, tehsilOfVillage } from '@/lib/db/smartChalaniRepo';
+import { getVivranSamples, lastTehsil, rememberTehsil, tehsilOfVillage } from '@/lib/db/smartChalaniRepo';
 import { generateReport } from '@/lib/templateEngine';
 import { resolveGlobalKeys, withEmptyWorkspaceKeys, filterDynamicKeys, fillWorkspaceDefault } from '@/lib/globalKeyEngine';
 import { htmlToPlainText } from '@/lib/stringUtils';
@@ -37,15 +41,18 @@ import { markedToEditorHtml } from '@/lib/reportLayout';
 import { cleanFormatTitle } from '@/lib/nirodhatmak/nkCardMeta';
 import { isoToDmy } from '@/lib/dateDisplay';
 import {
-  BLANK, CHALANI_SOURCES, TYPE_FIELDS, applyTyped, chalaniProblems, chalaniValues, foundForBoxes, formatIdOf, markCorrected,
-  mergeExtract, missingTypeFields, ruleExtract,
-  type ChalaniExtract, type ChalaniPerson, type ChalaniSource, type Correction,
+  BLANK, CHALANI_SOURCES, TYPE_FIELDS, VIVRAN_CHIPS, addChip, applyTyped, chalaniChecks, chalaniValues, foundForBoxes, formatIdOf,
+  markCorrected, matterOf, mergeExtract, missingTypeFields, pickVivranSamples, ruleExtract,
+  type ChalaniExtract, type ChalaniPerson, type ChalaniSource, type Correction, type VivranSample,
 } from '@/lib/smartChalani';
-import { aiSplitChalani } from '@/lib/smartChalaniAi';
+import { aiRewriteVivran, aiSplitChalani } from '@/lib/smartChalaniAi';
 
 const NK = MODULE_COLORS.nk.light;
 const EXAMPLE = 'जैसे: प्रथम पक्ष रामपाल पुत्र श्यामलाल उम्र 45 व मोहन पुत्र रामपाल उम्र 22, द्वितीय पक्ष सुरेश पुत्र बाबूलाल उम्र 40, सभी निवासी ग्राम अघौरा, रास्ते से निकलने को लेकर झगड़ा';
 const FIX_EXAMPLE = 'जैसे: द्वितीय पक्ष में दिनेश पुत्र रामू उम्र 35 भी जोड़ो';
+const VIVRAN_EXAMPLE = 'जैसे: विवाद 2 साल पुराना है, पंचायत भी हुई थी';
+/** "AI ने लिखा" blue (1A) — the editor uses the same shades */
+const AI_BLUE = { light: { bg: '#DBEAFE', fg: '#1E3A8A', line: '#93C5FD' }, dark: { bg: '#1E3A8A', fg: '#DBEAFE', line: '#3B5BA9' } } as const;
 const TILE_ICON: Record<ChalaniSource, string> = { beat: '🚓', yaksh: '🛡️', thanabhraman: '🗺️', mukadma: '⚖️', ncr: '📒', prarthna: '📨' };
 const MAGISTRATE = 'उप जिला मजिस्ट्रेट';
 const PAD = 'उपनिरीक्षक';
@@ -127,7 +134,11 @@ interface Built {
   values: Record<string, string>;
   village: string;
   tehsil: string;
-  problems: string[];
+  /** the letters as built (plain) — the 🛡 जाँच compares the editor text with it */
+  plain: string;
+  /** what went into {{Matter}} (AI विवरण or the formats' sentence) — painted blue in the editor when it is the AI's */
+  matter: string;
+  aiVivran: boolean;
 }
 
 export default function SmartChalaniScreen() {
@@ -148,7 +159,8 @@ export default function SmartChalaniScreen() {
   const [aiNote, setAiNote] = useState('');
   const [autoTehsil, setAutoTehsil] = useState('');
   const [fixText, setFixText] = useState('');
-  const [busy, setBusy] = useState<'' | 'ai' | 'build' | 'fix'>('');
+  const [vivranFix, setVivranFix] = useState('');
+  const [busy, setBusy] = useState<'' | 'ai' | 'build' | 'fix' | 'vivran'>('');
   const [built, setBuilt] = useState<Built | null>(null);
   const [editorHtml, setEditorHtml] = useState('');
   const [saving, setSaving] = useState(false);
@@ -157,6 +169,10 @@ export default function SmartChalaniScreen() {
   const scrollRef = useRef<ScrollView>(null);
   const sectionYRef = useRef<{ card: number; editor: number }>({ card: 0, editor: 0 });
   useEffect(() => () => { mountedRef.current = false; }, []);
+  /** the विवाद-विवरण of the officer's saved चालानियाँ (names masked) — style samples for the AI */
+  const savedSamplesRef = useRef<VivranSample[]>([]);
+  useEffect(() => { void getVivranSamples().then((x) => { savedSamplesRef.current = x; }); }, []);
+  const samplesFor = (t: string, src: ChalaniSource) => pickVivranSamples(t, src, savedSamplesRef.current);
 
   const dirty = !!text.trim() || !!editorHtml;
   const autoValue = (k: AutoKey): string => {
@@ -214,7 +230,7 @@ export default function SmartChalaniScreen() {
     const html = markedToEditorHtml(marked);
     return {
       source: src, formatId, formatTitle: f.title, html, marked, values,
-      village: ex.village, tehsil, problems: chalaniProblems(ex, src, tehsil),
+      village: ex.village, tehsil, plain: htmlToPlainText(html), matter: matterOf(ex), aiVivran: !!ex.vivran,
     } satisfies Built;
   }, [workspace, autoEdit]);
 
@@ -231,7 +247,7 @@ export default function SmartChalaniScreen() {
     setError('');
     try {
       setBusy('ai');
-      const ai = await aiSplitChalani(t, { source });
+      const ai = await aiSplitChalani(t, { source, samples: samplesFor(t, source) });
       if (!mountedRef.current) return;
       const ex = { ...mergeExtract(ai.data, ruleExtract(t)), source };
       setAiNote(ai.data ? '✨ AI से समझा' : `बिना AI के अलग किया — ${ai.reason}`);
@@ -296,7 +312,7 @@ export default function SmartChalaniScreen() {
     try {
       setBusy('fix');
       const previous = applyTyped(understood, source, typed);
-      const ai = await aiSplitChalani(text.trim(), { source, fix, previous });
+      const ai = await aiSplitChalani(text.trim(), { source, fix, previous, samples: samplesFor(text.trim(), source) });
       if (!mountedRef.current) return;
       if (!ai.data) { setError(`दोबारा नहीं लिख सका — ${ai.reason}। चालानी नीचे editor में ख़ुद बदल सकते हैं।`); return; }
       // the fixed answer replaces the old one (a removed person must stay removed); boxes follow what the fix changed
@@ -318,6 +334,31 @@ export default function SmartChalaniScreen() {
     } catch (e) {
       logger.warn('[SmartChalani] fix failed:', e);
       if (mountedRef.current) setError('दोबारा नहीं लिख सका — दोबारा कोशिश करें।');
+    } finally {
+      if (mountedRef.current) setBusy('');
+    }
+  };
+
+  // ── ✏️ विवरण दोबारा लिखवाएँ (2A): only the विवाद का विवरण, the rest of the चालानी stays ────────────
+  const handleVivran = async () => {
+    const fix = vivranFix.trim();
+    if (!fix || !understood || !source || !built || busy) return;
+    if (!(await okToReplace())) return;
+    setError('');
+    try {
+      setBusy('vivran');
+      const t = text.trim();
+      const ai = await aiRewriteVivran({ text: t, source, vivran: built.matter, fix, samples: samplesFor(t, source) });
+      if (!mountedRef.current) return;
+      if (!ai.vivran) { setError(`विवरण दोबारा नहीं लिख सका — ${ai.reason}। नीला हिस्सा editor में ख़ुद बदल सकते हैं।`); return; }
+      const ex: ChalaniExtract = { ...understood, vivran: ai.vivran };
+      setUnderstood(ex);
+      setBusy('build');
+      const b = await build(ex, source, typed, autoTehsil);
+      if (mountedRef.current) { show(b); setVivranFix(''); }
+    } catch (e) {
+      logger.warn('[SmartChalani] vivran rewrite failed:', e);
+      if (mountedRef.current) setError('विवरण दोबारा नहीं लिख सका — दोबारा कोशिश करें।');
     } finally {
       if (mountedRef.current) setBusy('');
     }
@@ -371,6 +412,13 @@ export default function SmartChalaniScreen() {
 
   const C: Colors = { P, R, MARK };
   const corr = understood?.corrections;
+  const blue = AI_BLUE[scheme];
+  // 🛡 जाँच (3A) — live from the editor text
+  const checks = useMemo(() => (built && understood ? chalaniChecks({
+    ex: applyTyped(understood, built.source, typed), source: built.source, tehsil: built.tehsil, roughText: text,
+    builtPlain: built.plain, nowPlain: htmlToPlainText(editorHtml),
+  }) : []), [built, understood, typed, text, editorHtml]);
+  const checksOk = checks.filter((x) => x.ok).length;
 
   const typeMissing = source ? missingTypeFields(source, typed) : [];
   const shownTehsil = autoValue('Tehsil');
@@ -540,9 +588,9 @@ export default function SmartChalaniScreen() {
                         : <Text style={{ fontSize: 14, color: P.destructive }}>कोई नाम नहीं मिला</Text>}
                     </Box>
                     <View style={{ height: 10 }} />
-                    <FormLabel label="गाँव · विवाद" />
+                    <FormLabel label={understood.vivran ? 'गाँव · विवाद का विवरण (AI)' : 'गाँव · विवाद'} />
                     <Box c={C}>
-                      <Marked c={C} corrections={corr} value={`${understood.village ? `ग्राम ${understood.village}` : 'गाँव नहीं मिला'} · ${understood.dispute || 'विवाद नहीं मिला'}`} />
+                      <Marked c={C} corrections={corr} value={`${understood.village ? `ग्राम ${understood.village}` : 'गाँव नहीं मिला'} · ${understood.vivran || understood.dispute || 'विवाद नहीं मिला'}`} />
                     </Box>
                     {understood.corrections?.length ? (
                       <Text style={{ fontSize: 12, color: P.mutedForeground, marginTop: 6 }}>🟨 पीला = AI ने वर्तनी सुधारी ({understood.corrections.length})</Text>
@@ -567,15 +615,31 @@ export default function SmartChalaniScreen() {
               {built ? (
                 <View onLayout={(e) => { sectionYRef.current.editor = e.nativeEvent.layout.y; }}>
                   <FormSection no={4} title="बनी हुई चालानी" accent={NK}>
-                    {built.problems.length ? (
-                      <View style={{ backgroundColor: R.warningContainer, borderRadius: 12, padding: 12, marginBottom: 12, gap: 2 }}>
-                        <Text style={{ fontSize: 13, fontWeight: '700', color: R.onWarningContainer }}>⚠ एक बार देख लें:</Text>
-                        {built.problems.map((p) => (
-                          <Text key={p} style={{ fontSize: 13, color: R.onWarningContainer }}>• {p}</Text>
-                        ))}
-                        <Text style={{ fontSize: 12, color: R.onWarningContainer, marginTop: 4 }}>पत्र में “{BLANK}” वाली जगह पर tap करके भरें।</Text>
+                    {/* 3A — 🛡 जाँच (free, no AI) */}
+                    <View
+                      style={{
+                        borderWidth: 1, borderRadius: 16, padding: 12, marginBottom: 12, gap: 4,
+                        borderColor: checksOk === checks.length ? R.outlineVariant : R.warningText,
+                        backgroundColor: checksOk === checks.length ? 'transparent' : R.warningContainer,
+                      }}
+                      accessibilityLabel={`जाँच ${checks.length} में से ${checksOk} ठीक`}
+                    >
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 2 }}>
+                        <ShieldCheck size={16} color={checksOk === checks.length ? R.successText : R.onWarningContainer} />
+                        <Text style={{ fontSize: 14, fontWeight: '700', color: checksOk === checks.length ? P.foreground : R.onWarningContainer }}>
+                          जाँच · {checks.length} में से {checksOk} ठीक
+                        </Text>
                       </View>
-                    ) : null}
+                      {checks.map((x) => (
+                        <View key={x.text} style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start' }}>
+                          <Text style={{ fontSize: 13, fontWeight: '700', color: x.ok ? R.successText : R.warningText, width: 16 }}>{x.ok ? '✓' : '⚠'}</Text>
+                          <Text style={{ flex: 1, fontSize: 13, lineHeight: 19, color: checksOk === checks.length ? P.foreground : R.onWarningContainer }}>{x.text}</Text>
+                        </View>
+                      ))}
+                      {checks.some((x) => !x.ok && x.text.includes(BLANK)) ? (
+                        <Text style={{ fontSize: 12, color: R.onWarningContainer, marginTop: 2 }}>पत्र में “{BLANK}” वाली जगह पर tap करके भरें।</Text>
+                      ) : null}
+                    </View>
 
                     <DocumentEditor
                       value={editorHtml}
@@ -584,13 +648,62 @@ export default function SmartChalaniScreen() {
                       placeholder="चालानी यहाँ दिखेगी"
                       accessibilityLabel="बनी हुई चालानी"
                       blankFill
+                      aiMark={built.aiVivran ? built.matter : undefined}
                     />
+                    {built.aiVivran ? (
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 }}>
+                        <View style={{ width: 14, height: 14, borderRadius: 4, backgroundColor: blue.bg, borderWidth: 1, borderColor: blue.line }} />
+                        <Text style={{ flex: 1, fontSize: 12, color: P.mutedForeground }}>नीला = AI ने लिखा विवाद का विवरण · बाकी app का तय प्रारूप</Text>
+                      </View>
+                    ) : null}
                     <Text style={{ fontSize: 12, color: R.successText, marginTop: 8 }}>
                       ✓ {understood?.corrections?.length ? `AI ने ${understood.corrections.length} शब्द सुधारे · ` : ''}{CHALANI_SOURCES.find((s) => s.id === built.source)?.label} प्रारूप
                     </Text>
 
+                    {/* 2A — rewrite only the विवरण */}
+                    <View style={{ marginTop: 14, borderWidth: 1, borderColor: blue.line, borderRadius: 16, padding: 12 }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 }}>
+                        <PenLine size={15} color={blue.fg} />
+                        <Text style={{ flex: 1, fontSize: 14, fontWeight: '700', color: P.foreground }}>विवरण में क्या बदलना है?</Text>
+                      </View>
+                      <Input
+                        type="multiline"
+                        autoGrow
+                        autoGrowMinLines={1}
+                        value={vivranFix}
+                        onChangeText={(v) => { setVivranFix(v); setError(''); }}
+                        placeholder={VIVRAN_EXAMPLE}
+                        maxLength={300}
+                        accessibilityLabel="विवरण में क्या बदलना है"
+                      />
+                      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+                        {VIVRAN_CHIPS.map((ch) => (
+                          <Pressable
+                            key={ch.label}
+                            onPress={() => setVivranFix((b) => addChip(b, ch.add))}
+                            accessibilityRole="button"
+                            accessibilityLabel={ch.label}
+                            hitSlop={4}
+                            style={{ minHeight: 36, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, borderColor: R.outlineVariant, backgroundColor: P.secondary }}
+                          >
+                            <Text style={{ fontSize: 13, color: P.foreground }}>{ch.label}</Text>
+                          </Pressable>
+                        ))}
+                      </View>
+                      <BigButton
+                        c={C}
+                        label={busy === 'vivran' ? 'AI विवरण लिख रहा है…' : 'विवरण दोबारा लिखवाएँ'}
+                        onPress={handleVivran}
+                        disabled={!vivranFix.trim() || !!busy}
+                        loading={busy === 'vivran'}
+                        tonal
+                        icon={<RefreshCw size={18} color={R.onPrimaryContainer} />}
+                      />
+                      <Text style={{ fontSize: 12, color: P.mutedForeground, marginTop: 6 }}>सिर्फ़ विवाद वाला (नीला) हिस्सा बदलेगा — नाम, धारा, नोटिस वैसे ही रहेंगे।</Text>
+                    </View>
+
                     <View style={{ marginTop: 14, borderWidth: 1, borderColor: R.outlineVariant, borderRadius: 16, padding: 12 }}>
-                      <FormLabel label="🔄 क्या ठीक करना है?" />
+                      <FormLabel label="🔄 नाम / पक्ष / गाँव में कुछ ठीक करना है?" />
                       <Input
                         type="multiline"
                         autoGrow

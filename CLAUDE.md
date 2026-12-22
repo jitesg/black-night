@@ -1703,6 +1703,17 @@ detailed working log. Keep the guide up to date when the architecture changes.
   `markCorrected`) → "ठीक है, चालानी बनाएँ"; ④ editor + "🔄 क्या ठीक करना है?" → `aiSplitChalani(text, {source, fix, previous})` = the
   fixed answer REPLACES the split (boxes follow it) → built again. Function v2 (owner must re-deploy index.ts): body {text, source?, fix?,
   previous?}, answer `corrections` [{from,to}] + `v: 2`; a fix against the old function → reason old_function. Tests in test_smart_chalani.ts.
+  AI विवरण (owner, sample 1A 2A 3A; function v3 — owner re-deploys): the AI also writes `vivran` = the विवाद का विवरण that fits "… के मध्य
+  {{Matter}} ।" (SYSTEM VIVRAN_RULES: only facts from the text, 1–3 sentences, no names / dates / धारा of its own) in the style of `samples` =
+  `pickVivranSamples` (pure smartChalani.ts: closest 4 by type + word overlap, ≤ 1500 letters) over `getVivranSamples` (smartChalaniRepo: Matter of the
+  last 30 saved sys-fmt-bnss126-* चालानियाँ, that चालानी's names / fathers / गाँव + mobiles masked by `maskVivran`) + BUILTIN_VIVRAN; Matter =
+  `matterOf(ex)` (vivran, else matterFromDispute). 1A: DocumentEditor prop `aiMark` = that text light blue — compact preview shows a window around it
+  (`markParts`, infoCopy.ts), full-screen editor paints it via `markTextScript` (CSS Highlight API 'isai', saved HTML unchanged) + legend "नीला = AI ने
+  लिखा". 2A: box "✏️ विवरण में क्या बदलना है?" + VIVRAN_CHIPS (`addChip`) → `aiRewriteVivran` (body {mode:'vivran', text, source, vivran, fix, samples},
+  answer {vivran, v: 3}; older function → old_function) → only Matter changes, built again. 3A: "🛡 जाँच · n में से m ठीक" card on top of the letters =
+  `chalaniChecks` (live from the editor: each name as often as in the built letters, both पक्ष, chalaniProblems + "………" left, "126/135" kept, the AI
+  विवरण holds no number / धारा / "X पुत्र" name the rough text lacks) — replaced the old "⚠ एक बार देख लें" box. The old fix box is now labelled
+  "🔄 नाम / पक्ष / गाँव में कुछ ठीक करना है?" (same logic). Tests in test_smart_chalani.ts.
 
 - ✨ AI GD लेखक (owner's gd-entry-writer skill, sample 1A 2A 3A 4A): GD list button "AI से GD लिखें" (MODULE_COLORS.gd.light) → `(app)/gd/ai-writer.tsx`:
   1 GD type first = 6 tiles रवानगी / वापसी / तस्करा / आमद मजरूब / FIR-NCR / अन्य (`GD_AI_KINDS` in pure `src/lib/gdAi.ts`; each names the parts of

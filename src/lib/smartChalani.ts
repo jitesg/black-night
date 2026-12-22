@@ -5,7 +5,9 @@
  * पुत्र बाबूलाल उम्र 40, सभी निवासी ग्राम अघौरा, रास्ते से निकलने को लेकर झगड़ा, बीट सूचना GD नं0 23"). The AI (Supabase function
  * ai-chalani-extract) or — without internet / AI — `ruleExtract` here splits it into `ChalaniExtract`; `chalaniValues` turns that into
  * the values of the chosen sys-fmt-bnss126-* format; the screen builds the letters with the app's own template engine.
- * The AI never writes the चालानी text (it splits, corrects spelling, and on "🔄 दोबारा लिखवाएँ" applies the officer's fix to the split).
+ * The AI never writes the legal चालानी text (it splits, corrects spelling, on "🔄 दोबारा लिखवाएँ" applies the officer's fix to the split)
+ * — except ONE part: the विवाद का विवरण (`vivran` → Matter, "… के मध्य ____ ।"), written in the style of the officer's own saved चालानियाँ
+ * (`pickVivranSamples`) and rewritten alone by "✏️ विवरण दोबारा लिखवाएँ". `chalaniChecks` = the free 🛡 जाँच card.
  * Pure, no imports — tests: scripts/test_smart_chalani.ts
  */
 
@@ -45,6 +47,8 @@ export interface ChalaniExtract {
   dispute: string;
   /** words the AI corrected (spelling), e.g. रामपल → रामपाल; absent / [] from the no-AI split */
   corrections?: Correction[];
+  /** AI-written विवाद का विवरण (owner, sample 1A 2A 3A) — goes into "… के मध्य {{Matter}} ।"; absent → `matterFromDispute` */
+  vivran?: string;
 }
 
 export interface Correction { from: string; to: string }
@@ -102,6 +106,8 @@ export function cleanAiExtract(raw: unknown): ChalaniExtract | null {
     dispute: str(r.dispute, 400).replace(/^के\s+मध्य\s+/, '').replace(/[।.\s]+$/, ''),
     corrections: cleanCorrections(r.corrections),
   };
+  const vivran = cleanVivran(r.vivran);
+  if (vivran) out.vivran = vivran;
   return out.firstParty.length || out.secondParty.length ? out : null;
 }
 
@@ -268,6 +274,7 @@ export function mergeExtract(ai: ChalaniExtract | null, rule: ChalaniExtract): C
     village: ai.village || rule.village,
     dispute: ai.dispute || rule.dispute,
     corrections: ai.corrections ?? [],
+    ...(ai.vivran ? { vivran: ai.vivran } : {}),
   };
 }
 
@@ -412,7 +419,7 @@ export function chalaniValues(ex: ChalaniExtract, source: ChalaniSource, ctx: Va
     firstpartyDetails: group(ex.firstParty, 0),
     secondpartyDetail: group(ex.secondParty, ex.firstParty.length),
   };
-  const matter = matterFromDispute(ex.dispute);
+  const matter = matterOf(ex);
   if (matter) v.Matter = matter;
   const date = dmyToIso(ex.refDate);
   if (source === 'beat') { v.GD = ex.refNo || BLANK; v.DateOfBeet = date || BLANK; }
@@ -446,4 +453,137 @@ export function chalaniProblems(ex: ChalaniExtract, source: ChalaniSource, tehsi
 /** The source when the text says nothing: बीट सूचना (the most common). */
 export function sourceOrDefault(s: ChalaniExtract['source']): ChalaniSource {
   return s === 'unknown' ? 'beat' : s;
+}
+
+// ── AI विवाद का विवरण (owner, sample 1A 2A 3A) ─────────────────────────────
+
+/** The AI's विवरण, checked on the phone: one line, no leading "के मध्य", no closing "।" (the format adds " ।"). '' = unusable. */
+export function cleanVivran(v: unknown): string {
+  const t = str(v, 700).replace(/^के\s+मध्य\s+/, '').replace(/[।.\s]+$/, '').trim();
+  return t.length >= 8 ? t : '';
+}
+
+/** What goes into {{Matter}}: the AI विवरण, else the formats' sentence made from the short dispute. */
+export function matterOf(ex: ChalaniExtract): string {
+  return ex.vivran?.trim() || matterFromDispute(ex.dispute);
+}
+
+/** Quick chips under "✏️ विवरण में क्या बदलना है?" — tap adds the words to the box (the officer's own facts). */
+export const VIVRAN_CHIPS: readonly { label: string; add: string }[] = [
+  { label: '+ पुराना विवाद', add: 'विवाद पुराना है' },
+  { label: '+ पंचायत हुई', add: 'पहले गाँव में पंचायत भी हुई थी' },
+  { label: '+ कहासुनी हुई', add: 'दोनों पक्षों में कहासुनी हुई' },
+  { label: '+ धमकी दी', add: 'एक-दूसरे को धमकी दी' },
+  { label: 'छोटा करो', add: 'विवरण छोटा करो' },
+];
+
+/** Adds a chip's words to the fix box ("a, b"). */
+export function addChip(box: string, add: string): string {
+  const b = box.trim().replace(/[,।]+$/, '');
+  if (!b) return add;
+  return b.includes(add) ? b : `${b}, ${add}`;
+}
+
+export interface VivranSample { text: string; source?: ChalaniSource }
+
+/** Built-in samples (the formats' own sentences, dates masked) for a phone with no saved चालानी yet. */
+export const BUILTIN_VIVRAN: readonly VivranSample[] = [
+  { text: 'रास्ते से निकलने को लेकर हुए वाद विवाद के कारण कसीदगी व तनाव व्याप्त है' },
+  { text: 'खेत की मेड़ को लेकर विवाद प्रचलित है । जिसके चलते दोनो पक्षों के मध्य कसीदगी व तनाव व्याप्त है' },
+  { text: 'दिनांक ……… को हुए विवाद के चलते आपसी रंजिश रखे हुए हैं जिसके कारण दोनो पक्षों के मध्य कसीदगी व तनाव व्याप्त है', source: 'ncr' },
+  { text: 'दिनांक ……… को मारपीट हुई थी जिसके संबंध मे मुकदमा उपरोक्त पंजीकृत हुआ था। उक्त घटना के बाद दोनो पक्षों में कसीदगी व तनाव व्याप्त है', source: 'mukadma' },
+];
+
+/** A saved चालानी's Matter as a sample: names / गाँव of that चालानी and mobiles masked, so no person goes to the AI. '' = skip. */
+export function maskVivran(matter: string, names: readonly string[]): string {
+  let t = String(matter ?? '').replace(/\s+/g, ' ').trim().replace(/[।.\s]+$/, '');
+  if (t.length < 8) return '';
+  for (const n of [...names].filter((x) => x && x.trim().length >= 2).sort((a, b) => b.length - a.length)) {
+    t = t.split(n.trim()).join('………');
+  }
+  return t.replace(/\b[6-9]\d{9}\b/g, '………');
+}
+
+const MAX_VIVRAN_SAMPLES = 1500;
+
+/** The closest 4 samples to the rough text (same type first, word overlap; saved ones before built-in) — free, on the phone. */
+export function pickVivranSamples(text: string, source: ChalaniSource, saved: readonly VivranSample[], n = 4): string {
+  const words = new Set(text.replace(/[,।.:;()\-]/g, ' ').split(/\s+/).filter((w) => w.length >= 3));
+  const seen = new Set<string>();
+  const pool = [...saved.map((x) => ({ ...x, own: true })), ...BUILTIN_VIVRAN.map((x) => ({ ...x, own: false }))]
+    .filter((x) => { const k = x.text.trim(); if (!k || seen.has(k)) return false; seen.add(k); return true; });
+  const scored = pool.map((x, i) => {
+    let score = x.own ? 1 : 0;
+    if (x.source === source) score += 2;
+    for (const w of x.text.split(/\s+/)) if (words.has(w)) score += 1;
+    return { x, i, score };
+  });
+  scored.sort((a, b) => b.score - a.score || a.i - b.i);
+  const out: string[] = [];
+  let len = 0;
+  for (const { x } of scored) {
+    if (out.length >= n || len + x.text.length > MAX_VIVRAN_SAMPLES) break;
+    out.push(`- ${x.text}`);
+    len += x.text.length;
+  }
+  return out.join('\n');
+}
+
+// ── 🛡 जाँच (free, no AI) ───────────────────────────────────────────────────
+
+export interface ChalaniCheck { ok: boolean; text: string }
+
+const countOf = (hay: string, needle: string) => (needle ? hay.split(needle).length - 1 : 0);
+const nums = (s: string) => s.match(/\d+(?:[./-]\d+)*/g) ?? [];
+
+/**
+ * The 🛡 जाँच card (3A): names still in every letter, both पक्ष, the type's boxes / blanks, धारा 126/135, and the AI विवरण holds no
+ * date / number / धारा / name the officer did not give. `builtPlain` = the letters as built, `nowPlain` = the editor text now.
+ */
+export function chalaniChecks(a: {
+  ex: ChalaniExtract; source: ChalaniSource; tehsil: string; roughText: string; builtPlain: string; nowPlain: string;
+}): ChalaniCheck[] {
+  const { ex, source, roughText, builtPlain, nowPlain } = a;
+  const out: ChalaniCheck[] = [];
+  const people = [...ex.firstParty, ...ex.secondParty];
+  // 1 names: each person as often as in the letters the app built
+  const lost = people.filter((p) => countOf(nowPlain, p.name) < Math.max(1, countOf(builtPlain, p.name)));
+  if (people.length && !lost.length) out.push({ ok: true, text: 'दोनों पक्ष — सब पत्रों में नाम एक जैसे' });
+  for (const p of lost) out.push({ ok: false, text: `“${p.name}” का नाम किसी पत्र से हट गया` });
+  // 2 both sides
+  if (ex.firstParty.length && ex.secondParty.length) {
+    out.push({ ok: true, text: `प्रथम पक्ष ${ex.firstParty.length} · द्वितीय पक्ष ${ex.secondParty.length}` });
+  }
+  // 3 the type's boxes, गाँव, तहसील (+ what is still "………" in the letters)
+  const problems = chalaniProblems(ex, source, a.tehsil).filter((p) => !p.startsWith('विवाद का कारण'));
+  for (const p of problems) out.push({ ok: false, text: p });
+  const blanks = (nowPlain.match(/[\u2026]{2,}|\.{4,}/g) ?? []).length;
+  if (blanks) out.push({ ok: false, text: `पत्र में ${blanks} जगह ……… भरनी बाकी` });
+  if (!problems.length && !blanks) {
+    const what = source === 'beat' ? 'तहसील, मजिस्ट्रेट, GD नं0 व तारीख' : source === 'ncr' ? 'तहसील, मजिस्ट्रेट, NCR नं0 व तारीख'
+      : source === 'mukadma' ? 'तहसील, मजिस्ट्रेट, मु0अ0सं0 व धारा' : 'तहसील, मजिस्ट्रेट, गाँव';
+    out.push({ ok: true, text: `${what} भरे` });
+  }
+  // 4 the legal part
+  out.push(countOf(nowPlain, '126/135') >= Math.max(1, countOf(builtPlain, '126/135'))
+    ? { ok: true, text: 'धारा 126/135 BNSS तय शब्दों में' }
+    : { ok: false, text: 'धारा 126/135 वाली लाइन किसी पत्र से हट गई' });
+  // 5 the AI विवरण: nothing the officer did not give
+  const v = ex.vivran?.trim();
+  if (v) {
+    const given = roughText.replace(/\s+/g, ' ');
+    const known = new Set(people.flatMap((p) => [p.name, p.father, ...p.name.split(/\s+/), ...p.father.split(/\s+/)]).filter(Boolean));
+    const warn: string[] = [];
+    for (const nmb of nums(v)) if (!given.includes(nmb)) warn.push(`“${nmb}”`);
+    if (/धारा\s*\d/.test(v) && !/धारा\s*\d/.test(given)) warn.push('धारा');
+    const nameRe = /(\S+)\s+(?:पुत्र|पुत्री|पत्नी|उर्फ)\s|(?:श्री|श्रीमती)\s+(\S+)/g;
+    let m: RegExpExecArray | null;
+    while ((m = nameRe.exec(v))) {
+      const w = (m[1] || m[2] || '').replace(/[,।]/g, '');
+      if (w && !known.has(w) && !given.includes(w)) warn.push(`“${w}”`);
+    }
+    if (warn.length) out.push({ ok: false, text: `विवरण में ${[...new Set(warn)].join(', ')} आया — यह आपने नहीं बताया` });
+    else out.push({ ok: true, text: 'AI के विवरण में कोई नई तारीख / नाम / धारा नहीं' });
+  }
+  return out;
 }

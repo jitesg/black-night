@@ -149,3 +149,70 @@ test('AI spelling corrections are kept and marked', () => {
   assert.deepEqual(S.markCorrected('abc', []), [{ t: 'abc', fixed: false }]);
   assert.equal(S.cleanAiExtract({ firstParty: [{ name: 'क' }], secondParty: [] })?.corrections?.length, 0);
 });
+
+const VIV = 'खेत की मेड़ को लेकर लगभग दो वर्ष से विवाद चला आ रहा है । पूर्व में गाँव में पंचायत भी हो चुकी है जिसके चलते दोनों पक्षों में कसीदगी व तनाव व्याप्त है';
+
+test('AI विवरण: cleaned, goes into Matter in every letter (and stays in the preview window), checks catch new facts', async () => {
+  assert.equal(S.cleanVivran('के मध्य ' + VIV + ' ।'), VIV);
+  assert.equal(S.cleanVivran('छोटा'), '');
+  assert.equal(S.cleanVivran(5), '');
+  const ai = S.cleanAiExtract({
+    source: 'beat', refNo: '23', refDate: '', sections: '', applicant: '',
+    firstParty: [{ name: 'रामपाल', relation: 'पुत्र', father: 'श्यामलाल', age: '45', village: 'अघौरा', address: '' }],
+    secondParty: [{ name: 'सुरेश', relation: 'पुत्र', father: 'बाबूलाल', age: '40', village: 'अघौरा', address: '' }],
+    village: 'अघौरा', dispute: 'खेत की मेड़ को लेकर', vivran: VIV + '।', corrections: [],
+  });
+  assert.ok(ai);
+  assert.equal(ai.vivran, VIV);
+  const ex = S.mergeExtract(ai, S.ruleExtract(OWNER));
+  assert.equal(ex.vivran, VIV);
+  assert.equal(S.matterOf(ex), VIV);
+  assert.equal(S.matterOf({ ...ex, vivran: undefined }), S.matterFromDispute('खेत की मेड़ को लेकर'));
+  assert.equal(S.mergeExtract(null, S.ruleExtract(OWNER)).vivran, undefined);
+
+  const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
+  const f = d.formats.find((x: { id: string }) => x.id === 'sys-fmt-bnss126-beat');
+  const base: Record<string, string> = { PoliceStation: 'बछरावां', District: 'रायबरेली', OfficerName: 'राम सिंह' };
+  for (const k of f.keys) { const dv = k.default_value as string | null; if (dv && !dv.startsWith('@') && !dv.startsWith('__FROM_')) base[k.key_name] = dv; }
+  const v = { ...base, ...S.chalaniValues(ex, 'beat', { thana: 'बछरावां', district: 'रायबरेली', stamp: 1, today: '2026-12-19', tehsil: 'महराजगंज' }) };
+  const out = generateReport(f.vivran, v, f.keys);
+  assert.ok(out.split(VIV).length - 1 >= 4, 'विवरण in every letter');
+  const { markParts } = await import('../src/lib/infoCopy.ts');
+  const parts = markParts(out, VIV);
+  assert.deepEqual(parts.map((x) => x.on), [false, true, false]);
+  assert.ok(parts[0].t.startsWith('… ') && parts[0].t.length < 175 && parts[0].t.includes('के मध्य'));
+  assert.ok(parts[2].t.endsWith(' …') && parts[2].t.length < 110);
+  assert.deepEqual(markParts('abc', 'zz'), [{ t: 'abc', on: false }]);
+  assert.ok(!out.includes('व्याप्त है । ।'));
+
+  const rough = OWNER.replace('रास्ते से निकलने को लेकर झगड़ा', 'खेत की मेड़ को लेकर झगड़ा, दो साल पुराना, पंचायत हुई थी');
+  const ok = S.chalaniChecks({ ex, source: 'beat', tehsil: 'महराजगंज', roughText: rough, builtPlain: out, nowPlain: out });
+  assert.ok(ok.every((c) => c.ok || c.text.includes('तारीख') || c.text.includes('भरनी बाकी')), JSON.stringify(ok));
+  assert.ok(ok.some((c) => c.text.startsWith('AI के विवरण में कोई नई')));
+  // the editor lost a name and the 126/135 line
+  const cut = out.replace('सुरेश', 'X').replace(/126\/135/, '');
+  const bad = S.chalaniChecks({ ex, source: 'beat', tehsil: 'महराजगंज', roughText: rough, builtPlain: out, nowPlain: cut });
+  assert.ok(bad.some((c) => !c.ok && c.text.includes('सुरेश')));
+  assert.ok(bad.some((c) => !c.ok && c.text.includes('126/135')));
+  // the AI made up a date, a name and a धारा
+  const made = { ...ex, vivran: 'दिनांक 20.12.2026 को मोहन पुत्र कल्लू ने धारा 352 का झगड़ा किया जिससे तनाव व्याप्त है' };
+  const w = S.chalaniChecks({ ex: made, source: 'beat', tehsil: 'महराजगंज', roughText: rough, builtPlain: out, nowPlain: out }).find((c) => c.text.startsWith('विवरण में'));
+  assert.ok(w && !w.ok);
+  assert.match(w.text, /20\.12\.2026/);
+  assert.match(w.text, /धारा/);
+});
+
+test('विवरण samples: names masked, closest first, built-in when none saved, chips', () => {
+  assert.equal(S.maskVivran('रामपाल व सुरेश के बीच अघौरा में खेत की मेड़ को लेकर विवाद है, मो0 9876500001', ['रामपाल', 'सुरेश', 'अघौरा', '']),
+    '……… व ……… के बीच ……… में खेत की मेड़ को लेकर विवाद है, मो0 ………');
+  assert.equal(S.maskVivran('छोटा', []), '');
+  const none = S.pickVivranSamples('खेत की मेड़', 'beat', []);
+  assert.ok(none.startsWith('- '));
+  assert.ok(none.split('\n')[0].includes('मेड़'), 'closest built-in first');
+  const own = S.pickVivranSamples('नाली के पानी को लेकर', 'beat', [{ text: 'नाली के पानी को लेकर विवाद प्रचलित है जिससे तनाव व्याप्त है', source: 'beat' }]);
+  assert.ok(own.split('\n')[0].includes('नाली'));
+  assert.ok(own.split('\n').length <= 4);
+  assert.equal(S.addChip('', 'विवाद पुराना है'), 'विवाद पुराना है');
+  assert.equal(S.addChip('पंचायत हुई,', 'विवाद पुराना है'), 'पंचायत हुई, विवाद पुराना है');
+  assert.equal(S.addChip('विवाद पुराना है', 'विवाद पुराना है'), 'विवाद पुराना है');
+});

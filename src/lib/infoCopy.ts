@@ -73,3 +73,45 @@ window.__isBlankNext = function(){ var rs = runs(); if (!rs.length) return; var 
   if (cur) { for (var i = 0; i < rs.length; i++) { var g = rangeOf(rs[i]); if (g.compareBoundaryPoints(Range.START_TO_START, cur) > 0) { r = rs[i]; break; } } }
   var b = box(); if (b) b.focus(); pick(r); };
 })(); true;`;
+
+/**
+ * स्मार्ट चालानी (owner, 1A): paints `text` light blue inside the full-screen editor = "AI ने लिखा" (CSS Highlight API, like the
+ * blanks — the saved HTML is unchanged; old WebViews show no paint). Spaces may differ (nbsp). Repaints while the officer types.
+ */
+export function markTextScript(text: string): string {
+  const words = String(text ?? '').trim().split(/\s+/).filter(Boolean).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  if (!words.length) return 'true;';
+  const src = words.join('[\\s\\u00a0]+');
+  return `(function(){
+var SRC = ${JSON.stringify(src)};
+function box(){ return document.querySelector('.pell-content'); }
+function paint(){ try { if (!window.CSS || !CSS.highlights || typeof Highlight === 'undefined') return; var c = box(); if (!c) return;
+  var h = new Highlight(), w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT), n;
+  while ((n = w.nextNode())) { var re = new RegExp(SRC, 'g'), m; while ((m = re.exec(n.data))) { var g = document.createRange(); g.setStart(n, m.index); g.setEnd(n, m.index + m[0].length); h.add(g); } }
+  CSS.highlights.set('isai', h); } catch (e) {} }
+if (!window.__isAiOn) { window.__isAiOn = 1;
+  try { var st = document.createElement('style'); st.textContent = '::highlight(isai){background-color:#DBEAFE;color:#111827;}'; document.head.appendChild(st); } catch (e) {}
+  var c = box(); if (c) { var t = null; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(function(){ window.__isAiPaint && window.__isAiPaint(); }, 150); }).observe(c, { childList: true, subtree: true, characterData: true }); } }
+window.__isAiPaint = paint; paint();
+})(); true;`;
+}
+
+/**
+ * The compact preview around the FIRST `mark` (the letter's start is far above it): "… <~160 letters before> MARK <~100 after> …",
+ * cut at whole words, cut into plain / marked parts. Mark not found → the whole text, unmarked.
+ */
+export function markParts(text: string, mark: string, before = 160, after = 100): { t: string; on: boolean }[] {
+  const m = String(mark ?? '').trim();
+  const at = m ? text.indexOf(m) : -1;
+  if (at < 0) return [{ t: text, on: false }];
+  let s = Math.max(0, at - before);
+  if (s > 0) { const sp = text.indexOf(' ', s); s = sp >= 0 && sp < at ? sp + 1 : s; }
+  let e = Math.min(text.length, at + m.length + after);
+  if (e < text.length) { const sp = text.lastIndexOf(' ', e); e = sp > at + m.length ? sp : e; }
+  const out: { t: string; on: boolean }[] = [];
+  const head = text.slice(s, at).replace(/\s+/g, ' ');
+  out.push({ t: (s > 0 ? '… ' : '') + head, on: false });
+  out.push({ t: m, on: true });
+  out.push({ t: text.slice(at + m.length, e).replace(/\s+/g, ' ') + (e < text.length ? ' …' : ''), on: false });
+  return out.filter((x) => x.t);
+}
