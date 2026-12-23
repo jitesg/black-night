@@ -336,9 +336,12 @@ test('130 नोटिस (owner): no indent, blank lines around names / अत�
       assert.match(n, /\[\[दोनों ओर\]\] शासन \| बनाम \| रामपाल\n/, f.id);
       assert.doesNotMatch(n, /\[\[विवरण\]\]|\[\[सूची अंदर\]\]/, f.id);
       assert.match(n, /\[\[सूची\]\] \u200b\n\n\[\[विवरण सीधा\]\] अतः मैं/, f.id);
-      assert.equal((n.match(/\[\[सूची\]\] \u200b\n\u200b\n\[\[दाएँ\]\] [^\n]+\n\[\[सूची\]\] \u200b\n\u200b/g) ?? []).length, 2, f.id);
+      // signature in 2 lines (owner, A): "उप जिला मजिस्ट्रेट" / "तहसील … जनपद …", both right
+      assert.equal((n.match(/\[\[सूची\]\] \u200b\n\u200b\n\[\[दाएँ\]\] उप जिला मजिस्ट्रेट\nतहसील महराजगंज जनपद रायबरेली\n\[\[सूची\]\] \u200b\n\u200b/g) ?? []).length, 2, f.id);
+      assert.doesNotMatch(n, /\[\[दाएँ\]\] [^\n]*मजिस्ट्रेट, तहसील/, f.id);
       assert.match(n, /प्रेषित कि विपक्षी/, f.id);
       const html = P.renderTextForPrint('[[पत्र]]' + n);
+      assert.equal((html.match(/<p class="doc-right">उप जिला मजिस्ट्रेट<\/p><p class="doc-right">तहसील महराजगंज जनपद रायबरेली<\/p>/g) ?? []).length, 2, f.id);
       assert.match(html, /<table class="doc-split doc-split3"><tr><td>शासन<\/td><td class="mid">बनाम<\/td><td>रामपाल<\/td>/, f.id);
       assert.doesNotMatch(html, /doc-line-in/, f.id);
       assert.equal((html.match(/<p>/g) ?? []).length, 0, f.id); // every body paragraph = doc-flat (no first-line indent)
