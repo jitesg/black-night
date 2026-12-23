@@ -454,3 +454,22 @@ test('चालानी (owner): "बीएनएसएस" → "BNSS" (text + 
     }
   }
 });
+
+test('126/135 letters (owner): party heading "( बनाम- प्रथम पक्ष )" / "( बनाम- द्वितीय पक्ष )" — centred bold underlined (A4, editor)', async () => {
+  const { generateReport } = await import('../src/lib/templateEngine.ts');
+  const seed = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
+  const fs = seed.formats.filter((x: { id: string }) => x.id.startsWith('sys-fmt-bnss126-'));
+  assert.equal(fs.length, 6);
+  for (const f of fs) {
+    const v = Object.fromEntries(f.keys.map((k: { key_name: string; default_value?: string }) => [k.key_name, k.default_value ?? '']));
+    const marked: string = generateReport(f.vivran, v, f.keys, { keepMarkers: true });
+    assert.equal((marked.match(/^\( बनाम- प्रथम पक्ष \)$/gm) ?? []).length, 1, f.id);
+    assert.equal((marked.match(/^\( बनाम- द्वितीय पक्ष \)$/gm) ?? []).length, 1, f.id);
+    assert.doesNotMatch(marked, /^(प्रथम|द्वितीय) पक्ष$/m, f.id);
+    const html = P.renderTextForPrint(marked);
+    assert.match(html, /<p class="party-head">\( बनाम- प्रथम पक्ष \)<\/p>/, f.id);
+    assert.match(html, /<p class="party-head">\( बनाम- द्वितीय पक्ष \)<\/p>/, f.id);
+    const ed = E.renderModelsForEditor(M.splitMarkedLetters(marked).map((x: string) => M.parseMarkedLetter(x)));
+    assert.match(ed, /text-align:center;[^>]*><b><u>\( बनाम- प्रथम पक्ष \)<\/u><\/b>/, f.id);
+  }
+});

@@ -471,6 +471,10 @@ detailed working log. Keep the guide up to date when the architecture changes.
   NOW 130 नोटिस signature (owner, option A; seed_version +1: beat/yaksh 32, thanabhraman 35, mukadma 33, ncr 29, prarthna 20; backup
   docs/format-backups/bnss126_before_130_sign_two_lines.json): both [[दाएँ]] lines are 2 lines "{{Magistrate}}" / "तहसील {{Tehsil}} जनपद {{District}}"
   (comma dropped), both flush right; the notice heading stays one line. Test in test_format_markers.ts.
+  NOW party heading (owner, sample approved; seed_version +1: beat/yaksh 33, thanabhraman 36, mukadma 34, ncr 30, prarthna 21; backup
+  docs/format-backups/bnss126_before_banam_party_heading.json): the line after [[पक्ष]] in both 126/135 letters is "( बनाम- {{FirstParty}} )" /
+  "( बनाम- {{secondparty}} )" (was the bare {{FirstParty}} / {{secondparty}}) — like the 170 उभय letters; isPartyHeading already centres / bolds /
+  underlines it (no code change). 135(3) letters / 130 notice unchanged. Test in test_format_markers.ts.
   135(3) letters: 2 zero-width lines at the top of [[हस्ताक्षर]] → the signature sits 2 lines lower (owner; seed_version +1: beat/yaksh 21,
   thanabhraman 23, mukadma 22, ncr 18, prarthna 9). Backup docs/format-backups/bnss126_before_135_sign_gap.json.
 - Field hints (owner): `{"hint": "…"}` in a key's dropdown_options → blue text link "ⓘ कैसे भरें?" at the RIGHT END of the field's label line
