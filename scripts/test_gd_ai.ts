@@ -92,3 +92,15 @@ test('pickSamples: the closest samples of the tile, within the cap', () => {
   assert.ok(!pickSamples('taskara', 'रवानगी', SAMPLES).includes('### रवानगी'));
   assert.equal(pickSamples('fir', 'मुकदमा', []), '');
 });
+
+test('pickSamples: a typo still finds the right samples; another work\'s template never wins on its bonus', () => {
+  // owner's bug: "न्यायलय" (typo) found no court sample → the क्षेत्र भ्रमण template won → wrong GD
+  const typo = pickSamples('rawangi', 'मेरी न्यायलय कार्य सरकार हेतु रवानगी kro', SAMPLES);
+  assert.ok(typo.startsWith('### रवानगी उ0नि0 माननीय न्यायालय'), typo.slice(0, 80));
+  assert.ok(!typo.includes('क्षेत्र भ्रमण'), 'no क्षेत्र भ्रमण template for a court GD');
+  const area = pickSamples('rawangi', 'क्षेत्र में रवानगी', SAMPLES);
+  assert.ok(area.startsWith('### (अधिकारी का मंज़ूर ढाँचा) रवानगी उ0नि0 मय हमराह – क्षेत्र भ्रमण'), area.slice(0, 80));
+  assert.equal((area.match(/मंज़ूर ढाँचा/g) || []).length, 2, 'the अवकाश template is not marked as the one to copy');
+  // nothing but common words → no samples (the AI asks instead of copying an unrelated template)
+  assert.equal(pickSamples('rawangi', 'रवानगी करो', SAMPLES), '');
+});

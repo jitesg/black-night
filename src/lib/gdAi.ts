@@ -48,25 +48,43 @@ const sampleWords = (t: string): string[] =>
   t.replace(/[।,.;:()\[\]"'“”‘’!?\-–—/]+/g, ' ').split(/\s+/).filter((w) => w.length >= 2 && !/^…+$/.test(w));
 
 /**
+ * A word without its matras / halant / bindu, so a quick typo still matches the sample (owner: "न्यायलय" never found
+ * "न्यायालय" → the क्षेत्र भ्रमण template won and the court GD came out wrong). Pure; also lower-cases English.
+ */
+export const wordSkeleton = (w: string): string => w.toLowerCase().replace(/[\u0900-\u0903\u093A-\u094F\u0951-\u0957\u0962\u0963]/g, '');
+
+/** Words in almost every GD request — they say nothing about WHICH GD, so they never pick a sample. */
+const COMMON_WORDS = new Set(['रवानगी', 'रवाना', 'वापसी', 'हेतु', 'के', 'की', 'का', 'को', 'से', 'में', 'मे', 'मै', 'मैं', 'मेरी', 'मेरा', 'मुझे',
+  'हम', 'इस', 'समय', 'थाना', 'थाने', 'उ0नि0', 'उपनिरीक्षक', 'gd', 'जीडी', 'करो', 'कर', 'दो', 'बनाओ', 'बना', 'लिखो', 'लिख', 'kro', 'karo', 'banao',
+  'और', 'व', 'पर', 'है', 'हूँ', 'हुआ', 'जा', 'रहा', 'कार्य', 'सरकार'].map(wordSkeleton));
+
+/**
  * The samples closest to the officer's rough text, for the AI to copy the structure from (owner: "प्रारूप के आधार पर सही से लिख दे").
- * Only samples of the chosen tile ('other' = any); score = rough-text words found in the title (×3) and the text (×1),
- * an owner-approved template +2; best `n`, joined as "### title\ntext" within MAX_SAMPLES. No match at all → the approved ones first.
+ * Only samples of the chosen tile ('other' = any); score = rough-text words (matras ignored, COMMON_WORDS left out) found in the
+ * title (×3) and the text (×1); an owner-approved template +2, but only when its TITLE matched a word (a template for another
+ * work must not win on its bonus alone); best `n` with a score above 0, joined as "### title\ntext" within MAX_SAMPLES; no word
+ * matched at all → '' (the AI writes from the guide and asks, rather than copy an unrelated template).
  */
 export function pickSamples(kind: GdAiKind, text: string, samples: readonly GdSample[], n = 3): string {
   const pool = kind === 'other' ? samples : samples.filter((s) => s.kinds.includes(kind));
-  const words = [...new Set(sampleWords(text))];
+  const words = [...new Set(sampleWords(text).map(wordSkeleton))].filter((w) => w.length >= 2 && !COMMON_WORDS.has(w));
   const scored = pool.map((s, i) => {
+    const title = sampleWords(s.title).map(wordSkeleton).join(' ');
+    const body = sampleWords(s.text).map(wordSkeleton).join(' ');
     let score = 0;
+    let titleHit = false;
     for (const w of words) {
-      if (s.title.includes(w)) score += 3;
-      else if (s.text.includes(w)) score += 1;
+      if (title.includes(w)) { score += 3; titleHit = true; }
+      else if (body.includes(w)) score += 1;
     }
-    return { s, i, score: score + (s.approved ? 2 : 0) };
+    const lead = s.approved && titleHit; // only then the AI is told "this template wins"
+    return { s, i, lead, score: score + (lead ? 2 : 0) };
   });
   scored.sort((a, b) => b.score - a.score || a.i - b.i);
   let out = '';
-  for (const { s } of scored.slice(0, n)) {
-    const part = `### ${s.approved ? '(अधिकारी का मंज़ूर ढाँचा) ' : ''}${s.title}\n${s.text}`;
+  for (const { s, score, lead } of scored.slice(0, n)) {
+    if (score <= 0) break;
+    const part = `### ${lead ? '(अधिकारी का मंज़ूर ढाँचा) ' : ''}${s.title}\n${s.text}`;
     const next = out ? `${out}\n\n${part}` : part;
     if (next.length > MAX_SAMPLES) break;
     out = next;
