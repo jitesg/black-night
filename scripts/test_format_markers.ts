@@ -312,9 +312,44 @@ test('[[सूची अंदर]]: list lines moved in (print class, editor pa
   const { generateReport } = await import('../src/lib/templateEngine.ts');
   const seed = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
   for (const f of seed.formats.filter((x: { id: string }) => x.id.startsWith('sys-fmt-bnss126-'))) {
-    assert.equal((f.vivran.match(/\[\[सूची अंदर\]\] \{\{(firstpartyDetails|secondpartyDetail)#list\}\}/g) ?? []).length, 2, f.id);
+    // NOW (owner): the 130 notice names sit on the left edge with one blank line above and below
+    assert.equal((f.vivran.match(/\[\[सूची\]\] \u200b\n\{\{(firstpartyDetails|secondpartyDetail)#list\}\}\n\u200b/g) ?? []).length, 2, f.id);
+    assert.doesNotMatch(f.vivran, /\[\[सूची अंदर\]\]/, f.id);
     assert.doesNotMatch(generateReport(f.vivran, {}, f.keys), /\[\[सूची/, f.id);
   }
+});
+
+test('130 नोटिस (owner): no indent, blank lines around names / अतः मैं / both signatures, "शासन | बनाम | नाम" on one line, प्रेषित', async () => {
+  const { generateReport } = await import('../src/lib/templateEngine.ts');
+  const D = await import('../src/lib/reportDocxExport.ts').catch(() => null);
+  const seed = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
+  const fs = seed.formats.filter((x: { id: string }) => x.id.startsWith('sys-fmt-bnss126-'));
+  assert.equal(fs.length, 6);
+  const card = JSON.stringify([{ name: 'रामपाल', relationType: 'पुत्र', fatherOrHusbandName: 'श्यामलाल', age: '45', fullAddress: 'ग्राम अघौरा', gender: 'पुरुष' }]);
+  for (const f of fs) {
+    assert.doesNotMatch(f.vivran, /प्रषित/, f.id);
+    const v: Record<string, string> = { Tehsil: 'महराजगंज', Magistrate: 'उप जिला मजिस्ट्रेट', District: 'रायबरेली', PoliceStation: 'बछरावां', firstpartyDetails: card, secondpartyDetail: card };
+    const marked: string = generateReport(f.vivran, v, f.keys, { keepMarkers: true });
+    const notices = marked.split('[[पत्र]]').filter((x) => x.includes('नोटिस अन्तर्गत धारा 130'));
+    assert.equal(notices.length, 2, f.id);
+    for (const n of notices) {
+      assert.match(n, /\[\[दोनों ओर\]\] शासन \| बनाम \| रामपाल\n/, f.id);
+      assert.doesNotMatch(n, /\[\[विवरण\]\]|\[\[सूची अंदर\]\]/, f.id);
+      assert.match(n, /\[\[सूची\]\] \u200b\n\n\[\[विवरण सीधा\]\] अतः मैं/, f.id);
+      assert.equal((n.match(/\[\[सूची\]\] \u200b\n\u200b\n\[\[दाएँ\]\] [^\n]+\n\[\[सूची\]\] \u200b\n\u200b/g) ?? []).length, 2, f.id);
+      assert.match(n, /प्रेषित कि विपक्षी/, f.id);
+      const html = P.renderTextForPrint('[[पत्र]]' + n);
+      assert.match(html, /<table class="doc-split doc-split3"><tr><td>शासन<\/td><td class="mid">बनाम<\/td><td>रामपाल<\/td>/, f.id);
+      assert.doesNotMatch(html, /doc-line-in/, f.id);
+      assert.equal((html.match(/<p>/g) ?? []).length, 0, f.id); // every body paragraph = doc-flat (no first-line indent)
+      // editor round trip keeps the three parts
+      const ed = E.renderModelsForEditor([M.parseMarkedLetter(M.splitMarkedLetters('[[पत्र]]' + n)[0])]);
+      assert.match(M.editorHtmlToMarkedText(ed), /\[\[दोनों ओर\]\] शासन \| बनाम \| रामपाल/, f.id);
+    }
+    if (D) assert.ok(D.buildReportDocx(marked), f.id);
+  }
+  // a two-part line stays as before
+  assert.match(P.renderTextForPrint('[[पत्र]]\n[[दोनों ओर]] बाएँ | दाएँ\n'), /<table class="doc-split"><tr><td>बाएँ<\/td><td>दाएँ<\/td>/);
 });
 
 test('वाहन तकनीकी निरीक्षण: new अतः line (वाहन / वाहनों) and signature 3 lines lower (owner)', async () => {

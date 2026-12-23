@@ -142,7 +142,17 @@ function letterBlocks(model: DocumentModel, first: boolean): (Paragraph | Table)
           pageBreak = false;
         }
       } else if (b.kind === 'table') { if (pageBreak) p(''); push(gridTable(b.text)); }
-      else if (b.kind === 'split') {
+      else if (b.kind === 'split' && b.text.split('|').length === 3) {
+        // left · centre · right on one line (owner, 130 नोटिस "शासन | बनाम | नाम")
+        const [l3, m3, r3] = b.text.split('|').map((x) => x.trim());
+        const w3 = Math.floor(TEXT_W / 3);
+        push(new Table({
+          width: { size: TEXT_W, type: WidthType.DXA },
+          columnWidths: [w3, TEXT_W - 2 * w3, w3],
+          borders: NO_BORDERS,
+          rows: [new TableRow({ children: [cell(l3, AlignmentType.LEFT, w3), cell(m3, AlignmentType.CENTER, TEXT_W - 2 * w3), cell(r3, AlignmentType.RIGHT, w3)] })],
+        }));
+      } else if (b.kind === 'split') {
         const at = b.text.indexOf('|');
         push(twoCol([[at < 0 ? b.text : b.text.slice(0, at).trim(), at < 0 ? '' : b.text.slice(at + 1).trim()]], Math.round(TEXT_W / 2)));
       } else p(b.text, { align: AlignmentType.JUSTIFIED, firstLine: b.flat ? undefined : INDENT, after: 60, before: prevKind === 'right' ? 360 : prevKind === 'line' ? 60 : 0 });

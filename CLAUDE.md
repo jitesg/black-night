@@ -453,6 +453,12 @@ detailed working log. Keep the guide up to date when the architecture changes.
   "भा0ना0सुं0सं0 दिनांक .......... द्वारा" (filled by hand), the गवाहान line is removed completely (संलग्नक / हस्ताक्षर one line up) and the keys
   DateOfAction / Gawah1 / Gawah2 are deleted (seed_version +1: beat/yaksh 28, thanabhraman 31, mukadma 29, ncr 25, prarthna 16; backup
   docs/format-backups/bnss126_before_no_aaj_dinank_gawah.json; test in test_format_markers.ts). The Gawah1 / Gawah2 and DateOfAction notes above are old.
+  NOW 130 नोटिस (owner, A4 samples approved; seed_version +1: beat/yaksh 29, thanabhraman 32, mukadma 30, ncr 26, prarthna 17; backup
+  docs/format-backups/bnss126_before_130_flat_spacing_banam.json): no indent anywhere in the notice ([[विवरण]] → [[विवरण सीधा]], names [[सूची अंदर]] →
+  [[सूची]] with one zero-width line above + below), one zero-width line above "अतः मैं …", 2 zero-width lines above + below BOTH [[दाएँ]] मजिस्ट्रेट
+  lines (sign space), "[[दोनों ओर]] शासन | बनाम | <name> आदि" = NEW 3-part split line (left · centre · right): printLayout doc-split3 (td.mid centred),
+  Word 3-column borderless table, editor 3 tds + editorHtmlToMarkedText keeps "a | b | c" (2-part lines unchanged); "प्रषित" → "प्रेषित". The
+  "अतः मैं उपजिला मंजिस्ट्रेट" words are as before. Test in test_format_markers.ts.
   135(3) letters: 2 zero-width lines at the top of [[हस्ताक्षर]] → the signature sits 2 lines lower (owner; seed_version +1: beat/yaksh 21,
   thanabhraman 23, mukadma 22, ncr 18, prarthna 9). Backup docs/format-backups/bnss126_before_135_sign_gap.json.
 - Field hints (owner): `{"hint": "…"}` in a key's dropdown_options → blue text link "ⓘ कैसे भरें?" at the RIGHT END of the field's label line

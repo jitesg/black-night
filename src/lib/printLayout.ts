@@ -134,6 +134,12 @@ export function renderLetterHtml(model: DocumentModel): string {
           return `<table class="doc-table">${cols}${trs}</table>`;
         }
         if (b.kind === 'split') {
+          // "शासन | बनाम | रामपाल आदि" (owner, 130 नोटिस): three parts = left · centre · right on one line
+          const three = b.text.split('|');
+          if (three.length === 3) {
+            const [l3, m3, r3] = three.map((x) => esc(x.trim()));
+            return `<table class="doc-split doc-split3"><tr><td>${l3}</td><td class="mid">${m3}</td><td>${r3}</td></tr></table>`;
+          }
           const at = b.text.indexOf('|');
           const l = at < 0 ? b.text : b.text.slice(0, at).trim();
           const r = at < 0 ? '' : b.text.slice(at + 1).trim();
@@ -252,6 +258,8 @@ export const LETTER_SHEET_CSS = `
   .letters .doc-table td.full { height: auto; }
   .letters .doc-split td { border: none; padding: 0; background: none; vertical-align: top; }
   .letters .doc-split td:last-child { text-align: right; }
+  .letters .doc-split3 { table-layout: fixed; }
+  .letters .doc-split3 td.mid { text-align: center; }
   .letters .doc-witness { margin-top: 0.4em; }
   .letters .doc-foot { width: 100%; border-collapse: collapse; margin-top: 0.8em; }
   .letters .doc-foot td { border: none; padding: 0 2pt; vertical-align: top; background: none; }

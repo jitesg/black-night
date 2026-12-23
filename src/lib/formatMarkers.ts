@@ -374,6 +374,8 @@ export function editorHtmlToMarkedText(html: string): string {
         const body = cells.length === 1 ? cells[0] : cells.join(' | ');
         emit(`${prefix}${body}` || '|', current());
         tableRow += 1;
+      } else if (cells && cells.length === 3 && current() === markName('split')) {
+        emit(cells.join(' | '), current()); // left · centre · right line keeps its 3 parts
       } else if (cells) {
         const [first = '', ...rest] = cells;
         const left = first.replace(/^\d{1,2}\s*[.)]\s*/, '');

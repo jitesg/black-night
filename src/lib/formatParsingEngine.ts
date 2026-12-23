@@ -436,6 +436,10 @@ function renderMarkedModelForEditor(model: DocumentModel): string {
         ? `<tr><td colspan="${t.cols}" style="${td}">${cellHtml(r.cells[0])}</td></tr>`
         : `<tr${r.head ? ' data-head="1"' : ''}>${r.cells.map((c, j) => `<td style="${td}${wd(j)}">${r.head ? `<b>${cellHtml(c)}</b>` : cellHtml(c)}</td>`).join('')}</tr>`)).join('');
       parts.push(`<table data-fmt="${markName('table')}" data-h="${t.heightMm}"${t.widths ? ` data-w="${t.widths.join('/')}"` : ''} style="width:100%;border-collapse:collapse;">${trs}</table>`);
+    } else if (b.text.split('|').length === 3) {
+      const [l3, m3, r3] = b.text.split('|').map((x) => esc(x.trim()));
+      const c3 = 'vertical-align:top;width:33%;';
+      parts.push(`<table data-fmt="${markName('split')}" style="width:100%;border-collapse:collapse;border:none;"><tr><td style="text-align:left;${c3}">${l3}</td><td style="text-align:center;${c3}">${m3}</td><td style="text-align:right;${c3}">${r3}</td></tr></table>`);
     } else {
       const { left, right } = splitMarkedAttachment(b.text);
       parts.push(`<table data-fmt="${markName('split')}" style="width:100%;border-collapse:collapse;border:none;"><tr><td style="text-align:left;vertical-align:top;">${esc(left)}</td><td style="text-align:right;vertical-align:top;">${esc(right)}</td></tr></table>`);
