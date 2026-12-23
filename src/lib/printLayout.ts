@@ -95,10 +95,10 @@ export function renderLetterHtml(model: DocumentModel): string {
   const parties = model.marked ? (model.parties ?? []) : auto.parties;
   if (addressee.length) {
     const [first, ...rest] = addressee;
-    const isSewa = /^सेवा\s*मे/.test(first.trim());
+    const isSewa = /^(\*\*)?सेवा\s*मे/.test(first.trim());
     out.push('<div class="doc-sewa-mein">');
-    if (isSewa) out.push(`<p class="sewa-label">${esc(first)}</p>`);
-    for (const l of isSewa ? rest : addressee) out.push(`<p class="sewa-line">${esc(l)}</p>`);
+    if (isSewa) out.push(`<p class="sewa-label">${inlineBoldHtml(esc(first))}</p>`);
+    for (const l of isSewa ? rest : addressee) out.push(`<p class="sewa-line">${inlineBoldHtml(esc(l))}</p>`);
     out.push('</div>');
   }
   if (subject.length) {

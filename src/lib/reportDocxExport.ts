@@ -111,7 +111,7 @@ function letterBlocks(model: DocumentModel, first: boolean): (Paragraph | Table)
   const subject = model.marked ? (model.subject ?? []) : auto.subject;
   const parties = model.marked ? (model.parties ?? []) : auto.parties;
   addressee.forEach((l, i) => {
-    const label = i === 0 && /^सेवा\s*मे/.test(l.trim());
+    const label = i === 0 && /^(\*\*)?सेवा\s*मे/.test(l.trim());
     p(l, { indentLeft: label ? undefined : INDENT, before: i === 0 ? 80 : 0 });
   });
   subject.forEach((l, i) => p(l, { indentLeft: INDENT, before: i === 0 ? 80 : 0 }));

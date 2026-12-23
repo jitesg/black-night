@@ -402,8 +402,8 @@ function renderMarkedModelForEditor(model: DocumentModel): string {
   const parts: string[] = [];
   if (model.header) parts.push(div('header', 'text-align:right;', `<b><u>${esc(model.header)}</u></b>`));
   model.sewaMein.forEach((l, i) => {
-    const label = i === 0 && /^सेवा\s*मे/.test(l.trim());
-    parts.push(div('sewa', label ? 'text-align:left;' : 'text-align:left;margin-left:1.5em;', esc(l)));
+    const label = i === 0 && /^(\*\*)?सेवा\s*मे/.test(l.trim());
+    parts.push(div('sewa', label ? 'text-align:left;' : 'text-align:left;margin-left:1.5em;', inlineBoldHtml(esc(l))));
   });
   for (const l of model.subject ?? []) parts.push(div('subject', 'text-align:left;margin-left:1.5em;', inlineBoldHtml(esc(l))));
   // "प्रथम पक्ष" / "द्वितीय पक्ष" / "( बनाम- एकपक्षीय )" headings centred (same rule as printLayout.isPartyHeading).
