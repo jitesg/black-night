@@ -1732,8 +1732,11 @@ detailed working log. Keep the guide up to date when the architecture changes.
   Court bug (owner, APK 71: "न्यायलय कार्य सरकार हेतु रवानगी" → "रवानगी उ0नि0 क्षेत्र भ्रमण … विवरण कार्य सरकार इस प्रकार है कि …"): the typo found no
   court sample and the क्षेत्र भ्रमण templates won on their +2 bonus. `pickSamples` now compares `wordSkeleton` (matras / halant / bindu dropped), skips
   COMMON_WORDS (रवानगी, हेतु, कार्य, सरकार, बनाओ …), gives an approved template +2 and the "(अधिकारी का मंज़ूर ढाँचा)" label only when its TITLE matched a
-  word, and returns '' when nothing matched. SYSTEM rules 11 (another work's template never; "विवरण कार्यसरकार इस प्रकार है" only in वापसी) + 12 (न्यायालय कार्य
-  सरकार / पैरवी: "रवानगी उ0नि0 मा0 न्यायालय", "… न्यायालय कार्य सरकार (पैरवी मुकदमात) हेतु थाना हाजा से माननीय न्यायालय जनपद <जनपद> रवाना हुआ।").
+  word, and returns '' when nothing matched. SYSTEM rules 11 (another work's template never; "विवरण कार्यसरकार इस प्रकार है" only in वापसी) + 12 (न्यायालय —
+  now the app format's words, see the next note).
+  Court work (owner, next bug: "न्यायलय 235/26 धारा 115(2) में बयान हेतु रवानगी" → invented "मय हमराह म0का0 .........." mid-line): SYSTEM rule 12 = the
+  app's रवानगी format CWork lines word for word (heading "रवानगी उ0नि0 मा0 न्यायालय जनपद <जनपद>", गवाही / केस डायरी / तामील / पैरवी parts, "… को रवाना हुआ।");
+  a bare "बयान" = the officer's own गवाही + one ask; हमराह only when told or a person goes along; the महिला check only for a woman / पीड़िता really taken.
   जाँच अधिकारी (owner: 183 बयान पर बिना महिला आरक्षी / माता-पिता के GD बना दी): SYSTEM check list per task (महिला / पीड़िता, महिला अभियुक्ता,
   गिरफ्तारी, रिमाण्ड, रवानगी, वापसी, FIR, मजरूब, लाश) → missing fact = ".........." + questions "1. … 2. …" in `ask`; a rule the officer says was
   not met → unverified "⚠ नियम: …". Server-only (no app change); SKILL.md copy has the same section.
