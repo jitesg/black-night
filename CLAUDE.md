@@ -1736,6 +1736,8 @@ detailed working log. Keep the guide up to date when the architecture changes.
   sections, text)`: core parts always + at most 2 extra parts sharing 2+ words with the text → guide ~half (रवानगी 8k → 4k letters). SYSTEM is the
   cached block now (same for every type → any next GD within 5 min reads it); default model claude-sonnet-5-5 (env GD_AI_MODEL), VERSION 2. Old apps
   still work (their guide / samples are ignored).
+  Sonnet speed (owner: "sonnet model kaam nhi kr rha"): effort low, ONE try (maxRetries 0) of 80 s so it ends before the phone's 90 s; timeout → 'slow',
+  model 404 / 400 → 'model' (app REASONS); every call logs ms / model / stop reason / tokens (no GD text) → Edge Functions Logs.
   Court bug (owner, APK 71: "न्यायलय कार्य सरकार हेतु रवानगी" → "रवानगी उ0नि0 क्षेत्र भ्रमण … विवरण कार्य सरकार इस प्रकार है कि …"): the typo found no
   court sample and the क्षेत्र भ्रमण templates won on their +2 bonus. `pickSamples` now compares `wordSkeleton` (matras / halant / bindu dropped), skips
   COMMON_WORDS (रवानगी, हेतु, कार्य, सरकार, बनाओ …), gives an approved template +2 and the "(अधिकारी का मंज़ूर ढाँचा)" label only when its TITLE matched a

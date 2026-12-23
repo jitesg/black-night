@@ -188,7 +188,9 @@ Deno.serve(async (req: Request) => {
 
   // 5. Ask Claude (structured output = always this JSON shape). The rules (SYSTEM, the same for every GD type) are cached for
   //    5 minutes — the next GD of ANY type from ANY phone in that time reads them at a tenth of the price.
-  const client = new Anthropic({ apiKey, maxRetries: 1, timeout: 60_000 });
+  // Sonnet is slower than Haiku: ONE try of at most 80 s (the phone waits 90 s — APK 71), no second try that the phone never sees.
+  const client = new Anthropic({ apiKey, maxRetries: 0, timeout: 80_000 });
+  const t0 = Date.now();
   const officerLine = `पद: ${officer.rank}; नाम: ${officer.name || '..........'}; थाना: ${officer.thana || '..........'}; जनपद: ${officer.district || '..........'}`;
   try {
     const msg = await client.messages.parse({
@@ -198,7 +200,7 @@ Deno.serve(async (req: Request) => {
         { type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } },
         { type: 'text', text: `<guide>\n${guide || '(नहीं मिला — सामान्य GD भाषा में लिखिए)'}\n</guide>` },
       ],
-      output_config: { effort: 'medium', format: jsonSchemaOutputFormat(SCHEMA) },
+      output_config: { effort: 'low', format: jsonSchemaOutputFormat(SCHEMA) }, // low = quicker; the rules + samples carry the quality
       messages: [{
         role: 'user',
         content: [
@@ -211,10 +213,15 @@ Deno.serve(async (req: Request) => {
         ].filter(Boolean).join('\n'),
       }],
     });
+    // Logs (no GD text): time, model, stop reason and tokens — to read the cost / a failure in Edge Functions → Logs.
+    const u = msg.usage;
+    console.log(`[ai-gd-writer] ${Date.now() - t0} ms ${MODEL} ${msg.stop_reason} in ${u.input_tokens} cw ${u.cache_creation_input_tokens ?? 0} cr ${u.cache_read_input_tokens ?? 0} out ${u.output_tokens}`);
     if (msg.stop_reason === 'refusal') return reply(422, { ok: false, error: 'refused' });
     if (msg.stop_reason === 'max_tokens' || !msg.parsed_output) return reply(502, { ok: false, error: 'bad_output' });
     return reply(200, { ok: true, v: VERSION, data: msg.parsed_output });
   } catch (e) {
+    console.error(`[ai-gd-writer] ${Date.now() - t0} ms ${MODEL}`, String(e).slice(0, 300));
+    if (e instanceof Anthropic.APIConnectionTimeoutError) return reply(504, { ok: false, error: 'slow' });
     if (e instanceof Anthropic.RateLimitError) return reply(429, { ok: false, error: 'busy' });
     if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) {
       console.error('[ai-gd-writer] Anthropic key problem');
@@ -222,6 +229,8 @@ Deno.serve(async (req: Request) => {
     }
     if (e instanceof Anthropic.APIError) {
       console.error('[ai-gd-writer] API', e.status);
+      // 404 / 400 naming the model = this account can't use it → say so (set GD_AI_MODEL in Secrets)
+      if (e.status === 404 || (e.status === 400 && /model/i.test(e.message))) return reply(502, { ok: false, error: 'model' });
       return reply(502, { ok: false, error: 'api' });
     }
     console.error('[ai-gd-writer] failed', String(e).slice(0, 200));

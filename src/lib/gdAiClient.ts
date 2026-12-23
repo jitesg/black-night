@@ -21,6 +21,8 @@ const REASONS: Record<string, string> = {
   key: 'Claude key गलत है या उसमें पैसे नहीं',
   auth: 'फ़ोन का Supabase login नहीं हुआ',
   api: 'Claude सर्वर से गड़बड़ जवाब',
+  slow: 'AI ने समय पर जवाब नहीं दिया — छोटा लिखकर फिर कोशिश करें',
+  model: 'Claude model नहीं चला — Supabase Secrets में GD_AI_MODEL देखें',
   bad_output: 'AI का जवाब अधूरा आया',
   empty: 'GD का प्रकार या बात खाली है',
   not_found: 'Supabase में ai-gd-writer function नहीं मिला — deploy करें',
