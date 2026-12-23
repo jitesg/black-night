@@ -15,7 +15,7 @@
  *   the विवरण.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, BackHandler, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, BackHandler, KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
 import { useColorScheme } from 'nativewind';
@@ -41,9 +41,9 @@ import { markedToEditorHtml } from '@/lib/reportLayout';
 import { cleanFormatTitle } from '@/lib/nirodhatmak/nkCardMeta';
 import { isoToDmy } from '@/lib/dateDisplay';
 import {
-  BLANK, CHALANI_SOURCES, TYPE_FIELDS, VIVRAN_CHIPS, addChip, applyTyped, chalaniChecks, chalaniValues, foundForBoxes, formatIdOf,
-  markCorrected, matterOf, mergeExtract, missingTypeFields, pickVivranSamples, ruleExtract,
-  type ChalaniExtract, type ChalaniPerson, type ChalaniSource, type Correction, type VivranSample,
+  BLANK, CHALANI_SOURCES, TYPE_FIELDS, VIVRAN_CHIPS, addChip, applyCardEdits, applyTyped, chalaniChecks, peopleText, placeText, chalaniValues, foundForBoxes, formatIdOf,
+  matterOf, mergeExtract, missingTypeFields, pickVivranSamples, ruleExtract,
+  type ChalaniExtract, type ChalaniSource, type Correction, type VivranSample,
 } from '@/lib/smartChalani';
 import { aiRewriteVivran, aiSplitChalani } from '@/lib/smartChalaniAi';
 
@@ -73,10 +73,6 @@ function todayIso(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-function personText(p: ChalaniPerson): string {
-  return `${p.name}${p.father ? ` ${p.relation || 'पुत्र'} ${p.father}` : ''}${p.age ? `, ${p.age} वर्ष` : ''}`;
-}
-
 /** Corrections of two answers together, one per corrected word. */
 function joinCorrections(a: readonly Correction[] | undefined, b: readonly Correction[] | undefined): Correction[] {
   const seen = new Map<string, Correction>();
@@ -87,20 +83,31 @@ function joinCorrections(a: readonly Correction[] | undefined, b: readonly Corre
 type Scheme = 'light' | 'dark';
 interface Colors { P: (typeof THEME)[Scheme]; R: (typeof ROLES)[Scheme]; MARK: { bg: string; fg: string } }
 
-/** A line with the AI-corrected words marked yellow. */
-function Marked({ c, value, corrections }: { c: Colors; value: string; corrections?: readonly Correction[] }) {
+/**
+ * One box of the "AI ने समझा" card — looks like the old read-only box, but the officer can tap and correct it (owner: AI गलत समझे
+ * तो वहीं ठीक करें). Grows with its text; green border while typing (like every Input).
+ */
+function CardBox({ c, value, onChangeText, placeholder, label }: {
+  c: Colors; value: string; onChangeText: (t: string) => void; placeholder: string; label: string;
+}) {
+  const [focus, setFocus] = useState(false);
   return (
-    <Text style={{ fontSize: 14, color: c.P.foreground, lineHeight: 22 }}>
-      {markCorrected(value, corrections).map((s, i) => (
-        <Text key={i} style={s.fixed ? { backgroundColor: c.MARK.bg, color: c.MARK.fg } : undefined}>{s.t}</Text>
-      ))}
-    </Text>
-  );
-}
-
-function Box({ c, children }: { c: Colors; children: React.ReactNode }) {
-  return (
-    <View style={{ borderWidth: 1, borderColor: c.R.outlineVariant, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, gap: 2 }}>{children}</View>
+    <TextInput
+      value={value}
+      onChangeText={onChangeText}
+      multiline
+      scrollEnabled={false}
+      placeholder={placeholder}
+      placeholderTextColor={c.P.destructive}
+      onFocus={() => setFocus(true)}
+      onBlur={() => setFocus(false)}
+      accessibilityLabel={label}
+      style={{
+        borderWidth: focus ? 2 : 1, borderColor: focus ? c.P.primary : c.R.outlineVariant, borderRadius: 12,
+        paddingHorizontal: focus ? 11 : 12, paddingVertical: focus ? 9 : 10, fontSize: 14, lineHeight: 22, color: c.P.foreground,
+        backgroundColor: c.P.card, textAlignVertical: 'top', minHeight: 48,
+      }}
+    />
   );
 }
 
@@ -156,6 +163,25 @@ export default function SmartChalaniScreen() {
   const [autoEdit, setAutoEdit] = useState<Partial<Record<AutoKey, string>>>({});
   const [text, setText] = useState('');
   const [understood, setUnderstood] = useState<ChalaniExtract | null>(null);
+  /** the "AI ने समझा" boxes as the officer may have corrected them (start = what the AI understood) */
+  const [cardFirst, setCardFirst] = useState('');
+  const [cardSecond, setCardSecond] = useState('');
+  const [cardPlace, setCardPlace] = useState('');
+  useEffect(() => {
+    if (!understood) return;
+    setCardFirst(peopleText(understood.firstParty));
+    setCardSecond(peopleText(understood.secondParty));
+    setCardPlace(placeText(understood));
+  }, [understood]);
+  /** the split with the officer's card corrections — what the चालानी is built from */
+  const cardEx = useMemo(
+    () => (understood ? applyCardEdits(understood, { first: cardFirst, second: cardSecond, place: cardPlace }) : null),
+    [understood, cardFirst, cardSecond, cardPlace],
+  );
+  /** विवरण the officer typed in the card himself — not "AI ने लिखा" (no blue, no "आपने नहीं बताया" check) */
+  const ownVivranRef = useRef('');
+  const cardEdited = !!understood && (cardFirst.trim() !== peopleText(understood.firstParty)
+    || cardSecond.trim() !== peopleText(understood.secondParty) || cardPlace.trim() !== placeText(understood));
   const [aiNote, setAiNote] = useState('');
   const [autoTehsil, setAutoTehsil] = useState('');
   const [fixText, setFixText] = useState('');
@@ -230,7 +256,8 @@ export default function SmartChalaniScreen() {
     const html = markedToEditorHtml(marked);
     return {
       source: src, formatId, formatTitle: f.title, html, marked, values,
-      village: ex.village, tehsil, plain: htmlToPlainText(html), matter: matterOf(ex), aiVivran: !!ex.vivran,
+      village: ex.village, tehsil, plain: htmlToPlainText(html), matter: matterOf(ex),
+      aiVivran: !!ex.vivran && ex.vivran !== ownVivranRef.current,
     } satisfies Built;
   }, [workspace, autoEdit]);
 
@@ -254,6 +281,7 @@ export default function SmartChalaniScreen() {
       const add = foundForBoxes(ex, source, typed);
       if (Object.keys(add).length) setTyped((prev) => ({ ...prev, ...add }));
       setAutoTehsil((await tehsilOfVillage(ex.village)) || lastTehsil());
+      ownVivranRef.current = '';
       setUnderstood(ex);
       scrollTo('card');
     } catch (e) {
@@ -266,12 +294,17 @@ export default function SmartChalaniScreen() {
 
   // ── ठीक है, चालानी बनाएँ ──────────────────────────────────────────────────
   const handleBuild = async () => {
-    if (!understood || !source || busy) return;
+    if (!understood || !cardEx || !source || busy) return;
     if (!(await okToReplace())) return;
     setError('');
     try {
       setBusy('build');
-      const b = await build(understood, source, typed, autoTehsil);
+      // गाँव बदला → its तहसील (हल्का) again, else keep
+      const tehsilAuto = cardEx.village !== understood.village ? ((await tehsilOfVillage(cardEx.village)) || autoTehsil) : autoTehsil;
+      if (tehsilAuto !== autoTehsil) setAutoTehsil(tehsilAuto);
+      if (cardPlace.trim() !== placeText(understood)) ownVivranRef.current = cardEx.vivran ?? '';
+      if (cardEdited) setUnderstood(cardEx);
+      const b = await build(cardEx, source, typed, tehsilAuto);
       if (mountedRef.current) show(b);
     } catch (e) {
       logger.warn('[SmartChalani] build failed:', e);
@@ -286,15 +319,16 @@ export default function SmartChalaniScreen() {
     if (busy || s === source) return;
     if (built && !(await okToReplace())) return;
     // another type has other boxes (GD नं0 ≠ NCR नं0): start them again, from the split when there is one
-    const boxes = understood ? foundForBoxes(understood, s, {}) : {};
+    const boxes = cardEx ? foundForBoxes(cardEx, s, {}) : {};
     if (typed.Hamrah && s === 'thanabhraman') boxes.Hamrah = typed.Hamrah;
     setSource(s);
     setTyped(boxes);
     setError('');
-    if (!built || !understood) return;
+    if (!built || !cardEx) return;
     try {
       setBusy('build');
-      const b = await build({ ...understood, source: s }, s, boxes, autoTehsil);
+      if (cardEdited) setUnderstood(cardEx);
+      const b = await build({ ...cardEx, source: s }, s, boxes, autoTehsil);
       if (mountedRef.current) show(b);
     } catch (e) {
       logger.warn('[SmartChalani] source switch failed:', e);
@@ -306,12 +340,12 @@ export default function SmartChalaniScreen() {
   // ── 4 🔄 दोबारा लिखवाएँ ──────────────────────────────────────────────────
   const handleFix = async () => {
     const fix = fixText.trim();
-    if (!fix || !understood || !source || busy) return;
+    if (!fix || !understood || !cardEx || !source || busy) return;
     if (!(await okToReplace())) return;
     setError('');
     try {
       setBusy('fix');
-      const previous = applyTyped(understood, source, typed);
+      const previous = applyTyped(cardEx, source, typed);
       const ai = await aiSplitChalani(text.trim(), { source, fix, previous, samples: samplesFor(text.trim(), source) });
       if (!mountedRef.current) return;
       if (!ai.data) { setError(`दोबारा नहीं लिख सका — ${ai.reason}। चालानी नीचे editor में ख़ुद बदल सकते हैं।`); return; }
@@ -326,6 +360,7 @@ export default function SmartChalaniScreen() {
       const tehsilAuto = ex.village !== understood.village ? ((await tehsilOfVillage(ex.village)) || autoTehsil) : autoTehsil;
       setTyped(nextTyped);
       setAutoTehsil(tehsilAuto);
+      ownVivranRef.current = '';
       setUnderstood(ex);
       setAiNote('✨ AI ने सुधार करके दोबारा लिखा');
       setBusy('build');
@@ -342,7 +377,7 @@ export default function SmartChalaniScreen() {
   // ── ✏️ विवरण दोबारा लिखवाएँ (2A): only the विवाद का विवरण, the rest of the चालानी stays ────────────
   const handleVivran = async () => {
     const fix = vivranFix.trim();
-    if (!fix || !understood || !source || !built || busy) return;
+    if (!fix || !cardEx || !source || !built || busy) return;
     if (!(await okToReplace())) return;
     setError('');
     try {
@@ -351,7 +386,8 @@ export default function SmartChalaniScreen() {
       const ai = await aiRewriteVivran({ text: t, source, vivran: built.matter, fix, samples: samplesFor(t, source) });
       if (!mountedRef.current) return;
       if (!ai.vivran) { setError(`विवरण दोबारा नहीं लिख सका — ${ai.reason}। नीला हिस्सा editor में ख़ुद बदल सकते हैं।`); return; }
-      const ex: ChalaniExtract = { ...understood, vivran: ai.vivran };
+      const ex: ChalaniExtract = { ...cardEx, vivran: ai.vivran };
+      ownVivranRef.current = '';
       setUnderstood(ex);
       setBusy('build');
       const b = await build(ex, source, typed, autoTehsil);
@@ -415,7 +451,7 @@ export default function SmartChalaniScreen() {
   const blue = AI_BLUE[scheme];
   // 🛡 जाँच (3A) — live from the editor text
   const checks = useMemo(() => (built && understood ? chalaniChecks({
-    ex: applyTyped(understood, built.source, typed), source: built.source, tehsil: built.tehsil, roughText: text,
+    ex: applyTyped(understood, built.source, typed), source: built.source, tehsil: built.tehsil, roughText: `${text}\n${ownVivranRef.current}`,
     builtPlain: built.plain, nowPlain: htmlToPlainText(editorHtml),
   }) : []), [built, understood, typed, text, editorHtml]);
   const checksOk = checks.filter((x) => x.ok).length;
@@ -574,31 +610,29 @@ export default function SmartChalaniScreen() {
                       <Sparkles size={14} color={R.successText} />
                       <Text style={{ flex: 1, fontSize: 13, color: R.successText }}>{aiNote}</Text>
                     </View>
-                    <FormLabel label={`प्रथम पक्ष (${understood.firstParty.length})`} />
-                    <Box c={C}>
-                      {understood.firstParty.length
-                        ? understood.firstParty.map((p, i) => <Marked key={i} c={C} corrections={corr} value={`${i + 1}. ${personText(p)}`} />)
-                        : <Text style={{ fontSize: 14, color: P.destructive }}>कोई नाम नहीं मिला</Text>}
-                    </Box>
+                    <FormLabel label={`प्रथम पक्ष (${cardEx?.firstParty.length ?? 0})`} />
+                    <CardBox c={C} value={cardFirst} onChangeText={setCardFirst} placeholder="कोई नाम नहीं मिला — यहाँ लिखें" label="प्रथम पक्ष" />
                     <View style={{ height: 10 }} />
-                    <FormLabel label={`द्वितीय पक्ष (${understood.secondParty.length})`} />
-                    <Box c={C}>
-                      {understood.secondParty.length
-                        ? understood.secondParty.map((p, i) => <Marked key={i} c={C} corrections={corr} value={`${i + 1}. ${personText(p)}`} />)
-                        : <Text style={{ fontSize: 14, color: P.destructive }}>कोई नाम नहीं मिला</Text>}
-                    </Box>
+                    <FormLabel label={`द्वितीय पक्ष (${cardEx?.secondParty.length ?? 0})`} />
+                    <CardBox c={C} value={cardSecond} onChangeText={setCardSecond} placeholder="कोई नाम नहीं मिला — यहाँ लिखें" label="द्वितीय पक्ष" />
                     <View style={{ height: 10 }} />
                     <FormLabel label={understood.vivran ? 'गाँव · विवाद का विवरण (AI)' : 'गाँव · विवाद'} />
-                    <Box c={C}>
-                      <Marked c={C} corrections={corr} value={`${understood.village ? `ग्राम ${understood.village}` : 'गाँव नहीं मिला'} · ${understood.vivran || understood.dispute || 'विवाद नहीं मिला'}`} />
-                    </Box>
-                    {understood.corrections?.length ? (
-                      <Text style={{ fontSize: 12, color: P.mutedForeground, marginTop: 6 }}>🟨 पीला = AI ने वर्तनी सुधारी ({understood.corrections.length})</Text>
+                    <CardBox c={C} value={cardPlace} onChangeText={setCardPlace} placeholder="ग्राम … · विवाद" label="गाँव व विवाद का विवरण" />
+                    {corr?.length ? (
+                      <Text style={{ fontSize: 12, color: P.mutedForeground, marginTop: 6 }}>
+                        🟨 AI ने वर्तनी सुधारी ({corr.length}):{' '}
+                        {corr.map((x, i) => (
+                          <Text key={x.to}>{i ? ', ' : ''}{x.from} → <Text style={{ backgroundColor: MARK.bg, color: MARK.fg }}>{x.to}</Text></Text>
+                        ))}
+                      </Text>
+                    ) : null}
+                    {cardEdited ? (
+                      <Text style={{ fontSize: 12, color: R.successText, marginTop: 6 }}>✎ आपने बदला — चालानी में यही छपेगा</Text>
                     ) : null}
                     {typeMissing.length ? (
                       <Text style={{ fontSize: 13, color: P.destructive, marginTop: 8 }}>ऊपर भरें: {typeMissing.join(', ')}</Text>
                     ) : null}
-                    <Text style={{ fontSize: 12, color: P.mutedForeground, marginTop: 6 }}>कुछ गलत हो तो रफ़ जानकारी बदलकर “फिर से समझें”, या चालानी बनने के बाद “दोबारा लिखवाएँ”।</Text>
+                    <Text style={{ fontSize: 12, color: P.mutedForeground, marginTop: 6 }}>गलत हो तो खाने पर tap करके वहीं ठीक करें, फिर “{built ? 'चालानी फिर से बनाएँ' : 'ठीक है, चालानी बनाएँ'}”। एक लाइन = एक व्यक्ति।</Text>
                     <BigButton
                       c={C}
                       label={busy === 'build' ? 'चालानी बन रही है…' : built ? 'चालानी फिर से बनाएँ' : 'ठीक है, चालानी बनाएँ'}

@@ -218,3 +218,40 @@ test('विवरण samples: names masked, closest first, built-in when none s
   assert.equal(S.addChip('पंचायत हुई,', 'विवाद पुराना है'), 'पंचायत हुई, विवाद पुराना है');
   assert.equal(S.addChip('विवाद पुराना है', 'विवाद पुराना है'), 'विवाद पुराना है');
 });
+
+test('"AI ने समझा" card boxes: unchanged → same split; edited → names, age, people, गाँव, विवरण follow', () => {
+  const ex = { ...S.ruleExtract(OWNER), vivran: 'रास्ते से निकलने को लेकर वाद विवाद हुआ' };
+  const boxes = { first: S.peopleText(ex.firstParty), second: S.peopleText(ex.secondParty), place: S.placeText(ex) };
+  assert.equal(boxes.first, '1. रामपाल पुत्र श्यामलाल, 45 वर्ष\n2. मोहन पुत्र रामपाल, 22 वर्ष');
+  assert.equal(boxes.place, 'ग्राम अघौरा · रास्ते से निकलने को लेकर वाद विवाद हुआ');
+  assert.deepEqual(S.applyCardEdits(ex, boxes), ex);
+  const ed = S.applyCardEdits(ex, {
+    first: '1. रामपाल पुत्र श्याम लाल, 46 वर्ष',
+    second: '1. सुरेश पुत्र बाबूलाल, 40 वर्ष\n2. गीता पत्नी सुरेश उम्र 38\n\n3. राजू',
+    place: 'ग्राम कनवा · खेत की मेड़ को लेकर वाद विवाद हुआ।',
+  });
+  assert.deepEqual(ed.firstParty.map((p) => [p.name, p.relation, p.father, p.age, p.village]), [['रामपाल', 'पुत्र', 'श्याम लाल', '46', 'कनवा']]);
+  assert.deepEqual(ed.secondParty.map((p) => [p.name, p.relation, p.father, p.age]),
+    [['सुरेश', 'पुत्र', 'बाबूलाल', '40'], ['गीता', 'पत्नी', 'सुरेश', '38'], ['राजू', '', '', '']]);
+  assert.equal(ed.village, 'कनवा');
+  assert.equal(ed.vivran, 'खेत की मेड़ को लेकर वाद विवाद हुआ');
+  // no AI विवरण → the short dispute is what changes
+  const noAi = S.ruleExtract(OWNER);
+  assert.equal(S.applyCardEdits(noAi, { first: S.peopleText(noAi.firstParty), second: S.peopleText(noAi.secondParty), place: 'ग्राम अघौरा · नाली का झगड़ा' }).dispute, 'नाली का झगड़ा');
+  // the edited card builds a real चालानी
+  for (const src of ['beat', 'ncr'] as const) {
+    const out = buildFor(src, ed);
+    assert.match(out, /श्याम लाल/); assert.match(out, /गीता/); assert.match(out, /कनवा/); assert.match(out, /खेत की मेड़/);
+  }
+});
+
+function buildFor(src: 'beat' | 'ncr', ex: ReturnType<typeof S.ruleExtract>): string {
+  const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
+  const f = d.formats.find((x: { id: string }) => x.id === S.formatIdOf(src));
+  const base: Record<string, string> = { PoliceStation: 'बछरावां', District: 'रायबरेली', OfficerName: 'राम सिंह' };
+  for (const k of f.keys) {
+    const dv = k.default_value as string | null;
+    if (dv && !dv.startsWith('@') && !dv.startsWith('__FROM_')) base[k.key_name] = dv;
+  }
+  return generateReport(f.vivran, { ...base, ...S.chalaniValues(ex, src, { thana: 'बछरावां', district: 'रायबरेली', stamp: 1, today: '2026-12-19', tehsil: 'महराजगंज' }) }, f.keys);
+}

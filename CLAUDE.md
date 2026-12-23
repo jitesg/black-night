@@ -1719,6 +1719,12 @@ detailed working log. Keep the guide up to date when the architecture changes.
   विवरण holds no number / धारा / "X पुत्र" name the rough text lacks) — replaced the old "⚠ एक बार देख लें" box. The old fix box is now labelled
   "🔄 नाम / पक्ष / गाँव में कुछ ठीक करना है?" (same logic). Tests in test_smart_chalani.ts.
 
+  "AI ने समझा" card editable (owner, sample approved — looks as before): the 3 boxes प्रथम पक्ष / द्वितीय पक्ष / गाँव · विवाद are TextInputs
+  (`CardBox`, green border while typing) holding `peopleText` ("1. नाम पुत्र पिता, 32 वर्ष" one line per person) / `placeText` ("ग्राम X · विवरण");
+  `applyCardEdits` (smartChalani.ts, pure; test in test_smart_chalani.ts) reads them back (`parsePersonLine`: number, पुत्र/पुत्री/पत्नी, ", n वर्ष" /
+  "उम्र n"; a box left as shown changes nothing; persons of the old गाँव move to the edited one) → `cardEx` = what build / type switch / fix use; the
+  card's corrected words now show as a line "🟨 AI ने वर्तनी सुधारी: a → b" (TextInput can't paint). A विवरण typed by the officer is not blue and not
+  checked as "आपने नहीं बताया" (`ownVivranRef`). Edited गाँव → तहसील looked up again.
 - ✨ AI GD लेखक (owner's gd-entry-writer skill, sample 1A 2A 3A 4A): GD list button "AI से GD लिखें" (MODULE_COLORS.gd.light) → `(app)/gd/ai-writer.tsx`:
   1 GD type first = 6 tiles रवानगी / वापसी / तस्करा / आमद मजरूब / FIR-NCR / अन्य (`GD_AI_KINDS` in pure `src/lib/gdAi.ts`; each names the parts of
   `assets/gd-ai/gd_guide.json` it sends — built from the owner's docs/gd-ai/entry-types.md by `python3 -I scripts/gd_ai/build_guide.py`, ≤ MAX_GUIDE 20000);

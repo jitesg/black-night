@@ -469,6 +469,70 @@ export function matterOf(ex: ChalaniExtract): string {
 }
 
 /** Quick chips under "✏️ विवरण में क्या बदलना है?" — tap adds the words to the box (the officer's own facts). */
+// ── "AI ने समझा" card, editable (owner: AI गलत समझे तो वहीं ठीक करें) ──────────────────────────────
+
+/** One person as the card shows it: "दीपचंद पुत्र सरजू प्रसाद, 32 वर्ष". */
+export function personText(p: ChalaniPerson): string {
+  return `${p.name}${p.father ? ` ${p.relation || 'पुत्र'} ${p.father}` : ''}${p.age ? `, ${p.age} वर्ष` : ''}`;
+}
+
+/** A पक्ष box: one numbered line per person. */
+export function peopleText(list: readonly ChalaniPerson[]): string {
+  return list.map((p, i) => `${i + 1}. ${personText(p)}`).join('\n');
+}
+
+/** The गाँव · विवाद box: "ग्राम कनवा · <विवरण or dispute>". */
+export function placeText(ex: ChalaniExtract): string {
+  const v = villageWord(ex.village);
+  const d = (ex.vivran || ex.dispute || '').trim();
+  return `${v ? `ग्राम ${v}` : ''} · ${d}`.trim();
+}
+
+/** One typed line back into a person ("2. प्रदीप कुमार पुत्र सरजू प्रसाद, 26 वर्ष"); old = the person that stood there. */
+export function parsePersonLine(line: string, old?: ChalaniPerson): ChalaniPerson | null {
+  let t = line.replace(/\s+/g, ' ').trim().replace(/^[\d०-९]+\s*[.)।]\s*/, '').trim();
+  if (!t) return null;
+  let age = '';
+  const am = t.match(/[,،]?\s*(?:उम्र\s*(?:करीब\s*)?)?(\d{1,3})\s*(?:वर्ष|साल)\s*$/) || t.match(/,\s*(?:उम्र\s*(?:करीब\s*)?)?(\d{1,3})\s*$/)
+    || t.match(/\s+उम्र\s*(?:करीब\s*)?(\d{1,3})\s*$/);
+  if (am && am.index !== undefined) { age = am[1]; t = t.slice(0, am.index).trim(); }
+  t = t.replace(/[,،\s]+$/, '');
+  let name = t, relation = '', father = '';
+  const rm = t.match(/\s(पुत्र|पुत्री|पत्नी)\s+/);
+  if (rm && rm.index !== undefined) {
+    name = t.slice(0, rm.index).trim();
+    relation = rm[1];
+    father = t.slice(rm.index + rm[0].length).trim().replace(/[,،\s]+$/, '');
+  }
+  if (!name) return null;
+  return { name, relation, father, age, village: old?.village ?? '', address: old?.address ?? '' };
+}
+
+/** The officer's typed card boxes over the AI answer — a box left as shown changes nothing. */
+export function applyCardEdits(ex: ChalaniExtract, boxes: { first: string; second: string; place: string }): ChalaniExtract {
+  const out: ChalaniExtract = { ...ex };
+  if (boxes.place.trim() !== placeText(ex)) {
+    const t = boxes.place.replace(/\s+/g, ' ').trim();
+    const i = t.indexOf('·');
+    const left = (i >= 0 ? t.slice(0, i) : '').trim();
+    const right = (i >= 0 ? t.slice(i + 1) : t).trim().replace(/[।.\s]+$/, '');
+    out.village = villageWord(left.replace(/^(?:ग्राम|गाँव|गांव|मौजा)\s+/, ''));
+    if (ex.vivran) out.vivran = right; else out.dispute = right;
+    if (!right) { out.vivran = undefined; out.dispute = ''; }
+  }
+  const side = (box: string, old: readonly ChalaniPerson[]): ChalaniPerson[] => {
+    const list = box === peopleText(old) ? old.map((p) => ({ ...p })) : box.split('\n')
+      .map((l, i) => parsePersonLine(l, old[i]))
+      .filter((p): p is ChalaniPerson => !!p);
+    // a person who lived in the old गाँव moves with the edited गाँव
+    for (const p of list) if (!p.village || p.village === ex.village) p.village = out.village;
+    return list;
+  };
+  out.firstParty = side(boxes.first.trim(), ex.firstParty);
+  out.secondParty = side(boxes.second.trim(), ex.secondParty);
+  return out;
+}
+
 export const VIVRAN_CHIPS: readonly { label: string; add: string }[] = [
   { label: '+ पुराना विवाद', add: 'विवाद पुराना है' },
   { label: '+ पंचायत हुई', add: 'पहले गाँव में पंचायत भी हुई थी' },
