@@ -93,7 +93,9 @@ test('every 126/135 format: letters built from the split, names in, no {{token}}
     assert.match(out, /ग्राम अघौरा/, src.id);
     assert.match(out, /तहसील महराजगंज/, src.id);
     assert.match(out, /रास्ते से निकलने को लेकर हुए वाद विवाद/, src.id);
-    assert.match(out, /19\/12\/2026/, src.id);
+    // owner: no "आज दिनांक" in the letters; the 130 notice keeps a blank "दिनांक .........." (filled by hand)
+    assert.doesNotMatch(out, /आज दिनांक|19\/12\/2026/, src.id);
+    assert.match(out, /भा0ना0सुं0सं0 दिनांक \.{10} द्वारा/, src.id);
     if (src.id === 'beat') assert.match(out, /जीडी न0 23/);
     if (src.id === 'mukadma') assert.ok(out.includes(S.BLANK), 'missing मु0अ0सं0 left as a blank');
   }
