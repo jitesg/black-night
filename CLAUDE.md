@@ -1729,6 +1729,13 @@ detailed working log. Keep the guide up to date when the architecture changes.
   assets/gd-ai/gd_samples.json (`python3 -I scripts/gd_ai/build_samples.py`: the 3 GD ⓘ notes' h2 samples, names around पुत्र/पत्नी + mobiles masked,
   + the owner's approved templates first, `approved`); `pickSamples(kind, text)` (gdAi.ts; tile's samples, word overlap, ≤ MAX_SAMPLES 5000, top 3)
   → body `samples` → <samples> + SYSTEM rule 10 (closest sample's structure; "(अधिकारी का मंज़ूर ढाँचा)" wins). max_tokens 16000, app timeout 90 s. अवकाश पर रवानगी = owner's own sample (rule 9 in SYSTEM + SKILL.md learned templates).
+  v2 = rules OUTSIDE the app (owner: "app बस input / output", Sonnet again to measure the cost; Dec 22 Sonnet bill $0.10 = 70 % guide cache write):
+  the phone sends only kind / text / officer / open रवानगी (gdAiClient no longer bundles gd_guide.json / gd_samples.json); the function picks
+  the guide + samples itself from data INLINED at its end by `node scripts/gd_ai/build_function.mjs` (GENERATED markers; copies the import-free
+  `src/lib/gdAiPick.ts` = KIND_GUIDE core / extra, guideFor, pickSamples, wordSkeleton; test_gd_ai checks the copy is current). `guideFor(kind,
+  sections, text)`: core parts always + at most 2 extra parts sharing 2+ words with the text → guide ~half (रवानगी 8k → 4k letters). SYSTEM is the
+  cached block now (same for every type → any next GD within 5 min reads it); default model claude-sonnet-5-5 (env GD_AI_MODEL), VERSION 2. Old apps
+  still work (their guide / samples are ignored).
   Court bug (owner, APK 71: "न्यायलय कार्य सरकार हेतु रवानगी" → "रवानगी उ0नि0 क्षेत्र भ्रमण … विवरण कार्य सरकार इस प्रकार है कि …"): the typo found no
   court sample and the क्षेत्र भ्रमण templates won on their +2 bonus. `pickSamples` now compares `wordSkeleton` (matras / halant / bindu dropped), skips
   COMMON_WORDS (रवानगी, हेतु, कार्य, सरकार, बनाओ …), gives an approved template +2 and the "(अधिकारी का मंज़ूर ढाँचा)" label only when its TITLE matched a

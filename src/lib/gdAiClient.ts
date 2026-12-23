@@ -1,15 +1,12 @@
 /**
  * AI GD लेखक — asks the Supabase Edge Function ai-gd-writer (docs/office-app/functions/) to write the GD entry.
- * The Claude key lives only in that function's secret; the phone sends the rough text, the officer's settings, the guide parts of
- * the chosen type (assets/gd-ai/gd_guide.json) and an open रवानगी, with its anonymous Supabase session.
+ * The Claude key lives only in that function's secret; the phone sends only the GD type, the rough text, the officer's settings and an
+ * open रवानगी, with its anonymous Supabase session. The guide + samples live IN the function (v2, owner: "app बस input / output") —
+ * a new rule / sample reaches every phone with a deploy, no APK.
  * Any problem → data null + a short Hindi reason (there is no no-AI writer: the officer can still write the GD by hand).
  */
 import { ensureSession, officeClient } from '@/office/officeApi';
-import { cleanGdAnswer, guideFor, pickSamples, type GdAiAnswer, type GdAiEntry, type GdAiKind, type GdSample } from './gdAi';
-
-const GUIDE = require('../../assets/gd-ai/gd_guide.json') as { sections: Record<string, string> };
-// the app's own GD samples (ⓘ notes) + the owner's approved templates — the 3 closest go along (scripts/gd_ai/build_samples.py)
-const SAMPLES = (require('../../assets/gd-ai/gd_samples.json') as { samples: GdSample[] }).samples;
+import { cleanGdAnswer, type GdAiAnswer, type GdAiEntry, type GdAiKind } from './gdAi';
 
 export interface GdAiResult { data: GdAiAnswer | null; reason: string }
 
@@ -54,8 +51,6 @@ export async function aiWriteGd(r: GdAiRequest): Promise<GdAiResult> {
         kind: r.kind,
         text: r.text,
         officer: r.officer,
-        guide: guideFor(r.kind, GUIDE.sections),
-        samples: pickSamples(r.kind, r.text, SAMPLES) || undefined,
         openRawangi: r.openRawangi?.slice(0, 1500) || undefined,
         ...(fix ? { fix, previous: r.previous ?? [] } : {}),
       },

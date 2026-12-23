@@ -2,111 +2,47 @@
  * AI GD लेखक (owner, sample 1A 2A 3A 4A) — pure rules, no imports from the app (tests: scripts/test_gd_ai.ts).
  *
  * The officer picks the GD type (6 tiles) and writes / speaks the event roughly; the Supabase function ai-gd-writer writes the
- * finished रोजनामचा आम entry in the office's register (the owner's gd-entry-writer skill — docs/gd-ai/). Only the guide parts of the
- * chosen type are sent (assets/gd-ai/gd_guide.json, built by scripts/gd_ai/build_guide.py) → quicker and cheaper.
+ * finished रोजनामचा आम entry in the office's register (the owner's gd-entry-writer skill — docs/gd-ai/). The function itself picks
+ * the guide parts of the chosen type + the closest samples (gdAiPick.ts, inlined there by scripts/gd_ai/build_function.mjs).
  * An open रवानगी (no वापसी yet) goes along: a वापसी repeats its work; any other type gets a वापसी first (4B — two GDs).
  */
 
+import { KIND_GUIDE, type GdAiKind } from './gdAiPick';
+
 export type GdKindType = 'रवानगी' | 'वापसी' | 'तस्करा' | 'अन्य';
-export type GdAiKind = 'rawangi' | 'wapsi' | 'taskara' | 'majroob' | 'fir' | 'other';
+
+// the guide / sample pickers live in gdAiPick.ts (import-free — copied into the ai-gd-writer function)
+export { KIND_GUIDE, MAX_GUIDE, MAX_SAMPLES, guideFor, pickSamples, wordSkeleton, type GdAiKind, type GdSample } from './gdAiPick';
 
 export interface GdAiKindDef {
   id: GdAiKind;
   label: string;
   icon: string;
-  /** gd_guide.json section keys sent to the AI, in this order */
+  /** gd_guide.json section keys this kind may send (core + extra — KIND_GUIDE in gdAiPick.ts) */
   sections: readonly string[];
   /** the GD list type for this kind's own entry */
   gdType: GdKindType;
   example: string;
 }
 
+const sec = (k: GdAiKind): readonly string[] => [...KIND_GUIDE[k].core, ...KIND_GUIDE[k].extra];
+
 export const GD_AI_KINDS: readonly GdAiKindDef[] = [
-  { id: 'rawangi', label: 'रवानगी', icon: '🚓', gdType: 'रवानगी', sections: ['common', '1', '9', '21', '22', '8', '14', 'combos'],
+  { id: 'rawangi', label: 'रवानगी', icon: '🚓', gdType: 'रवानगी', sections: sec('rawangi'),
     example: 'जैसे: क्षेत्र में रवानगी कर दो का0 अजय यादव के साथ, लम्बित प्रार्थना पत्र भी देखने हैं' },
-  { id: 'wapsi', label: 'वापसी', icon: '🏠', gdType: 'वापसी', sections: ['common', '2', '3', '4', '16', '18', '23', '24', '9', 'combos'],
+  { id: 'wapsi', label: 'वापसी', icon: '🏠', gdType: 'वापसी', sections: sec('wapsi'),
     example: 'जैसे: वापस आया, रास्ते में लावारिस बाइक मिली UP33 AT 5253, थाने लाकर खड़ी की' },
-  { id: 'taskara', label: 'तस्करा', icon: '📝', gdType: 'तस्करा', sections: ['common', '11', '6', '17', '25', '27', '29', '30', '12', '20'],
+  { id: 'taskara', label: 'तस्करा', icon: '📝', gdType: 'तस्करा', sections: sec('taskara'),
     example: 'जैसे: मु0अ0सं0 235/2025 में धारा 115(2) BNS की बढ़ोत्तरी 118(1) BNS, तस्करा लिख दो' },
-  { id: 'majroob', label: 'आमद मजरूब', icon: '🤕', gdType: 'अन्य', sections: ['common', '7', '26', '13', '31', '14'],
+  { id: 'majroob', label: 'आमद मजरूब', icon: '🤕', gdType: 'अन्य', sections: sec('majroob'),
     example: 'जैसे: रामू पुत्र श्याम निवासी अघौरा मारपीट में घायल आया, मेडिकल हेतु सीएचसी भेजा का0 अजय के साथ' },
-  { id: 'fir', label: 'FIR / NCR', icon: '⚖️', gdType: 'अन्य', sections: ['common', '5', '6', '19', '3', 'combos'],
+  { id: 'fir', label: 'FIR / NCR', icon: '⚖️', gdType: 'अन्य', sections: sec('fir'),
     example: 'जैसे: वादी सुरेश पुत्र बाबूलाल निवासी अघौरा आया, प्रार्थना पत्र दिया, मु0अ0सं0 240/2025 धारा 115(2), 352 BNS कायम' },
-  { id: 'other', label: 'अन्य', icon: '⋯', gdType: 'अन्य', sections: ['common', '10', '12', '15', '20', '28', '13', '22', 'combos'],
+  { id: 'other', label: 'अन्य', icon: '⋯', gdType: 'अन्य', sections: sec('other'),
     example: 'जैसे: कानूनगो साहब आये, हल्का के जमीनी विवाद की जानकारी ली' },
 ];
 
 export const kindDef = (k: GdAiKind): GdAiKindDef => GD_AI_KINDS.find((d) => d.id === k) ?? GD_AI_KINDS[GD_AI_KINDS.length - 1];
-
-/** One real GD from the app's ⓘ notes (or an owner-approved template) — assets/gd-ai/gd_samples.json, scripts/gd_ai/build_samples.py. */
-export interface GdSample { id: string; title: string; text: string; kinds: readonly string[]; approved: boolean }
-
-/** The function accepts this much sample text (keep in step with MAX_SAMPLES in ai-gd-writer). */
-export const MAX_SAMPLES = 5000;
-
-const sampleWords = (t: string): string[] =>
-  t.replace(/[।,.;:()\[\]"'“”‘’!?\-–—/]+/g, ' ').split(/\s+/).filter((w) => w.length >= 2 && !/^…+$/.test(w));
-
-/**
- * A word without its matras / halant / bindu, so a quick typo still matches the sample (owner: "न्यायलय" never found
- * "न्यायालय" → the क्षेत्र भ्रमण template won and the court GD came out wrong). Pure; also lower-cases English.
- */
-export const wordSkeleton = (w: string): string => w.toLowerCase().replace(/[\u0900-\u0903\u093A-\u094F\u0951-\u0957\u0962\u0963]/g, '');
-
-/** Words in almost every GD request — they say nothing about WHICH GD, so they never pick a sample. */
-const COMMON_WORDS = new Set(['रवानगी', 'रवाना', 'वापसी', 'हेतु', 'के', 'की', 'का', 'को', 'से', 'में', 'मे', 'मै', 'मैं', 'मेरी', 'मेरा', 'मुझे',
-  'हम', 'इस', 'समय', 'थाना', 'थाने', 'उ0नि0', 'उपनिरीक्षक', 'gd', 'जीडी', 'करो', 'कर', 'दो', 'बनाओ', 'बना', 'लिखो', 'लिख', 'kro', 'karo', 'banao',
-  'और', 'व', 'पर', 'है', 'हूँ', 'हुआ', 'जा', 'रहा', 'कार्य', 'सरकार'].map(wordSkeleton));
-
-/**
- * The samples closest to the officer's rough text, for the AI to copy the structure from (owner: "प्रारूप के आधार पर सही से लिख दे").
- * Only samples of the chosen tile ('other' = any); score = rough-text words (matras ignored, COMMON_WORDS left out) found in the
- * title (×3) and the text (×1); an owner-approved template +2, but only when its TITLE matched a word (a template for another
- * work must not win on its bonus alone); best `n` with a score above 0, joined as "### title\ntext" within MAX_SAMPLES; no word
- * matched at all → '' (the AI writes from the guide and asks, rather than copy an unrelated template).
- */
-export function pickSamples(kind: GdAiKind, text: string, samples: readonly GdSample[], n = 3): string {
-  const pool = kind === 'other' ? samples : samples.filter((s) => s.kinds.includes(kind));
-  const words = [...new Set(sampleWords(text).map(wordSkeleton))].filter((w) => w.length >= 2 && !COMMON_WORDS.has(w));
-  const scored = pool.map((s, i) => {
-    const title = sampleWords(s.title).map(wordSkeleton).join(' ');
-    const body = sampleWords(s.text).map(wordSkeleton).join(' ');
-    let score = 0;
-    let titleHit = false;
-    for (const w of words) {
-      if (title.includes(w)) { score += 3; titleHit = true; }
-      else if (body.includes(w)) score += 1;
-    }
-    const lead = s.approved && titleHit; // only then the AI is told "this template wins"
-    return { s, i, lead, score: score + (lead ? 2 : 0) };
-  });
-  scored.sort((a, b) => b.score - a.score || a.i - b.i);
-  let out = '';
-  for (const { s, score, lead } of scored.slice(0, n)) {
-    if (score <= 0) break;
-    const part = `### ${lead ? '(अधिकारी का मंज़ूर ढाँचा) ' : ''}${s.title}\n${s.text}`;
-    const next = out ? `${out}\n\n${part}` : part;
-    if (next.length > MAX_SAMPLES) break;
-    out = next;
-  }
-  return out;
-}
-
-/** The function accepts this much guide text (keep in step with MAX_GUIDE in ai-gd-writer). */
-export const MAX_GUIDE = 20000;
-
-/** Guide text for one kind: its sections joined (missing ones left out), cut at MAX_GUIDE on a section boundary. */
-export function guideFor(kind: GdAiKind, sections: Readonly<Record<string, string>>): string {
-  let out = '';
-  for (const key of kindDef(kind).sections) {
-    const s = sections[key]?.trim();
-    if (!s) continue;
-    const next = out ? `${out}\n\n${s}` : s;
-    if (next.length > MAX_GUIDE) break;
-    out = next;
-  }
-  return out;
-}
 
 export interface GdAiEntry { gdType: GdKindType; heading: string; body: string }
 export interface GdTip { bad: string; good: string; why: string }

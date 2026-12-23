@@ -2,10 +2,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import {
+import { register } from 'node:module';
+import type { GdSample } from '../src/lib/gdAiPick.ts';
+// src files import siblings without ".ts" (bundler style) — let node find them
+register('data:text/javascript,' + encodeURIComponent(
+  "export async function resolve(s, c, next) { try { return await next(s, c); } catch (e) { if (s.startsWith('.') && !/\\.[a-z]+$/.test(s)) return next(s + '.ts', c); throw e; } }",
+));
+const {
   GD_AI_KINDS, MAX_GUIDE, MAX_SAMPLES, cleanGdAnswer, entryText, guideFor, needsWapsiFirst, pairProblem, pickSamples, splitEntryText,
-  type GdSample,
-} from '../src/lib/gdAi.ts';
+} = await import('../src/lib/gdAi.ts');
 
 const GUIDE = JSON.parse(readFileSync(new URL('../assets/gd-ai/gd_guide.json', import.meta.url), 'utf8')) as { sections: Record<string, string> };
 
@@ -103,4 +108,23 @@ test('pickSamples: a typo still finds the right samples; another work\'s templat
   assert.equal((area.match(/मंज़ूर ढाँचा/g) || []).length, 2, 'the अवकाश template is not marked as the one to copy');
   // nothing but common words → no samples (the AI asks instead of copying an unrelated template)
   assert.equal(pickSamples('rawangi', 'रवानगी करो', SAMPLES), '');
+});
+
+test('guideFor: core parts always, an extra part only when the text speaks of it', () => {
+  const plain = guideFor('rawangi', GUIDE.sections, 'क्षेत्र में रवानगी');
+  assert.ok(plain.includes(GUIDE.sections['1'].trim()) && plain.includes(GUIDE.sections['21'].trim()));
+  assert.ok(!plain.includes(GUIDE.sections['22'].trim()), 'थाना प्रभारी part not sent for a plain क्षेत्र रवानगी');
+  const old = ['common', '1', '9', '21', '22', '8', '14', 'combos'].map((k) => GUIDE.sections[k]).join('\n\n').length;
+  assert.ok(plain.length < old * 0.6, `guide ${plain.length} vs old ${old}`);
+  const sho = guideFor('rawangi', GUIDE.sections, 'थाना प्रभारी निरीक्षक की रवानगी स्थानान्तरण पर');
+  assert.ok(sho.includes(GUIDE.sections['22'].trim()), 'the text speaks of थाना प्रभारी → part 22 goes along');
+});
+
+test('the ai-gd-writer function carries the current guide, samples and pickers (run build_function.mjs after a change)', () => {
+  const fn = readFileSync(new URL('../docs/office-app/functions/ai-gd-writer/index.ts', import.meta.url), 'utf8');
+  const pick = readFileSync(new URL('../src/lib/gdAiPick.ts', import.meta.url), 'utf8').trim();
+  const samples = JSON.parse(readFileSync(new URL('../assets/gd-ai/gd_samples.json', import.meta.url), 'utf8')).samples;
+  assert.ok(fn.includes(pick), 'gdAiPick.ts copy is old');
+  assert.ok(fn.includes(`const GUIDE_SECTIONS: Record<string, string> = ${JSON.stringify(GUIDE.sections)};`), 'guide copy is old');
+  assert.ok(fn.includes(`const SAMPLES: GdSample[] = ${JSON.stringify(samples)};`), 'samples copy is old');
 });
