@@ -435,3 +435,19 @@ test('चालानी (owner): सेवा में की 3 लाइन +
     assert.doesNotMatch(generateReport(f.vivran, v, f.keys), /\*\*/, f.id);
   }
 });
+
+test('चालानी (owner): "बीएनएसएस" → "BNSS" (text + box defaults) and संलग्नक "3. 135(3) BNSS वर्क -01 वर्क"', async () => {
+  const { generateReport } = await import('../src/lib/templateEngine.ts');
+  const seed = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
+  const fs = seed.formats.filter((x: { id: string }) => /^sys-fmt-bnss(126|170)-/.test(x.id));
+  assert.equal(fs.length, 13);
+  for (const f of fs) {
+    assert.doesNotMatch(JSON.stringify(f), /बीएनएसएस/, f.id);
+    assert.doesNotMatch(f.vivran, /135\(3\) वर्क/, f.id);
+    if (f.id.startsWith('sys-fmt-bnss126-')) {
+      const out: string = generateReport(f.vivran, {}, f.keys);
+      assert.equal((out.match(/135\(3\) BNSS वर्क -01 वर्क/g) ?? []).length, 2, f.id);
+      assert.match(out, /धारा 126\/135 BNSS में चालान/, f.id);
+    }
+  }
+});

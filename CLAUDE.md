@@ -464,6 +464,10 @@ detailed working log. Keep the guide up to date when the architecture changes.
   letter's 3 [[सेवा में]] lines are "**…**" and the [[पक्ष]] word "**वादी**-" (126/135) / "**राज्य द्वारा**-" (170) — the rest of that line plain. `**…**` now
   also works in [[सेवा में]] lines (printLayout sewa-label / sewa-line, editor sewa div + <b> → ** back, Word already; the "सेवा मे" label check skips a
   leading **). Test in test_format_markers.ts.
+  NOW (owner; 11 formats seed_version +1 again: beat/yaksh 31, thanabhraman 34, mukadma 32, ncr 28, prarthna 19; 170 mukadma 14, prarthna 12,
+  prarthna-ubhay 17, kshetra-ek 13, kshetra 15; backup docs/format-backups/bnss126_170_before_bnss_english.json): every "बीएनएसएस" in the 13 चालानी
+  formats (text + box defaults) → "BNSS"; 126/135 संलग्नक "3. 135(3) वर्क -01 वर्क" → "3. 135(3) BNSS वर्क -01 वर्क". Other formats (GD वापसी …) keep
+  "बीएनएसएस". Test in test_format_markers.ts.
   135(3) letters: 2 zero-width lines at the top of [[हस्ताक्षर]] → the signature sits 2 lines lower (owner; seed_version +1: beat/yaksh 21,
   thanabhraman 23, mukadma 22, ncr 18, prarthna 9). Backup docs/format-backups/bnss126_before_135_sign_gap.json.
 - Field hints (owner): `{"hint": "…"}` in a key's dropdown_options → blue text link "ⓘ कैसे भरें?" at the RIGHT END of the field's label line
