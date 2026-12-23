@@ -459,6 +459,11 @@ detailed working log. Keep the guide up to date when the architecture changes.
   lines (sign space), "[[दोनों ओर]] शासन | बनाम | <name> आदि" = NEW 3-part split line (left · centre · right): printLayout doc-split3 (td.mid centred),
   Word 3-column borderless table, editor 3 tds + editorHtmlToMarkedText keeps "a | b | c" (2-part lines unchanged); "प्रषित" → "प्रेषित". The
   "अतः मैं उपजिला मंजिस्ट्रेट" words are as before. Test in test_format_markers.ts.
+  NOW bold (owner; 6 × 126/135 + 7 × 170, seed_version +1 each: beat/yaksh 30, thanabhraman 33, mukadma 31, ncr 27, prarthna 18; 170 mukadma 13,
+  prv 10, prv-ubhay 13, prarthna 11, prarthna-ubhay 16, kshetra-ek 12, kshetra 14; backup docs/format-backups/bnss126_170_before_sewa_vadi_bold.json): every
+  letter's 3 [[सेवा में]] lines are "**…**" and the [[पक्ष]] word "**वादी**-" (126/135) / "**राज्य द्वारा**-" (170) — the rest of that line plain. `**…**` now
+  also works in [[सेवा में]] lines (printLayout sewa-label / sewa-line, editor sewa div + <b> → ** back, Word already; the "सेवा मे" label check skips a
+  leading **). Test in test_format_markers.ts.
   135(3) letters: 2 zero-width lines at the top of [[हस्ताक्षर]] → the signature sits 2 lines lower (owner; seed_version +1: beat/yaksh 21,
   thanabhraman 23, mukadma 22, ncr 18, prarthna 9). Backup docs/format-backups/bnss126_before_135_sign_gap.json.
 - Field hints (owner): `{"hint": "…"}` in a key's dropdown_options → blue text link "ⓘ कैसे भरें?" at the RIGHT END of the field's label line

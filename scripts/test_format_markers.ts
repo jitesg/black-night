@@ -410,3 +410,28 @@ test('[[विवरण सीधा]]: body paragraph WITHOUT the first-line in
   assert.match(back, /\[\[विवरण सीधा\]\] इस समय थाना हाजा पर मौजूद।/);
   assert.match(back, /\[\[विवरण\]\] सादर अवगत/);
 });
+
+test('चालानी (owner): सेवा में की 3 लाइन + "वादी" / "राज्य द्वारा" बोल्ड — 6 × 126/135 + 7 × 170 (A4, editor round trip, plain text)', async () => {
+  const { generateReport } = await import('../src/lib/templateEngine.ts');
+  const seed = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
+  const fs = seed.formats.filter((x: { id: string }) => /^sys-fmt-bnss(126|170)-/.test(x.id));
+  assert.equal(fs.length, 13);
+  const v = { Magistrate: 'उप जिला मजिस्ट्रेट', Tehsil: 'महराजगंज', District: 'रायबरेली', PoliceStation: 'बछरावां', pad: 'उपनिरीक्षक', OfficerName: 'राम सिंह' };
+  for (const f of fs) {
+    const marked: string = generateReport(f.vivran, v, f.keys, { keepMarkers: true });
+    const letters = marked.split('[[पत्र]]').filter((x) => x.includes('[[सेवा में]]'));
+    assert.ok(letters.length >= 2, f.id);
+    for (const l of letters) {
+      assert.match(l, /\[\[सेवा में\]\] \*\*सेवा मे[ं]? ?,\*\*\n\*\*(न्याया0 )?श्रीमान उप जिला मजिस्ट्रेट महोदय,?\*\*\n\*\*तहसील महराजगंज जनपद रायबरेली।?\*\*/, f.id);
+      assert.match(l, /\[\[पक्ष\]\] \*\*(वादी|राज्य द्वारा)\*\*- उपनिरीक्षक राम सिंह/, f.id);
+      const html = P.renderTextForPrint('[[पत्र]]' + l);
+      assert.match(html, /<p class="sewa-label"><b>सेवा मे[ं]? ?,<\/b><\/p>\n<p class="sewa-line"><b>/, f.id);
+      assert.match(html, /<b>(वादी|राज्य द्वारा)<\/b>- उपनिरीक्षक/, f.id);
+      const ed = E.renderModelsForEditor([M.parseMarkedLetter(M.splitMarkedLetters('[[पत्र]]' + l)[0])]);
+      const back = M.editorHtmlToMarkedText(ed);
+      assert.match(back, /\*\*सेवा मे[ं]? ?,\*\*/, f.id);
+      assert.match(back, /\*\*(वादी|राज्य द्वारा)\*\*-/, f.id);
+    }
+    assert.doesNotMatch(generateReport(f.vivran, v, f.keys), /\*\*/, f.id);
+  }
+});
