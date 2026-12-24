@@ -78,10 +78,12 @@ window.__isBlankNext = function(){ var rs = runs(); if (!rs.length) return; var 
  * स्मार्ट चालानी (owner, 1A): paints `text` light blue inside the full-screen editor = "AI ने लिखा" (CSS Highlight API, like the
  * blanks — the saved HTML is unchanged; old WebViews show no paint). Spaces may differ (nbsp). Repaints while the officer types.
  */
-export function markTextScript(text: string): string {
-  const words = String(text ?? '').trim().split(/\s+/).filter(Boolean).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-  if (!words.length) return 'true;';
-  const src = words.join('[\\s\\u00a0]+');
+export function markTextScript(text: string | readonly string[]): string {
+  // 170 चालानी: several AI fills → one pattern "a|b|c" (longest first so a short fill never cuts a long one)
+  const srcOf = (t: string) => t.trim().split(/\s+/).filter(Boolean).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\s\\u00a0]+');
+  const list = markList(text).sort((x, y) => y.length - x.length).map(srcOf).filter(Boolean);
+  if (!list.length) return 'true;';
+  const src = list.length === 1 ? list[0] : list.map((x) => `(?:${x})`).join('|');
   return `(function(){
 var SRC = ${JSON.stringify(src)};
 function box(){ return document.querySelector('.pell-content'); }
@@ -94,6 +96,11 @@ if (!window.__isAiOn) { window.__isAiOn = 1;
   var c = box(); if (c) { var t = null; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(function(){ window.__isAiPaint && window.__isAiPaint(); }, 150); }).observe(c, { childList: true, subtree: true, characterData: true }); } }
 window.__isAiPaint = paint; paint();
 })(); true;`;
+}
+
+/** `aiMark` as a list of non-empty texts (one string or several). */
+export function markList(mark: string | readonly string[] | undefined): string[] {
+  return (typeof mark === 'string' ? [mark] : [...(mark ?? [])]).map((x) => String(x ?? '').trim()).filter(Boolean);
 }
 
 /**

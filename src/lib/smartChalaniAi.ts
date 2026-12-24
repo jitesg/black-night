@@ -7,6 +7,7 @@
  */
 import { ensureSession, officeClient } from '@/office/officeApi';
 import { cleanAiExtract, cleanVivran, type ChalaniExtract, type ChalaniSource } from './smartChalani';
+import { acceptFilled, clean170, merge170, type Extract170, type Kind170, type Side170 } from './smartChalani170';
 
 export interface AiSplit { data: ChalaniExtract | null; reason: string }
 
@@ -37,6 +38,8 @@ export interface AiSplitOptions {
 }
 
 const TIMEOUT_MS = 30_000;
+/** 170: the AI also fills the 1–6 boxes — a longer answer */
+const TIMEOUT_170_MS = 60_000;
 
 export async function aiSplitChalani(text: string, opts: AiSplitOptions = {}): Promise<AiSplit> {
   // unknown code → shown as is, so the owner can tell what went wrong
@@ -97,6 +100,60 @@ export async function aiRewriteVivran(a: {
     if (body?.ok === true && !(typeof body.v === 'number' && body.v >= 3)) return fail('old_function');
     const vivran = body?.ok === true ? cleanVivran(body.vivran) : '';
     return vivran ? { vivran, reason: '' } : fail('');
+  } catch {
+    return fail('network');
+  }
+}
+
+// ── 170/126/135 (गिरफ्तारी) चालानी (owner, sample 1A 2A 3A) ─────────────────
+
+export interface AiSplit170 {
+  data: Extract170 | null;
+  /** GdStart / Kr1–Kr6 as the AI filled them — only boxes that passed `acceptFilled` */
+  boxes: Record<string, string>;
+  /** the AI's fills (blue in the editor) */
+  fills: string[];
+  reason: string;
+}
+
+/**
+ * mode '170': the function splits the rough text (+ गिरफ्तारी का समय / स्थान / सूचना / वादी) and fills only the "………" of the format's own
+ * 1–6 boxes (`boxes` = the format's texts, the time already put in). A fix ("🔄 क्या ठीक करना है?") goes with the last answer.
+ */
+export async function aiSplit170(text: string, a: {
+  kind: Kind170; side: Side170; boxes: Record<string, string>; fix?: string; previous?: { data: Extract170; boxes: Record<string, string> }; samples?: string;
+}): Promise<AiSplit170> {
+  const fail = (code: string): AiSplit170 => ({ data: null, boxes: {}, fills: [], reason: REASONS[code] ?? (code ? `AI से जवाब नहीं मिला (${code})` : 'AI के जवाब में कोई नाम नहीं था') });
+  try {
+    await ensureSession();
+    const fix = a.fix?.trim() ?? '';
+    const call = officeClient().functions.invoke('ai-chalani-extract', {
+      body: {
+        mode: '170', text, kind: a.kind, side: a.side, samples: a.samples || undefined,
+        boxes: Object.entries(a.boxes).map(([key, t]) => ({ key, text: t })),
+        ...(fix && a.previous ? { fix, previous: { ...a.previous.data, boxes: a.previous.boxes } } : {}),
+      },
+    });
+    const timer = new Promise<'timeout'>((res) => setTimeout(() => res('timeout'), TIMEOUT_170_MS));
+    const res = await Promise.race([call, timer]);
+    if (res === 'timeout') return fail('network');
+    if (res.error) return fail(await errorCode(res.error));
+    const body = res.data as { ok?: unknown; v?: unknown; data?: unknown; boxes?: unknown } | null;
+    if (body?.ok === true && !(typeof body.v === 'number' && body.v >= 4)) return fail('old_function');
+    const base = body?.ok === true ? cleanAiExtract(body.data) : null;
+    if (!base) return fail('');
+    const boxes: Record<string, string> = {};
+    const fills: string[] = [];
+    if (Array.isArray(body?.boxes)) {
+      for (const b of body.boxes as unknown[]) {
+        const key = b && typeof b === 'object' ? (b as { key?: unknown }).key : '';
+        const t = b && typeof b === 'object' ? (b as { text?: unknown }).text : '';
+        if (typeof key !== 'string' || typeof t !== 'string' || !(key in a.boxes)) continue;
+        const ok = acceptFilled(a.boxes[key], t);
+        if (ok) { boxes[key] = ok.text; fills.push(...ok.fills); }
+      }
+    }
+    return { data: merge170(base, clean170(body?.data), { arrestTime: '', arrestPlace: '', inform: '', complainant: '' }, a.side), boxes, fills, reason: '' };
   } catch {
     return fail('network');
   }

@@ -255,3 +255,70 @@ function buildFor(src: 'beat' | 'ncr', ex: ReturnType<typeof S.ruleExtract>): st
   }
   return generateReport(f.vivran, { ...base, ...S.chalaniValues(ex, src, { thana: 'बछरावां', district: 'रायबरेली', stamp: 1, today: '2026-12-19', tehsil: 'महराजगंज' }) }, f.keys);
 }
+
+// ── 170/126/135 गिरफ्तारी चालानी (owner, 1A 2A 3A) ────────────────────────────
+const C7 = await import('../src/lib/smartChalani170.ts');
+const ROUGH_170 = 'रामपाल पुत्र श्यामलाल उम्र 45 व मोहन पुत्र रामपाल उम्र 22 बनाम सुरेश पुत्र बाबूलाल उम्र 40, सभी निवासी ग्राम अघौरा, नाली के पानी को लेकर मारपीट पर आमादा, 14:30 बजे गिरफ्तार, सूचना पिता श्यामलाल को दी';
+
+test('170: kinds → the 7 formats; मुकदमा only एकपक्षीय', () => {
+  const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
+  const ids = new Set(d.formats.map((x: { id: string }) => x.id));
+  const got = new Set<string>();
+  for (const k of C7.KINDS_170) for (const sd of ['ek', 'ubhay'] as const) { const id = C7.formatId170(k.id, sd); assert.ok(ids.has(id), id); got.add(id); }
+  assert.equal(got.size, 7);
+  assert.equal(C7.formatId170('mukadma', 'ubhay'), 'sys-fmt-bnss170-mukadma');
+});
+
+test('170: time / सूचना without AI; ek puts everyone in one list', () => {
+  const r = C7.ruleExtra170(ROUGH_170);
+  assert.equal(r.arrestTime, '14.30');
+  assert.equal(r.inform, 'पिता श्यामलाल');
+  assert.equal(C7.normTime('9 बजे'), '09.00');
+  assert.equal(C7.normTime('25:10'), '');
+  const ek = C7.merge170(S.ruleExtract(ROUGH_170), null, r, 'ek');
+  assert.equal(ek.firstParty.length, 3);
+  assert.equal(ek.secondParty.length, 0);
+  assert.equal(C7.prefillBox('… समय करीब ……… बजे नियमानुसार …', ek), '… समय करीब 14.30 बजे नियमानुसार …');
+});
+
+test('170 3A guard: only the ……… may change, «marks» stay', () => {
+  const def = 'उक्त सूचना पर पाया कि प्रथम पक्ष के ……… तथा द्वितीय पक्ष के ……… के मध्य ……… बात को लेकर विवाद हो रहा था। ग्राम «गाँव» में।';
+  const ok = C7.acceptFilled(def, 'उक्त सूचना पर पाया कि प्रथम पक्ष के रामपाल व मोहन तथा द्वितीय पक्ष के सुरेश के मध्य नाली के पानी की बात को लेकर विवाद हो रहा था। ग्राम «गाँव» में।');
+  assert.ok(ok);
+  assert.deepEqual(ok.fills, ['रामपाल व मोहन', 'सुरेश', 'नाली के पानी की']);
+  assert.equal(C7.acceptFilled(def, def.replace('विवाद हो रहा था', 'झगड़ा था').replace(/………/g, 'x')), null, 'fixed words changed');
+  assert.equal(C7.acceptFilled(def, def.replace('«गाँव»', 'अघौरा').replace(/………/g, 'x')), null, 'mark dropped');
+  const keep = C7.acceptFilled(def, def);
+  assert.ok(keep);
+  assert.deepEqual(keep.fills, []);
+});
+
+test('every 170 format: letters built from the split, names + time in, no {{token}} left', () => {
+  const d = JSON.parse(readFileSync(new URL('../assets/seed/formats_seed.json', import.meta.url), 'utf8'));
+  for (const k of C7.KINDS_170) for (const sd of ['ek', 'ubhay'] as const) {
+    if (k.id === 'mukadma' && sd === 'ubhay') continue;
+    const id = C7.formatId170(k.id, sd);
+    const f = d.formats.find((x: { id: string }) => x.id === id);
+    const ex = C7.merge170(S.ruleExtract(ROUGH_170), null, C7.ruleExtra170(ROUGH_170), sd);
+    const base: Record<string, string> = { PoliceStation: 'बछरावां', District: 'रायबरेली', OfficerName: 'राम सिंह' };
+    const boxes: Record<string, string> = {};
+    for (const key of f.keys) {
+      const dv = key.default_value as string | null;
+      if (dv && !dv.startsWith('@') && !dv.startsWith('__FROM_')) base[key.key_name] = dv;
+      if (dv && (C7.BOX_KEYS as readonly string[]).includes(key.key_name)) boxes[key.key_name] = C7.prefillBox(dv, ex);
+    }
+    const typed = k.id === 'mukadma' ? { refNo: '230/2026', sections: '115(2) बीएनएस', complainant: 'वादिनी रेनू पत्नी धीरज' } : {};
+    const v = { ...base, ...C7.values170(ex, k.id, sd, { thana: 'बछरावां', district: 'रायबरेली', stamp: 1, today: '2026-12-19', tehsil: 'महराजगंज', typed, boxes }) };
+    const out = generateReport(f.vivran, v, f.keys);
+    assert.doesNotMatch(out, /\{\{|\}\}|«|»/, id);
+    assert.match(out, /रामपाल पुत्र श्यामलाल/, id);
+    assert.match(out, /सुरेश पुत्र बाबूलाल/, id);
+    assert.match(out, /14\.30 बजे/, id);
+    assert.match(out, /तहसील महराजगंज/, id);
+    assert.match(out, /170/, id);
+    if (k.id === 'mukadma') assert.match(out, /230\/2026/);
+    const checks = C7.checks170({ ex, kind: k.id, side: sd, typed, tehsil: 'महराजगंज', roughText: ROUGH_170, fills: [], builtPlain: out, nowPlain: out });
+    assert.ok(checks.some((c) => c.ok && /गिरफ्तार व्यक्ति/.test(c.text)), id);
+    if (sd === 'ubhay') assert.ok(checks.some((c) => c.ok && /प्रथम पक्ष 2 · द्वितीय पक्ष 1/.test(c.text)), id);
+  }
+});

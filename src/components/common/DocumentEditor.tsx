@@ -66,7 +66,7 @@ import { useSettingsStore } from '@/hooks/useSettingsStore';
 import { useTranslation } from 'react-i18next';
 import { NAV_BAR_INSET } from '@/lib/navBarInset';
 import { suspendKeyboardInset } from './KeyboardInsetView';
-import { BLANK_FILL_SCRIPT, countBlanks, markParts, markTextScript } from '@/lib/infoCopy';
+import { BLANK_FILL_SCRIPT, countBlanks, markList, markParts, markTextScript } from '@/lib/infoCopy';
 
 /** "……… भरनी बाकी" strip colours (GD विवरण, owner) */
 const BLANK_STRIP = {
@@ -451,7 +451,7 @@ interface FullScreenProps {
   /** open with the cursor on the first blank ("भरें ›" on the compact card) */
   openAtBlank?: boolean;
   /** स्मार्ट चालानी (owner, 1A): this text painted light blue = "AI ने लिखा" (display only) */
-  aiMark?: string;
+  aiMark?: string | readonly string[];
 }
 
 // Stable objects per theme: a new one each render made the editor re-apply its style.
@@ -630,7 +630,7 @@ function FullScreenModal({ visible, onClose, value, onChange, title, placeholder
   }, []);
   const blankSetupRef = useRef<() => void>(() => {});
   blankSetupRef.current = () => {
-    if (aiMark?.trim()) setTimeout(() => { try { editorRef.current?.injectJavascript?.(markTextScript(aiMark)); } catch { /* ignore */ } }, 300);
+    if (markList(aiMark).length) setTimeout(() => { try { editorRef.current?.injectJavascript?.(markTextScript(markList(aiMark))); } catch { /* ignore */ } }, 300);
     if (!blankFill) return;
     setTimeout(() => {
       try { editorRef.current?.injectJavascript?.(BLANK_FILL_SCRIPT); } catch { /* ignore */ }
@@ -1191,7 +1191,7 @@ export interface DocumentEditorProps {
   /** GD विवरण (owner): "⚠ n जगह ……… भरनी बाकी" strip + tap on a blank selects all of it */
   blankFill?: boolean;
   /** स्मार्ट चालानी (owner, 1A): this text is shown light blue ("AI ने लिखा") in the preview and the full-screen editor — display only */
-  aiMark?: string;
+  aiMark?: string | readonly string[];
 }
 
 // ─── Main component ───────────────────────────────────────────────────────────
@@ -1216,6 +1216,8 @@ export function DocumentEditor({
 
   const wordCount  = useMemo(() => countWords(value), [value]);
   const previewText = useMemo(() => stripHtml(value), [value]);
+  /** the first AI text the preview holds (one string or the 170 fills) */
+  const previewMark = useMemo(() => markList(aiMark).find((m) => previewText.includes(m)) ?? '', [aiMark, previewText]);
   const blankCount = blankFill ? countBlanks(previewText) : 0;
 
   return (
@@ -1288,9 +1290,9 @@ export function DocumentEditor({
             borderBottomLeftRadius: 12, borderBottomRightRadius: 12,
           }}
         >
-          {previewText && aiMark?.trim() && previewText.includes(aiMark.trim()) ? (
+          {previewText && previewMark ? (
             <Text style={{ ...T.subhead, lineHeight: 22, color: colors.foreground }} numberOfLines={10}>
-              {markParts(previewText, aiMark).map((p, i) => (
+              {markParts(previewText, previewMark).map((p, i) => (
                 <Text key={i} style={p.on ? { backgroundColor: colorScheme === 'dark' ? '#1E3A8A' : '#DBEAFE', color: colorScheme === 'dark' ? '#DBEAFE' : '#1E3A8A' } : undefined}>{p.t}</Text>
               ))}
             </Text>

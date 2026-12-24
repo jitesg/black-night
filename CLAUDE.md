@@ -1747,6 +1747,15 @@ detailed working log. Keep the guide up to date when the architecture changes.
   "उम्र n"; a box left as shown changes nothing; persons of the old गाँव move to the edited one) → `cardEx` = what build / type switch / fix use; the
   card's corrected words now show as a line "🟨 AI ने वर्तनी सुधारी: a → b" (TextInput can't paint). A विवरण typed by the officer is not blue and not
   checked as "आपने नहीं बताया" (`ownVivranRef`). Edited गाँव → तहसील looked up again.
+- AI 170 गिरफ्तारी चालानी (owner, sample 1A 2A 3A; same smart-chalani screen): top switch "126/135 चालानी | 170 गिरफ्तारी चालानी" (1A,
+  `handleMode` resets the type); 170 = 4 tiles मुकदमा / PRV लायी / प्रार्थना पत्र / क्षेत्र भ्रमण + एकपक्षीय / उभयपक्षीय (2A; मुकदमा only एक) →
+  `formatId170` = the 7 sys-fmt-bnss170-*; type boxes `FIELDS_170` (मुकदमा मु0अ0सं0 / धारा / वादी, all गिरफ्तारी का समय, क्षेत्र भ्रमण रपट नं0 + तारीख from
+  getOpenRawangis + हमराह). Rough text = नाम, पिता, उम्र, पता, स्थान, समय, सूचना, विवाद (owner). 3A: the AI (function mode '170', v 4 — owner re-deploys
+  ai-chalani-extract) gets the format's own GdStart / Kr1–Kr6 boxes (time put in by `prefillBox`) and fills ONLY their "………"; `acceptFilled` keeps an AI box
+  only when every fixed word + «mark» is unchanged (else the format's box), its fills = blue (DocumentEditor `aiMark` now takes a list; infoCopy `markList`).
+  Card adds "सूचना किसे दी" (PRV InformedTo / InformLine(2)); एक = one "गिरफ्तार व्यक्ति" box. `checks170` (names, both पक्ष, समय, ………, 170, new numbers / names in
+  the fills). Fix box → AI again with the last answer. No AI → rule split + format boxes with ………. Rules pure `src/lib/smartChalani170.ts`, call
+  `aiSplit170` (smartChalaniAi.ts, 60 s); tests in test_smart_chalani.ts build all 7 formats.
 - ✨ AI GD लेखक (owner's gd-entry-writer skill, sample 1A 2A 3A 4A): GD list button "AI से GD लिखें" (MODULE_COLORS.gd.light) → `(app)/gd/ai-writer.tsx`:
   1 GD type first = 6 tiles रवानगी / वापसी / तस्करा / आमद मजरूब / FIR-NCR / अन्य (`GD_AI_KINDS` in pure `src/lib/gdAi.ts`; each names the parts of
   `assets/gd-ai/gd_guide.json` it sends — built from the owner's docs/gd-ai/entry-types.md by `python3 -I scripts/gd_ai/build_guide.py`, ≤ MAX_GUIDE 20000);
